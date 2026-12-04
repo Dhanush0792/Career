@@ -95,7 +95,7 @@ body::after {
   flex-shrink: 0;
 }
 .page-label { 
-  font-family: var(--font-body); 
+  font-family: 'Geist', system-ui, sans-serif; 
   font-size: 11px; 
   font-weight: 700;
   color: #15803D; 
@@ -104,18 +104,18 @@ body::after {
   margin-bottom: 4px; 
 }
 .page-title { 
-  font-family: 'Inter', sans-serif; 
+  font-family: 'Geist', system-ui, -apple-system, sans-serif; 
   font-size: 30px; 
   font-weight: 800; 
   letter-spacing: -0.01em;
   text-transform: none; 
-  color: var(--white); 
+  color: #0A2540; 
   margin: 0; 
   line-height: 1.15; 
 }
 .page-title span.title-accent { 
   font-style: normal; 
-  background: linear-gradient(135deg, #5B4FE8 0%, #15803D 100%);
+  background: linear-gradient(135deg, #635BFF 0%, #15BE53 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -151,11 +151,11 @@ body::after {
 }
 .left-col::-webkit-scrollbar-track,
 .right-col::-webkit-scrollbar-track {
-  background: rgba(0,0,0,0.1);
+  background: #EEF2F7;
 }
 .left-col::-webkit-scrollbar-thumb,
 .right-col::-webkit-scrollbar-thumb {
-  background: rgba(91, 79, 232, 0.3);
+  background: rgba(99, 91, 255, 0.25);
   border-radius: 3px;
 }
 .left-col::-webkit-scrollbar-thumb:hover,
@@ -180,10 +180,10 @@ body::after {
   backdrop-filter: blur(16px);
 }
 .card__title {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--primary);
+  color: #635BFF;
   letter-spacing: .1em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--glass-border);
@@ -197,8 +197,8 @@ body::after {
   height: 130px;
   background: #F8F9FB;
   border: 1px solid var(--glass-border);
-  color: var(--white);
-  font-family: var(--body);
+  color: #0A2540;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 12.5px;
   padding: 10px 12px;
   outline: none;
@@ -207,15 +207,15 @@ body::after {
   line-height: 1.5;
   box-sizing: border-box;
 }
-.text-area:focus { border-color: var(--primary); background: #F8F9FB; }
+.text-area:focus { border-color: #635BFF; background: #F8F9FB; }
 
 .select-input {
   width: 100%;
   height: 42px;
-  background-color: #0d1526;
-  border: 1px solid rgba(91, 79, 232, 0.4);
-  color: #ffffff;
-  font-family: var(--body);
+  background-color: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #0A2540;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   padding: 0 36px 0 12px;
@@ -240,7 +240,7 @@ body::after {
   background-color: #FFFFFF !important;
   color: #0A2540 !important;
   padding: 10px 12px;
-  font-family: var(--body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 13px;
 }
 
@@ -248,13 +248,13 @@ body::after {
 .btn-secondary {
   background: #FFFFFF !important;
   color: #0A2540 !important;
-  border: 1px solid rgba(91, 79, 232, 0.35) !important;
+  border: 1px solid #CBD5E1 !important;
   backdrop-filter: blur(10px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 2px rgba(10, 37, 64, 0.04);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 .btn-secondary:hover {
-  background: rgba(91, 79, 232, 0.22) !important;
+  background: #EDEBFF !important;
   color: #15803D !important;
   border-color: rgba(47, 221, 196, 0.6) !important;
   box-shadow: 0 4px 14px rgba(47, 221, 196, 0.2) !important;
@@ -291,9 +291,9 @@ body::after {
   box-shadow: 0 10px 24px -12px rgba(99, 91, 255, 0.55);
 }
 .analyze-btn:hover {
-  background: linear-gradient(135deg, #6D62F7 0%, #5B4FE8 100%);
+  background: #5249F0;
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(91,79,232,0.45);
+  box-shadow: 0 10px 24px -12px rgba(99, 91, 255, 0.5);
 }
 .analyze-btn:active {
   transform: translateY(0);
@@ -313,9 +313,9 @@ body::after {
   background: #FFFFFF;
   border: 1px solid var(--glass-border);
   border-radius: 8px;
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 10px;
-  color: var(--muted);
+  color: #5F7089;
 }
 .status-indicator-left {
   display: flex;
@@ -326,8 +326,8 @@ body::after {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 8px var(--success);
+  background: #15BE53;
+  box-shadow: 0 0 8px #15BE53;
 }
 .status-dot-pulse.working {
   background: var(--alert);
@@ -354,7 +354,7 @@ body::after {
   justify-content: center;
   gap: 6px;
 }
-.dropzone:hover { border-color: var(--primary); background: rgba(91,79,232,.04); }
+.dropzone:hover { border-color: #635BFF; background: rgba(91,79,232,.04); }
 
 .file-pill {
   display: none;
@@ -365,14 +365,14 @@ body::after {
   background: #DCFCE7;
   border: 1px solid rgba(47, 221, 196, 0.25);
   border-radius: 8px;
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
-  color: var(--success);
+  color: #15BE53;
 }
 .file-pill-remove {
   background: none;
   border: none;
-  color: var(--muted);
+  color: #5F7089;
   cursor: pointer;
   font-size: 14px;
   padding: 0 4px;
@@ -392,13 +392,13 @@ body::after {
   border-radius: 12px;
 }
 .score-val { font-family: var(--font-heading); font-size: 52px; font-weight: 900; line-height: 1; }
-.score-desc { font-family: var(--body); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.score-desc { font-family: 'Geist', system-ui, sans-serif; font-size: 12.5px; color: #5F7089; line-height: 1.5; }
 .scanned-keywords { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .kw-box { border: 1px solid var(--glass-border); padding: 12px 14px; background: rgba(255,255,255,.025); border-radius: 10px; }
-.kw-title { font-family: var(--font-body); font-size: 9.5px; font-weight: 700; letter-spacing: .1em; margin-bottom: 8px; text-transform: uppercase; }
-.kw-tag { display: inline-block; font-family: var(--font-body); font-size: 10px; padding: 3px 8px; margin: 2px; border: 1px solid; border-radius: 4px; }
-.kw-tag.match { color: var(--success); border-color: rgba(47,221,196,.3); background: rgba(47,221,196,.07); }
-.kw-tag.missing { color: var(--primary); border-color: rgba(91,79,232,.3); background: rgba(91,79,232,.06); }
+.kw-title { font-family: 'Geist', system-ui, sans-serif; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; margin-bottom: 8px; text-transform: uppercase; }
+.kw-tag { display: inline-block; font-family: 'Geist', system-ui, sans-serif; font-size: 10px; padding: 3px 8px; margin: 2px; border: 1px solid; border-radius: 4px; }
+.kw-tag.match { color: #15BE53; border-color: rgba(47,221,196,.3); background: rgba(47,221,196,.07); }
+.kw-tag.missing { color: #635BFF; border-color: rgba(91,79,232,.3); background: rgba(91,79,232,.06); }
 
 /* Suggestions scrollbox */
 .suggestions-box {
@@ -438,8 +438,8 @@ body::after {
 .view-tab-btn {
   background: #FFFFFF;
   border: 1px solid var(--glass-border);
-  color: var(--muted);
-  font-family: var(--font-body);
+  color: #5F7089;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -450,13 +450,13 @@ body::after {
   transition: all 0.2s;
 }
 .view-tab-btn:hover {
-  color: var(--white);
+  color: #0A2540;
   border-color: #E3E6EB;
 }
 .view-tab-btn.active {
   background: rgba(91,79,232,0.18);
-  border-color: var(--primary);
-  color: var(--white);
+  border-color: #635BFF;
+  color: #0A2540;
 }
 
 /* Side-by-Side Visualizer */
@@ -473,7 +473,7 @@ body::after {
   border: 1px solid var(--glass-border);
   border-radius: 8px;
   padding: 10px 14px;
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
 }
 .visualizer-legend {
@@ -493,7 +493,7 @@ body::after {
 }
 .legend-dot.hit {
   background: rgba(47, 221, 196, 0.25);
-  border: 1px solid var(--success);
+  border: 1px solid #15BE53;
 }
 .legend-dot.miss {
   background: rgba(245, 166, 35, 0.2);
@@ -527,7 +527,7 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -535,7 +535,7 @@ body::after {
 .pane-body {
   padding: 14px;
   overflow-y: auto;
-  font-family: var(--body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 12.5px;
   line-height: 1.65;
   color:#475569;
@@ -554,8 +554,8 @@ body::after {
 /* Keyword Highlights */
 mark.kw-hit {
   background: rgba(47, 221, 196, 0.18);
-  color: var(--success);
-  border-bottom: 2px solid var(--success);
+  color: #15BE53;
+  border-bottom: 2px solid #15BE53;
   padding: 1px 4px;
   border-radius: 3px;
   font-weight: 600;
@@ -567,7 +567,7 @@ mark.kw-hit:hover, mark.kw-hit.active-focus {
 }
 mark.kw-miss {
   background: rgba(245, 166, 35, 0.16);
-  color: #ffc254;
+  color: #B45309;
   border-bottom: 2px dashed var(--alert);
   padding: 1px 4px;
   border-radius: 3px;
@@ -585,7 +585,7 @@ body .score-card { background: #F8F9FB !important; border: 1px solid #E3E6EB !im
 body {
   background: #F6F9FC !important;
   color: #0A2540 !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
 body::before,
 body::after { display: none !important; }
@@ -617,7 +617,7 @@ body .cl-panel,
 body .accordion-item {
   background: #FFFFFF !important;
   border: 1px solid #E3E8EE !important;
-  border-radius: 16px !important;
+  border-radius: 20px !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
   color: #0A2540 !important;
   backdrop-filter: none !important;
@@ -665,7 +665,7 @@ body .tab-btn.active,
 body .studio-tab.active,
 body .nav-pill.active {
   background: #EDE9FE !important;
-  color: #5B4FE8 !important;
+  color: #635BFF !important;
   border-color: #DDD6FE !important;
   font-weight: 600 !important;
 }
@@ -675,7 +675,7 @@ body .breakdown-card,
 body .keywords-card {
   background: #FFFFFF !important;
   border: 1px solid #E3E8EE !important;
-  border-radius: 16px !important;
+  border-radius: 20px !important;
 }
 body .kw-match,
 body .chip-match {
@@ -754,6 +754,27 @@ body .results-panel {
 .ph-ats h1 { margin: 0; font-family: "Geist", system-ui, sans-serif; font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1.08; letter-spacing: -0.04em; color: #0A2540; }
 .ph-ats .eyebrow { font: 500 12px "Geist Mono", monospace; color: #635BFF; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
 
+
+/* Soft Gradient Hero Banner in Workspace Mode */
+.jxa-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 28px 24px !important;
+  margin-bottom: 20px !important;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4 !important;
+}
+.jxa-hero .page-label {
+  color: #635BFF !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.jxa-hero .page-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
 </style>
 <script src="claude-nav.js?v=1"></script>
 </head>
@@ -783,19 +804,19 @@ body .results-panel {
     </div>
     <div style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:999px; padding:7px 15px;">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span style="font-family:var(--mono); font-size:11px; font-weight:600; color:#059669; letter-spacing:0.06em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
+      <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; font-weight:600; color:#059669; letter-spacing:0.06em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
     </div>
   </div>
 </div>
 <div class="container">
-  <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+  <header class="page-header jxa-hero" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
     <div>
       <div class="page-label">ATS SCORE ANALYSIS &amp; KEYWORD GAP DETECTOR</div>
       <h1 class="page-title">Resume Compatibility <span class="title-accent">Testing</span></h1>
     </div>
     <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#DCFCE7; border:1px solid #86EFAC; border-radius:20px; padding:6px 14px;">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span id="signup-badge-text" style="font-family:var(--mono); font-size:11px; font-weight:700; color:#15803D; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
+      <span id="signup-badge-text" style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; font-weight:700; color:#15803D; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
     </div>
   </header>
 
@@ -812,7 +833,7 @@ body .results-panel {
         </div>
 
         <div style="margin-bottom: 10px;">
-          <label style="display:block; font-family:var(--mono); font-size:9.5px; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Select or Detected Target Role</label>
+          <label style="display:block; font-family:'Geist Mono', ui-monospace, monospace; font-size:9.5px; color:#5F7089; margin-bottom:4px; text-transform:uppercase;">Select or Detected Target Role</label>
           <select class="select-input" id="select-role">
             <option value="default">Default / General Role</option>
             <option value="sde">Software Development Engineer (SDE)</option>
@@ -846,9 +867,9 @@ body .results-panel {
         <!-- Mode B: File Upload -->
         <div id="jd-file-container" style="display:none;">
           <div id="jd-dropzone" class="dropzone" style="min-height:90px; padding:18px;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="margin-bottom:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span style="font-family: var(--mono); font-size: 11px; color: var(--text); font-weight: 600; text-transform: uppercase;">Click to Browse or Drag &amp; Drop JD</span>
-            <span style="font-family: var(--mono); font-size: 9.5px; color: var(--dim);">Supports Company Job Description PDF or DOCX up to 10MB</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2" style="margin-bottom:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: #0A2540; font-weight: 600; text-transform: uppercase;">Click to Browse or Drag &amp; Drop JD</span>
+            <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9.5px; color: var(--dim);">Supports Company Job Description PDF or DOCX up to 10MB</span>
             <input type="file" id="jd-file-input" accept="application/pdf,.docx" style="display: none;">
           </div>
           <div id="jd-file-pill" class="file-pill" style="display:none; margin-top:8px;">
@@ -863,8 +884,8 @@ body .results-panel {
         <!-- Live JD Analysis Preview Box -->
         <div id="jd-extracted-preview" style="display:none; background:#FFFFFF; border:1px solid #86EFAC; border-radius:8px; padding:10px 12px; margin-top:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-family:var(--mono); font-size:10px; font-weight:700; color:var(--success); text-transform:uppercase;">Detected JD Specs:</span>
-            <span id="jd-role-detected-badge" style="font-family:var(--mono); font-size:9.5px; color:var(--white); font-weight:700;"></span>
+            <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; font-weight:700; color:#15BE53; text-transform:uppercase;">Detected JD Specs:</span>
+            <span id="jd-role-detected-badge" style="font-family:'Geist Mono', ui-monospace, monospace; font-size:9.5px; color:#0A2540; font-weight:700;"></span>
           </div>
           <div id="jd-skills-preview-tags" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;"></div>
         </div>
@@ -874,9 +895,9 @@ body .results-panel {
       <div class="card">
         <div class="card__title">YOUR RESUME (PDF / DOCX)</div>
         <div id="resume-dropzone" class="dropzone">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="margin-bottom:2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span style="font-family: var(--mono); font-size: 10.5px; color: var(--text); font-weight: 600; text-transform: uppercase;">Click to Browse or Drag & Drop</span>
-          <span style="font-family: var(--mono); font-size: 9px; color: var(--dim);">Supports PDF and DOCX up to 10MB</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2" style="margin-bottom:2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; color: #0A2540; font-weight: 600; text-transform: uppercase;">Click to Browse or Drag & Drop</span>
+          <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9px; color: var(--dim);">Supports PDF and DOCX up to 10MB</span>
           <input type="file" id="resume-file-input" accept="application/pdf,.docx" style="display: none;">
         </div>
         <div id="file-pill" class="file-pill">
@@ -912,7 +933,7 @@ body .results-panel {
         <div class="score-badge">
           <div class="score-val" id="score-number">-</div>
           <div class="score-desc">
-            <span style="color:var(--white);font-weight:700;">ATS COMPATIBILITY SCORE</span><br>
+            <span style="color:#0A2540;font-weight:700;">ATS COMPATIBILITY SCORE</span><br>
             Weighed keyword matching, section checks, and job alignment scoring.<br>
             <span id="score-detail" style="color:var(--dim);">-</span>
           </div>
@@ -928,59 +949,59 @@ body .results-panel {
         <div id="view-summary" style="display: flex; flex-direction: column; gap: 20px;">
           <!-- Progress breakdown -->
           <div style="margin-top: 4px;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-family: var(--mono); font-size: 11px; color: var(--muted);">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: #5F7089;">
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
                   <span>Parseability & Formatting (20%)</span>
-                  <span id="score-parseability" style="color:var(--white);">0%</span>
+                  <span id="score-parseability" style="color:#0A2540;">0%</span>
                 </div>
                 <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-parseability" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
+                  <div id="bar-parseability" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
                 </div>
               </div>
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
                   <span>Job Title Alignment (10%)</span>
-                  <span id="score-title" style="color:var(--white);">0%</span>
+                  <span id="score-title" style="color:#0A2540;">0%</span>
                 </div>
                 <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-title" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
+                  <div id="bar-title" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
                 </div>
               </div>
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
                   <span>Keyword & Skill Coverage (30%)</span>
-                  <span id="score-keyword" style="color:var(--white);">0%</span>
+                  <span id="score-keyword" style="color:#0A2540;">0%</span>
                 </div>
                 <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-keyword" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
+                  <div id="bar-keyword" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
                 </div>
               </div>
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
                   <span>Placement & Density (10%)</span>
-                  <span id="score-density" style="color:var(--white);">0%</span>
+                  <span id="score-density" style="color:#0A2540;">0%</span>
                 </div>
                 <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-density" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
+                  <div id="bar-density" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
                 </div>
               </div>
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
                   <span>Achievement Quality (15%)</span>
-                  <span id="score-achievement" style="color:var(--white);">0%</span>
+                  <span id="score-achievement" style="color:#0A2540;">0%</span>
                 </div>
                 <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-achievement" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
+                  <div id="bar-achievement" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
                 </div>
               </div>
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
                   <span>Completeness & Hygiene (15%)</span>
-                  <span id="score-completeness" style="color:var(--white);">0%</span>
+                  <span id="score-completeness" style="color:#0A2540;">0%</span>
                 </div>
                 <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-completeness" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
+                  <div id="bar-completeness" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
                 </div>
               </div>
             </div>
@@ -988,12 +1009,12 @@ body .results-panel {
           <div class="card" id="summary-diagnostic-card" style="border:1px solid #E3E8EE; background: #F6F9FC;">
             <div class="card__title" style="display:flex; justify-content:space-between; align-items:center;">
               <span>4-LINE SUMMARY & ROLE HOOK DIAGNOSIS</span>
-              <span id="summary-quality-score" style="color:var(--primary); font-size:10px; font-weight:700;">Score: -</span>
+              <span id="summary-quality-score" style="color:#635BFF; font-size:10px; font-weight:700;">Score: -</span>
             </div>
             
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px;">
               <div style="background:#FFFFFF; border:1px solid #E3E8EE; border-radius:8px; padding:12px;">
-                <div style="font-family:var(--mono); font-size:10px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
+                <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; color:#5F7089; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
                   Detected in Your Resume
                 </div>
                 <div id="detected-summary-text" style="font-size:12px; color:#475569; line-height:1.5; min-height:80px; font-style:italic;">
@@ -1002,11 +1023,11 @@ body .results-panel {
                 <div id="summary-criteria-pills" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
               </div>
 
-              <div style="background:rgba(0,243,255,0.03); border:1px solid rgba(0,243,255,0.2); border-radius:8px; padding:12px;">
-                <div style="font-family:var(--mono); font-size:10px; color:var(--primary); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
+              <div style="background:#F4F2FF; border:1px solid #DDD6FE; border-radius:12px; padding:14px;">
+                <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; color:#635BFF; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
                   Recommended 4-Line Role Formula
                 </div>
-                <div id="recommended-summary-text" style="font-size:12px; color:var(--white); line-height:1.55; display:flex; flex-direction:column; gap:4px;">
+                <div id="recommended-summary-text" style="font-size:12px; color:#0A2540; line-height:1.55; display:flex; flex-direction:column; gap:4px;">
                   <!-- Populated dynamically with 4-line formula -->
                 </div>
               </div>
@@ -1017,11 +1038,11 @@ body .results-panel {
           <div id="gated-results" style="position: relative; display: flex; flex-direction: column; gap: 20px;">
             <div class="scanned-keywords">
               <div class="kw-box">
-                <div class="kw-title" style="color:var(--success);">MATCHED KEYWORDS & SKILLS</div>
+                <div class="kw-title" style="color:#15BE53;">MATCHED KEYWORDS & SKILLS</div>
                 <div id="matched-tags"></div>
               </div>
               <div class="kw-box">
-                <div class="kw-title" style="color:var(--primary);">MISSING / UNMATCHED SKILLS GAP</div>
+                <div class="kw-title" style="color:#635BFF;">MISSING / UNMATCHED SKILLS GAP</div>
                 <div id="missing-tags"></div>
               </div>
             </div>
@@ -1029,32 +1050,32 @@ body .results-panel {
             <div class="card" style="margin-bottom: 4px;">
               <div class="card__title">ATS DIAGNOSTIC RECOMMENDATIONS</div>
               <div class="suggestions-box">
-                <ul id="suggestions-list" style="margin-left: 20px; font-family: var(--body); font-size: 13px; color: var(--muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+                <ul id="suggestions-list" style="margin-left: 20px; font-family: 'Geist', system-ui, sans-serif; font-size: 13px; color: #5F7089; line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
                   <!-- Populated dynamically -->
                 </ul>
               </div>
             </div>
 
             <!-- High-Impact Conversion Callout: Fix in Resume Builder -->
-            <div class="card" style="border:1px solid var(--primary); background:linear-gradient(135deg, rgba(0,243,255,0.08), rgba(91,79,232,0.12)); padding:20px 24px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+            <div class="card" style="border:1px solid #DDD6FE !important; background:linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 60%, #FCE7D8 100%) !important; padding:22px 24px; border-radius:20px !important; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
               <div style="max-width:580px;">
-                <div style="font-family:var(--mono); font-size:10px; font-weight:700; color:var(--primary); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:4px;">
-                  [ ONE-CLICK RESOLUTION ]
+                <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; font-weight:600; color:#635BFF; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:4px;">
+                  One-Click Resolution
                 </div>
-                <div style="font-family:var(--display); font-size:20px; font-weight:900; color:var(--white); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
-                  Fix Formatting & Add Missing Skills in Builder
+                <div style="font-family:'Geist', system-ui, sans-serif; font-size:19px; font-weight:700; color:#0A2540; letter-spacing:-0.02em; margin-bottom:6px;">
+                  Fix Formatting &amp; Add Missing Skills in Builder
                 </div>
-                <div style="font-size:12.5px; color:var(--muted); line-height:1.5;">
+                <div style="font-size:13px; color:#33465C; line-height:1.55;">
                   We have extracted your resume details. Transfer this document into our live ATS Resume Builder to automatically format single-column typography, insert missing keywords, and export a recruiter-ready PDF.
                 </div>
               </div>
 
               <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                <button type="button" onclick="transferToResumeBuilder()" style="background:var(--primary); color:#020617; border:none; font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:12px 24px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 0 20px rgba(0,243,255,0.35); transition:all .2s; white-space:nowrap;">
+                <button type="button" onclick="transferToResumeBuilder()" style="background:#635BFF; color:#FFFFFF; border:none; font-family:'Geist', system-ui, sans-serif; font-size:13px; font-weight:600; padding:11px 20px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:background .15s; white-space:nowrap;">
                   <span>Fix in ATS Builder</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
-                <button type="button" onclick="applyResumeToProfile()" style="background:rgba(47,221,196,0.15); color:var(--success); border:1px solid rgba(47,221,196,0.4); font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:12px 20px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:all .2s; white-space:nowrap;">
+                <button type="button" onclick="applyResumeToProfile()" style="background:#E3F7EA; color:#15803D; border:1px solid #A7F3D0; font-family:'Geist', system-ui, sans-serif; font-size:13px; font-weight:600; padding:11px 18px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:all .15s; white-space:nowrap;">
                   <span>Auto-Fill Profile</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                 </button>
@@ -1067,10 +1088,10 @@ body .results-panel {
         <div id="view-visualizer" class="visualizer-container" style="display: none;">
           <div class="visualizer-toolbar">
             <div class="visualizer-legend">
-              <div class="legend-item"><div class="legend-dot hit"></div> <span style="color:var(--success);">Matched Keyword</span></div>
+              <div class="legend-item"><div class="legend-dot hit"></div> <span style="color:#15BE53;">Matched Keyword</span></div>
               <div class="legend-item"><div class="legend-dot miss"></div> <span style="color:#ffc254;">Missing from Resume</span></div>
             </div>
-            <div id="visualizer-stats" style="color:var(--muted); font-size:10px;">
+            <div id="visualizer-stats" style="color:#5F7089; font-size:10px;">
               0 Matched &bull; 0 Missing
             </div>
           </div>
@@ -1079,8 +1100,8 @@ body .results-panel {
             <!-- Left Pane: Job Description with Highlights -->
             <div class="visualizer-pane">
               <div class="pane-header">
-                <span style="color:var(--white);">Job Description</span>
-                <span id="jd-kw-count" style="color:var(--primary); font-size:10px; font-weight:normal;">0 Target Keywords</span>
+                <span style="color:#0A2540;">Job Description</span>
+                <span id="jd-kw-count" style="color:#635BFF; font-size:10px; font-weight:normal;">0 Target Keywords</span>
               </div>
               <div class="pane-body" id="visualizer-jd-content">
                 Job description content will appear here.
@@ -1090,8 +1111,8 @@ body .results-panel {
             <!-- Right Pane: Extracted Resume Text with Highlights -->
             <div class="visualizer-pane">
               <div class="pane-header">
-                <span style="color:var(--white);">Extracted Resume Text</span>
-                <span id="resume-kw-count" style="color:var(--success); font-size:10px; font-weight:normal;">0 Matched Found</span>
+                <span style="color:#0A2540;">Extracted Resume Text</span>
+                <span id="resume-kw-count" style="color:#15BE53; font-size:10px; font-weight:normal;">0 Matched Found</span>
               </div>
               <div class="pane-body" id="visualizer-resume-content">
                 Parsed resume content will appear here.
@@ -1174,7 +1195,7 @@ function switchJdMode(mode) {
 if (jdDropzone && jdFileInput) {
   jdDropzone.addEventListener('click', () => jdFileInput.click());
   jdFileInput.addEventListener('change', (e) => handleJdFile(e.target.files[0]));
-  jdDropzone.addEventListener('dragover', (e) => { e.preventDefault(); jdDropzone.style.borderColor = 'var(--primary)'; });
+  jdDropzone.addEventListener('dragover', (e) => { e.preventDefault(); jdDropzone.style.borderColor = '#635BFF'; });
   jdDropzone.addEventListener('dragleave', () => { jdDropzone.style.borderColor = 'var(--glass-border)'; });
   jdDropzone.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -1305,10 +1326,10 @@ function extractJdDetails(explicitText) {
     const skillsToShow = Array.isArray(parsedJd.skills) ? parsedJd.skills : [];
     if (skillsToShow.length > 0) {
       jdSkillsPreviewTags.innerHTML = skillsToShow.slice(0, 12).map(sk =>
-        '<span style="background:rgba(47,221,196,0.15); border:1px solid rgba(47,221,196,0.4); color:var(--success); font-family:var(--mono); font-size:9px; padding:2px 8px; border-radius:12px; text-transform:uppercase;">' + sk + '</span>'
+        '<span style="background:rgba(47,221,196,0.15); border:1px solid rgba(47,221,196,0.4); color:#15BE53; font-family:'Geist Mono', ui-monospace, monospace; font-size:9px; padding:2px 8px; border-radius:12px; text-transform:uppercase;">' + sk + '</span>'
       ).join('');
     } else {
-      jdSkillsPreviewTags.innerHTML = '<span style="color:var(--muted); font-size:11px;">No specific technical skills detected in this JD.</span>';
+      jdSkillsPreviewTags.innerHTML = '<span style="color:#5F7089; font-size:11px;">No specific technical skills detected in this JD.</span>';
     }
     jdExtractedPreview.style.display = 'block';
   }
@@ -1332,7 +1353,7 @@ let lastParsedResumePayload = null;
 // Handle drag and drop
 resumeDropzone.addEventListener('click', () => resumeFileInput.click());
 resumeFileInput.addEventListener('change', (e) => handleResumeFile(e.target.files[0]));
-resumeDropzone.addEventListener('dragover', (e) => { e.preventDefault(); resumeDropzone.style.borderColor = 'var(--primary)'; });
+resumeDropzone.addEventListener('dragover', (e) => { e.preventDefault(); resumeDropzone.style.borderColor = '#635BFF'; });
 resumeDropzone.addEventListener('dragleave', () => { resumeDropzone.style.borderColor = 'var(--glass-border)'; });
 resumeDropzone.addEventListener('drop', (e) => {
   e.preventDefault();
@@ -1571,7 +1592,7 @@ runBtn.addEventListener('click', async () => {
       const score = result.score;
       const scoreEl = document.getElementById('score-number');
       scoreEl.textContent = score + '%';
-      scoreEl.style.color = score >= 85 ? 'var(--success)' : score >= 50 ? 'var(--alert)' : '#ef4444';
+      scoreEl.style.color = score >= 85 ? '#15BE53' : score >= 50 ? 'var(--alert)' : '#ef4444';
 
       if (result.isValidResume === false) {
         document.getElementById('score-detail').textContent = "Document validation failed: Not recognized as a valid resume.";
@@ -1632,7 +1653,7 @@ runBtn.addEventListener('click', async () => {
       if (recSumEl) {
         recSumEl.innerHTML = (summaryDiagnosis.idealSummary || []).map((line, idx) => `
           <div style="display:flex; gap:8px;">
-            <span style="color:var(--primary); font-family:var(--mono); font-size:10px; font-weight:700;">L0${idx+1}:</span>
+            <span style="color:#635BFF; font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; font-weight:700;">L0${idx+1}:</span>
             <span>${escapeHtml(line)}</span>
           </div>
         `).join("");
@@ -1645,11 +1666,11 @@ runBtn.addEventListener('click', async () => {
       missingEl.innerHTML = '';
 
       if (result.isValidResume === false) {
-        matchedEl.innerHTML = '<span style="color:var(--muted);font-size:10px;">None (Invalid document uploaded).</span>';
-        missingEl.innerHTML = '<span style="color:var(--muted);font-size:10px;">Upload a legitimate resume to detect missing keywords.</span>';
+        matchedEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">None (Invalid document uploaded).</span>';
+        missingEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">Upload a legitimate resume to detect missing keywords.</span>';
       } else {
         if (result.matchedKeywords.length === 0) {
-          matchedEl.innerHTML = '<span style="color:var(--muted);font-size:10px;">No keywords matched.</span>';
+          matchedEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">No keywords matched.</span>';
         } else {
           result.matchedKeywords.forEach(k => {
             matchedEl.innerHTML += `<span class="kw-tag match">${escapeHtml(k)}</span>`;
@@ -1657,7 +1678,7 @@ runBtn.addEventListener('click', async () => {
         }
 
         if (result.missingKeywords.length === 0) {
-          missingEl.innerHTML = '<span style="color:var(--muted);font-size:10px;">All target keywords matched!</span>';
+          missingEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">All target keywords matched!</span>';
         } else {
           result.missingKeywords.forEach(k => {
             missingEl.innerHTML += `<span class="kw-tag missing">${escapeHtml(k)}</span>`;
@@ -1675,7 +1696,7 @@ runBtn.addEventListener('click', async () => {
       });
 
       if (result.suggestions.length === 0) {
-        suggestionsEl.innerHTML = '<li style="color:var(--success);">[OK] Perfect compatibility! No optimization changes required.</li>';
+        suggestionsEl.innerHTML = '<li style="color:#15BE53;">[OK] Perfect compatibility! No optimization changes required.</li>';
       }
 
       // Render Visualizer data
@@ -1909,22 +1930,22 @@ function showLimitModal() {
   modal.style.left = '0';
   modal.style.right = '0';
   modal.style.bottom = '0';
-  modal.style.background = 'rgba(0,0,0,0.8)';
+  modal.style.background = 'rgba(10,37,64,0.45)';
   modal.style.display = 'flex';
   modal.style.alignItems = 'center';
   modal.style.justifyContent = 'center';
   modal.style.zIndex = '99999';
   modal.innerHTML = `
     <div style="background: #FFFFFF; border: 1px solid #E3E8EE; padding: 36px; border-radius: 20px; box-shadow: 0 20px 50px rgba(10,37,64,0.18); max-width: 440px; text-align: center; margin: 20px;">
-      <div style="font-family: var(--display); font-size: 26px; font-weight: 900; color: var(--primary); text-transform: uppercase; margin-bottom: 12px;">
+      <div style="font-family: 'Geist', system-ui, sans-serif; font-size: 26px; font-weight: 900; color: #635BFF; text-transform: uppercase; margin-bottom: 12px;">
         Limit Reached (1/1)
       </div>
-      <p style="font-family: var(--body); font-size: 14px; color: var(--muted); margin-bottom: 24px; line-height: 1.6;">
+      <p style="font-family: 'Geist', system-ui, sans-serif; font-size: 14px; color: #5F7089; margin-bottom: 24px; line-height: 1.6;">
         You have reached the free daily scan limit. Sign up for a free JobXApply account to unlock unlimited scans, save your results, and get auto-saving cover letters.
       </p>
       <div style="display: flex; gap: 12px; justify-content: center;">
-        <a href="auth.html" class="btn btn-primary" style="text-decoration: none; padding: 12px 24px; line-height: 16px; font-family: var(--mono); font-size: 10px; font-weight: bold; text-transform: uppercase;">Get Unlimited Access</a>
-        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="btn btn-ghost" style="padding: 12px 24px; line-height: 16px; font-family: var(--mono); font-size: 10px; font-weight: bold; text-transform: uppercase;">Close</button>
+        <a href="auth.html" class="btn btn-primary" style="text-decoration: none; padding: 12px 24px; line-height: 16px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; font-weight: bold; text-transform: uppercase;">Get Unlimited Access</a>
+        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="btn btn-ghost" style="padding: 12px 24px; line-height: 16px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; font-weight: bold; text-transform: uppercase;">Close</button>
       </div>
     </div>
   `;

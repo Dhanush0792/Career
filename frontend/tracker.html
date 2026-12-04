@@ -40,72 +40,387 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
-body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; }
-.container { max-width: 1240px; margin: 0 auto; padding: 0; position: relative; z-index: 10; }
-.page-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
-.page-label { font-size: 12px; font-weight: 600; color: #5B4FE8; letter-spacing: 0.04em; margin-bottom: 4px; }
-.page-title { font-family: "Geist", system-ui, -apple-system, sans-serif; font-size: 28px; font-weight: 800; color: #0A2540; margin: 0; letter-spacing: -0.02em; }
-.page-title em { font-style: normal; color: #5B4FE8; }
+body.jxa-workspace {
+  background: #F6F9FC;
+  color: #0A2540;
+  font-family: var(--jxa-font-sans);
+  margin: 0;
+}
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 0 56px;
+  position: relative;
+  z-index: 10;
+}
 
-.stats-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
-@media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.stat-card { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 16px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
-.stat-val { font-family: "Geist", system-ui, -apple-system, sans-serif; font-size: 28px; font-weight: 800; color: #0A2540; line-height: 1.15; margin-bottom: 4px; }
-.stat-lbl { font-size: 12.5px; font-weight: 500; color: #64748B; }
+/* Soft Gradient Hero Banner */
+.jxa-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 28px;
+  margin-bottom: 18px;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.jxa-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #635BFF;
+  margin-bottom: 6px;
+}
+.jxa-hero-title {
+  font-family: var(--jxa-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: #0A2540;
+  margin: 0 0 6px;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+}
+.jxa-hero-sub {
+  font-size: 14px;
+  color: #33465C;
+  margin: 0;
+}
 
-.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
+/* 4 Pastel KPI Cards */
+.kpi-wave-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) { .kpi-wave-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .kpi-wave-grid { grid-template-columns: 1fr; } }
+
+.kpi-wave-card {
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.kpi-wave-card.ind { background: linear-gradient(180deg, #F4F2FF 0%, #EAE5FF 100%); border-color: #DDD6FE; }
+.kpi-wave-card.ok { background: linear-gradient(180deg, #F1FCF6 0%, #D9F7E6 100%); border-color: #C7EED9; }
+.kpi-wave-card.or { background: linear-gradient(180deg, #FFF9F0 0%, #FDEBD0 100%); border-color: #FADCB3; }
+.kpi-wave-card.sky { background: linear-gradient(180deg, #F3F7FF 0%, #E0EAFF 100%); border-color: #D5E2FF; }
+.kpi-wave-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+.kpi-wave-lbl { font-size: 12.5px; font-weight: 600; color: #33465C; margin-bottom: 2px; }
+.kpi-wave-val { font-family: var(--jxa-font-display); font-size: 28px; font-weight: 700; color: #0A2540; line-height: 1.1; }
+
+/* Interactive Pipeline Stage Chart Card */
+.pipeline-chart-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin-bottom: 18px;
+  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
+}
+.pipeline-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.pipeline-chart-title {
+  font-family: var(--jxa-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: #0A2540;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pipeline-meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mini-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  font-size: 12px;
+  font-weight: 600;
+  color: #33465C;
+}
+.mini-metric-pill strong { font-family: var(--jxa-font-mono); color: #0A2540; }
+.mini-metric-pill.rose { background: #FEF2F2; border-color: #FECACA; color: #DC2626; }
+.mini-metric-pill.rose strong { color: #DC2626; }
+.mini-metric-pill.ok { background: #E3F7EA; border-color: #BBF7D0; color: #15803D; }
+.mini-metric-pill.ok strong { color: #15803D; }
+
+.pipeline-chart-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.pipeline-chart-body.bar-mode {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 720px) {
+  .pipeline-chart-body { grid-template-columns: 1fr; justify-items: center; }
+}
+
+.stage-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.stage-legend-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  text-align: left;
+  font-family: var(--jxa-font-sans);
+}
+.stage-legend-chip:hover { border-color: #635BFF; background: #F4F2FF; }
+.stage-legend-chip.active { border-color: #635BFF; background: #EDEBFF; }
+.stage-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+.stage-name { font-size: 12.5px; font-weight: 600; color: #0A2540; }
+.stage-count { font-family: var(--jxa-font-mono); font-size: 12px; font-weight: 600; color: #33465C; }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
 .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.filter-select { height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #D2D6E4; background: #FFFFFF; color: #0A2540; font-family: inherit; font-size: 13.5px; outline: none; }
-.filter-select:focus { border-color: #635BFF; }
-.view-toggle { display: inline-flex; background: #F3F4F9; border-radius: 10px; padding: 3px; gap: 3px; }
-.view-toggle-btn { border: none; background: transparent; color: #475569; padding: 7px 14px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-.view-toggle-btn.active { background: #FFFFFF; color: #635BFF; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
+.filter-select {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A2540;
+  font-family: var(--jxa-font-sans);
+  font-size: 13.5px;
+  outline: none;
+}
+.filter-select:focus { border-color: #635BFF; box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid #D2D6E4; background: #FFFFFF; color: #0A2540; }
+.view-toggle {
+  display: inline-flex;
+  background: #EEF2F7;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+.view-toggle-btn {
+  border: none;
+  background: transparent;
+  color: #33465C;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: var(--jxa-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.view-toggle-btn.active {
+  background: #FFFFFF;
+  color: #635BFF;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(10, 37, 64, 0.08);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: var(--jxa-font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A2540;
+  transition: all 0.15s ease;
+}
 .btn-primary { background: #635BFF !important; color: #FFFFFF !important; border-color: #635BFF !important; }
 .btn-primary:hover { background: #5249F0 !important; }
-.btn-ghost:hover { background: #F3F4F9; }
+.btn-ghost:hover { background: #F6F9FC; }
 
-.table-container { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 16px; overflow-x: auto; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+/* Table */
+.table-container {
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 20px;
+  overflow-x: auto;
+  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
+}
 .table-container table { width: 100%; border-collapse: collapse; text-align: left; }
-.table-container th { font-size: 12px; font-weight: 600; color: #64748B; padding: 12px 16px; border-bottom: 1px solid #E3E8EE; background: #FAFBFD; }
-.table-container td { padding: 14px 16px; border-bottom: 1px solid #E3E8EE; font-size: 13.5px; color: #0A2540; }
+.table-container th {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5F7089;
+  padding: 13px 16px;
+  border-bottom: 1px solid #E3E8EE;
+  background: #FAFBFD;
+  white-space: nowrap;
+}
+.table-container td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #E3E8EE;
+  font-size: 13.5px;
+  color: #0A2540;
+  vertical-align: middle;
+}
 .table-container tr:hover td { background: #FAFBFD; }
+.company-name { font-weight: 700; color: #0A2540; }
+.role-name { font-size: 12.5px; color: #5F7089; margin-top: 2px; }
+.portal-lbl { font-size: 12px; font-weight: 500; color: #33465C; background: #F6F9FC; border: 1px solid #E3E8EE; padding: 3px 9px; border-radius: 999px; }
+.date-lbl { font-family: var(--jxa-font-mono); font-size: 12px; color: #5F7089; }
 
-.empty-state { display: none; background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 16px; padding: 48px 24px; text-align: center; margin-bottom: 18px; }
-.empty-state-title { font-family: "Geist", system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; color: #0A2540; margin-bottom: 6px; }
-.empty-state-desc { font-size: 13.5px; color: #64748B; max-width: 460px; margin: 0 auto; }
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: #EEF2F7;
+  color: #33465C;
+}
+.status-pill.applied { background: #EDEBFF; color: #635BFF; }
+.status-pill.screening { background: #E0F2FE; color: #0284C7; }
+.status-pill.interview { background: #FFF0D9; color: #B45309; }
+.status-pill.offer { background: #E3F7EA; color: #15803D; }
+.status-pill.rejected { background: #FEE2E2; color: #DC2626; }
+.stalled-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: #FEE2E2;
+  color: #DC2626;
+}
 
+.row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row-actions select {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A2540;
+  font-size: 12px;
+  font-family: var(--jxa-font-sans);
+}
+.btn-icon {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #E3E8EE;
+  background: #FFFFFF;
+  color: #33465C;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-icon:hover { background: #F6F9FC; color: #0A2540; }
+.btn-icon.outreach { background: #F4F2FF; color: #635BFF; border-color: #DDD6FE; }
+.btn-icon.del { color: #DC2626; border-color: #FECACA; background: #FEF2F2; }
+
+.empty-state {
+  display: none;
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 20px;
+  padding: 48px 24px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+.empty-state-title { font-family: var(--jxa-font-display); font-size: 18px; font-weight: 700; color: #0A2540; margin-bottom: 6px; }
+.empty-state-desc { font-size: 13.5px; color: #5F7089; max-width: 460px; margin: 0 auto; }
+
+/* Kanban */
 .kanban-board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 10px; }
-.kanban-col { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 14px; padding: 12px; min-height: 280px; }
-.kanban-col-head { font-size: 13px; font-weight: 700; color: #0A2540; padding: 8px 10px; border-bottom: 1px solid #E3E8EE; margin-bottom: 10px; display: flex; justify-content: space-between; }
-.kanban-card { background: #FAFBFD; border: 1px solid #E3E8EE; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+.kanban-col { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 18px; padding: 14px; min-height: 280px; }
+.kanban-col-head { font-size: 13px; font-weight: 700; color: #0A2540; padding: 6px 8px 10px; border-bottom: 1px solid #E3E8EE; margin-bottom: 10px; display: flex; justify-content: space-between; }
+.kanban-card { background: #F6F9FC; border: 1px solid #E3E8EE; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: grab; }
+.kanban-card-title { font-size: 13.5px; font-weight: 700; color: #0A2540; }
+.kanban-card-role { font-size: 12.5px; color: #33465C; margin: 3px 0 6px; }
+.kanban-card-footer { display: flex; justify-content: space-between; font-size: 11px; color: #5F7089; margin-top: 8px; padding-top: 6px; border-top: 1px solid #E3E8EE; }
 
-.analytics-view { display: none; }
-.analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+/* Analytics */
+.analytics-view { display: none; flex-direction: column; }
+.analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 4px; width: 100%; }
 @media (max-width: 820px) { .analytics-grid { grid-template-columns: 1fr; } }
-.analytics-card { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+.analytics-card { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 20px; padding: 22px; box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25); }
+.analytics-title { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; color: #0A2540; margin-bottom: 16px; }
+.funnel-stage { display: flex; flex-direction: column; gap: 6px; }
+.funnel-bar-wrap { height: 8px; background: #EEF2F7; border-radius: 999px; overflow: hidden; }
+.funnel-bar { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+.portal-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: #F6F9FC; border: 1px solid #E3E8EE; }
 
-.modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+/* Modals */
+.modal-overlay { position: fixed; inset: 0; background: rgba(10, 37, 64, 0.45); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
 .modal-overlay.open, .modal-overlay.show { display: flex; }
-.modal-box { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 18px; padding: 26px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(15,23,42,0.12); }
-.modal-title { font-family: "Geist", system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; color: #0A2540; margin-bottom: 16px; }
+.modal-box, .modal-card { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 20px; padding: 26px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 48px -20px rgba(10, 37, 64, 0.28); }
+.modal-title { font-family: var(--jxa-font-display); font-size: 18px; font-weight: 700; color: #0A2540; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
 .app-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: span 2; }
 .form-group label { font-size: 12.5px; font-weight: 600; color: #0A2540; }
-.form-input { padding: 10px 12px; border-radius: 10px; border: 1px solid #D2D6E4; background: #FFFFFF; color: #0A2540; font-family: inherit; font-size: 13.5px; }
-
-.stat-card.jxa-glass-sky { border-left: 4px solid #0284C7 !important; }
-.stat-card.jxa-glass-indigo { border-left: 4px solid #635BFF !important; }
-.stat-card.jxa-glass-amber { border-left: 4px solid #D97706 !important; }
-.stat-card.jxa-glass-emerald { border-left: 4px solid #16A34A !important; }
-.stat-card.jxa-glass-rose { border-left: 4px solid #DC2626 !important; }
-
+.form-input { padding: 10px 12px; border-radius: 10px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0A2540; font-family: var(--jxa-font-sans); font-size: 13.5px; outline: none; }
+.form-input:focus { border-color: #635BFF; box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
@@ -177,15 +492,15 @@ body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -ap
 
 <!-- Snapshot Proof Modal -->
 <div id="snapshot-modal" class="modal-overlay" style="display: none;">
-  <div class="modal-card">
-    <div style="padding: 16px 20px; border-bottom: 1px solid #F6F9FC; display: flex; justify-content: space-between; align-items: center; background: #FFFFFF;">
-      <span id="modal-title-text" style="font-family: var(--display); font-size: 18px; font-weight: 700; text-transform: uppercase; color: #fff;">Application Proof</span>
-      <button onclick="closeSnapshotModal()" style="background: none; border: none; color:#475569; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
+  <div class="modal-card" style="padding:0; overflow:hidden;">
+    <div style="padding: 16px 20px; border-bottom: 1px solid #E3E8EE; display: flex; justify-content: space-between; align-items: center; background: #FFFFFF;">
+      <span id="modal-title-text" style="font-family: var(--jxa-font-display); font-size: 16px; font-weight: 700; color: #0A2540;">Application Proof</span>
+      <button onclick="closeSnapshotModal()" style="background: none; border: none; color:#5F7089; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
     </div>
-    <div style="padding: 20px; overflow: auto; display: flex; justify-content: center; align-items: center; background:#FFFFFF;">
-      <img id="modal-image" src="" alt="Application Snapshot">
+    <div style="padding: 20px; overflow: auto; display: flex; justify-content: center; align-items: center; background:#F6F9FC;">
+      <img id="modal-image" src="" alt="Application Snapshot" style="max-width:100%; border-radius:10px;">
     </div>
-    <div style="padding: 16px 20px; border-top: 1px solid #F6F9FC; display: flex; justify-content: flex-end; gap: 12px; background: #FFFFFF;">
+    <div style="padding: 16px 20px; border-top: 1px solid #E3E8EE; display: flex; justify-content: flex-end; gap: 12px; background: #FFFFFF;">
       <a id="download-snapshot" class="btn btn-primary" download style="text-decoration: none;">Download Proof</a>
       <button class="btn btn-ghost" onclick="closeSnapshotModal()">Close</button>
     </div>
@@ -197,12 +512,12 @@ body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -ap
   <div class="modal-box" style="max-width: 600px;">
     <div class="modal-title">
       <span>Recruiter Outreach &amp; Follow-up Drafts</span>
-      <button onclick="closeOutreachModal()" style="background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer;">&times;</button>
+      <button onclick="closeOutreachModal()" style="background:none; border:none; color:#5F7089; font-size:22px; cursor:pointer;">&times;</button>
     </div>
     
     <div style="margin-bottom: 14px;">
-      <label style="font-family:var(--mono); font-size:10px; color:var(--muted); text-transform:uppercase; display:block; margin-bottom:6px;">Select Template Strategy</label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <label style="font-size:12px; font-weight:600; color:#5F7089; display:block; margin-bottom:8px;">Select Template Strategy</label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="view-toggle-btn active" id="tab-draft-followup" onclick="setOutreachTemplate('followup')">7-Day Follow-Up</button>
         <button type="button" class="view-toggle-btn" id="tab-draft-linkedin" onclick="setOutreachTemplate('linkedin')">LinkedIn Connection</button>
         <button type="button" class="view-toggle-btn" id="tab-draft-postinterview" onclick="setOutreachTemplate('postinterview')">Post-Interview Thank You</button>
@@ -217,11 +532,11 @@ body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -ap
 
     <div class="form-group" style="margin-bottom:16px;">
       <label>Message Draft</label>
-      <textarea id="outreach-body" class="form-input" style="min-height: 160px; font-family: var(--body); font-size: 13px; line-height: 1.5;"></textarea>
+      <textarea id="outreach-body" class="form-input" style="min-height: 160px; font-family: var(--jxa-font-sans); font-size: 13px; line-height: 1.5;"></textarea>
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span id="outreach-copy-status" style="font-family:var(--mono); font-size:11px; color:var(--success);"></span>
+      <span id="outreach-copy-status" style="font-family:var(--jxa-font-mono); font-size:11.5px; color:#15BE53; font-weight:600;"></span>
       <div style="display:flex; gap:10px;">
         <button type="button" class="btn btn-primary" onclick="copyOutreachDraft()">Copy to Clipboard</button>
         <button type="button" class="btn btn-ghost" onclick="closeOutreachModal()">Close</button>
@@ -231,41 +546,79 @@ body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -ap
 </div>
 
 <div class="container">
-  <div class="page-header">
+  <div class="jxa-hero">
     <div>
-      <div class="page-label">APPLICATION TRACKER</div>
-      <h1 class="page-title">Application <em>Tracker</em></h1>
+      <div class="jxa-hero-eyebrow">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V9m6 8V5"/></svg>
+        Career Pipeline
+      </div>
+      <h1 class="jxa-hero-title">Application Tracker</h1>
+      <p class="jxa-hero-sub">Track every submission, interview stage, follow-up reminder, and recruiter outreach in one workspace.</p>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
       <button class="btn btn-primary" onclick="openAddModal()">+ Log Application</button>
     </div>
   </div>
 
-  <!-- Stats Grid -->
-  <div class="stats-grid">
-    <div class="stat-card jxa-glass-sky">
-      <div class="stat-val" id="stat-total">0</div>
-      <div class="stat-lbl">Total Applied</div>
+  <!-- 4 Pastel KPI Cards -->
+  <div class="kpi-wave-grid">
+    <div class="kpi-wave-card sky">
+      <div class="kpi-wave-icon" style="color:#0284C7;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      </div>
+      <div>
+        <div class="kpi-wave-lbl">Total Applied</div>
+        <div class="kpi-wave-val" id="stat-total">0</div>
+      </div>
     </div>
-    <div class="stat-card jxa-glass-indigo">
-      <div class="stat-val" id="stat-active">0</div>
-      <div class="stat-lbl">Active Pipeline</div>
+    <div class="kpi-wave-card ind">
+      <div class="kpi-wave-icon" style="color:#635BFF;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <div>
+        <div class="kpi-wave-lbl">Active Pipeline</div>
+        <div class="kpi-wave-val" id="stat-active">0</div>
+      </div>
     </div>
-    <div class="stat-card jxa-glass-amber">
-      <div class="stat-val" id="stat-interview">0</div>
-      <div class="stat-lbl">Interviews</div>
+    <div class="kpi-wave-card or">
+      <div class="kpi-wave-icon" style="color:#FF8A3D;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div>
+        <div class="kpi-wave-lbl">Interviews</div>
+        <div class="kpi-wave-val" id="stat-interview">0</div>
+      </div>
     </div>
-    <div class="stat-card jxa-glass-emerald">
-      <div class="stat-val" id="stat-offer">0</div>
-      <div class="stat-lbl">Offers</div>
+    <div class="kpi-wave-card ok">
+      <div class="kpi-wave-icon" style="color:#15BE53;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+      </div>
+      <div>
+        <div class="kpi-wave-lbl">Offers</div>
+        <div class="kpi-wave-val" id="stat-offer">0</div>
+      </div>
     </div>
-    <div class="stat-card jxa-glass-rose">
-      <div class="stat-val" id="stat-stalled" style="color:#DC2626;">0</div>
-      <div class="stat-lbl">Ghosted / 14d+ Stalled</div>
+  </div>
+
+  <!-- Interactive SVG Pipeline Stage Donut / Bar Chart -->
+  <div class="pipeline-chart-card">
+    <div class="pipeline-chart-head">
+      <h2 class="pipeline-chart-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#635BFF" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        Pipeline Stage Breakdown
+      </h2>
+      <div class="pipeline-meta-pills">
+        <span class="mini-metric-pill ok">Response Rate <strong id="stat-rate">0%</strong></span>
+        <span class="mini-metric-pill rose">14d+ Stalled <strong id="stat-stalled">0</strong></span>
+        <div class="view-toggle" aria-label="Chart mode">
+          <button type="button" class="view-toggle-btn active" id="btn-chart-donut" onclick="setPipelineChartMode('donut')">Donut</button>
+          <button type="button" class="view-toggle-btn" id="btn-chart-bar" onclick="setPipelineChartMode('bar')">Bar</button>
+        </div>
+      </div>
     </div>
-    <div class="stat-card">
-      <div class="stat-val" id="stat-rate" style="color:#16A34A;">0%</div>
-      <div class="stat-lbl">Response Rate</div>
+    <div class="pipeline-chart-body" id="pipeline-chart-body">
+      <div id="pipeline-svg-wrap" style="display:flex;align-items:center;justify-content:center;min-height:160px;"></div>
+      <div class="stage-legend-grid" id="pipeline-stage-legend"></div>
     </div>
   </div>
 
@@ -284,7 +637,7 @@ body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -ap
         <option value="followup">Follow-Up Due</option>
       </select>
     </div>
-    <div style="display:flex; gap:12px; align-items:center;">
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
       <div class="view-toggle">
         <button class="view-toggle-btn active" id="btn-view-table" onclick="switchView('table')">Table</button>
         <button class="view-toggle-btn" id="btn-view-kanban" onclick="switchView('kanban')">Kanban</button>
@@ -327,7 +680,7 @@ body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -ap
       <div class="analytics-card">
         <div class="analytics-title">
           <span>Application Funnel Conversion</span>
-          <span id="funnel-total-badge" style="color:var(--muted); font-weight:normal; font-size:10px;">0 Submissions</span>
+          <span id="funnel-total-badge" style="color:#5F7089; font-weight:500; font-size:12px;">0 Submissions</span>
         </div>
         <div style="display:flex; flex-direction:column; gap:12px;" id="funnel-stages-wrap">
           <!-- Populated by JS -->
@@ -338,7 +691,7 @@ body { background: #F6F9FC !important; color: #0A2540; font-family: "Inter", -ap
       <div class="analytics-card">
         <div class="analytics-title">
           <span>Portal &amp; Source Response Rate</span>
-          <span style="color:var(--muted); font-weight:normal; font-size:10px;">Channel ROI</span>
+          <span style="color:#5F7089; font-weight:500; font-size:12px;">Channel ROI</span>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;" id="portal-roi-wrap">
           <!-- Populated by JS -->
@@ -406,6 +759,103 @@ renderNav(document.getElementById('main-nav'), 'tracker.html');
 
 let apps = [];
 let activeView = localStorage.getItem('jxa_tracker_view') || 'table';
+let pipelineChartMode = localStorage.getItem('jxa_pipeline_chart_mode') || 'donut';
+
+function setPipelineChartMode(mode) {
+  pipelineChartMode = mode === 'bar' ? 'bar' : 'donut';
+  localStorage.setItem('jxa_pipeline_chart_mode', pipelineChartMode);
+  document.getElementById('btn-chart-donut')?.classList.toggle('active', pipelineChartMode === 'donut');
+  document.getElementById('btn-chart-bar')?.classList.toggle('active', pipelineChartMode === 'bar');
+  renderPipelineChart();
+}
+
+function filterByStageChip(stageKey) {
+  const sel = document.getElementById('filter-status');
+  if (!sel) return;
+  sel.value = sel.value === stageKey ? 'all' : stageKey;
+  renderActiveView();
+}
+
+function renderPipelineChart() {
+  const svgWrap = document.getElementById('pipeline-svg-wrap');
+  const legendWrap = document.getElementById('pipeline-stage-legend');
+  const bodyEl = document.getElementById('pipeline-chart-body');
+  if (!svgWrap || !legendWrap || !bodyEl) return;
+
+  const stages = [
+    { key: 'applied', label: 'Applied', color: '#635BFF' },
+    { key: 'screening', label: 'Screening', color: '#0284C7' },
+    { key: 'interview', label: 'Interview', color: '#FF8A3D' },
+    { key: 'offer', label: 'Offer', color: '#15BE53' },
+    { key: 'rejected', label: 'Rejected', color: '#94A3B8' }
+  ];
+
+  const counts = stages.map(s => ({
+    ...s,
+    count: apps.filter(a => (a.status || 'applied') === s.key).length
+  }));
+  const total = apps.length;
+  const activeFilter = document.getElementById('filter-status')?.value || 'all';
+
+  bodyEl.classList.toggle('bar-mode', pipelineChartMode === 'bar');
+
+  if (pipelineChartMode === 'donut') {
+    const r = 62;
+    const circ = 2 * Math.PI * r;
+    let offset = 0;
+    const segments = total > 0
+      ? counts.filter(s => s.count > 0).map(s => {
+          const dash = (s.count / total) * circ;
+          const seg = `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" style="cursor:pointer;transition:opacity .15s;" onclick="filterByStageChip('${s.key}')"><title>${s.label}: ${s.count}</title></circle>`;
+          offset += dash;
+          return seg;
+        }).join('')
+      : '';
+
+    svgWrap.style.display = 'flex';
+    svgWrap.innerHTML = `
+      <div style="position:relative;width:160px;height:160px;">
+        <svg viewBox="0 0 160 160" width="160" height="160" style="transform:rotate(-90deg);">
+          <circle cx="80" cy="80" r="${r}" fill="none" stroke="#EEF2F7" stroke-width="18"/>
+          ${segments}
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
+          <span style="font-family:var(--jxa-font-display);font-size:24px;font-weight:700;color:#0A2540;line-height:1;">${total}</span>
+          <span style="font-size:11px;font-weight:500;color:#5F7089;margin-top:3px;">Total</span>
+        </div>
+      </div>
+    `;
+  } else {
+    const maxCount = Math.max(1, ...counts.map(s => s.count));
+    const bars = counts.map((s, idx) => {
+      const y = idx * 32 + 6;
+      const w = total > 0 ? Math.max(4, Math.round((s.count / maxCount) * 320)) : 0;
+      return `
+        <g style="cursor:pointer;" onclick="filterByStageChip('${s.key}')">
+          <text x="0" y="${y + 14}" font-size="12" font-weight="600" fill="#0A2540" font-family="Geist, system-ui, sans-serif">${s.label}</text>
+          <rect x="92" y="${y + 2}" width="320" height="14" rx="7" fill="#EEF2F7"/>
+          <rect x="92" y="${y + 2}" width="${w}" height="14" rx="7" fill="${s.color}"/>
+          <text x="422" y="${y + 14}" font-size="12" font-weight="600" fill="#33465C" font-family="Geist Mono, monospace">${s.count}</text>
+        </g>
+      `;
+    }).join('');
+    svgWrap.style.display = 'flex';
+    svgWrap.innerHTML = `<svg viewBox="0 0 460 ${counts.length * 32 + 8}" width="100%" height="${counts.length * 32 + 8}" style="max-width:520px;">${bars}</svg>`;
+  }
+
+  legendWrap.innerHTML = counts.map(s => {
+    const pct = total > 0 ? Math.round((s.count / total) * 100) : 0;
+    return `
+      <button type="button" class="stage-legend-chip ${activeFilter === s.key ? 'active' : ''}" onclick="filterByStageChip('${s.key}')">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span class="stage-dot" style="background:${s.color};"></span>
+          <span class="stage-name">${s.label}</span>
+        </span>
+        <span class="stage-count">${s.count} (${pct}%)</span>
+      </button>
+    `;
+  }).join('');
+}
 
 function switchView(mode) {
   activeView = mode;
@@ -421,7 +871,6 @@ function switchView(mode) {
 async function loadData() {
   apps = loadApplications() || [];
 
-  // Fetch latest applications from backend /api/tracker so extension-tracked jobs appear immediately
   try {
     const token = typeof getEffectiveAuthToken === "function" ? getEffectiveAuthToken() : localStorage.getItem("jxa_token");
     if (token && typeof SYNC_API !== "undefined") {
@@ -447,7 +896,6 @@ async function loadData() {
     }
   } catch (_) {}
   
-  // Synchronize with extension storage if accessible
   if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
     try {
       chrome.storage.local.get(["jobxapplyApplications"], (res) => {
@@ -494,6 +942,8 @@ function updateStats() {
   document.getElementById('stat-offer').textContent = offer;
   document.getElementById('stat-stalled').textContent = stalled;
   document.getElementById('stat-rate').textContent = rate + '%';
+
+  renderPipelineChart();
 }
 
 function isFollowUpDue(app) {
@@ -612,7 +1062,7 @@ function renderTable(filtered) {
   tbody.innerHTML = '';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:40px;font-family:var(--mono);">No applications match the search or filter criteria.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#5F7089;padding:40px;font-family:var(--jxa-font-mono);">No applications match the search or filter criteria.</td></tr>`;
     return;
   }
 
@@ -622,7 +1072,7 @@ function renderTable(filtered) {
     const stalled = isStalledApp(app);
     
     const compRole = `
-      <div class="company-name">${safeUrl(app.url) ? `<a href="${safeUrl(app.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:none;">${esc(app.company)} -></a>` : esc(app.company)}</div>
+      <div class="company-name">${safeUrl(app.url) ? `<a href="${safeUrl(app.url)}" target="_blank" rel="noopener noreferrer" style="color:#635BFF;text-decoration:none;">${esc(app.company)} &rarr;</a>` : esc(app.company)}</div>
       <div class="role-name">${esc(app.role)}</div>
     `;
     
@@ -637,7 +1087,7 @@ function renderTable(filtered) {
     `;
 
     const followUpHtml = due
-      ? `<span style="display:inline-block; padding:3px 8px; border-radius:12px; background:rgba(245,166,35,0.15); color:var(--alert); font-family:var(--mono); font-size:10px; font-weight:700;">Action Due</span>`
+      ? `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#FFF0D9; color:#B45309; font-family:var(--jxa-font-mono); font-size:11px; font-weight:600;">Action Due</span>`
       : `<span class="date-lbl">${app.followUp || '-'}</span>`;
 
     const statusBadgeHtml = stalled
@@ -645,8 +1095,8 @@ function renderTable(filtered) {
       : `<span class="status-pill ${app.status}">${app.status}</span>`;
 
     const compDetails = `
-      <div style="font-family:var(--mono); font-size:11px; color:var(--white);">${esc(app.salary) || '-'}</div>
-      <div style="font-size:11px; color:var(--muted);">${esc(app.location) || ''}</div>
+      <div style="font-family:var(--jxa-font-mono); font-size:12px; color:#0A2540; font-weight:600;">${esc(app.salary) || '-'}</div>
+      <div style="font-size:12px; color:#5F7089;">${esc(app.location) || ''}</div>
     `;
 
     tr.innerHTML = `
@@ -688,15 +1138,15 @@ function renderKanban(filtered) {
       const stalled = isStalledApp(app);
 
       card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-          <div class="kanban-card-title">${safeUrl(app.url) ? `<a href="${safeUrl(app.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--white); text-decoration:none;">${esc(app.company)} -></a>` : esc(app.company)}</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+          <div class="kanban-card-title">${safeUrl(app.url) ? `<a href="${safeUrl(app.url)}" target="_blank" rel="noopener noreferrer" style="color:#0A2540; text-decoration:none;">${esc(app.company)} &rarr;</a>` : esc(app.company)}</div>
           <div style="display:flex; gap:4px;">
-            <button class="btn-icon outreach" onclick="openOutreachModal('${app.id}')" style="padding:2px 5px; font-size:9px;">Draft</button>
-            <button class="btn-icon" onclick="editApp('${app.id}')" style="padding:2px 5px; font-size:9px;">Edit</button>
+            <button class="btn-icon outreach" onclick="openOutreachModal('${app.id}')" style="padding:2px 6px; font-size:10px;">Draft</button>
+            <button class="btn-icon" onclick="editApp('${app.id}')" style="padding:2px 6px; font-size:10px;">Edit</button>
           </div>
         </div>
         <div class="kanban-card-role">${esc(app.role)}</div>
-        ${app.salary || app.location ? `<div style="font-family:var(--mono); font-size:10px; color:var(--success);">${esc(app.salary || '')} ${app.location ? '- ' + esc(app.location) : ''}</div>` : ''}
+        ${app.salary || app.location ? `<div style="font-family:var(--jxa-font-mono); font-size:11px; color:#15803D;">${esc(app.salary || '')} ${app.location ? '- ' + esc(app.location) : ''}</div>` : ''}
         ${stalled ? `<div><span class="stalled-badge">14d+ Stalled (Ghosting Risk)</span></div>` : ''}
         <div class="kanban-card-footer">
           <span>${esc(app.portal) || 'Direct'}</span>
@@ -712,7 +1162,6 @@ function renderAnalytics() {
   const total = apps.length;
   document.getElementById('funnel-total-badge').textContent = `${total} Submissions`;
 
-  // Funnel Data
   const screening = apps.filter(a => ['screening', 'interview', 'offer'].includes(a.status)).length;
   const interviews = apps.filter(a => ['interview', 'offer'].includes(a.status)).length;
   const offers = apps.filter(a => a.status === 'offer').length;
@@ -724,9 +1173,9 @@ function renderAnalytics() {
   const funnelWrap = document.getElementById('funnel-stages-wrap');
   funnelWrap.innerHTML = `
     <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px;">
-        <span style="color:var(--white);">1. Applied Submissions</span>
-        <span>${total} (100%)</span>
+      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
+        <span style="color:#0A2540; font-weight:600;">1. Applied Submissions</span>
+        <span style="color:#33465C;">${total} (100%)</span>
       </div>
       <div class="funnel-bar-wrap">
         <div class="funnel-bar" style="width: 100%; background: #64748b;"></div>
@@ -734,37 +1183,36 @@ function renderAnalytics() {
     </div>
 
     <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px;">
-        <span style="color:#a19af7;">2. Passed Screening</span>
-        <span>${screening} (${pctScreening}%)</span>
+      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
+        <span style="color:#635BFF; font-weight:600;">2. Passed Screening</span>
+        <span style="color:#33465C;">${screening} (${pctScreening}%)</span>
       </div>
       <div class="funnel-bar-wrap">
-        <div class="funnel-bar" style="width: ${pctScreening}%; background: var(--primary);"></div>
+        <div class="funnel-bar" style="width: ${pctScreening}%; background: #635BFF;"></div>
       </div>
     </div>
 
     <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px;">
-        <span style="color:var(--alert);">3. Technical &amp; Onsite Interviews</span>
-        <span>${interviews} (${pctInterview}%)</span>
+      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
+        <span style="color:#FF8A3D; font-weight:600;">3. Technical &amp; Onsite Interviews</span>
+        <span style="color:#33465C;">${interviews} (${pctInterview}%)</span>
       </div>
       <div class="funnel-bar-wrap">
-        <div class="funnel-bar" style="width: ${pctInterview}%; background: var(--alert);"></div>
+        <div class="funnel-bar" style="width: ${pctInterview}%; background: #FF8A3D;"></div>
       </div>
     </div>
 
     <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px;">
-        <span style="color:var(--success);">4. Formal Offers</span>
-        <span style="color:var(--success); font-weight:bold;">${offers} (${pctOffer}%)</span>
+      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
+        <span style="color:#15BE53; font-weight:600;">4. Formal Offers</span>
+        <span style="color:#15BE53; font-weight:700;">${offers} (${pctOffer}%)</span>
       </div>
       <div class="funnel-bar-wrap">
-        <div class="funnel-bar" style="width: ${pctOffer}%; background: var(--success);"></div>
+        <div class="funnel-bar" style="width: ${pctOffer}%; background: #15BE53;"></div>
       </div>
     </div>
   `;
 
-  // Portal ROI Breakdown
   const portalMap = {};
   apps.forEach(a => {
     const portal = (a.portal || 'Direct / Other').trim();
@@ -782,7 +1230,7 @@ function renderAnalytics() {
   
   const portalEntries = Object.entries(portalMap).sort((a, b) => b[1].total - a[1].total);
   if (portalEntries.length === 0) {
-    portalRoiWrap.innerHTML = `<div style="font-family:var(--mono); font-size:11px; color:var(--muted); text-align:center; padding:20px;">No portal data available yet.</div>`;
+    portalRoiWrap.innerHTML = `<div style="font-family:var(--jxa-font-mono); font-size:12px; color:#5F7089; text-align:center; padding:20px;">No portal data available yet.</div>`;
     return;
   }
 
@@ -792,19 +1240,18 @@ function renderAnalytics() {
     row.className = 'portal-row';
     row.innerHTML = `
       <div style="display:flex; flex-direction:column;">
-        <span style="font-weight:600; color:var(--white);">${esc(portal)}</span>
-        <span style="font-family:var(--mono); font-size:10px; color:var(--muted);">${stat.total} applied - ${stat.positive} responses</span>
+        <span style="font-weight:600; color:#0A2540;">${esc(portal)}</span>
+        <span style="font-family:var(--jxa-font-mono); font-size:11px; color:#5F7089;">${stat.total} applied - ${stat.positive} responses</span>
       </div>
       <div style="text-align:right;">
-        <span style="font-family:var(--mono); font-size:12px; font-weight:700; color:${rate >= 20 ? 'var(--success)' : 'var(--muted)'};">${rate}%</span>
-        <div style="font-family:var(--mono); font-size:9px; color:var(--dim);">Response Rate</div>
+        <span style="font-family:var(--jxa-font-mono); font-size:13px; font-weight:700; color:${rate >= 20 ? '#15BE53' : '#5F7089'};">${rate}%</span>
+        <div style="font-size:10.5px; color:#5F7089;">Response Rate</div>
       </div>
     `;
     portalRoiWrap.appendChild(row);
   });
 }
 
-// Drag and drop handlers
 let draggedAppId = null;
 
 function handleDragStart(e, appId) {
@@ -832,7 +1279,6 @@ function handleDrop(e, targetStatus) {
   setTimeout(renderActiveView, 150);
 }
 
-// Outreach & Follow-up Draft Generator Logic
 let currentOutreachApp = null;
 let currentOutreachStrategy = 'followup';
 
@@ -1026,7 +1472,7 @@ function closeSnapshotModal() {
   document.getElementById('snapshot-modal').style.display = 'none';
 }
 
-// Render initially
+setPipelineChartMode(pipelineChartMode);
 switchView(activeView);
 </script>
 <script>if (window.location.hash === "#new" && typeof openAddModal === "function") { setTimeout(openAddModal, 150); }</script>

@@ -40,54 +40,85 @@
 <link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
-body { padding-top: 80px; padding-bottom: 90px; }
-body::after {
-  content:''; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.022;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
+body {
+  padding-top: 0;
+  padding-bottom: 64px;
+  background: #F6F9FC;
+  color: #0A2540;
+  font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+}
+h1, h2, h3, h4, .page-title {
+  font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #0A2540;
+  letter-spacing: -0.025em;
 }
 .salary-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 28px 24px 0;
   position: relative;
   z-index: 10;
   width: 100%;
 }
+body.jxa-workspace .salary-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0;
+}
 
-.page-header {
-  margin-bottom: 24px;
+/* Soft Gradient Hero Banner */
+.jxa-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 28px 24px;
+  margin-bottom: 20px;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.page-header {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
   gap: 16px;
 }
 .page-label {
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: var(--primary);
-  letter-spacing: .12em;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 12px;
+  color: #635BFF;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   margin-bottom: 6px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .page-title {
-  font-family: var(--font-heading);
-  font-size: 32px;
-  font-weight: 900;
-  text-transform: uppercase;
-  color: var(--white);
-  line-height: 1.1;
-  letter-spacing: .02em;
+  font-size: 28px;
+  font-weight: 700;
+  color: #0A2540;
+  line-height: 1.18;
   margin: 0;
 }
-.page-title em { color: var(--success); font-style: normal; }
+.page-title em { color: #635BFF; font-style: normal; }
+.page-sub {
+  font-size: 14px;
+  color: #33465C;
+  margin: 6px 0 0;
+}
 
 .negotiator-grid {
   display: grid;
   grid-template-columns: 380px 1fr;
-  gap: 24px;
+  gap: 20px;
   align-items: start;
 }
 @media (max-width: 900px) {
@@ -95,185 +126,199 @@ body::after {
 }
 
 .card {
-  border: 1px solid var(--glass-border);
   background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 20px;
   padding: 24px;
-  border-radius: 16px;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
+  color: #0A2540;
 }
 
 .card__title {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0A2540;
+  letter-spacing: -0.01em;
   margin-bottom: 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 10px;
+  gap: 10px;
+  border-bottom: 1px solid #E3E8EE;
+  padding-bottom: 12px;
 }
 
 .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .form-label {
-  font-family: var(--font-body);
-  font-size: 10px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 12.5px;
+  color: #33465C;
   font-weight: 600;
 }
 .form-input, .select-input {
-  background: #F8F9FB;
-  border: 1px solid var(--glass-border);
-  padding: 11px 14px;
-  color: var(--white);
-  font-family: var(--body);
-  font-size: 13px;
-  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  padding: 10px 13px;
+  color: #0A2540;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 13.5px;
+  border-radius: 10px;
   outline: none;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
   width: 100%;
 }
 .form-input:focus, .select-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(91, 79, 232, 0.2);
+  border-color: #635BFF;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.14);
 }
 
 .calc-btn {
-  background: var(--primary);
-  color: var(--white);
+  background: #635BFF;
+  color: #FFFFFF;
   border: none;
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  padding: 13px 20px;
-  border-radius: 8px;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 999px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.15s ease, transform 0.15s ease;
   width: 100%;
-  box-shadow: 0 4px 16px rgba(91, 79, 232, 0.35);
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .calc-btn:hover {
-  background: rgba(91, 79, 232, 0.88);
+  background: #5249F0;
   transform: translateY(-1px);
 }
 
 /* Benchmark Result Meter */
 .standing-badge {
-  font-family: var(--font-body);
-  font-size: 11px;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 12px;
   padding: 5px 12px;
-  border-radius: 14px;
-  font-weight: 700;
-  text-transform: uppercase;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.standing-below { background: rgba(255, 120, 120, 0.15); color: #ff7878; border: 1px solid rgba(255, 120, 120, 0.35); }
-.standing-median { background: rgba(245, 166, 35, 0.15); color: #F5A623; border: 1px solid rgba(245, 166, 35, 0.35); }
-.standing-top { background: rgba(47, 221, 196, 0.15); color: var(--success); border: 1px solid rgba(47, 221, 196, 0.35); }
+.standing-below { background: #FFF0D9; color: #B45309; border: 1px solid #FCD34D; }
+.standing-median { background: #EDEBFF; color: #635BFF; border: 1px solid #DDD6FE; }
+.standing-top { background: #E3F7EA; color: #15803D; border: 1px solid #A7F3D0; }
 
 .benchmark-meter-box {
-  background:#FFFFFF;
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  border-radius: 14px;
   padding: 18px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .meter-labels {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-body);
-  font-size: 10px;
-  color: var(--dim);
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #5F7089;
   margin-bottom: 8px;
 }
 .meter-track {
-  height: 10px;
-  background: #FFFFFF;
-  border-radius: 6px;
+  height: 8px;
+  background: #E3E8EE;
+  border-radius: 999px;
   position: relative;
   overflow: hidden;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .meter-bar {
   height: 100%;
   width: 50%;
-  background: linear-gradient(90deg, #ff7878 0%, #F5A623 50%, #2FDDC4 100%);
-  border-radius: 6px;
+  background: linear-gradient(90deg, #FF8A3D 0%, #635BFF 55%, #15BE53 100%);
+  border-radius: 999px;
   transition: width 0.4s ease;
+}
+
+.percentile-svg-wrap {
+  width: 100%;
+  margin: 6px 0 14px;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 12px;
+  padding: 12px 14px 8px;
 }
 
 .market-stats-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin-bottom: 20px;
 }
 @media (max-width: 600px) {
   .market-stats-row { grid-template-columns: 1fr; }
 }
 .market-stat-box {
-  background: rgba(0,0,0,0.25);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  border-radius: 14px;
   padding: 14px;
   text-align: center;
 }
 .stat-val {
-  font-family: var(--font-heading);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 22px;
-  font-weight: 900;
-  color: var(--white);
+  font-weight: 700;
+  color: #0A2540;
   margin-bottom: 4px;
 }
 .stat-lbl {
-  font-family: var(--font-body);
-  font-size: 9.5px;
-  color: var(--dim);
-  text-transform: uppercase;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #5F7089;
 }
 
 /* Email Templates Section */
 .template-tabs {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   margin-bottom: 14px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  border-radius: 12px;
+  padding: 5px;
 }
 .template-tab {
-  background: #FFFFFF;
-  border: 1px solid var(--glass-border);
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #33465C;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 13px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.15s ease;
+}
+.template-tab:hover {
+  background: #EEF2F7;
+  color: #0A2540;
 }
 .template-tab.active {
-  background: rgba(91, 79, 232, 0.25);
-  border-color: var(--primary);
-  color: var(--white);
+  background: #FFFFFF;
+  border-color: #E3E8EE;
+  color: #635BFF;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(10, 37, 64, 0.06);
 }
 
 .email-box {
-  background: #F8F9FB;
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  border-radius: 12px;
   padding: 16px;
-  font-family: var(--body);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text);
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #0A2540;
   white-space: pre-wrap;
   min-height: 180px;
   max-height: 280px;
@@ -281,99 +326,53 @@ body::after {
   margin-bottom: 14px;
 }
 
+.btn-primary {
+  background: #635BFF;
+  border: none;
+  color: #FFFFFF;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.btn-primary:hover { background: #5249F0; }
+
 /* In-Hand Collapsible */
 .collapsible-trigger {
   width: 100%;
   text-align: left;
   background: #FFFFFF;
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   padding: 14px 18px;
-  border-radius: 10px;
-  color: var(--white);
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
+  border-radius: 14px;
+  color: #0A2540;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 24px;
-  transition: all 0.2s;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 3px rgba(10, 37, 64, 0.03);
 }
 .collapsible-trigger:hover {
-  background: #FFFFFF;
-  border-color: #E3E6EB;
+  background: #F6F9FC;
+  border-color: #CBD5E1;
 }
 .collapsible-content {
   display: none;
-  background: rgba(0,0,0,0.25);
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 16px;
   padding: 20px;
-  margin-top: 10px;
+  margin-top: -12px;
 }
 .collapsible-content.open { display: block; }
 
-body.jxa-workspace .salary-container { max-width: 1440px; margin: 0 auto; padding: 24px 28px; }
-body.jxa-workspace .benchmark-meter-box,
-body.jxa-workspace .email-box { background: #F8F9FB !important; border-color: #E3E6EB !important; color: #17191F !important; }
-
-
-/* ── Mockup-Matched Light Editorial SaaS Theme ── */
-body, body.jxa-workspace {
-  background: #F6F9FC !important;
-  color: #0A2540 !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-}
-body::before, body::after { display: none !important; }
-h1, h2, h3, h4, .page-title {
-  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
-  color: #0A2540 !important;
-}
-.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
-.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E3E8EE !important;
-  border-radius: 16px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-  color: #0A2540 !important;
-  backdrop-filter: none !important;
-}
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-select, textarea {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  border-radius: 10px !important;
-  color: #0A2540 !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: #635BFF !important;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
-  outline: none !important;
-}
-.btn-primary, button.primary, .cta-btn {
-  background: #635BFF !important;
-  border-color: #635BFF !important;
-  color: #FFFFFF !important;
-  border-radius: 10px !important;
-  font-weight: 600 !important;
-}
-.btn-primary:hover, button.primary:hover { background: #5249F0 !important; }
-.btn-ghost, .btn-secondary {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  color: #0A2540 !important;
-  border-radius: 10px !important;
-}
-.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
-  background: #EDE9FE !important;
-  color: #5B4FE8 !important;
-  border-color: #DDD6FE !important;
-  font-weight: 600 !important;
-}
-
-.bench-bar-fill { background: #635BFF !important; border-radius: 999px !important; }
 /* Claude Public Header & Footer (when logged out) */
 .hd{position:sticky;top:0;z-index:50;height:76px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #E3E8EE;font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
 .hd .bar{max-width:1200px;margin:0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 32px}
@@ -413,14 +412,15 @@ input:focus, select:focus, textarea:focus {
 
 <div class="salary-container">
   
-  <header class="page-header">
+  <header class="page-header jxa-hero">
     <div>
-      <div class="page-label">SALARY BENCHMARK &amp; OFFER NEGOTIATION TOOL</div>
+      <div class="page-label">Salary Benchmark &amp; Offer Negotiation</div>
       <h1 class="page-title">Salary Benchmark &amp; <em>Negotiation Guide</em></h1>
+      <p class="page-sub">Benchmark your offer against 25th–90th percentile bands and copy tailored counter-offer scripts.</p>
     </div>
-    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:20px; padding:6px 14px;">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span id="signup-badge-text" style="font-family:var(--mono); font-size:11px; font-weight:700; color:#059669; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
+    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#E3F7EA; border:1px solid #A7F3D0; border-radius:999px; padding:6px 14px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#15BE53" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="signup-badge-text" style="font-family:'Geist Mono',monospace; font-size:11.5px; font-weight:600; color:#15803D;">100% Free &bull; No Sign-Up Required</span>
     </div>
   </header>
 
@@ -470,18 +470,18 @@ input:focus, select:focus, textarea:focus {
         Calculate Market Standing
       </button>
 
-      <div style="margin-top: 18px; font-size: 11px; color: var(--dim); line-height: 1.5;">
-        &bull; <strong>Tip:</strong> Top recruiters anticipate candidates negotiating 8% to 15% above initial offer numbers.
+      <div style="margin-top: 18px; font-size: 12.5px; color: #5F7089; line-height: 1.5;">
+        &bull; <strong style="color:#0A2540;">Tip:</strong> Top recruiters anticipate candidates negotiating 8% to 15% above initial offer numbers.
       </div>
     </div>
 
     <!-- RIGHT COLUMN: BENCHMARK METER & READY-TO-SEND EMAILS -->
-    <div style="display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 20px;">
       
       <!-- STEP 2: BENCHMARK STANDING -->
       <div class="card">
         <div class="card__title">
-          <span>Indicative Benchmark Range (Built-in static estimates &mdash; not live market data)</span>
+          <span>Indicative Benchmark Range (Static estimates)</span>
           <span id="benchmark-standing" class="standing-badge standing-median">Calculating...</span>
         </div>
 
@@ -495,7 +495,10 @@ input:focus, select:focus, textarea:focus {
           <div class="meter-track">
             <div class="meter-bar" id="p-bar"></div>
           </div>
-          <div id="position-summary" style="font-size: 13px; color: var(--white); line-height: 1.5; font-weight: 500;">
+          <div class="percentile-svg-wrap">
+            <svg id="percentile-svg" viewBox="0 0 600 108" width="100%" height="108" role="img" aria-label="Market Percentile Bar Visualization" style="display:block;overflow:visible;"></svg>
+          </div>
+          <div id="position-summary" style="font-size: 13.5px; color: #0A2540; line-height: 1.55; font-weight: 500;">
             Calculating market position...
           </div>
         </div>
@@ -506,11 +509,11 @@ input:focus, select:focus, textarea:focus {
             <div class="stat-lbl">Market Minimum (25th)</div>
           </div>
           <div class="market-stat-box">
-            <div class="stat-val" id="val-median" style="color:var(--primary);">-</div>
+            <div class="stat-val" id="val-median" style="color:#635BFF;">-</div>
             <div class="stat-lbl">Market Average (50th)</div>
           </div>
           <div class="market-stat-box">
-            <div class="stat-val" id="val-high" style="color:var(--success);">-</div>
+            <div class="stat-val" id="val-high" style="color:#15BE53;">-</div>
             <div class="stat-lbl">Top Market (90th)</div>
           </div>
         </div>
@@ -519,8 +522,8 @@ input:focus, select:focus, textarea:focus {
       <!-- STEP 3: READY-TO-SEND COUNTER-OFFER EMAILS -->
       <div class="card">
         <div class="card__title">
-          <span>READY-TO-SEND COUNTER-OFFER EMAILS</span>
-          <span style="font-size: 10px; color: var(--dim); font-weight: normal;">1-Click Copy</span>
+          <span>Ready-to-Send Counter-Offer Emails</span>
+          <span style="font-size: 12px; color: #5F7089; font-weight: 500;">1-Click Copy</span>
         </div>
 
         <div class="template-tabs">
@@ -541,7 +544,7 @@ input:focus, select:focus, textarea:focus {
         <div class="email-box" id="email-preview">Loading email template...</div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <span id="copy-status" style="font-family: var(--mono); font-size: 11px; color: var(--success);"></span>
+          <span id="copy-status" style="font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 500; color: #15BE53;"></span>
           <button type="button" class="btn btn-primary" onclick="copyEmailTemplate()">
             Copy Email to Clipboard
           </button>
@@ -554,17 +557,17 @@ input:focus, select:focus, textarea:focus {
         <span id="takehome-arrow">&#9662;</span>
       </button>
       <div class="collapsible-content" id="takehome-content">
-        <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
+        <div style="font-size: 13px; color: #33465C; margin-bottom: 14px;">
           Approximate monthly take-home paycheck after standard tax deductions and provident fund / social security.
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-          <div style="background:#FFFFFF; padding: 14px; border-radius: 8px; border: 1px solid var(--glass-border); text-align: center;">
-            <div style="font-size: 10px; font-family: var(--mono); color: var(--dim); text-transform: uppercase;">Estimated Monthly In-Hand</div>
-            <div id="monthly-inhand-val" style="font-family: var(--display); font-size: 26px; font-weight: 900; color: var(--success); margin-top: 4px;">-</div>
+          <div style="background:#F6F9FC; padding: 14px; border-radius: 12px; border: 1px solid #E3E8EE; text-align: center;">
+            <div style="font-size: 11.5px; font-weight: 600; color: #5F7089;">Estimated Monthly In-Hand</div>
+            <div id="monthly-inhand-val" style="font-family: 'Geist', sans-serif; font-size: 26px; font-weight: 700; color: #15BE53; margin-top: 4px;">-</div>
           </div>
-          <div style="background:#FFFFFF; padding: 14px; border-radius: 8px; border: 1px solid var(--glass-border); text-align: center;">
-            <div style="font-size: 10px; font-family: var(--mono); color: var(--dim); text-transform: uppercase;">Effective Tax / Deductions Rate</div>
-            <div id="monthly-tax-rate" style="font-family: var(--display); font-size: 26px; font-weight: 900; color: var(--primary); margin-top: 4px;">-</div>
+          <div style="background:#F6F9FC; padding: 14px; border-radius: 12px; border: 1px solid #E3E8EE; text-align: center;">
+            <div style="font-size: 11.5px; font-weight: 600; color: #5F7089;">Effective Tax / Deductions Rate</div>
+            <div id="monthly-tax-rate" style="font-family: 'Geist', sans-serif; font-size: 26px; font-weight: 700; color: #635BFF; margin-top: 4px;">-</div>
           </div>
         </div>
       </div>
@@ -573,21 +576,21 @@ input:focus, select:focus, textarea:focus {
 
   </div>
   <!-- GUEST / PUBLIC VISITOR CONVERSION BANNER -->
-  <div id="guest-cta-banner" style="display: none; margin-top: 24px; padding: 22px 28px; background: linear-gradient(135deg, rgba(79,110,247,0.14), rgba(47,221,196,0.08)); border: 1px solid rgba(79,110,247,0.35); border-radius: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.35);">
+  <div id="guest-cta-banner" style="display: none; margin-top: 24px; padding: 24px 28px; background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 60%, #FCE7D8 100%); border: 1px solid #E3E8EE; border-radius: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);">
     <div style="max-width: 680px;">
-      <div style="font-family: var(--display); font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.01em;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 17px; font-weight: 700; color: #0A2540; letter-spacing: -0.02em;">
         Ready to land higher-paying engineering offers?
       </div>
-      <div style="font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.5;">
+      <div style="font-size: 13.5px; color: #33465C; margin-top: 4px; line-height: 1.55;">
         Use JobXApply&apos;s free browser extension to 1-click autofill your centralized profile across LinkedIn, Naukri, Greenhouse, Workday &amp; 50+ job portals.
       </div>
     </div>
-    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-      <a href="extension-landing.html" class="btn" style="background: var(--primary); color: #fff; padding: 10px 20px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px;">
-        GET EXTENSION FREE &rsaquo;
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <a href="extension-landing.html" style="background: #635BFF; color: #FFFFFF; padding: 10px 20px; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;">
+        Get Extension Free &rsaquo;
       </a>
-      <a href="auth.html#signup" class="btn" style="background:#FFFFFF; border: 1px solid #E3E8EE; color: #0A2540; padding: 10px 18px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 99px;">
-        CREATE ACCOUNT
+      <a href="auth.html#signup" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #0A2540; padding: 10px 18px; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 999px;">
+        Create Account
       </a>
     </div>
   </div>
@@ -717,6 +720,8 @@ function runSalaryBenchmark() {
   document.getElementById('val-low').textContent = `${prefix}${p25.toLocaleString()}${suffix}`;
   document.getElementById('val-median').textContent = `${prefix}${p50.toLocaleString()}${suffix}`;
   document.getElementById('val-high').textContent = `${prefix}${p90.toLocaleString()}${suffix}`;
+
+  renderPercentileSvg({ prefix, suffix, offerRaw, p25, p50, p75, p90, pctNumber });
 
   currentResult = {
     isIndia,
@@ -848,6 +853,47 @@ function updateTakeHomePay() {
   if (rateVal) {
     rateVal.textContent = `~${Math.round(taxRate * 100)}%`;
   }
+}
+
+function renderPercentileSvg(d) {
+  const svg = document.getElementById('percentile-svg');
+  if (!svg) return;
+  const xStart = 36, xEnd = 564, span = xEnd - xStart;
+  const barY = 56, barH = 12;
+  const pts = [
+    { label: '25th', val: d.p25, x: xStart + span * 0.14, color: '#FF8A3D' },
+    { label: '50th', val: d.p50, x: xStart + span * 0.42, color: '#635BFF' },
+    { label: '75th', val: d.p75, x: xStart + span * 0.70, color: '#15BE53' },
+    { label: '90th', val: d.p90, x: xStart + span * 0.94, color: '#0A2540' }
+  ];
+  const clampedPct = Math.max(4, Math.min(96, d.pctNumber || 50));
+  const offerX = xStart + (span * clampedPct) / 100;
+  const offerLabel = `Offer: ${d.prefix}${d.offerRaw.toLocaleString()}${d.suffix}`;
+  const pillW = Math.max(96, offerLabel.length * 6.8 + 18);
+  const pillX = Math.max(xStart, Math.min(xEnd - pillW, offerX - pillW / 2));
+  const offerColor = d.offerRaw < d.p50 ? '#FF8A3D' : (d.offerRaw < d.p75 ? '#635BFF' : '#15BE53');
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="jxaPctGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#FF8A3D"/>
+        <stop offset="45%" stop-color="#635BFF"/>
+        <stop offset="100%" stop-color="#15BE53"/>
+      </linearGradient>
+    </defs>
+    <rect x="${xStart}" y="${barY}" width="${span}" height="${barH}" rx="6" fill="#EEF2F7"/>
+    <rect x="${xStart}" y="${barY}" width="${Math.max(12, offerX - xStart)}" height="${barH}" rx="6" fill="url(#jxaPctGrad)" opacity="0.9"/>
+    ${pts.map(p => `
+      <line x1="${p.x}" y1="${barY - 5}" x2="${p.x}" y2="${barY + barH + 5}" stroke="#CBD5E1" stroke-width="1.5"/>
+      <circle cx="${p.x}" cy="${barY + barH / 2}" r="4" fill="#FFFFFF" stroke="${p.color}" stroke-width="2"/>
+      <text x="${p.x}" y="${barY + barH + 20}" text-anchor="middle" font-family="Geist, sans-serif" font-size="10.5" font-weight="600" fill="#5F7089">${p.label}</text>
+      <text x="${p.x}" y="${barY + barH + 33}" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#0A2540">${d.prefix}${p.val.toLocaleString()}${d.suffix}</text>
+    `).join('')}
+    <line x1="${offerX}" y1="26" x2="${offerX}" y2="${barY + barH + 2}" stroke="${offerColor}" stroke-width="2" stroke-dasharray="3,2"/>
+    <rect x="${pillX}" y="4" width="${pillW}" height="22" rx="11" fill="${offerColor}"/>
+    <text x="${pillX + pillW / 2}" y="18.5" text-anchor="middle" font-family="Geist, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">${offerLabel}</text>
+    <circle cx="${offerX}" cy="${barY + barH / 2}" r="6" fill="${offerColor}" stroke="#FFFFFF" stroke-width="2"/>
+  `;
 }
 
 // Initial calculation

@@ -48,18 +48,16 @@
   <link rel="stylesheet" href="workspace-design.css?v=2">
   <style>
     :root {
-      --primary: #00f3ff;
-      --primary-glow: rgba(0, 243, 255, 0.15);
-      --bg-dark: #0a0e17;
-      --card-bg: rgba(16, 22, 35, 0.6);
-      --border-color: rgba(0, 243, 255, 0.2);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      
-      --white: #ffffff;
-      --dim: #94a3b8;
-      --glass-border: rgba(0, 243, 255, 0.2);
-      --mono: "Geist Mono", monospace;
+      --primary: #635BFF;
+      --primary-glow: rgba(99, 91, 255, 0.14);
+      --bg-dark: #F6F9FC;
+      --card-bg: #FFFFFF;
+      --border-color: #E3E8EE;
+      --text-main: #0A2540;
+      --text-muted: #5F7089;
+      --dim: #5F7089;
+      --glass-border: #E3E8EE;
+      --mono: "Geist Mono", ui-monospace, monospace;
     }
 
     * {
@@ -71,7 +69,7 @@
     body {
       background-color: var(--bg-dark);
       color: var(--text-main);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
       overflow: hidden; /* Prevent page scroll */
       height: 100vh;
       display: flex;
@@ -157,11 +155,11 @@
       border-radius: 4px;
       transition: all 0.15s;
     }
-    .zoom-btn:hover { color: var(--primary); background: rgba(0,243,255,0.1); }
+    .zoom-btn:hover { color: var(--primary); background: rgba(99,91,255,0.1); }
     .zoom-val {
       font-family: var(--font-body);
       font-size: 10px;
-      color: var(--white);
+      color: #0A2540;
       min-width: 38px;
       text-align: center;
     }
@@ -194,7 +192,7 @@
     }
     .editor-col::-webkit-scrollbar { width: 4px; }
     .editor-col::-webkit-scrollbar-track { background: transparent; }
-    .editor-col::-webkit-scrollbar-thumb { background: rgba(0,243,255,0.2); border-radius: 2px; }
+    .editor-col::-webkit-scrollbar-thumb { background: #E3E8EE; border-radius: 2px; }
 
     .accordion-section {
       border: 1px solid var(--border-color);
@@ -210,10 +208,10 @@
       padding: 8px 14px;
       cursor: pointer;
       user-select: none;
-      background: rgba(0,243,255,0.03);
+      background: #F6F9FC;
       transition: background 0.15s;
     }
-    .accordion-header:hover { background: rgba(0,243,255,0.07); }
+    .accordion-header:hover { background: #F4F2FF; }
     .accordion-title {
       font-family: "Geist Mono", monospace;
       font-size: 11px;
@@ -248,11 +246,11 @@
     }
     .fg input, .fg select, .fg textarea {
       background: rgba(10,15,30,0.5);
-      border: 1px solid rgba(0,243,255,0.15);
+      border: 1px solid #DDD6FE;
       border-radius: 5px;
       padding: 5px 8px;
       color: var(--text-main);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
       font-size: 12px;
       outline: none;
       width: 100%;
@@ -269,7 +267,7 @@
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      background: rgba(0,243,255,0.06);
+      background: #F4F2FF;
       border: 1px solid var(--border-color);
       color: var(--primary);
       padding: 5px 12px;
@@ -278,7 +276,7 @@
       margin-top: 6px;
       transition: all 0.2s;
     }
-    .acc-add-btn:hover { background: rgba(0,243,255,0.12); }
+    .acc-add-btn:hover { background: #EDEBFF; }
     .acc-remove-btn {
       font-family: "Geist Mono", monospace;
       font-size: 10px;
@@ -293,7 +291,7 @@
     }
 
     .exp-block, .edu-block {
-      border: 1px solid rgba(0,243,255,0.1);
+      border: 1px solid rgba(99,91,255,0.1);
       border-radius: 6px;
       padding: 8px 10px;
       margin-bottom: 8px;
@@ -312,7 +310,7 @@
       width: 6px;
     }
     .editor-col::-webkit-scrollbar-track {
-      background: rgba(0,0,0,0.1);
+      background: #EEF2F7;
     }
     .editor-col::-webkit-scrollbar-thumb {
       background: rgba(0, 243, 255, 0.2);
@@ -402,7 +400,7 @@
       border-radius: 6px;
       padding: 8px 12px;
       color: var(--text-main);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
       font-size: 0.85rem;
       transition: all 0.3s ease;
       width: 100%;
@@ -663,7 +661,7 @@
       border-radius: 16px;
       padding: 30px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      box-shadow: 0 24px 48px -24px rgba(50, 50, 93, 0.28);
       max-width: 320px;
       width: 100%;
     }
@@ -732,7 +730,7 @@
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--white);
+      color: #0A2540;
       margin-bottom: 8px;
     }
     .intake-title em {
@@ -793,7 +791,7 @@
       border-radius: 8px;
       padding: 10px 14px;
       color: var(--text-main);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
       font-size: 13px;
       transition: all 0.2s ease;
       width: 100%;
@@ -852,7 +850,7 @@
       transition: all 0.2s ease;
     }
     .intake-btn-ghost:hover {
-      color: var(--white);
+      color: #0A2540;
       border-color: #E3E6EB;
       background: #FFFFFF;
     }
@@ -884,7 +882,7 @@
       max-width: 480px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 40px rgba(0,243,255,0.15);
+      box-shadow: 0 24px 48px -24px rgba(50, 50, 93, 0.28);
       position: relative;
       overflow: hidden;
     }
@@ -936,7 +934,7 @@
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--white);
+      color: #0A2540;
       margin-bottom: 14px;
     }
     .gen-progress-track {
@@ -951,7 +949,7 @@
     .gen-progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #00f3ff, #0088ff);
+      background: linear-gradient(90deg, #635BFF, #15BE53);
       border-radius: 10px;
       transition: width 0.35s ease;
       box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
@@ -1035,7 +1033,7 @@ body.jxa-workspace .preview-toolbar { background: #FFFFFF !important; border-bot
 body.jxa-workspace {
   background: #F6F9FC !important;
   color: #0A2540 !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
 body.jxa-workspace::before,
 body.jxa-workspace::after { display: none !important; }
@@ -1115,7 +1113,7 @@ body.jxa-workspace .tab-btn.active,
 body.jxa-workspace .studio-tab.active,
 body.jxa-workspace .nav-pill.active {
   background: #EDE9FE !important;
-  color: #5B4FE8 !important;
+  color: #635BFF !important;
   border-color: #DDD6FE !important;
   font-weight: 600 !important;
 }
@@ -1136,6 +1134,49 @@ body.jxa-workspace .preview-viewport {
   border-radius: 16px !important;
 }
 
+
+/* Soft Gradient Hero Banner in Workspace Mode */
+.jxa-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.jxa-hero-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: #635BFF;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.jxa-hero-title {
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0A2540;
+  letter-spacing: -0.025em;
+  margin: 0 0 3px;
+  line-height: 1.2;
+}
+.jxa-hero-sub {
+  font-size: 13.5px;
+  color: #33465C;
+  margin: 0;
+}
+body.jxa-workspace .card,
+body.jxa-workspace .intake-card,
+body.jxa-workspace .accordion-section {
+  border-radius: 20px !important;
+  border-color: #E3E8EE !important;
+}
 </style>
 </head>
 <body class="jxa-workspace">
@@ -1143,6 +1184,13 @@ body.jxa-workspace .preview-viewport {
   <div id="app-container">
     <!-- Main Content -->
     <main class="main-content">
+      <header class="jxa-hero">
+        <div>
+          <div class="jxa-hero-eyebrow">ATS Resume Studio</div>
+          <h1 class="jxa-hero-title">Resume Builder &amp; Live Preview</h1>
+          <p class="jxa-hero-sub">Edit structured fields, visual layout, or LaTeX source with instant ATS-safe PDF export.</p>
+        </div>
+      </header>
 
 
       <!-- 00 Intake / Pre-Generation Screen -->
@@ -1224,7 +1272,7 @@ body.jxa-workspace .preview-viewport {
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid #E3E8EE; padding-bottom:12px;">
             <div>
               <h2 style="margin:0; font-size:1.15rem; font-weight:700; color:#f8fafc;">Your Generated Resumes</h2>
-              <p style="margin:4px 0 0; font-size:0.85rem; color:#94a3b8;">Edit any resume you generated earlier or create a fresh tailored version above.</p>
+              <p style="margin:4px 0 0; font-size:0.85rem; color:#5F7089;">Edit any resume you generated earlier or create a fresh tailored version above.</p>
             </div>
             <button type="button" class="intake-btn-ghost" onclick="createNewResumeDraft()" style="padding:8px 14px; font-size:0.85rem;">+ Create New Resume</button>
           </div>
@@ -1250,47 +1298,47 @@ body.jxa-workspace .preview-viewport {
         <!-- Left: Compact Accordion Editor -->
         <div class="editor-col">
           <!-- Sync & Draft Control Bar -->
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(0,243,255,0.2);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#FFFFFF;border:1px solid #E3E8EE;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span id="sync-status-badge" style="font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);">Synced with Profile</span>
-              <span id="career-rec-badge" style="font-family:var(--mono);font-size:10px;color:#94a3b8;"></span>
+              <span id="sync-status-badge" style="font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.15);color:#15803D;border:1px solid rgba(16,185,129,0.3);">Synced with Profile</span>
+              <span id="career-rec-badge" style="font-family:var(--mono);font-size:10px;color:#5F7089;"></span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <button type="button" onclick="refreshFromProfile()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:6px;cursor:pointer;" title="Pull latest profile updates while preserving manual edits">Refresh from Profile</button>
-              <button type="button" onclick="saveResumeDraft(true)" style="background:rgba(0,243,255,0.12);border:1px solid rgba(0,243,255,0.35);color:#38bdf8;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;cursor:pointer;">Save Draft</button>
+              <button type="button" onclick="saveResumeDraft(true)" style="background:#EDEBFF;border:1px solid #C7D2FE;color:#635BFF;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;cursor:pointer;">Save Draft</button>
             </div>
           </div>
 
-          <div id="resume-warnings-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fcd34d;font-size:11.5px;line-height:1.45;"></div>
+          <div id="resume-warnings-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#B45309;font-size:11.5px;line-height:1.45;"></div>
 
           <!-- Multi-Draft & History Bar -->
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid #E3E8EE;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:#F6F9FC;border:1px solid #E3E8EE;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <select id="draft-selector" onchange="onSwitchDraft(this.value)" aria-label="Select Resume Draft" style="background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:5px;padding:3px 7px;font-size:11px;font-family:var(--mono);"></select>
+              <select id="draft-selector" onchange="onSwitchDraft(this.value)" aria-label="Select Resume Draft" style="background:#FFFFFF;color:#0A2540;border:1px solid #E3E8EE;border-radius:5px;padding:3px 7px;font-size:11px;font-family:var(--mono);"></select>
               <button type="button" onclick="createNewDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">+ New</button>
               <button type="button" onclick="duplicateCurrentDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Duplicate</button>
               <button type="button" onclick="renameCurrentDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Rename</button>
-              <button type="button" onclick="deleteCurrentDraft()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.28);color:#fca5a5;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Delete</button>
+              <button type="button" onclick="deleteCurrentDraft()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.28);color:#B91C1C;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Delete</button>
             </div>
             <div style="display:flex;align-items:center;gap:5px;">
               <button type="button" onclick="studioUndo()" title="Undo" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Undo</button>
               <button type="button" onclick="studioRedo()" title="Redo" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Redo</button>
-              <button type="button" onclick="saveSelectedToMasterProfile()" style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;cursor:pointer;">Save to Profile</button>
+              <button type="button" onclick="saveSelectedToMasterProfile()" style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#15803D;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;cursor:pointer;">Save to Profile</button>
             </div>
           </div>
 
           <!-- 3 Editing Mode Tabs -->
-          <div role="tablist" aria-label="Editor Modes" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:4px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(0,243,255,0.18);">
+          <div role="tablist" aria-label="Editor Modes" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:4px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid #635BFF;">
             <div style="display:flex;gap:4px;">
-              <button type="button" role="tab" id="tab-mode-fields" aria-selected="true" onclick="switchEditorMode('fields')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:rgba(0,243,255,0.18);color:#00f3ff;">Fields</button>
-              <button type="button" role="tab" id="tab-mode-visual" aria-selected="false" onclick="switchEditorMode('visual')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#94a3b8;">Visual</button>
-              <button type="button" role="tab" id="tab-mode-latex" aria-selected="false" onclick="switchEditorMode('latex')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#94a3b8;">LaTeX</button>
+              <button type="button" role="tab" id="tab-mode-fields" aria-selected="true" onclick="switchEditorMode('fields')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:#635BFF;color:#FFFFFF;">Fields</button>
+              <button type="button" role="tab" id="tab-mode-visual" aria-selected="false" onclick="switchEditorMode('visual')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#5F7089;">Visual</button>
+              <button type="button" role="tab" id="tab-mode-latex" aria-selected="false" onclick="switchEditorMode('latex')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#5F7089;">LaTeX</button>
             </div>
-            <span id="preview-density-pill" style="font-family:var(--mono);font-size:10px;color:#94a3b8;padding-right:6px;">Balanced</span>
+            <span id="preview-density-pill" style="font-family:var(--mono);font-size:10px;color:#5F7089;padding-right:6px;">Balanced</span>
           </div>
 
           <!-- Fresher Completeness Assistant -->
-          <div id="completeness-assistant-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:rgba(0,243,255,0.08);border:1px solid rgba(0,243,255,0.28);color:#bae6fd;font-size:11.5px;line-height:1.45;"></div>
+          <div id="completeness-assistant-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:#F4F2FF;border:1px solid #DDD6FE;color:#33465C;font-size:11.5px;line-height:1.45;"></div>
 
           <div id="mode-fields-pane">
 
@@ -1366,7 +1414,7 @@ body.jxa-workspace .preview-viewport {
                 <div class="fg cf-full">
                   <label style="display:flex;justify-content:space-between;align-items:center;">
                     <span>Professional Summary</span>
-                    <button type="button" onclick="resetSectionToProfile('summary')" style="background:none;border:none;color:#38bdf8;font-size:10px;cursor:pointer;text-decoration:underline;">Reset to Profile</button>
+                    <button type="button" onclick="resetSectionToProfile('summary')" style="background:none;border:none;color:#635BFF;font-size:10px;cursor:pointer;text-decoration:underline;">Reset to Profile</button>
                   </label>
                   <textarea id="res-summary" rows="3" placeholder="Concise summary grounded in your verified profile..."></textarea>
                 </div>
@@ -1384,7 +1432,7 @@ body.jxa-workspace .preview-viewport {
               <div class="fg">
                 <label style="display:flex;justify-content:space-between;align-items:center;">
                   <span>Skills (comma-separated, or <code>Category: skill1, skill2</code> per line)</span>
-                  <button type="button" onclick="resetSectionToProfile('skills')" style="background:none;border:none;color:#38bdf8;font-size:10px;cursor:pointer;text-decoration:underline;">Reset</button>
+                  <button type="button" onclick="resetSectionToProfile('skills')" style="background:none;border:none;color:#635BFF;font-size:10px;cursor:pointer;text-decoration:underline;">Reset</button>
                 </label>
                 <textarea id="res-skills" rows="3" placeholder="Java, Python, SQL, PostgreSQL, Docker, Git"></textarea>
               </div>
@@ -1481,8 +1529,8 @@ body.jxa-workspace .preview-viewport {
 
           <!-- Custom Sections -->
           <div id="custom-sections-container"></div>
-          <div style="display:flex;gap:8px;align-items:center;margin:8px 0 12px;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px dashed rgba(0,243,255,0.28);">
-            <select id="custom-section-preset" aria-label="Custom Section Type" style="flex:1;background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:5px;padding:5px 8px;font-size:11.5px;">
+          <div style="display:flex;gap:8px;align-items:center;margin:8px 0 12px;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px dashed #DDD6FE;">
+            <select id="custom-section-preset" aria-label="Custom Section Type" style="flex:1;background:#FFFFFF;color:#0A2540;border:1px solid #E3E8EE;border-radius:5px;padding:5px 8px;font-size:11.5px;">
               <option value="Achievements">Achievements</option>
               <option value="Awards">Awards</option>
               <option value="Internships">Internships</option>
@@ -1509,7 +1557,7 @@ body.jxa-workspace .preview-viewport {
             </div>
             <div class="accordion-body">
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-                <button type="button" onclick="applyAutoFitLayout()" style="background:rgba(0,243,255,0.14);border:1px solid rgba(0,243,255,0.35);color:#00f3ff;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 9px;border-radius:5px;cursor:pointer;">Auto Fit</button>
+                <button type="button" onclick="applyAutoFitLayout()" style="background:#EDEBFF;border:1px solid #C7D2FE;color:#635BFF;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 9px;border-radius:5px;cursor:pointer;">Auto Fit</button>
                 <button type="button" onclick="resetLayoutSettings()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:5px;cursor:pointer;">Reset Layout</button>
                 <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;margin-left:auto;"><input type="checkbox" id="lay-manual" onchange="onLayoutSettingChange()"> Manual Override</label>
               </div>
@@ -1535,32 +1583,32 @@ body.jxa-workspace .preview-viewport {
 
           <!-- Visual Editing Mode -->
           <div id="mode-visual-pane" style="display:none;">
-            <div style="display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;margin-bottom:8px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid #E3E8EE;">
+            <div style="display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;margin-bottom:8px;border-radius:8px;background:#FFFFFF;border:1px solid #E3E8EE;">
               <button type="button" onclick="execVisualCmd('bold')" style="padding:3px 8px;font-weight:700;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">B</button>
               <button type="button" onclick="execVisualCmd('italic')" style="padding:3px 8px;font-style:italic;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">I</button>
               <button type="button" onclick="execVisualCmd('underline')" style="padding:3px 8px;text-decoration:underline;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">U</button>
               <button type="button" onclick="execVisualCmd('insertUnorderedList')" style="padding:3px 8px;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">• List</button>
               <button type="button" onclick="execVisualCmd('insertOrderedList')" style="padding:3px 8px;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">1. List</button>
               <button type="button" onclick="insertVisualLink()" style="padding:3px 8px;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">Link</button>
-              <button type="button" onclick="syncVisualToFields(true)" style="margin-left:auto;padding:3px 9px;font-size:10px;font-family:var(--mono);font-weight:700;background:rgba(0,243,255,0.15);color:#00f3ff;border:1px solid rgba(0,243,255,0.35);border-radius:4px;cursor:pointer;">Sync to Fields</button>
+              <button type="button" onclick="syncVisualToFields(true)" style="margin-left:auto;padding:3px 9px;font-size:10px;font-family:var(--mono);font-weight:700;background:#DDD6FE;color:#635BFF;border:1px solid #C7D2FE;border-radius:4px;cursor:pointer;">Sync to Fields</button>
             </div>
-            <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Direct structured editing (sanitized). Edits to name, headline, summary, and custom sections sync with Fields mode.</div>
+            <div style="font-size:11px;color:#5F7089;margin-bottom:6px;">Direct structured editing (sanitized). Edits to name, headline, summary, and custom sections sync with Fields mode.</div>
             <div id="visual-editor-surface" style="background:#ffffff;color:#0A2540;padding:18px;border-radius:8px;min-height:420px;box-shadow:0 4px 20px rgba(0,0,0,0.35);font-family:Georgia,serif;"></div>
           </div>
 
           <!-- Advanced LaTeX Source Mode -->
           <div id="mode-latex-pane" style="display:none;">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;margin-bottom:8px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid #E3E8EE;">
-              <span id="latex-mod-badge" style="font-family:var(--mono);font-size:10px;color:#34d399;font-weight:700;">Synced with Structured Draft</span>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;margin-bottom:8px;border-radius:8px;background:#FFFFFF;border:1px solid #E3E8EE;">
+              <span id="latex-mod-badge" style="font-family:var(--mono);font-size:10px;color:#15803D;font-weight:700;">Synced with Structured Draft</span>
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
                 <button type="button" onclick="copyLatexFromWorkspace()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:#F8FAFC;color:#334155;border:none;border-radius:4px;cursor:pointer;">Copy .tex</button>
-                <button type="button" onclick="downloadLatexFromWorkspace()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:rgba(0,243,255,0.14);color:#00f3ff;border:1px solid rgba(0,243,255,0.35);border-radius:4px;cursor:pointer;">Download .tex</button>
-                <button type="button" onclick="resetLatexToGenerated()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:rgba(245,158,11,0.15);color:#fcd34d;border:none;border-radius:4px;cursor:pointer;">Reset to Generated</button>
+                <button type="button" onclick="downloadLatexFromWorkspace()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:#EDEBFF;color:#635BFF;border:1px solid #C7D2FE;border-radius:4px;cursor:pointer;">Download .tex</button>
+                <button type="button" onclick="resetLatexToGenerated()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:rgba(245,158,11,0.15);color:#B45309;border:none;border-radius:4px;cursor:pointer;">Reset to Generated</button>
               </div>
             </div>
             <div style="display:flex;gap:5px;margin-bottom:8px;">
-              <input type="text" id="latex-find-input" placeholder="Find..." style="flex:1;background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);">
-              <input type="text" id="latex-replace-input" placeholder="Replace..." style="flex:1;background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);">
+              <input type="text" id="latex-find-input" placeholder="Find..." style="flex:1;background:#FFFFFF;color:#0A2540;border:1px solid #E3E8EE;border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);">
+              <input type="text" id="latex-replace-input" placeholder="Replace..." style="flex:1;background:#FFFFFF;color:#0A2540;border:1px solid #E3E8EE;border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);">
               <button type="button" onclick="latexFindAndReplace()" style="padding:4px 9px;font-size:10px;font-family:var(--mono);background:#F8FAFC;color:#334155;border:none;border-radius:4px;cursor:pointer;">Replace All</button>
             </div>
             <div style="padding:7px 10px;margin-bottom:8px;border-radius:6px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);color:#fde68a;font-size:11px;line-height:1.4;">
@@ -1579,7 +1627,7 @@ body.jxa-workspace .preview-viewport {
             <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px 8px; flex-shrink:0; border-bottom:1px solid var(--border-color); margin-bottom:6px; flex-wrap:wrap; gap:8px;">
               <div style="display:flex; align-items:center; gap:10px;">
                 <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.08em;text-transform:uppercase;">Live A4 Preview (<span id="preview-tpl-pill">F01</span>)</span>
-                <button type="button" onclick="showIntakeScreen()" style="background:rgba(0,243,255,0.06);border:1px solid rgba(0,243,255,0.25);color:var(--primary);font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;letter-spacing:0.06em;">
+                <button type="button" onclick="showIntakeScreen()" style="background:#F4F2FF;border:1px solid rgba(0,243,255,0.25);color:var(--primary);font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;letter-spacing:0.06em;">
                   RECONFIGURE
                 </button>
               </div>
@@ -1729,8 +1777,8 @@ body.jxa-workspace .preview-viewport {
         if (pane) pane.style.display = (m === mode) ? "block" : "none";
         if (tab) {
           tab.setAttribute("aria-selected", String(m === mode));
-          tab.style.background = (m === mode) ? "rgba(0,243,255,0.18)" : "transparent";
-          tab.style.color = (m === mode) ? "#00f3ff" : "#94a3b8";
+          tab.style.background = (m === mode) ? "#635BFF" : "transparent";
+          tab.style.color = (m === mode) ? "#FFFFFF" : "#5F7089";
         }
       });
       if (mode === "visual" && window.JobXApplyResumeStudio) {
@@ -2209,7 +2257,7 @@ body.jxa-workspace .preview-viewport {
         pill.appendChild(document.createTextNode(labels[sec] || sec));
         const up = document.createElement("button");
         up.type = "button"; up.textContent = "↑"; up.title = "Move section up";
-        up.style.cssText = "background:none;border:none;color:#94a3b8;cursor:pointer;font-size:11px;padding:0 2px;";
+        up.style.cssText = "background:none;border:none;color:#5F7089;cursor:pointer;font-size:11px;padding:0 2px;";
         up.onclick = () => {
           if (idx > 0) {
             const tmp = sectionOrderState[idx - 1]; sectionOrderState[idx - 1] = sectionOrderState[idx]; sectionOrderState[idx] = tmp;
@@ -2219,7 +2267,7 @@ body.jxa-workspace .preview-viewport {
         };
         const dn = document.createElement("button");
         dn.type = "button"; dn.textContent = "↓"; dn.title = "Move section down";
-        dn.style.cssText = "background:none;border:none;color:#94a3b8;cursor:pointer;font-size:11px;padding:0 2px;";
+        dn.style.cssText = "background:none;border:none;color:#5F7089;cursor:pointer;font-size:11px;padding:0 2px;";
         dn.onclick = () => {
           if (idx < sectionOrderState.length - 1) {
             const tmp = sectionOrderState[idx + 1]; sectionOrderState[idx + 1] = sectionOrderState[idx]; sectionOrderState[idx] = tmp;
@@ -2229,7 +2277,7 @@ body.jxa-workspace .preview-viewport {
         };
         const pb = document.createElement("button");
         pb.type = "button"; pb.textContent = manualPageBreaksState[sec] ? "PB✓" : "PB"; pb.title = "Toggle manual page break before section";
-        pb.style.cssText = "background:" + (manualPageBreaksState[sec] ? "rgba(0,243,255,0.2)" : "transparent") + ";border:1px solid #E3E8EE;color:#38bdf8;cursor:pointer;font-size:9px;padding:1px 4px;border-radius:3px;";
+        pb.style.cssText = "background:" + (manualPageBreaksState[sec] ? "#E3E8EE" : "transparent") + ";border:1px solid #E3E8EE;color:#635BFF;cursor:pointer;font-size:9px;padding:1px 4px;border-radius:3px;";
         pb.onclick = () => {
           manualPageBreaksState[sec] = !manualPageBreaksState[sec];
           renderSectionVisibilityControls(sectionOrderState, sectionVisibilityState);
@@ -2381,7 +2429,7 @@ body.jxa-workspace .preview-viewport {
       if (compBox && adaptive && adaptive.sparseGuidance && adaptive.sparseGuidance.length) {
         compBox.style.display = "block";
         compBox.innerHTML = "<strong>Completeness Assistant:</strong> Your resume is concise. If applicable, add: " +
-          adaptive.sparseGuidance.map(g => `<button type="button" onclick="toggleAccordion('acc-${g.section}');document.getElementById('acc-${g.section}')?.scrollIntoView({behavior:'smooth'});" style="margin:2px 4px;padding:2px 7px;border-radius:4px;border:1px solid rgba(0,243,255,0.4);background:rgba(0,243,255,0.12);color:#00f3ff;font-size:10.5px;cursor:pointer;">+ ${Engine.escHtml(g.label)}</button>`).join("");
+          adaptive.sparseGuidance.map(g => `<button type="button" onclick="toggleAccordion('acc-${g.section}');document.getElementById('acc-${g.section}')?.scrollIntoView({behavior:'smooth'});" style="margin:2px 4px;padding:2px 7px;border-radius:4px;border:1px solid #C7D2FE;background:#EDEBFF;color:#635BFF;font-size:10.5px;cursor:pointer;">+ ${Engine.escHtml(g.label)}</button>`).join("");
       } else if (compBox) {
         compBox.style.display = "none";
       }

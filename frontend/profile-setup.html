@@ -28,13 +28,13 @@
   --profile-text-secondary: #475569;
   --profile-text-muted: #64748B;
   --profile-accent: #635BFF;
-  --profile-accent-soft: #EDE9FE;
-  --profile-success: #16A34A;
+  --profile-accent-soft: #EDEBFF;
+  --profile-success: #15BE53;
 }
 body {
   background: #F6F9FC !important;
   color: #0A2540;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-family: var(--jxa-font-sans) !important;
   font-size: 14px;
   margin: 0;
 }
@@ -80,15 +80,15 @@ body {
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.pv2-nav-btn:hover { background: #F3F4F9; color: #0A2540; }
-.pv2-nav-btn.active { background: #EDE9FE; color: #5B4FE8; font-weight: 600; }
+.pv2-nav-btn:hover { background: #EEF2F7; color: #0A2540; }
+.pv2-nav-btn.active { background: #EDEBFF; color: #635BFF; font-weight: 600; }
 .profile-section-card {
   display: none;
   background: #FFFFFF;
   border: 1px solid #E3E8EE;
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 26px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
 }
 .profile-section-card.pv2-active { display: block; }
 .section-header-row {
@@ -112,11 +112,11 @@ body {
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #EDE9FE;
-  color: #5B4FE8;
+  background: #EDEBFF;
+  color: #635BFF;
 }
 .section-status-badge.complete {
-  background: #DCFCE7;
+  background: #E3F7EA;
   color: #15803D;
 }
 .form-row {
@@ -250,6 +250,19 @@ body.jxa-workspace .form-group select,
 body.jxa-workspace .form-group textarea { min-height: 42px !important; font-size: 14px !important; padding: 10px 14px !important; }
 body.jxa-workspace .pv2-nav-btn { padding: 10px 16px !important; font-size: 13.5px !important; }
 
+.jxa-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 28px;
+  margin-bottom: 18px;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
@@ -259,10 +272,14 @@ body.jxa-workspace .pv2-nav-btn { padding: 10px 16px !important; font-size: 13.5
 
 <div class="profile-full-container">
   <!-- Hero Banner -->
-  <div class="jxa-hero-banner" style="margin-bottom:18px;">
-    <div style="max-width:560px;">
-      <h1 class="jxa-hero-title" style="font-size:26px;margin-bottom:6px;">Your <span class="accent">Professional Profile</span></h1>
-      <p style="margin:0;font-size:13.5px;color:#475569;">Keep your career information up to date for accurate autofill, resumes, and cover letters.</p>
+  <div class="jxa-hero">
+    <div style="max-width:580px;">
+      <div style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#635BFF;margin-bottom:6px;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Career Vault
+      </div>
+      <h1 class="jxa-hero-title" style="font-size:28px;font-weight:700;margin:0 0 6px;color:#0A2540;letter-spacing:-0.025em;">Your <span class="accent" style="color:#635BFF;">Professional Profile</span></h1>
+      <p style="margin:0;font-size:14px;color:#33465C;">Keep your career information up to date for accurate autofill, resumes, and cover letters.</p>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span class="jxa-badge jxa-badge-emerald" id="readiness-badge">Ready for Autofill</span>
@@ -387,7 +404,7 @@ body.jxa-workspace .pv2-nav-btn { padding: 10px 16px !important; font-size: 13.5
             <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background:#F8FAFC; border:1px solid #E3E8EE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#334155;">
               <input type="checkbox" value="Remote" style="width:auto; margin:0;" class="loc-chip-cb"> Remote
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(91,79,232,0.16); border: 1px solid rgba(91,79,232,0.45); border-radius: 20px; cursor: pointer; font-size: 13px; color:#334155; font-weight: 600;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #F4F2FF; border: 1px solid #DDD6FE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#635BFF; font-weight: 600;">
               <input type="checkbox" value="__OTHER__" id="loc-chip-other" style="width:auto; margin:0;" onchange="toggleOtherLocationInput(this.checked)"> Other
             </label>
           </div>
@@ -1135,10 +1152,10 @@ body.jxa-workspace .pv2-nav-btn { padding: 10px 16px !important; font-size: 13.5
       <div style="display: flex; align-items: center; gap: 14px;">
         <div class="status-pulsing-dot" id="bottom-save-dot"></div>
         <div>
-          <div id="bottom-save-status" style="font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--white);">
+          <div id="bottom-save-status" style="font-family: var(--jxa-font-mono); font-size: 12px; font-weight: 700; color: #0A2540;">
             All changes saved locally
           </div>
-          <div style="font-size: 11px; color: var(--dim); margin-top: 2px;">
+          <div style="font-size: 11px; color: #5F7089; margin-top: 2px;">
             Stored in browser memory &bull; Ready for 1-click autofill across job portals
           </div>
         </div>
@@ -1147,7 +1164,7 @@ body.jxa-workspace .pv2-nav-btn { padding: 10px 16px !important; font-size: 13.5
         <button type="button" class="btn btn-secondary" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
           Top &uarr;
         </button>
-        <button type="button" class="btn btn-primary" onclick="saveCloudProfile()" style="padding: 12px 28px; font-size: 12px; font-weight: 800; letter-spacing: 0.05em; box-shadow: 0 4px 20px rgba(91, 79, 232, 0.4);">
+        <button type="button" class="btn btn-primary" onclick="saveCloudProfile()" style="padding: 12px 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; box-shadow: 0 4px 16px rgba(99, 91, 255, 0.25);">
           SAVE &amp; SYNC PROFILE
         </button>
       </div>
@@ -1910,7 +1927,7 @@ async function saveCloudProfile() {
   const saveDot = document.getElementById('bottom-save-dot');
   const saveText = document.getElementById('bottom-save-status');
 
-  if (saveDot) saveDot.style.background = '#5B4FE8';
+  if (saveDot) saveDot.style.background = '#635BFF';
   if (saveText) saveText.textContent = 'Saving & syncing with Supabase cloud...';
 
   const res = await saveProfile(currentProfile);
@@ -2084,23 +2101,23 @@ function showResumeImportReviewModal(parsedDoc, mergePlan, fileName) {
   `).join('');
 
   modal.innerHTML = `
-    <div style="width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;background:#0A2540;border:1px solid #E3E8EE;border-radius:14px;overflow:hidden;color:#0A2540;">
+    <div style="width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #E3E8EE;border-radius:20px;overflow:hidden;color:#0A2540;box-shadow:0 24px 48px -20px rgba(10,37,64,0.28);">
       <div style="padding:16px 20px;border-bottom:1px solid #E3E8EE;display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-weight:700;font-size:16px;">Review Deterministic Resume Import</div>
-          <div style="font-size:12px;color:#475569;">File: ${esc(fileName)} • Type: ${esc(parsedDoc.classification?.docType)} (${esc(parsedDoc.classification?.confidence)}) • Skills: ${(parsedDoc.skills || []).length} • Projects: ${(parsedDoc.projects || []).length}</div>
+          <div style="font-weight:700;font-size:16px;color:#0A2540;">Review Deterministic Resume Import</div>
+          <div style="font-size:12px;color:#5F7089;">File: ${esc(fileName)} • Type: ${esc(parsedDoc.classification?.docType)} (${esc(parsedDoc.classification?.confidence)}) • Skills: ${(parsedDoc.skills || []).length} • Projects: ${(parsedDoc.projects || []).length}</div>
         </div>
-        <button type="button" id="jxa-imp-cancel-top" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button>
+        <button type="button" id="jxa-imp-cancel-top" style="background:transparent;border:none;color:#5F7089;font-size:20px;cursor:pointer;">×</button>
       </div>
       <div style="padding:16px 20px;overflow-y:auto;flex:1;">
         ${conflictHtml}
-        <div style="font-size:11px;font-family:monospace;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">Proposed Field Updates (Existing manual values are protected unless checked)</div>
-        <div style="background:rgba(0,0,0,0.22);border:1px solid #E3E8EE;border-radius:8px;margin-bottom:14px;">${fieldRows}</div>
-        ${expRows ? `<div style="font-size:11px;font-family:monospace;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">Experience Entries</div><div style="background:rgba(0,0,0,0.22);border:1px solid #E3E8EE;border-radius:8px;margin-bottom:14px;">${expRows}</div>` : ''}
+        <div style="font-size:11px;font-family:var(--jxa-font-mono);color:#5F7089;text-transform:uppercase;margin-bottom:6px;">Proposed Field Updates (Existing manual values are protected unless checked)</div>
+        <div style="background:#F6F9FC;border:1px solid #E3E8EE;border-radius:10px;margin-bottom:14px;">${fieldRows}</div>
+        ${expRows ? `<div style="font-size:11px;font-family:var(--jxa-font-mono);color:#5F7089;text-transform:uppercase;margin-bottom:6px;">Experience Entries</div><div style="background:#F6F9FC;border:1px solid #E3E8EE;border-radius:10px;margin-bottom:14px;">${expRows}</div>` : ''}
       </div>
       <div style="padding:14px 20px;border-top:1px solid #E3E8EE;display:flex;justify-content:flex-end;gap:10px;">
-        <button type="button" id="jxa-imp-cancel" style="padding:9px 16px;border-radius:8px;border:1px solid #E3E8EE;background:transparent;color:#475569;cursor:pointer;">Cancel</button>
-        <button type="button" id="jxa-imp-confirm" style="padding:9px 18px;border-radius:8px;border:none;background:#2FDDC4;color:#FFFFFF;font-weight:700;cursor:pointer;">Confirm &amp; Merge Selected</button>
+        <button type="button" id="jxa-imp-cancel" style="padding:9px 16px;border-radius:999px;border:1px solid #CBD5E1;background:#FFFFFF;color:#33465C;font-weight:600;cursor:pointer;">Cancel</button>
+        <button type="button" id="jxa-imp-confirm" style="padding:9px 18px;border-radius:999px;border:none;background:#635BFF;color:#FFFFFF;font-weight:600;cursor:pointer;">Confirm &amp; Merge Selected</button>
       </div>
     </div>
   `;

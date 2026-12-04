@@ -14,7 +14,7 @@
 <style>
 /* Exact Mockup Dashboard Styles */
 body.jxa-workspace {
-  background: var(--color-background) !important;
+  background: var(--jxa-bg, #F6F9FC) !important;
   color: #0A2540 !important;
 }
 .dash-wrap { max-width: 1240px; margin: 0 auto; }
@@ -187,7 +187,7 @@ body.jxa-workspace {
   <!-- System Announcement Banner -->
   <div id="sys-broadcast-banner" style="display:none; margin-bottom:14px; padding:12px 16px; border-radius:12px; font-size:13px; align-items:center; justify-content:space-between; gap:12px; border:1px solid #C7D2FE; background:#EEF2FF;">
     <div style="display:flex;align-items:center;gap:10px;flex:1;">
-      <span id="sys-broadcast-tag" class="jxa-badge jxa-badge-indigo">ANNOUNCEMENT</span>
+      <span id="sys-broadcast-tag" class="jxa-badge jxa-badge-indigo">Announcement</span>
       <span id="sys-broadcast-text"></span>
     </div>
     <button onclick="document.getElementById('sys-broadcast-banner').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:16px;">&times;</button>
@@ -440,8 +440,8 @@ function renderProfileState(state) {
     (profile.firstName ? `${profile.firstName} ${profile.lastName || ''}`.trim() : '') ||
     localStorage.getItem('jxa_user_name') || 
     (localStorage.getItem('jxa_user_email') || '').split('@')[0] || 
-    'CANDIDATE').trim();
-  const displayName = rawName ? rawName.toUpperCase() : 'USER';
+    'Candidate').trim();
+  const displayName = rawName || 'User';
 
   const opNameEl = document.getElementById('op-name');
   if (opNameEl) opNameEl.textContent = displayName;
@@ -548,7 +548,7 @@ function renderTracker() {
       <div class="empty-state">
         <div class="empty-state__label">No Applications Logged</div>
         <div class="empty-state__hint">
-          Click "+ LOG APPLICATION" to manually track a job application,<br>
+          Click "+ Log Application" to manually track a job application,<br>
           or use the JobXApply extension to auto-capture submissions.
         </div>
       </div>`;
@@ -572,7 +572,7 @@ function renderTracker() {
             <td>${esc(app.role) || '-'}</td>
             <td>${esc(app.date) || '-'}</td>
             <td>${esc(app.portal) || '-'}</td>
-            <td><span class="status-pill ${STATUS_MAP[app.status]||'applied'}">${esc(app.status)||'APPLIED'}</span></td>
+            <td><span class="status-pill ${STATUS_MAP[app.status]||'applied'}" style="text-transform:capitalize;">${esc(app.status)||'Applied'}</span></td>
             <td>
               <div class="row-actions">
                 <select class="action-link status-select" data-id="${app.id}" title="Change status" style="max-width:90px;">
@@ -885,19 +885,19 @@ document.addEventListener('jobxapply:offline', () => {
             bEl.style.borderColor = 'rgba(245, 90, 35, 0.4)';
             bTag.style.background = 'rgba(245, 90, 35, 0.2)';
             bTag.style.color = '#F55A23';
-            bTag.textContent = 'CRITICAL';
+            bTag.textContent = 'Critical';
           } else if (sev === 'warning') {
             bEl.style.background = 'rgba(245, 166, 35, 0.12)';
             bEl.style.borderColor = 'rgba(245, 166, 35, 0.4)';
             bTag.style.background = 'rgba(245, 166, 35, 0.2)';
             bTag.style.color = '#F5A623';
-            bTag.textContent = 'NOTICE';
+            bTag.textContent = 'Notice';
           } else {
-            bEl.style.background = 'rgba(91, 79, 232, 0.12)';
-            bEl.style.borderColor = 'rgba(91, 79, 232, 0.4)';
-            bTag.style.background = 'rgba(91, 79, 232, 0.2)';
-            bTag.style.color = '#5B4FE8';
-            bTag.textContent = 'UPDATE';
+            bEl.style.background = 'rgba(99, 91, 255, 0.12)';
+            bEl.style.borderColor = 'rgba(99, 91, 255, 0.4)';
+            bTag.style.background = 'rgba(99, 91, 255, 0.2)';
+            bTag.style.color = '#635BFF';
+            bTag.textContent = 'Update';
           }
           bEl.style.display = 'flex';
         }
@@ -938,15 +938,15 @@ if (closeModalBtn && snapModal) {
 
 <div id="snapshot-modal" class="modal-overlay hidden" style="position: fixed; inset: 0; background: rgba(7, 10, 24, 0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 20px;">
   <div class="modal-card" style="background: #FFFFFF; border:1px solid #E3E8EE; border-radius: 16px; max-width: 90vw; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 48px rgba(0,0,0,0.5);">
-    <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid #F6F9FC; display: flex; justify-content: space-between; align-items: center;">
-      <span id="modal-title" style="font-family: var(--display); font-size: 20px; font-weight: 700; text-transform: uppercase; color: #fff;">Application Snapshot Log</span>
+    <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid #E3E8EE; display: flex; justify-content: space-between; align-items: center;">
+      <span id="modal-title" style="font-family: var(--jxa-font-display); font-size: 18px; font-weight: 700; color: #0A2540;">Application Snapshot Log</span>
       <button id="close-modal" style="background: none; border: none; color:#475569; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
     </div>
     <div class="modal-body" style="padding: 20px; overflow: auto; display: flex; justify-content: center; align-items: center; background:#FFFFFF;">
       <img id="modal-image" src="" alt="Application Snapshot Proof" style="max-width: 100%; max-height: 60vh; border-radius: 8px; border:1px solid #E3E8EE; object-fit: contain;">
     </div>
-    <div class="modal-footer" style="padding: 16px 20px; border-top: 1px solid #F6F9FC; display: flex; justify-content: flex-end; gap: 12px; background:#F8FAFC;">
-      <a id="download-snapshot" class="btn" download="snapshot.png" style="text-decoration: none; padding: 8px 16px; font-size: 12px; font-weight: 600; background: var(--green); color: #F6F9FC; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">Download Proof</a>
+    <div class="modal-footer" style="padding: 16px 20px; border-top: 1px solid #E3E8EE; display: flex; justify-content: flex-end; gap: 12px; background:#F8FAFC;">
+      <a id="download-snapshot" class="btn" download="snapshot.png" style="text-decoration: none; padding: 8px 16px; font-size: 12px; font-weight: 600; background: var(--jxa-emerald, #15BE53); color: #FFFFFF; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">Download Proof</a>
     </div>
   </div>
 </div>

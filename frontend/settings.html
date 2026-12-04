@@ -7,111 +7,145 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="workspace-design.css?v=2">
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 <script src="shared-shell.js?v=2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
-body { padding-top: 76px; }
+body.jxa-workspace {
+  background: #F6F9FC;
+  color: #0A2540;
+  font-family: var(--jxa-font-sans);
+}
 .container {
-  max-width: 900px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 0 20px 40px;
+  padding: 0 0 56px;
+}
+
+/* Soft Gradient Hero Banner */
+.jxa-hero {
   position: relative;
-  z-index: 10;
+  border-radius: 20px;
+  padding: 26px 28px;
+  margin-bottom: 20px;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
 }
-.page-header {
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 14px;
-  margin-bottom: 24px;
+.jxa-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #635BFF;
+  margin-bottom: 6px;
 }
-.page-label {
-  font-family: var(--font-body);
-  font-size: 10px;
-  color: var(--primary);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-bottom: 2px;
+.jxa-hero-title {
+  font-family: var(--jxa-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: #0A2540;
+  margin: 0 0 6px;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
 }
-.page-title {
-  font-family: var(--font-heading);
-  font-size: 30px;
-  font-weight: 900;
-  text-transform: uppercase;
-  color: var(--white);
+.jxa-hero-sub {
+  font-size: 14px;
+  color: #33465C;
+  margin: 0;
 }
 
 .settings-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 18px;
 }
-@media (max-width: 800px) {
+@media (max-width: 820px) {
   .settings-grid { grid-template-columns: 1fr; }
 }
 
 .settings-card {
   background: #FFFFFF;
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  padding: 20px 22px;
-  backdrop-filter: blur(16px);
+  border: 1px solid #E3E8EE;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
   display: flex;
   flex-direction: column;
 }
 .settings-card.danger {
-  border-color: rgba(235, 87, 87, 0.3);
-  background: rgba(235, 87, 87, 0.02);
+  border-color: #FECACA;
+  background: #FFFDFD;
 }
 .settings-card.span-2 {
   grid-column: span 2;
 }
-@media (max-width: 800px) {
+@media (max-width: 820px) {
   .settings-card.span-2 { grid-column: span 1; }
 }
 
 .card-title {
-  font-family: var(--font-body);
-  font-size: 11px;
+  font-family: var(--jxa-font-display);
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary);
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 8px;
-  margin-bottom: 12px;
+  color: #0A2540;
+  border-bottom: 1px solid #E3E8EE;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .settings-card.danger .card-title {
-  color: #ff7878;
-  border-bottom-color: rgba(235, 87, 87, 0.25);
+  color: #DC2626;
+  border-bottom-color: #FECACA;
+}
+.card-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #F4F2FF;
+  color: #635BFF;
+  font-family: var(--jxa-font-mono);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .card-desc {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.5;
-  margin-bottom: 16px;
+  font-size: 13px;
+  color: #5F7089;
+  line-height: 1.55;
+  margin: 0 0 16px;
 }
 
 .item-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid #F6F9FC;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #E3E8EE;
+  flex-wrap: wrap;
 }
-.item-row:last-child {
-  border-bottom: none;
-}
+.item-row:last-child { border-bottom: none; }
 .item-label {
-  font-size: 12.5px;
-  color: var(--text);
-  font-weight: 500;
+  font-size: 13.5px;
+  color: #0A2540;
+  font-weight: 600;
 }
 .item-sub {
-  font-size: 11px;
-  color: var(--dim);
+  font-size: 12px;
+  color: #5F7089;
   margin-top: 2px;
 }
 
@@ -119,61 +153,92 @@ body { padding-top: 76px; }
   display: flex;
   align-items: center;
   gap: 8px;
-  background:#FFFFFF;
-  border: 1px solid var(--glass-border);
-  padding: 6px 12px;
-  border-radius: 8px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  padding: 7px 12px;
+  border-radius: 10px;
 }
 .key-text {
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--success);
-  letter-spacing: 0.1em;
+  font-family: var(--jxa-font-mono);
+  font-size: 12.5px;
+  color: #15BE53;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .btn-sm {
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: var(--jxa-font-sans);
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A2540;
 }
-.btn-sm-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-.btn-sm-primary:hover { background: rgba(91,79,232,0.85); }
-.btn-sm-ghost { background: transparent; color: var(--muted); border-color: var(--glass-border); }
-.btn-sm-ghost:hover { color: #fff; border-color: #fff; background: #FFFFFF; }
-.btn-sm-danger { background: rgba(235,87,87,0.1); color: #ff7878; border-color: rgba(235,87,87,0.3); }
-.btn-sm-danger:hover { background: rgba(235,87,87,0.2); }
+.btn-sm:hover { background: #F6F9FC; }
+.btn-sm-primary { background: #635BFF; color: #FFFFFF; border-color: #635BFF; }
+.btn-sm-primary:hover { background: #5249F0; }
+.btn-sm-ghost { background: #FFFFFF; color: #33465C; border-color: #CBD5E1; }
+.btn-sm-ghost:hover { color: #0A2540; border-color: #94A3B8; background: #F6F9FC; }
+.btn-sm-danger { background: #FEE2E2; color: #DC2626; border-color: #FECACA; }
+.btn-sm-danger:hover { background: #FECACA; }
 
 .passcode-form {
   display: none;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--glass-border);
-  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #E3E8EE;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .passcode-input {
-  background:#FFFFFF;
-  border: 1px solid var(--glass-border);
-  border-radius: 6px;
-  padding: 8px 12px;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 12px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #0A2540;
+  font-family: var(--jxa-font-sans);
+  font-size: 13px;
   outline: none;
   flex: 1;
+  min-width: 160px;
 }
-.passcode-input:focus { border-color: var(--primary); }
+.passcode-input:focus {
+  border-color: #635BFF;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12);
+}
 
-.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
-.toast { background: #F5F6F8; border: 1px solid var(--glass-border); padding: 10px 18px; border-radius: 8px; color: var(--white); font-family: var(--font-body); font-size: 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast {
+  background: #0A2540;
+  border: 1px solid #1E293B;
+  padding: 11px 18px;
+  border-radius: 12px;
+  color: #FFFFFF;
+  font-family: var(--jxa-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 14px 30px -10px rgba(10, 37, 64, 0.35);
+}
 
-/* Subscription Card Styles */
+/* Subscription Card & Quota Progress Bars */
 .sub-header-row {
   display: flex;
   justify-content: space-between;
@@ -183,29 +248,80 @@ body { padding-top: 76px; }
   margin-bottom: 14px;
 }
 .sub-badge {
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 800;
-  padding: 4px 10px;
+  font-family: var(--jxa-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 11px;
   border-radius: 999px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .sub-badge.free {
-  background: #FFFFFF;
-  color: var(--muted);
-  border:1px solid #E3E8EE;
+  background: #EEF2F7;
+  color: #33465C;
+  border: 1px solid #E3E8EE;
 }
 .sub-badge.pro {
-  background: rgba(47, 221, 196, 0.14);
-  color: var(--success);
-  border: 1px solid rgba(47, 221, 196, 0.45);
+  background: #E3F7EA;
+  color: #15803D;
+  border: 1px solid #BBF7D0;
 }
+
+.quota-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 16px;
+}
+@media (max-width: 900px) {
+  .quota-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .quota-grid { grid-template-columns: 1fr; }
+}
+.quota-item {
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+.quota-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.quota-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #33465C;
+}
+.quota-val {
+  font-family: var(--jxa-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0A2540;
+}
+.quota-bar-bg {
+  height: 7px;
+  background: #E3E8EE;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.quota-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #635BFF;
+  transition: width 0.4s ease;
+}
+.quota-bar-fill.ok { background: #15BE53; }
+.quota-bar-fill.or { background: #FF8A3D; }
+
 .sub-upgrade-banner {
-  background: linear-gradient(135deg, rgba(91, 79, 232, 0.16), rgba(0, 243, 255, 0.06));
-  border: 1px solid rgba(91, 79, 232, 0.45);
-  border-radius: 12px;
-  padding: 16px 18px;
+  background: linear-gradient(120deg, #F4F2FF 0%, #FFF8EF 100%);
+  border: 1px solid #DDD6FE;
+  border-radius: 16px;
+  padding: 18px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -214,95 +330,25 @@ body { padding-top: 76px; }
   margin-top: 12px;
 }
 .sub-pro-panel {
-  background: rgba(47, 221, 196, 0.05);
-  border: 1px solid rgba(47, 221, 196, 0.25);
-  border-radius: 12px;
-  padding: 16px 18px;
+  background: #F1FCF6;
+  border: 1px solid #BBF7D0;
+  border-radius: 16px;
+  padding: 18px 20px;
   margin-top: 8px;
 }
 .renew-bar-bg {
-  height: 6px;
-  background: #FFFFFF;
+  height: 8px;
+  background: #DCFCE7;
   border-radius: 999px;
   overflow: hidden;
-  margin: 10px 0 6px;
+  margin: 12px 0 8px;
 }
 .renew-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--success));
+  background: linear-gradient(90deg, #635BFF, #15BE53);
   border-radius: 999px;
   transition: width 0.4s ease;
 }
-
-body.jxa-workspace .settings-container { max-width: 1100px; margin: 0 auto; padding: 24px 28px; }
-body.jxa-workspace .item-label { color: #17191F !important; }
-body.jxa-workspace .item-sub { color: #555D6B !important; }
-body.jxa-workspace .item-row { border-bottom-color: #E3E6EB !important; }
-body.jxa-workspace .sub-upgrade-banner { background: #E8EDFF !important; border-color: #C7D4FE !important; }
-body.jxa-workspace .btn-sm-ghost { background: #FFFFFF !important; color: #17191F !important; border-color: #CBD1DA !important; }
-body.jxa-workspace .btn-sm-danger { background: #FCE8EE !important; color: #C43D4B !important; border: 1px solid #E77993 !important; }
-
-
-/* ── Mockup-Matched Light Editorial SaaS Theme ── */
-body, body.jxa-workspace {
-  background: #F6F9FC !important;
-  color: #0A2540 !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-}
-body::before, body::after { display: none !important; }
-h1, h2, h3, h4, .page-title {
-  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
-  color: #0A2540 !important;
-}
-.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
-.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E3E8EE !important;
-  border-radius: 16px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-  color: #0A2540 !important;
-  backdrop-filter: none !important;
-}
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-select, textarea {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  border-radius: 10px !important;
-  color: #0A2540 !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: #635BFF !important;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
-  outline: none !important;
-}
-.btn-primary, button.primary, .cta-btn {
-  background: #635BFF !important;
-  border-color: #635BFF !important;
-  color: #FFFFFF !important;
-  border-radius: 10px !important;
-  font-weight: 600 !important;
-}
-.btn-primary:hover, button.primary:hover { background: #5249F0 !important; }
-.btn-ghost, .btn-secondary {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  color: #0A2540 !important;
-  border-radius: 10px !important;
-}
-.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
-  background: #EDE9FE !important;
-  color: #5B4FE8 !important;
-  border-color: #DDD6FE !important;
-  font-weight: 600 !important;
-}
-
-.danger-zone { border-color: #FECACA !important; background: #FEF2F2 !important; }
-
-body.jxa-workspace .container, body.jxa-workspace .settings-wrap { max-width: 1180px !important; width: 100% !important; margin: 0 auto !important; }
-body.jxa-workspace .settings-row { padding: 14px 0 !important; border-bottom: 1px solid #EEF2F6 !important; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-body.jxa-workspace .settings-row:last-child { border-bottom: none !important; }
-body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !important; border-radius: 10px !important; font-weight: 600 !important; }
-
 </style>
 </head>
 <body class="jxa-workspace">
@@ -310,21 +356,73 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
 <nav class="nav" id="main-nav"></nav>
 
 <div class="container">
-  <div class="page-header">
-    <div class="page-label">USER CONFIGURATION</div>
-    <h1 class="page-title">Settings &amp; Vault</h1>
+  <div class="jxa-hero">
+    <div>
+      <div class="jxa-hero-eyebrow">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Workspace Configuration
+      </div>
+      <h1 class="jxa-hero-title">Settings &amp; Vault</h1>
+      <p class="jxa-hero-sub">Manage your subscription, monthly usage quotas, zero-knowledge sync key, backups, and privacy controls.</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a href="extension-setup.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">Extension Pairing &rarr;</a>
+    </div>
   </div>
 
   <div class="settings-grid">
     <!-- Card 0: Subscription & Plan -->
     <div class="settings-card span-2" id="subscription-card">
-      <div class="card-title">00 // Subscription &amp; Plan</div>
+      <div class="card-title">
+        <span class="card-index">00</span>
+        Subscription &amp; Plan
+      </div>
       <div class="sub-header-row">
         <div>
-          <div class="item-label" id="sub-plan-name" style="font-size:15px; font-weight:700;">Checking subscription...</div>
+          <div class="item-label" id="sub-plan-name" style="font-size:16px; font-weight:700;">Checking subscription...</div>
           <div class="item-sub" id="sub-plan-desc">Syncing your account tier with server...</div>
         </div>
         <span class="sub-badge free" id="sub-plan-badge">LOADING</span>
+      </div>
+
+      <!-- Visual Quota Progress Bars -->
+      <div class="quota-grid" id="quota-progress-grid">
+        <div class="quota-item">
+          <div class="quota-head">
+            <span class="quota-name">Autofills</span>
+            <span class="quota-val" id="quota-autofills-val">Unlimited</span>
+          </div>
+          <div class="quota-bar-bg">
+            <div class="quota-bar-fill ok" id="quota-autofills-bar" style="width:100%;"></div>
+          </div>
+        </div>
+        <div class="quota-item">
+          <div class="quota-head">
+            <span class="quota-name">Resume PDFs</span>
+            <span class="quota-val" id="quota-resume-val">0 / 5</span>
+          </div>
+          <div class="quota-bar-bg">
+            <div class="quota-bar-fill" id="quota-resume-bar" style="width:0%;"></div>
+          </div>
+        </div>
+        <div class="quota-item">
+          <div class="quota-head">
+            <span class="quota-name">Cover Letters</span>
+            <span class="quota-val" id="quota-cl-val">0 / 5</span>
+          </div>
+          <div class="quota-bar-bg">
+            <div class="quota-bar-fill or" id="quota-cl-bar" style="width:0%;"></div>
+          </div>
+        </div>
+        <div class="quota-item">
+          <div class="quota-head">
+            <span class="quota-name">Tracker Pipeline</span>
+            <span class="quota-val" id="quota-tracker-val">Unlimited</span>
+          </div>
+          <div class="quota-bar-bg">
+            <div class="quota-bar-fill ok" id="quota-tracker-bar" style="width:100%;"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Free User View -->
@@ -334,21 +432,21 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
             <div class="item-label">Current Allowance</div>
             <div class="item-sub" id="sub-free-usage-line">Unlimited Autofill &amp; Tracker • 10 ATS Matches/mo • 5 Resume PDFs &amp; 5 Cover Letters/mo (max 2 JD-tailored each) • 2 Saved Drafts</div>
           </div>
-          <span style="font-family:var(--mono); font-size:11px; color:var(--muted);">₹0 forever</span>
+          <span style="font-family:var(--jxa-font-mono); font-size:12px; font-weight:600; color:#5F7089;">₹0 forever</span>
         </div>
         <div class="sub-upgrade-banner">
           <div>
-            <div style="font-size:13.5px; font-weight:700; color:var(--white); margin-bottom:4px;">
+            <div style="font-size:14px; font-weight:700; color:#0A2540; margin-bottom:4px;">
               Upgrade to JobXApply Pro
-              <span style="background:rgba(91,79,232,0.22); color:#a78bfa; font-family:var(--mono); font-size:9px; padding:2px 7px; border-radius:999px; margin-left:6px;">30-DAY PREPAID PASS</span>
+              <span style="background:#EDEBFF; color:#635BFF; font-family:var(--jxa-font-mono); font-size:10px; font-weight:600; padding:3px 8px; border-radius:999px; margin-left:6px;">30-DAY PREPAID PASS</span>
             </div>
-            <div style="font-size:11.5px; color:var(--muted);">
-              Unlimited autofills, unlimited tracker, full ATS breakdown &amp; all 10 templates for <strong style="color:var(--success);">₹199 / 30 days (no auto-renewal)</strong>.
+            <div style="font-size:12.5px; color:#33465C;">
+              Unlimited autofills, unlimited tracker, full ATS breakdown &amp; all 10 templates for <strong style="color:#15803D;">₹199 / 30 days (no auto-renewal)</strong>.
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-sm btn-sm-ghost" id="btn-settings-recover" style="padding:10px 14px; font-size:10.5px;">Recover Payment</button>
-            <button type="button" class="btn-sm btn-sm-primary" id="btn-settings-upgrade" style="padding:10px 18px; font-size:11px;">Upgrade to Pro — ₹199 &rarr;</button>
+            <button type="button" class="btn-sm btn-sm-ghost" id="btn-settings-recover">Recover Payment</button>
+            <button type="button" class="btn-sm btn-sm-primary" id="btn-settings-upgrade">Upgrade to Pro — ₹199 &rarr;</button>
           </div>
         </div>
       </div>
@@ -358,34 +456,37 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
         <div class="sub-pro-panel">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-              <div style="font-size:13px; font-weight:700; color:var(--white);">JobXApply Pro Plan</div>
-              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Unlimited Autofills • Unlimited Tracker • Full ATS Breakdown • All 10 Templates • No Auto-Renewal</div>
+              <div style="font-size:14px; font-weight:700; color:#0A2540;">JobXApply Pro Plan</div>
+              <div style="font-size:12px; color:#33465C; margin-top:2px;">Unlimited Autofills • Unlimited Tracker • Full ATS Breakdown • All 10 Templates • No Auto-Renewal</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-family:var(--mono); font-size:14px; font-weight:800; color:var(--success);" id="sub-days-left">30 days remaining</div>
-              <div style="font-family:var(--mono); font-size:10px; color:var(--muted);" id="sub-renew-date">Prepaid Pass</div>
+              <div style="font-family:var(--jxa-font-mono); font-size:14px; font-weight:700; color:#15BE53;" id="sub-days-left">30 days remaining</div>
+              <div style="font-family:var(--jxa-font-mono); font-size:11px; color:#5F7089;" id="sub-renew-date">Prepaid Pass</div>
             </div>
           </div>
           <div class="renew-bar-bg">
             <div class="renew-bar-fill" id="sub-renew-bar" style="width:100%;"></div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:10px;">
-            <span style="font-family:var(--mono); font-size:10px; color:var(--dim);" id="sub-payment-ref">Verified Pro Access</span>
+            <span style="font-family:var(--jxa-font-mono); font-size:11px; color:#5F7089;" id="sub-payment-ref">Verified Pro Access</span>
             <button type="button" class="btn-sm btn-sm-ghost" id="btn-settings-renew">Extend / Buy +30 Days (₹199)</button>
           </div>
         </div>
       </div>
 
       <!-- Billing & Payment History -->
-      <div id="sub-history-wrap" style="margin-top:18px; padding-top:14px; border-top:1px solid #F6F9FC;">
-        <div style="font-size:12px; font-weight:700; color:var(--white); margin-bottom:8px;">Payment History &amp; Receipts</div>
-        <div id="sub-history-list" style="font-size:12px; color:var(--muted);">Loading payment history...</div>
+      <div id="sub-history-wrap" style="margin-top:18px; padding-top:14px; border-top:1px solid #E3E8EE;">
+        <div style="font-size:13px; font-weight:700; color:#0A2540; margin-bottom:8px;">Payment History &amp; Receipts</div>
+        <div id="sub-history-list" style="font-size:12.5px; color:#5F7089;">Loading payment history...</div>
       </div>
     </div>
 
     <!-- Card 1: Sync Vault Key -->
     <div class="settings-card span-2">
-      <div class="card-title">Zero-Knowledge Sync Vault Key</div>
+      <div class="card-title">
+        <span class="card-index">01</span>
+        Zero-Knowledge Sync Vault Key
+      </div>
       <p class="card-desc">Your Sync Key client-side encrypts your credentials using AES-GCM 256. It is required to pair your browser extension.</p>
       
       <div class="item-row">
@@ -393,7 +494,7 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
           <div class="item-label">Active Passcode Signature</div>
           <div class="item-sub">Used for end-to-end device decryption</div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <div class="key-box">
             <span class="key-text" id="disp-passcode">••••••••</span>
           </div>
@@ -413,7 +514,10 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
 
     <!-- Card 2: Data Backup & Export -->
     <div class="settings-card">
-      <div class="card-title">Data Backup</div>
+      <div class="card-title">
+        <span class="card-index">02</span>
+        Data Backup
+      </div>
       <p class="card-desc">Download complete offline backups of your master profile and tracked applications.</p>
       
       <div class="item-row">
@@ -435,7 +539,10 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
 
     <!-- Card 3: Account & Session Info -->
     <div class="settings-card">
-      <div class="card-title">Account &amp; Sync Session</div>
+      <div class="card-title">
+        <span class="card-index">03</span>
+        Account &amp; Sync Session
+      </div>
       <p class="card-desc">Live synchronization metadata for this device.</p>
       
       <div class="item-row">
@@ -443,7 +550,7 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
           <div class="item-label">Authenticated Account</div>
           <div class="item-sub" id="disp-email">-</div>
         </div>
-        <span style="font-family:var(--mono); font-size:10px; color:var(--success); font-weight:700; background:rgba(47,221,196,0.1); padding:3px 8px; border-radius:4px; border:1px solid #86EFAC;">ACTIVE</span>
+        <span style="font-family:var(--jxa-font-mono); font-size:11px; color:#15803D; font-weight:700; background:#E3F7EA; padding:4px 10px; border-radius:999px; border:1px solid #BBF7D0;">ACTIVE</span>
       </div>
 
       <div class="item-row">
@@ -451,13 +558,48 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
           <div class="item-label">Server Connection</div>
           <div class="item-sub">Real-time SSE event pipeline</div>
         </div>
-        <span style="font-family:var(--mono); font-size:11px; color:var(--muted);" id="disp-sync">Connected</span>
+        <span style="font-family:var(--jxa-font-mono); font-size:12px; color:#5F7089;" id="disp-sync">Connected</span>
       </div>
     </div>
 
-    <!-- Card 4: Danger Zone -->
+    <!-- CARD 04: PRIVACY, CONSENT & DATA RIGHTS -->
+    <div class="settings-card span-2">
+      <div class="card-title">
+        <span class="card-index">04</span>
+        Privacy &amp; Consent
+      </div>
+      <div class="item-row">
+        <div>
+          <div class="item-label">Legal Documents &amp; Policies</div>
+          <div class="item-sub" id="legal-acceptance-summary">Checking recorded consent versions...</div>
+        </div>
+        <a href="privacy-terms.html" class="btn-sm btn-sm-ghost" style="text-decoration:none;">View Policies</a>
+      </div>
+      <div class="item-row">
+        <div>
+          <div class="item-label">Optional Usage Analytics</div>
+          <div class="item-sub">Privacy-safe, non-PII product analytics. You may withdraw consent at any time.</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600;color:#0A2540;">
+          <input type="checkbox" id="chk-settings-analytics" onchange="toggleAnalyticsConsent(this)">
+          <span id="lbl-settings-analytics">Loading...</span>
+        </label>
+      </div>
+      <div class="item-row">
+        <div>
+          <div class="item-label">Browser Extension Connection</div>
+          <div class="item-sub">Clear local extension sync keys on this browser.</div>
+        </div>
+        <button class="btn-sm btn-sm-ghost" onclick="disconnectExtensionSession()">Disconnect Extension</button>
+      </div>
+    </div>
+
+    <!-- Card 05: Danger Zone -->
     <div class="settings-card danger span-2">
-      <div class="card-title">Reset &amp; Data Purge</div>
+      <div class="card-title">
+        <span class="card-index" style="background:#FEE2E2;color:#DC2626;">05</span>
+        Reset &amp; Data Purge
+      </div>
       <p class="card-desc">Clear local device cache or request permanent removal of account records.</p>
       
       <div class="item-row">
@@ -483,44 +625,12 @@ body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !import
         </div>
         <button class="btn-sm btn-sm-danger" onclick="factoryReset()">Erase &amp; Logout</button>
       </div>
-      <div class="item-row" style="border-top:1px solid rgba(239,68,68,0.22);margin-top:8px;padding-top:14px;">
+      <div class="item-row" style="border-top:1px solid #FECACA;margin-top:8px;padding-top:14px;">
         <div>
-          <div class="item-label" style="color:#f87171;">Delete Account Permanently</div>
+          <div class="item-label" style="color:#DC2626;">Delete Account Permanently</div>
           <div class="item-sub">Permanently deletes your account, profile, resumes, tracker, and feedback. Payment records are anonymized for statutory retention.</div>
         </div>
         <button class="btn-sm btn-sm-danger" onclick="deleteAccountPermanently()">Delete Account</button>
-      </div>
-    </div>
-
-    <!-- CARD 05: PRIVACY, CONSENT & DATA RIGHTS -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-index">05</span>
-        <span class="card-title">Privacy &amp; Consent</span>
-      </div>
-      <div class="item-row">
-        <div>
-          <div class="item-label">Legal Documents &amp; Policies</div>
-          <div class="item-sub" id="legal-acceptance-summary">Checking recorded consent versions...</div>
-        </div>
-        <a href="privacy-terms.html" class="btn-sm" style="text-decoration:none;">View Policies</a>
-      </div>
-      <div class="item-row">
-        <div>
-          <div class="item-label">Optional Usage Analytics</div>
-          <div class="item-sub">Privacy-safe, non-PII product analytics. You may withdraw consent at any time.</div>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;">
-          <input type="checkbox" id="chk-settings-analytics" onchange="toggleAnalyticsConsent(this)">
-          <span id="lbl-settings-analytics">Loading...</span>
-        </label>
-      </div>
-      <div class="item-row">
-        <div>
-          <div class="item-label">Browser Extension Connection</div>
-          <div class="item-sub">Clear local extension sync keys on this browser.</div>
-        </div>
-        <button class="btn-sm" onclick="disconnectExtensionSession()">Disconnect Extension</button>
       </div>
     </div>
   </div>
@@ -536,9 +646,29 @@ function showToast(msg, type='success') {
   const container = document.getElementById('toast-container');
   const toast = document.createElement('div');
   toast.className = 'toast';
-  toast.innerHTML = `<span style="color:${type==='error'?'#ff7878':'var(--success)'}">•</span> ${msg}`;
+  toast.innerHTML = `<span style="color:${type==='error'?'#FF8A3D':'#15BE53'}">•</span> ${msg}`;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
+}
+
+function updateQuotaBar(valId, barId, metric, defaultLimit) {
+  const valEl = document.getElementById(valId);
+  const barEl = document.getElementById(barId);
+  if (!valEl || !barEl) return;
+
+  if (!metric || metric.unlimited) {
+    valEl.textContent = 'Unlimited';
+    barEl.style.width = '100%';
+    barEl.className = 'quota-bar-fill ok';
+    return;
+  }
+
+  const used = Number(metric.used || 0);
+  const limit = Number(metric.limit ?? defaultLimit ?? 1);
+  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  valEl.textContent = `${used} / ${limit}`;
+  barEl.style.width = `${pct}%`;
+  barEl.className = 'quota-bar-fill ' + (pct >= 85 ? 'or' : (pct >= 50 ? '' : 'ok'));
 }
 
 function renderSubscriptionCard(tierVal, subMeta) {
@@ -561,6 +691,11 @@ function renderSubscriptionCard(tierVal, subMeta) {
     if (freeView) freeView.style.display = 'none';
     if (proView) proView.style.display = 'block';
 
+    updateQuotaBar('quota-autofills-val', 'quota-autofills-bar', { unlimited: true });
+    updateQuotaBar('quota-resume-val', 'quota-resume-bar', { unlimited: true });
+    updateQuotaBar('quota-cl-val', 'quota-cl-bar', { unlimited: true });
+    updateQuotaBar('quota-tracker-val', 'quota-tracker-bar', { unlimited: true });
+
     const expiresAt = subMeta?.expiresAt ? Number(subMeta.expiresAt) : null;
     let daysLeft = typeof subMeta?.daysRemaining === 'number' ? subMeta.daysRemaining : 30;
     if (expiresAt) {
@@ -574,7 +709,7 @@ function renderSubscriptionCard(tierVal, subMeta) {
 
     if (daysEl) {
       daysEl.textContent = daysLeft === 1 ? '1 day remaining' : `${daysLeft} days remaining`;
-      daysEl.style.color = daysLeft <= 5 ? '#F5A623' : 'var(--success)';
+      daysEl.style.color = daysLeft <= 5 ? '#FF8A3D' : '#15BE53';
     }
     if (renewDateEl) {
       renewDateEl.textContent = expiresAt
@@ -664,7 +799,6 @@ async function loadSettings() {
   document.getElementById('disp-email').textContent = email || 'Authenticated User';
   document.getElementById('disp-passcode').textContent = '••••••••';
 
-  // Instant optimistic subscription render from localStorage
   let cachedTier = localStorage.getItem('jxa_tier') || 'free';
   let cachedSub = null;
   try {
@@ -679,7 +813,6 @@ async function loadSettings() {
   } catch (e) {}
   renderSubscriptionCard(cachedTier, cachedSub);
 
-  // Wire upgrade, recover & renew buttons
   const upgradeBtn = document.getElementById('btn-settings-upgrade');
   if (upgradeBtn) upgradeBtn.addEventListener('click', () => triggerRazorpayUpgrade(upgradeBtn));
   const recoverBtn = document.getElementById('btn-settings-recover');
@@ -687,7 +820,6 @@ async function loadSettings() {
   const renewBtn = document.getElementById('btn-settings-renew');
   if (renewBtn) renewBtn.addEventListener('click', () => triggerRazorpayUpgrade(renewBtn));
 
-  // Silent server sync for authoritative tier & days remaining (GET /api/subscription)
   try {
     const token = (typeof getEffectiveAuthToken === 'function' ? getEffectiveAuthToken() : '') || localStorage.getItem('jxa_token') || '';
     const apiBase = (typeof SYNC_API !== 'undefined' && SYNC_API) ? SYNC_API : '';
@@ -716,13 +848,19 @@ async function loadSettings() {
 
 function renderUsageAndHistory(data) {
   const usageLine = document.getElementById('sub-free-usage-line');
-  if (usageLine && data && data.usage) {
+  if (data && data.usage) {
     const u = data.usage;
     const af = u.autofills || {};
     const re = u.resumeExports || {};
     const ce = u.coverLetterExports || {};
     const tr = u.tracker || {};
-    usageLine.textContent = `Autofills: ${af.unlimited !== false ? "Unlimited" : ((af.used || 0) + "/" + af.limit)} • Resume Exports: ${re.used || 0}/${re.limit ?? "∞"} • Cover Letters: ${ce.used || 0}/${ce.limit ?? "∞"}`;
+    if (usageLine) {
+      usageLine.textContent = `Autofills: ${af.unlimited !== false ? "Unlimited" : ((af.used || 0) + "/" + af.limit)} • Resume Exports: ${re.used || 0}/${re.limit ?? "∞"} • Cover Letters: ${ce.used || 0}/${ce.limit ?? "∞"}`;
+    }
+    updateQuotaBar('quota-autofills-val', 'quota-autofills-bar', af.unlimited === false ? af : { unlimited: true });
+    updateQuotaBar('quota-resume-val', 'quota-resume-bar', re, 5);
+    updateQuotaBar('quota-cl-val', 'quota-cl-bar', ce, 5);
+    updateQuotaBar('quota-tracker-val', 'quota-tracker-bar', tr.unlimited === false ? tr : { unlimited: true });
   }
   const histEl = document.getElementById('sub-history-list');
   if (!histEl) return;
@@ -736,16 +874,16 @@ function renderUsageAndHistory(data) {
   histEl.innerHTML = '';
   payments.forEach(p => {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F6F9FC;flex-wrap:wrap;';
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #E3E8EE;flex-wrap:wrap;';
     const dt = p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     const amt = `₹${(Number(p.amount || 0) / 100).toFixed(0)} ${p.currency || 'INR'}`;
     const envTag = p.environment === 'test' ? ' [TEST]' : '';
     const left = document.createElement('div');
     const titleDiv = document.createElement('div');
-    titleDiv.style.cssText = 'color:var(--white);font-weight:600;';
+    titleDiv.style.cssText = 'color:#0A2540;font-weight:600;';
     titleDiv.textContent = `Pro 30-Day Pass • ${amt}${envTag}`;
     const metaDiv = document.createElement('div');
-    metaDiv.style.cssText = 'font-family:var(--mono);font-size:10px;color:var(--muted);';
+    metaDiv.style.cssText = 'font-family:var(--jxa-font-mono);font-size:11px;color:#5F7089;';
     metaDiv.textContent = `${dt} • ${p.paymentId} • ${p.entitlementStatus || p.status}`;
     left.append(titleDiv, metaDiv);
     row.appendChild(left);

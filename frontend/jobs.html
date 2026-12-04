@@ -23,55 +23,86 @@
 <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
-:root {
-  --base: #FFFFFF;
-  --primary: #635BFF;
-  --success: #2FDDC4;
-  --alert: #F5A623;
-  --white: #ffffff;
-  --text: #f4f7ff;
-  --muted: rgba(244,247,255,0.65);
-  --dim: rgba(244,247,255,0.4);
-  --glass-bg: #F6F9FC;
-  --glass-border: #E3E8EE;
-  --mono: "Geist Mono", monospace;
-  --display: "Geist", sans-serif;
-  --body: 'Inter', sans-serif;
+body.jxa-workspace {
+  background: #F6F9FC;
+  color: #0A2540;
+  font-family: var(--jxa-font-sans);
 }
-* { box-sizing: border-box; }
-body {
-  margin: 0; padding: 0;
-  font-family: var(--body);
-  color: var(--text);
-  background-color: var(--base);
-  
-  min-height: 100vh;
-  padding-top: 80px;
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 0 56px;
 }
-body::after {
-  content:''; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.022;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-.container { max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; position: relative; z-index: 10; }
 
-.page-header { width: 100%; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; }
-.page-title { font-family: var(--font-heading); font-size: 36px; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.05em; }
+/* Soft Gradient Hero Banner */
+.jxa-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 28px;
+  margin-bottom: 20px;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.jxa-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #635BFF;
+  margin-bottom: 6px;
+}
+.jxa-hero-title {
+  font-family: var(--jxa-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: #0A2540;
+  margin: 0 0 6px;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.jxa-hero-sub {
+  font-size: 14px;
+  color: #33465C;
+  margin: 0;
+  max-width: 680px;
+}
+.sample-pill {
+  font-family: var(--jxa-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFF0D9;
+  border: 1px solid #FADCB3;
+  color: #B45309;
+  letter-spacing: 0.04em;
+}
 
+/* Search & Filter Card */
 .search-box {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  backdrop-filter: blur(16px);
-  padding: 24px;
-  margin-bottom: 30px;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
+  padding: 20px 22px;
+  margin-bottom: 24px;
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
-  gap: 16px;
+  gap: 14px;
   align-items: end;
 }
 @media (max-width: 990px) {
@@ -80,164 +111,163 @@ body::after {
 @media (max-width: 600px) {
   .search-box { grid-template-columns: 1fr; }
 }
-
 .search-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .search-group label {
-  font-family: var(--font-body);
-  font-size: 10px;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  color: #33465C;
 }
 .search-input, .search-select {
-  background: #F8F9FB;
-  border: 1px solid var(--glass-border);
-  padding: 12px 14px;
-  font-family: var(--body);
-  font-size: 13px;
-  color: var(--white);
-  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  padding: 10px 13px;
+  font-family: var(--jxa-font-sans);
+  font-size: 13.5px;
+  color: #0A2540;
+  border-radius: 10px;
   outline: none;
-  transition: border-color 0.2s;
-  height: 44px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  height: 42px;
 }
 .search-input:focus, .search-select:focus {
-  border-color: var(--primary);
+  border-color: #635BFF;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12);
 }
-.search-select option {
-  background: #F5F6F8;
-  color: var(--white);
-}
-
 .btn-search {
-  background: var(--primary);
-  color: var(--white);
-  border: none;
-  border-radius: 8px;
-  padding: 14px 24px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 12px;
-  text-transform: uppercase;
+  background: #635BFF;
+  color: #FFFFFF;
+  border: 1px solid #635BFF;
+  border-radius: 999px;
+  padding: 0 22px;
+  font-family: var(--jxa-font-sans);
+  font-weight: 600;
+  font-size: 13.5px;
   cursor: pointer;
-  height: 44px;
-  transition: background 0.2s, transform 0.1s;
+  height: 42px;
+  transition: background 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
 }
-.btn-search:hover { background: #6c61f0; }
+.btn-search:hover { background: #5249F0; }
+.btn-search:active { transform: translateY(1px); }
 
+/* Section Headers */
 .recs-header {
-  font-family: var(--font-heading);
-  font-size: 20px;
-  color: var(--success);
-  margin: 30px 0 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: var(--jxa-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: #0A2540;
+  margin: 24px 0 14px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
+.recs-header.featured { color: #15BE53; }
 
+/* Job Cards Grid */
 .results-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
 }
-
 .job-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  backdrop-filter: blur(16px);
-  padding: 24px;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.2);
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   position: relative;
 }
 .job-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(91,79,232,0.4);
+  transform: translateY(-2px);
+  border-color: #C7D2FE;
+  box-shadow: 0 0 0 1px #C7D2FE, 0 20px 36px -22px rgba(99, 91, 255, 0.25);
+}
+.job-card.selected {
+  border-color: #635BFF;
+  background: #F4F2FF;
 }
 
 .job-badge-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 .job-company {
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: var(--success);
-  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #635BFF;
 }
 .job-portal {
-  font-family: var(--font-body);
-  font-size: 9px;
-  background: #FFFFFF;
-  border:1px solid #E3E8EE;
-  color: var(--muted);
-  padding: 2px 8px;
-  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  color: #5F7089;
+  padding: 3px 9px;
+  border-radius: 999px;
 }
 
 .match-badge {
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(47,221,196,0.12);
-  color: var(--success);
-  border: 1px solid rgba(47,221,196,0.2);
+  font-family: var(--jxa-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #E3F7EA;
+  color: #15803D;
+  border: 1px solid #BBF7D0;
 }
 .match-badge.low {
-  background: rgba(245,166,35,0.08);
-  color: var(--alert);
-  border-color: rgba(245,166,35,0.2);
+  background: #FFF0D9;
+  color: #B45309;
+  border-color: #FADCB3;
 }
 .match-badge.none {
-  background: #FFFFFF;
-  color: var(--dim);
-  border-color: #E3E6EB;
+  background: #EEF2F7;
+  color: #5F7089;
+  border-color: #E3E8EE;
 }
 
 .job-title {
-  font-family: var(--font-heading);
-  font-size: 22px;
-  color: var(--white);
+  font-family: var(--jxa-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: #0A2540;
   margin: 0 0 8px 0;
-  text-transform: uppercase;
-  line-height: 1.2;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 .job-meta {
   display: flex;
-  gap: 16px;
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: var(--dim);
-  margin-bottom: 14px;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #5F7089;
+  margin-bottom: 12px;
 }
 .job-desc {
   font-size: 13.5px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin-bottom: 20px;
+  color: #33465C;
+  line-height: 1.55;
+  margin: 0 0 18px;
   flex: 1;
 }
 
-.skills-preview {
-  margin-bottom: 20px;
-}
+.skills-preview { margin-bottom: 18px; }
 .skills-preview-title {
-  font-family: var(--font-body);
-  font-size: 9px;
-  text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5F7089;
+  margin-bottom: 7px;
 }
 .skills-list-span {
   display: flex;
@@ -245,154 +275,109 @@ body::after {
   gap: 6px;
 }
 .skill-item-tag {
-  font-family: var(--font-body);
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: #FFFFFF;
-  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F6F9FC;
+  border: 1px solid #E3E8EE;
+  color: #33465C;
 }
 .skill-item-tag.match {
-  color: var(--success);
-  background: rgba(47,221,196,0.08);
+  color: #15803D;
+  background: #E3F7EA;
+  border-color: #BBF7D0;
+  font-weight: 600;
 }
 
 .job-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-top: auto;
-  border-top: 1px solid #F6F9FC;
-  padding-top: 16px;
+  border-top: 1px solid #E3E8EE;
+  padding-top: 14px;
 }
 .job-salary {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--alert);
+  font-family: var(--jxa-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0A2540;
 }
 .btn-apply {
-  background: transparent;
-  color: var(--white);
-  border: 1px solid var(--primary);
-  border-radius: 8px;
+  background: #635BFF;
+  color: #FFFFFF;
+  border: 1px solid #635BFF;
+  border-radius: 999px;
   padding: 8px 16px;
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-family: var(--jxa-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.15s ease;
 }
-.btn-apply:hover {
-  background: var(--primary);
-}
+.btn-apply:hover { background: #5249F0; }
 
 .empty-state {
   grid-column: 1 / -1;
-  background: var(--glass-bg);
-  border: 1px dashed var(--glass-border);
-  border-radius: 14px;
-  padding: 60px 40px;
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 20px;
+  padding: 48px 28px;
   text-align: center;
 }
-
-body.jxa-workspace .jobs-container { max-width: 1440px; margin: 0 auto; padding: 24px 28px; }
-body.jxa-workspace .job-card { background: #FFFFFF !important; border-color: #E3E6EB !important; color: #17191F !important; }
-
-
-/* ── Mockup-Matched Light Editorial SaaS Theme ── */
-body, body.jxa-workspace {
-  background: #F6F9FC !important;
-  color: #0A2540 !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+.empty-state__label {
+  font-family: var(--jxa-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: #0A2540;
+  margin-bottom: 6px;
 }
-body::before, body::after { display: none !important; }
-h1, h2, h3, h4, .page-title {
-  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
-  color: #0A2540 !important;
+.empty-state__hint {
+  font-size: 13.5px;
+  color: #5F7089;
+  max-width: 480px;
+  margin: 0 auto;
 }
-.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
-.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E3E8EE !important;
-  border-radius: 16px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-  color: #0A2540 !important;
-  backdrop-filter: none !important;
-}
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-select, textarea {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  border-radius: 10px !important;
-  color: #0A2540 !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: #635BFF !important;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
-  outline: none !important;
-}
-.btn-primary, button.primary, .cta-btn {
-  background: #635BFF !important;
-  border-color: #635BFF !important;
-  color: #FFFFFF !important;
-  border-radius: 10px !important;
-  font-weight: 600 !important;
-}
-.btn-primary:hover, button.primary:hover { background: #5249F0 !important; }
-.btn-ghost, .btn-secondary {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  color: #0A2540 !important;
-  border-radius: 10px !important;
-}
-.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
-  background: #EDE9FE !important;
-  color: #5B4FE8 !important;
-  border-color: #DDD6FE !important;
-  font-weight: 600 !important;
-}
-
-.job-card.selected { border-color: #635BFF !important; background: #F5F3FF !important; }
-
-/* Find Jobs Light Editorial Fix */
-:root { --glass-bg: #FFFFFF; --glass-border: #E3E8EE; --white: #0A2540; --text: #0A2540; --muted: #475569; --dim: #64748B; --primary: #635BFF; --success: #16A34A; }
-body.jxa-workspace { background: #F6F9FC !important; color: #0A2540 !important; }
-.search-box, .filter-bar, .job-card, .job-detail, .recs-section {
-  background: #FFFFFF !important; border: 1px solid #E3E8EE !important; border-radius: 16px !important; color: #0A2540 !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
-}
-.job-card * , .job-detail * { color: inherit; }
-.job-title, .job-detail-title, h1, h2, h3 { color: #0A2540 !important; font-family: "Geist", system-ui, -apple-system, sans-serif !important; }
-.job-company, .job-meta, .job-snippet, .job-desc { color: #475569 !important; }
-.match-badge, .score-pill { background: #DCFCE7 !important; color: #15803D !important; border: 1px solid #86EFAC !important; font-weight: 700 !important; }
-.portal-badge, .skill-tag { background: #EDE9FE !important; color: #5249F0 !important; border: 1px solid #C7D2FE !important; }
-
 </style>
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
 <body class="jxa-workspace">
 <nav class="nav" id="main-nav"></nav>
 
 <div class="container">
-  <div class="page-header">
-    <h1 class="page-title">Job Discovery <span style="font-family:var(--mono);font-size:11px;vertical-align:middle;padding:4px 10px;border-radius:999px;background:rgba(245,166,35,0.14);border:1px solid rgba(245,166,35,0.35);color:var(--alert);letter-spacing:.08em;">SAMPLE PREVIEW</span></h1>
-    <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">Demonstration feed showing ATS match previews with 3 sample listings. Live multi-portal job aggregation is scheduled for a future release.</p>
+  <div class="jxa-hero">
+    <div>
+      <div class="jxa-hero-eyebrow">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Opportunity Feed
+      </div>
+      <h1 class="jxa-hero-title">
+        Job Discovery
+        <span class="sample-pill">SAMPLE PREVIEW</span>
+      </h1>
+      <p class="jxa-hero-sub">Demonstration feed showing ATS match previews with 3 sample listings. Live multi-portal job aggregation is scheduled for a future release.</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <a href="tracker.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">Open Tracker &rarr;</a>
+      <a href="portals.html" class="jxa-btn jxa-btn-primary jxa-btn-sm">Supported Portals</a>
+    </div>
   </div>
 
   <form class="search-box" id="search-form" onsubmit="event.preventDefault(); searchJobs();">
     <div class="search-group">
-      <label>Keyword / Role</label>
+      <label for="search-q">Keyword / Role</label>
       <input type="text" class="search-input" id="search-q" placeholder="e.g. Software, React, TCS">
     </div>
     <div class="search-group">
-      <label>Location</label>
+      <label for="search-l">Location</label>
       <input type="text" class="search-input" id="search-l" placeholder="e.g. Bangalore, Remote">
     </div>
     
     <div class="search-group">
-      <label>ATS Match level</label>
+      <label for="filter-match">ATS Match Level</label>
       <select class="search-select" id="filter-match">
         <option value="all">All Match Levels</option>
         <option value="high">High Matches (75%+)</option>
@@ -401,7 +386,7 @@ body.jxa-workspace { background: #F6F9FC !important; color: #0A2540 !important; 
     </div>
 
     <div class="search-group">
-      <label>Portal / ATS</label>
+      <label for="filter-portal">Portal / ATS</label>
       <select class="search-select" id="filter-portal">
         <option value="all">All Portals</option>
         <option value="Greenhouse">Greenhouse</option>
@@ -415,14 +400,15 @@ body.jxa-workspace { background: #F6F9FC !important; color: #0A2540 !important; 
     <button type="submit" class="btn-search">Search Jobs</button>
   </form>
 
-  <div id="recs-section" style="display:none; margin-bottom:30px;">
-    <div class="recs-header">
-      <span>★</span> Highly Recommended For You
+  <div id="recs-section" style="display:none; margin-bottom:28px;">
+    <div class="recs-header featured">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Highly Recommended For You
     </div>
     <div class="results-grid" id="recs-container"></div>
   </div>
 
-  <div class="recs-header" style="color:var(--white); font-size:18px; margin-top:20px;">
+  <div class="recs-header">
     All Job Listings
   </div>
   <div class="results-grid" id="jobs-container">
@@ -468,7 +454,7 @@ async function searchJobs() {
   
   container.innerHTML = `
     <div class="empty-state">
-      <div class="empty-state__label" style="color:var(--primary)">Searching...</div>
+      <div class="empty-state__label" style="color:#635BFF">Searching...</div>
       <div class="empty-state__hint">Querying database adapters and live integrations.</div>
     </div>
   `;
@@ -486,7 +472,7 @@ async function searchJobs() {
     const data = await response.json();
 
     if (response.ok && data.source === 'local_database') {
-      listEl.innerHTML = '<div class="empty-state" style="padding:36px 24px;text-align:center;"><h3 style="margin:0 0 8px;">Live Job Discovery Is Not Connected</h3><p style="color:#475569;max-width:520px;margin:0 auto 18px;">External job-board aggregation is not enabled in this environment, and sample placeholder listings are hidden. Browse jobs directly on your preferred portals, use the JobXApply extension to autofill, and track every application in your Tracker.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><a href="tracker.html" class="jxa-btn jxa-btn-primary jxa-btn-sm">Open Application Tracker &rarr;</a><a href="portals.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">View Supported Portals</a></div></div>';
+      container.innerHTML = '<div class="empty-state" style="padding:36px 24px;text-align:center;"><h3 style="margin:0 0 8px;color:#0A2540;">Live Job Discovery Is Not Connected</h3><p style="color:#33465C;max-width:520px;margin:0 auto 18px;">External job-board aggregation is not enabled in this environment, and sample placeholder listings are hidden. Browse jobs directly on your preferred portals, use the JobXApply extension to autofill, and track every application in your Tracker.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><a href="tracker.html" class="jxa-btn jxa-btn-primary jxa-btn-sm">Open Application Tracker &rarr;</a><a href="portals.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">View Supported Portals</a></div></div>';
       return;
     }
     if (response.ok && data.jobs && data.jobs.length > 0) {
@@ -555,7 +541,7 @@ async function searchJobs() {
     console.error("Job search failed:", err);
     container.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state__label" style="color:var(--alert)">Search Failed</div>
+        <div class="empty-state__label" style="color:#FF8A3D">Search Failed</div>
         <div class="empty-state__hint">The job sync proxy server appears to be offline. Verify your server connection.</div>
       </div>
     `;
@@ -564,14 +550,13 @@ async function searchJobs() {
 
 function renderJobCard(job, isRecommended) {
   const isHighMatch = job.matchScore >= 75;
-  const isMedMatch = job.matchScore >= 40 && job.matchScore < 75;
   
   let matchClass = 'none';
-  let badgeText = 'NO PROFILE SKILLS MATCH';
+  let badgeText = 'No profile skills match';
 
   if (job.matchScore > 0) {
     matchClass = isHighMatch ? 'high' : 'low';
-    badgeText = `${job.matchScore}% ATS MATCH`;
+    badgeText = `${job.matchScore}% ATS Match`;
   }
 
   const required = job.skillsRequired || [];
@@ -610,7 +595,6 @@ function renderJobCard(job, isRecommended) {
 }
 
 function logAndApply(id) {
-  // Open sandbox apply portal in new window/tab passing jobId
   window.open(`apply-sandbox.html?jobId=${id}`, "_blank");
 }
 

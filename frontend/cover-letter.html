@@ -83,9 +83,9 @@ body::after {
   height: calc(100vh - 56px);
   overflow: hidden;
 }
-.page-label { font-family: var(--font-body); font-size:10px; color:var(--primary); letter-spacing:.14em; text-transform:uppercase; margin-bottom:2px; }
-.page-title { font-family: var(--font-heading); font-size:28px; font-weight:900; text-transform:uppercase; color:var(--white); }
-.page-title em { font-style:normal; color:var(--primary); }
+.page-label { font-family: 'Geist', system-ui, sans-serif; font-size:10px; color:#635BFF; letter-spacing:.14em; text-transform:uppercase; margin-bottom:2px; }
+.page-title { font-family: 'Geist', system-ui, sans-serif; font-size:28px; font-weight:900; text-transform:uppercase; color:#0A2540; }
+.page-title em { font-style:normal; color:#635BFF; }
 
 .grid {
   display: grid;
@@ -98,7 +98,7 @@ body::after {
 }
 
 .card {
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   background: rgba(255,255,255,.03);
   padding: 14px 16px;
   display: flex;
@@ -121,7 +121,7 @@ body::after {
   width: 6px;
 }
 #editor-card::-webkit-scrollbar-track {
-  background: rgba(0,0,0,0.1);
+  background: #EEF2F7;
 }
 #editor-card::-webkit-scrollbar-thumb {
   background: rgba(0, 243, 255, 0.2);
@@ -137,7 +137,7 @@ body::after {
 
 /* Expandable Accordion Sections */
 .accordion-section {
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   border-radius: 8px;
   overflow: hidden;
   background: rgba(10, 15, 30, 0.4);
@@ -161,17 +161,17 @@ body::after {
   background: rgba(91,79,232,0.12);
 }
 .accordion-title {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--primary);
+  color: #635BFF;
 }
 .accordion-chevron {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
-  color: var(--muted);
+  color: #5F7089;
   font-weight: 700;
   transition: transform 0.2s;
 }
@@ -187,16 +187,16 @@ body::after {
   width: 100%;
   height: 64px;
   background: #F8F9FB;
-  border: 1px solid var(--glass-border);
-  color: var(--white);
-  font-family: var(--font-body);
+  border: 1px solid #E3E8EE;
+  color: #0A2540;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 12px;
   padding: 10px 12px;
   outline: none;
   resize: vertical;
   border-radius: 8px;
 }
-.text-area:focus { border-color:var(--primary); }
+.text-area:focus { border-color:#635BFF; }
 
 .form-grid-2 {
   display: grid;
@@ -208,22 +208,22 @@ body::after {
 }
 
 .form-row { display:flex; flex-direction:column; gap:5px; }
-.form-row label { font-family: var(--font-body); font-size:10px; font-weight:700; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
-.form-row input, .form-row select { background: #F8F9FB; border:1px solid var(--glass-border); padding:8px 12px; font-family: var(--font-body); font-size:12.5px; color:var(--white); outline:none; border-radius:8px; }
-.form-row select option { background: #FFFFFF !important; color:#0A2540 !important; font-family: var(--font-body) !important; font-size: 12.5px !important; }
-.form-row input:focus, .form-row select:focus { border-color:var(--primary); }
+.form-row label { font-family: 'Geist', system-ui, sans-serif; font-size:10px; font-weight:700; letter-spacing:.08em; color:#5F7089; text-transform:uppercase; }
+.form-row input, .form-row select { background: #F8F9FB; border:1px solid #E3E8EE; padding:8px 12px; font-family: 'Geist', system-ui, sans-serif; font-size:12.5px; color:#0A2540; outline:none; border-radius:8px; }
+.form-row select option { background: #FFFFFF !important; color:#0A2540 !important; font-family: 'Geist', system-ui, sans-serif !important; font-size: 12.5px !important; }
+.form-row input:focus, .form-row select:focus { border-color:#635BFF; }
 
 .gen-btn {
   width: 100%;
   height: 46px;
-  background: var(--primary);
-  color: var(--white);
-  font-family: var(--font-body);
+  background: #635BFF;
+  color: #0A2540;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
-  border: 1px solid var(--primary);
+  border: 1px solid #635BFF;
   cursor: pointer;
   border-radius: 10px;
   transition: all .2s;
@@ -235,9 +235,9 @@ body::after {
 .gen-btn:disabled { opacity:.45; cursor:not-allowed; }
 
 /* Tabs Layout */
-.tabs-header { display:flex; border-bottom:1px solid var(--glass-border); margin-bottom:8px; }
-.tab-btn { background:transparent; border:none; color:var(--muted); padding:6px 12px; font-family: var(--font-body); font-size:10px; cursor:pointer; transition:all .2s; border-bottom:2px solid transparent; }
-.tab-btn.active { color:var(--white); border-bottom-color:var(--primary); }
+.tabs-header { display:flex; border-bottom:1px solid #E3E8EE; margin-bottom:8px; }
+.tab-btn { background:transparent; border:none; color:#5F7089; padding:6px 12px; font-family: 'Geist', system-ui, sans-serif; font-size:10px; cursor:pointer; transition:all .2s; border-bottom:2px solid transparent; }
+.tab-btn.active { color:#0A2540; border-bottom-color:#635BFF; }
 
 .preview-container {
   display: none;
@@ -307,7 +307,7 @@ body::after {
   font-size: 11px;
   line-height: 1.5;
   padding: 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   border-radius: 8px;
   overflow-y: auto;
   white-space: pre-wrap;
@@ -322,15 +322,15 @@ body::after {
   margin-top: 6px;
 }
 .ats-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
-.ats-title { font-family: var(--font-body); font-size:10px; font-weight:700; color:var(--white); }
-.ats-score { font-family: var(--font-heading); font-size:20px; color:var(--primary); font-weight:900; }
+.ats-title { font-family: 'Geist', system-ui, sans-serif; font-size:10px; font-weight:700; color:#0A2540; }
+.ats-score { font-family: 'Geist', system-ui, sans-serif; font-size:20px; color:#635BFF; font-weight:900; }
 .ats-bar-bg { width:100%; height:5px; background: #FFFFFF; border-radius:3px; overflow:hidden; margin-bottom:8px; }
-.ats-bar-fill { height:100%; width:0%; background:var(--primary); transition:width 0.4s ease, background-color 0.4s ease; }
-.ats-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:4px; font-size:10px; font-family: var(--font-body); }
+.ats-bar-fill { height:100%; width:0%; background:#635BFF; transition:width 0.4s ease, background-color 0.4s ease; }
+.ats-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:4px; font-size:10px; font-family: 'Geist', system-ui, sans-serif; }
 
 .console-box { display: none !important; }
 .console-line { margin-bottom:2px; }
-.console-line.info { color:var(--primary); }
+.console-line.info { color:#635BFF; }
 .console-line.success { color:var(--success); }
 .console-line.warn { color:var(--alert); }
 
@@ -339,33 +339,33 @@ body::after {
   flex: 1;
   height: 36px;
   background: transparent;
-  color: var(--muted);
-  font-family: var(--font-body);
+  color: #5F7089;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   cursor: pointer;
   border-radius: 6px;
   transition: all .2s;
 }
-.export-btn:hover { color:var(--white); border-color:var(--glass-border); background:rgba(255,255,255,.04); }
+.export-btn:hover { color:#0A2540; border-color:#E3E8EE; background:rgba(255,255,255,.04); }
 
 .zoom-controls {
   display: flex;
   align-items: center;
   gap: 4px;
   background:#FFFFFF;
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   border-radius: 6px;
   padding: 2px 6px;
 }
 .zoom-btn {
   background: transparent;
   border: none;
-  color: var(--muted);
-  font-family: var(--font-body);
+  color: #5F7089;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -373,11 +373,11 @@ body::after {
   border-radius: 4px;
   transition: all 0.15s;
 }
-.zoom-btn:hover { color: var(--primary); background: rgba(0,243,255,0.1); }
+.zoom-btn:hover { color: #635BFF; background: #EDEBFF; }
 .zoom-val {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 10px;
-  color: var(--white);
+  color: #0A2540;
   min-width: 38px;
   text-align: center;
 }
@@ -385,16 +385,16 @@ body::after {
 .dropdown-item {
   display: block;
   padding: 9px 14px;
-  color: var(--white);
-  font-family: var(--font-body);
+  color: #0A2540;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   text-decoration: none;
   text-transform: uppercase;
   transition: background 0.15s, color 0.15s;
 }
 .dropdown-item:hover {
-  background: rgba(0,243,255,0.1);
-  color: var(--primary);
+  background: #EDEBFF;
+  color: #635BFF;
 }
 
 /* Pre-Generation Intake Screen Styles */
@@ -424,10 +424,10 @@ body::after {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
-  color: var(--primary);
+  color: #635BFF;
   background: rgba(0, 243, 255, 0.08);
   border: 1px solid rgba(0, 243, 255, 0.25);
   border-radius: 20px;
@@ -437,28 +437,28 @@ body::after {
   margin-bottom: 10px;
 }
 .cl-intake-title {
-  font-family: var(--font-heading);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 32px;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--white);
+  color: #0A2540;
   margin-bottom: 8px;
 }
 .cl-intake-title em {
   font-style: normal;
-  color: var(--primary);
+  color: #635BFF;
 }
 .cl-intake-subtitle {
   font-size: 13px;
-  color: var(--muted);
+  color: #5F7089;
   line-height: 1.5;
 }
 
 .cl-intake-card {
   width: 100%;
   background: rgba(16, 22, 35, 0.75);
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   border-radius: 14px;
   padding: 24px 28px;
   backdrop-filter: blur(16px);
@@ -482,28 +482,28 @@ body::after {
   grid-column: 1 / -1;
 }
 .cl-intake-field label {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
-  color: var(--muted);
+  color: #5F7089;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   display: flex;
   justify-content: space-between;
 }
 .cl-intake-field label span.hint {
-  color: var(--primary);
+  color: #635BFF;
   font-size: 10px;
 }
 .cl-intake-field select,
 .cl-intake-field input,
 .cl-intake-field textarea {
   background: rgba(10, 15, 30, 0.85);
-  border: 1px solid var(--glass-border);
+  border: 1px solid #E3E8EE;
   border-radius: 8px;
   padding: 10px 14px;
-  color: var(--white);
-  font-family: 'Inter', sans-serif;
+  color: #0A2540;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   font-size: 13px;
   transition: all 0.2s ease;
   width: 100%;
@@ -512,7 +512,7 @@ body::after {
 .cl-intake-field select:focus,
 .cl-intake-field input:focus,
 .cl-intake-field textarea:focus {
-  border-color: var(--primary);
+  border-color: #635BFF;
   box-shadow: 0 0 14px rgba(0, 243, 255, 0.25);
 }
 .cl-intake-actions {
@@ -525,14 +525,14 @@ body::after {
   flex-wrap: wrap;
 }
 .cl-intake-btn-primary {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #020617;
-  background: var(--primary);
-  border: 1px solid var(--primary);
+  background: #635BFF;
+  border: 1px solid #635BFF;
   border-radius: 8px;
   padding: 12px 28px;
   cursor: pointer;
@@ -548,12 +548,12 @@ body::after {
   transform: translateY(-1px);
 }
 .cl-intake-btn-ghost {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #5F7089;
   background: transparent;
   border:1px solid #E3E8EE;
   border-radius: 8px;
@@ -562,7 +562,7 @@ body::after {
   transition: all 0.2s ease;
 }
 .cl-intake-btn-ghost:hover {
-  color: var(--white);
+  color: #0A2540;
   border-color: #E3E6EB;
   background: #FFFFFF;
 }
@@ -594,7 +594,7 @@ body::after {
   max-width: 480px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 40px rgba(0,243,255,0.15);
+  box-shadow: 0 24px 48px -24px rgba(50, 50, 93, 0.28);
   position: relative;
   overflow: hidden;
 }
@@ -603,7 +603,7 @@ body::after {
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  background: linear-gradient(90deg, transparent, #635BFF, transparent);
   animation: cl-sweep 2s linear infinite;
 }
 @keyframes cl-sweep {
@@ -627,29 +627,29 @@ body::after {
   inset: 0;
   border-radius: 50%;
   border: 2.5px solid transparent;
-  border-top-color: var(--primary);
-  border-right-color: var(--primary);
+  border-top-color: #635BFF;
+  border-right-color: #635BFF;
   animation: sync-spin 1s cubic-bezier(0.55, 0.085, 0.68, 0.53) infinite;
 }
 @keyframes sync-spin {
   to { transform: rotate(360deg); }
 }
 .cl-loader-step-tag {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
-  color: var(--primary);
+  color: #635BFF;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   margin-bottom: 8px;
 }
 .cl-loader-headline {
-  font-family: var(--font-heading);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 22px;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--white);
+  color: #0A2540;
   margin-bottom: 14px;
 }
 .cl-progress-track {
@@ -664,15 +664,15 @@ body::after {
 .cl-progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #00f3ff, #5b4fe8);
+  background: linear-gradient(90deg, #635BFF, #15BE53);
   border-radius: 10px;
   transition: width 0.35s ease;
   box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
 }
 .cl-status-log {
-  font-family: var(--font-body);
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 11px;
-  color: var(--muted);
+  color: #5F7089;
   min-height: 20px;
   line-height: 1.4;
   text-align: left;
@@ -682,7 +682,7 @@ body::after {
   border:1px solid #E3E8EE;
 }
 .cl-status-log span.time {
-  color: var(--primary);
+  color: #635BFF;
   margin-right: 6px;
 }
 
@@ -759,7 +759,7 @@ body.jxa-workspace #letter-preview { background: #FFFFFF !important; color: #171
 body.jxa-workspace {
   background: #F6F9FC !important;
   color: #0A2540 !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
 body.jxa-workspace::before,
 body.jxa-workspace::after { display: none !important; }
@@ -839,7 +839,7 @@ body.jxa-workspace .tab-btn.active,
 body.jxa-workspace .studio-tab.active,
 body.jxa-workspace .nav-pill.active {
   background: #EDE9FE !important;
-  color: #5B4FE8 !important;
+  color: #635BFF !important;
   border-color: #DDD6FE !important;
   font-weight: 600 !important;
 }
@@ -998,6 +998,68 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
   background: rgba(91, 75, 255, 0.08);
   color: #5B4BFF;
 }
+
+/* Soft Gradient Hero Banner + Prominent Header Pill Toggle */
+.jxa-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+  border: 1px solid #E8EAF4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.jxa-hero-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: #635BFF;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.jxa-hero-heading {
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #0A2540;
+  letter-spacing: -0.025em;
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+.jxa-hero-sub {
+  font-size: 13.5px;
+  color: #33465C;
+  margin: 0;
+}
+.jxa-hero .jxa-tabs {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #E3E8EE;
+  border-radius: 999px;
+  padding: 5px;
+  display: inline-flex;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(10, 37, 64, 0.05);
+}
+.jxa-hero .jxa-tab {
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #33465C;
+}
+.jxa-hero .jxa-tab.active {
+  background: #635BFF !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(99, 91, 255, 0.25);
+}
+.cl-intake-card, .cl-editor-panel, .cl-config-panel, .cl-saved-card, .jxa-card {
+  border-radius: 20px !important;
+  border-color: #E3E8EE !important;
+}
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
@@ -1008,10 +1070,17 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
 <div class="container">
 
 
-  <div class="jxa-tabs" id="cl-top-tabs" style="margin-bottom:18px;width:fit-content;">
-    <button type="button" class="jxa-tab active" id="cl-tab-create" onclick="switchClTopTab('create')">Create New Cover Letter</button>
-    <button type="button" class="jxa-tab" id="cl-tab-saved" onclick="switchClTopTab('saved')">Saved Cover Letters</button>
-  </div>
+  <header class="jxa-hero">
+    <div>
+      <div class="jxa-hero-eyebrow">Cover Letter Studio</div>
+      <h1 class="jxa-hero-heading">Tailored Cover Letters</h1>
+      <p class="jxa-hero-sub">Craft recruiter-ready letters matched to your resume and target role.</p>
+    </div>
+    <div class="jxa-tabs" id="cl-top-tabs" role="tablist" aria-label="Cover letter mode">
+      <button type="button" class="jxa-tab active" id="cl-tab-create" onclick="switchClTopTab('create')">Create New</button>
+      <button type="button" class="jxa-tab" id="cl-tab-saved" onclick="switchClTopTab('saved')">Saved Cover Letters</button>
+    </div>
+  </header>
   <div id="cl-saved-letters-panel" style="display:none;margin-bottom:24px;">
     <div class="jxa-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
@@ -1137,7 +1206,7 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
     <div class="card" id="editor-card">
       <div id="profile-banner" style="display:none;" class="warn-banner">
         [!] Some profile fields are missing.
-        <a href="profile-setup.html" style="color:var(--primary);margin-left:6px;">Complete Profile -></a>
+        <a href="profile-setup.html" style="color:#635BFF;margin-left:6px;">Complete Profile -></a>
       </div>
 
       <!-- 01 Target Job Details -->
@@ -1278,40 +1347,40 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
 
     <!-- Right: Output Preview Workspace -->
     <div class="card" id="preview-card" style="padding:12px 16px; gap:10px;">
-      <div class="preview-toolbar" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:10px; flex-shrink:0; flex-wrap:wrap; gap:10px;">
+      <div class="preview-toolbar" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E3E8EE; padding-bottom:10px; flex-shrink:0; flex-wrap:wrap; gap:10px;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <span style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--primary); letter-spacing:0.1em; text-transform:uppercase;">Cover Letter Preview</span>
-          <button type="button" onclick="showCoverLetterIntake()" style="background:rgba(0,243,255,0.06);border:1px solid rgba(0,243,255,0.25);color:var(--primary);font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;letter-spacing:0.06em;transition:all .15s;" title="Switch to Target Configurator">
+          <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; font-weight:700; color:#635BFF; letter-spacing:0.1em; text-transform:uppercase;">Cover Letter Preview</span>
+          <button type="button" onclick="showCoverLetterIntake()" style="background:#F4F2FF;border:1px solid #DDD6FE;color:#635BFF;font-family:'Geist Mono', ui-monospace, monospace;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;letter-spacing:0.06em;transition:all .15s;" title="Switch to Target Configurator">
             RECONFIGURE
           </button>
           <!-- ATS Score badge inline pill -->
           <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(91,79,232,0.12); border:1px solid rgba(91,79,232,0.3); border-radius:20px; padding:3px 10px;">
-            <span style="font-family:var(--mono);font-size:10px;font-weight:600;color:var(--muted);letter-spacing:0.04em;">ATS MATCH</span>
-            <span id="ats-score-badge" style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--primary);">0%</span>
+            <span style="font-family:'Geist Mono', ui-monospace, monospace;font-size:10px;font-weight:600;color:#5F7089;letter-spacing:0.04em;">ATS MATCH</span>
+            <span id="ats-score-badge" style="font-family:'Geist Mono', ui-monospace, monospace;font-size:12px;font-weight:700;color:#635BFF;">0%</span>
           </div>
         </div>
 
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
-          <div class="tabs-header" style="border-bottom:none; margin:0; background:#FFFFFF; border:1px solid var(--glass-border); border-radius:8px; padding:2px;">
+          <div class="tabs-header" style="border-bottom:none; margin:0; background:#FFFFFF; border:1px solid #E3E8EE; border-radius:8px; padding:2px;">
             <button class="tab-btn active" onclick="switchTab('rich')" style="border-radius:6px; padding:5px 12px; font-size:11px; font-weight:600;">RICH</button>
             <button class="tab-btn" onclick="switchTab('latex')" style="border-radius:6px; padding:5px 12px; font-size:11px; font-weight:600;">LATEX</button>
           </div>
 
           <!-- Zoom Controls -->
-          <div class="zoom-controls" style="background:#FFFFFF; border:1px solid var(--glass-border); border-radius:8px; padding:3px 8px; height:32px;">
+          <div class="zoom-controls" style="background:#FFFFFF; border:1px solid #E3E8EE; border-radius:8px; padding:3px 8px; height:32px;">
             <button class="zoom-btn" onclick="changeZoom(-0.05)" title="Zoom Out" style="font-size:13px; padding:2px 8px;">-</button>
             <span class="zoom-val" id="cl-zoom-display" style="font-size:11px; font-weight:600; min-width:42px;">100%</span>
             <button class="zoom-btn" onclick="changeZoom(0.05)" title="Zoom In" style="font-size:13px; padding:2px 8px;">+</button>
-            <button class="zoom-btn" onclick="resetZoomToFit()" title="Fit to Screen" style="border-left:1px solid var(--glass-border); margin-left:4px; padding-left:8px; font-size:11px;">Fit</button>
+            <button class="zoom-btn" onclick="resetZoomToFit()" title="Fit to Screen" style="border-left:1px solid #E3E8EE; margin-left:4px; padding-left:8px; font-size:11px;">Fit</button>
           </div>
 
           <!-- Actions Dropdown -->
           <div style="position:relative;">
-            <button onclick="toggleExportMenu(event)" style="background:linear-gradient(135deg, rgba(91,79,232,0.18), rgba(47,221,196,0.18)); border:1px solid var(--glass-border); color:var(--white); font-size:11px; font-family:var(--mono); font-weight:700; cursor:pointer; padding:6px 14px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; height:32px; letter-spacing:0.06em; transition:all .2s;">
+            <button onclick="toggleExportMenu(event)" style="background:#635BFF; border:1px solid #635BFF; color:#FFFFFF; font-size:11px; font-family:'Geist Mono', ui-monospace, monospace; font-weight:700; cursor:pointer; padding:6px 14px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; height:32px; letter-spacing:0.06em; transition:all .2s;">
               <span>EXPORT</span>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div id="cl-export-menu" style="display:none;position:absolute;right:0;top:38px;background:#0b1022;border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.6);z-index:200;min-width:160px;padding:6px 0;overflow:hidden;">
+            <div id="cl-export-menu" style="display:none;position:absolute;right:0;top:38px;background:#FFFFFF;border:1px solid #E3E8EE;border-radius:12px;box-shadow:0 12px 30px rgba(10,37,64,0.12);z-index:200;min-width:160px;padding:6px 0;overflow:hidden;">
               <a href="#" class="dropdown-item" onclick="copyLatexCode();return false;">Copy LaTeX</a>
               <a href="#" class="dropdown-item" onclick="downloadLatexFile();return false;" style="border-top:1px solid #F6F9FC;">Download .tex</a>
               <a href="#" class="dropdown-item" onclick="exportText();return false;" style="border-top:1px solid #F6F9FC;">Download .txt</a>
@@ -2258,7 +2327,7 @@ const CL_TEMPLATE_CATALOG = [
 function buildCoverLetterHtml(data) {
   const id = String(data.templateId || '01');
   const serif = "font-family: Georgia, 'Times New Roman', serif;";
-  const sans = "font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;";
+  const sans = "font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;";
   const mono = "font-family: 'Geist Mono', ui-monospace, monospace;";
   const fontStyle = ['01', '03', '04', '07', '09', '10'].includes(id) ? serif : sans;
 
@@ -2638,7 +2707,7 @@ function updateAtsScore() {
   if (finalScore >= 80) {
     bar.style.backgroundColor = 'var(--success)';
   } else if (finalScore >= 60) {
-    bar.style.backgroundColor = 'var(--primary)';
+    bar.style.backgroundColor = '#635BFF';
   } else {
     bar.style.backgroundColor = 'var(--alert)';
   }
@@ -2649,7 +2718,7 @@ function updateAtsScore() {
   });
   
   if (missingKeywords.length > 0) {
-    html += `<li style="color:var(--muted)"> Incorporate keywords from job requirements: <strong>${missingKeywords.slice(0, 5).join(', ')}</strong></li>`;
+    html += `<li style="color:#5F7089"> Incorporate keywords from job requirements: <strong>${missingKeywords.slice(0, 5).join(', ')}</strong></li>`;
   } else {
     html += `<li style="color:var(--success)"> Matches all target requirements!</li>`;
   }

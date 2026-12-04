@@ -3,332 +3,346 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobXApply // Autofill Sandbox</title>
+<title>JobXApply — Autofill Sandbox</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
-:root {
-  --base: #F6F9FC;
-  --primary: #635BFF;
-  --success: #15BE53;
-  --alert: #D97706;
-  --white: #0A2540;
-  --text: #0A2540;
-  --muted: #33465C;
-  --dim: #64748B;
-  --glass-bg: #FFFFFF;
-  --glass-border: #E3E8EE;
-  --mono: "Geist Mono", monospace;
-  --display: "Geist", sans-serif;
-  --body: "Geist", system-ui, -apple-system, sans-serif;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0; padding: 0;
-  font-family: var(--body);
-  color: var(--text);
-  background-color: var(--base);
-  min-height: 100vh;
-}
-.container { max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; position: relative; z-index: 10; }
+  body.jxa-workspace {
+    background: #F6F9FC;
+    color: #0A2540;
+    font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
 
-.page-header { width: 100%; margin-bottom: 30px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-.page-title { font-family: var(--font-heading); font-size: 32px; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.05em; }
+  .sandbox-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
 
-.sandbox-layout {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 30px;
-}
-@media (max-width: 900px) {
-  .sandbox-layout { grid-template-columns: 1fr; }
-}
+  /* Soft gradient .jxa-hero banner */
+  .jxa-hero {
+    background: linear-gradient(135deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
+    border: 1px solid #E8EAF4;
+    border-radius: 20px;
+    padding: 26px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .jxa-hero__eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    color: #635BFF;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  .jxa-hero__title {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #0A2540;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .jxa-hero__title em {
+    font-style: normal;
+    color: #635BFF;
+  }
+  .jxa-hero__sub {
+    font-size: 13.5px;
+    color: #33465C;
+    margin: 0;
+  }
 
-.pane {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 30px;
-  backdrop-filter: blur(16px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
+  .portal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #F4F2FF;
+    border: 1px solid #DCD7FE;
+    color: #635BFF;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
 
-.pane-title {
-  font-family: var(--font-body);
-  font-size: 11px;
-  text-transform: uppercase;
-  color: var(--primary);
-  letter-spacing: 0.1em;
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 10px;
-}
+  .sandbox-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .sandbox-layout { grid-template-columns: 1fr; }
+  }
 
-/* Form Styles */
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.form-group label {
-  font-family: var(--font-body);
-  font-size: 10px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.form-input {
-  background: #F8F9FB;
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  padding: 12px 16px;
-  color: var(--white);
-  font-family: var(--body);
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-.form-input:focus { border-color: var(--primary); }
+  .pane {
+    background: #FFFFFF;
+    border: 1px solid #E3E8EE;
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 1px 3px rgba(10, 37, 64, 0.04), 0 12px 24px -18px rgba(50, 50, 93, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
 
-/* Job Specs info */
-.job-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-.job-company {
-  font-family: var(--font-body);
-  font-size: 13px;
-  color: var(--success);
-  text-transform: uppercase;
-}
-.job-title-display {
-  font-family: var(--font-heading);
-  font-size: 28px;
-  color: var(--white);
-  margin: 6px 0;
-  text-transform: uppercase;
-}
-.job-desc-text {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.6;
-}
+  .pane-title {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0A2540;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid #E3E8EE;
+    padding-bottom: 12px;
+  }
 
-.match-card {
-  background: #FFFFFF;
-  border:1px solid #E6E8F0;
-  border-radius: 12px;
-  padding: 16px;
-}
-.match-score-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.match-score-val {
-  font-family: var(--font-heading);
-  font-size: 24px;
-  color: var(--success);
-}
-.skills-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.skill-tag {
-  font-family: var(--font-body);
-  font-size: 10px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: #FFFFFF;
-  border:1px solid #E6E8F0;
-}
-.skill-tag.match {
-  background: rgba(47,221,196,0.12);
-  color: var(--success);
-  border-color: rgba(47,221,196,0.3);
-}
-.skill-tag.missing {
-  background: rgba(245,166,35,0.08);
-  color: var(--alert);
-  border-color: rgba(245,166,35,0.2);
-}
+  /* Job Specs info */
+  .job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .job-company {
+    font-size: 13px;
+    font-weight: 600;
+    color: #15803D;
+  }
+  .job-title-display {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0A2540;
+    margin: 4px 0;
+    letter-spacing: -0.02em;
+  }
+  .job-location {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 12px;
+    color: #5F7089;
+  }
+  .job-salary-badge {
+    font-size: 14px;
+    font-weight: 700;
+    color: #B45309;
+    background: #FFF0D9;
+    border: 1px solid #FDE68A;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .job-desc-text {
+    font-size: 13.5px;
+    color: #33465C;
+    line-height: 1.6;
+    margin: 0;
+  }
 
-.resume-pane {
-  background:#FFFFFF;
-  border: 1px dashed var(--glass-border);
-  border-radius: 12px;
-  padding: 20px;
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--muted);
-  white-space: pre-wrap;
-  line-height: 1.6;
-  max-height: 250px;
-  overflow-y: auto;
-}
+  .match-card {
+    background: #F6F9FC;
+    border: 1px solid #E3E8EE;
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .match-score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .match-score-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #33465C;
+  }
+  .match-score-val {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #15BE53;
+  }
+  .skills-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .skill-tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #E3E8EE;
+    color: #33465C;
+  }
+  .skill-tag.match {
+    background: #E3F7EA;
+    color: #15803D;
+    border-color: #BBF7D0;
+  }
+  .skill-tag.missing {
+    background: #FFF0D9;
+    color: #B45309;
+    border-color: #FDE68A;
+  }
 
-.btn-submit {
-  background: var(--primary);
-  color: var(--white);
-  border: none;
-  border-radius: 8px;
-  padding: 14px 28px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 12px;
-  text-transform: uppercase;
-  cursor: pointer;
-  width: 100%;
-  transition: background 0.2s, transform 0.1s;
-}
-.btn-submit:hover { background: #6c61f0; }
+  .resume-pane {
+    background: #F6F9FC;
+    border: 1px solid #E3E8EE;
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: #33465C;
+    white-space: pre-wrap;
+    line-height: 1.6;
+    max-height: 250px;
+    overflow-y: auto;
+  }
 
-.console-log {
-  background: #000;
-  border:1px solid #E6E8F0;
-  border-radius: 8px;
-  padding: 12px;
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: #a19af7;
-  max-height: 120px;
-  overflow-y: auto;
-}
+  /* Form Styles */
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-group label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0A2540;
+  }
+  .form-input {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #D2D6E4;
+    border-radius: 10px;
+    padding: 10px 13px;
+    color: #0A2540;
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .form-input:focus {
+    border-color: #635BFF;
+    box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12);
+  }
 
-body.jxa-workspace .sandbox-container { max-width: 960px; margin: 0 auto; padding: 24px 28px; }
+  .btn-submit {
+    background: #635BFF;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 24px;
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.15s ease, transform 0.1s ease;
+    box-shadow: 0 4px 12px rgba(99, 91, 255, 0.22);
+  }
+  .btn-submit:hover { background: #5249F0; }
+  .btn-submit:active { transform: translateY(1px); }
 
-
-/* ── Mockup-Matched Light Editorial SaaS Theme ── */
-body, body.jxa-workspace {
-  background: #F7F8FC !important;
-  color: #0F172A !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-}
-body::before, body::after { display: none !important; }
-h1, h2, h3, h4, .page-title {
-  font-family: "Geist", "Inter", sans-serif !important;
-  color: #0F172A !important;
-}
-.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
-.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E6E8F0 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-  color: #0F172A !important;
-  backdrop-filter: none !important;
-}
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-select, textarea {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  border-radius: 10px !important;
-  color: #0F172A !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: #4F46E5 !important;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
-  outline: none !important;
-}
-.btn-primary, button.primary, .cta-btn {
-  background: #4F46E5 !important;
-  border-color: #4F46E5 !important;
-  color: #FFFFFF !important;
-  border-radius: 10px !important;
-  font-weight: 600 !important;
-}
-.btn-primary:hover, button.primary:hover { background: #4338CA !important; }
-.btn-ghost, .btn-secondary {
-  background: #FFFFFF !important;
-  border: 1px solid #D2D6E4 !important;
-  color: #0F172A !important;
-  border-radius: 10px !important;
-}
-.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
-  background: #EDE9FE !important;
-  color: #5B4FE8 !important;
-  border-color: #DDD6FE !important;
-  font-weight: 600 !important;
-}
-
-
+  .console-log {
+    background: #F6F9FC;
+    border: 1px solid #E3E8EE;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 11.5px;
+    color: #33465C;
+    line-height: 1.55;
+    max-height: 130px;
+    overflow-y: auto;
+  }
 </style>
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
 <body class="jxa-workspace">
 <nav class="nav" id="main-nav"></nav>
 
-<div class="container">
-  <div class="page-header">
-    <h1 class="page-title">Autofill Sandbox Portal</h1>
-    <span class="job-company" id="portal-badge" style="font-size:10px; border:1px solid; padding:4px 10px; border-radius:20px;">GENERIC FORM</span>
+<div class="sandbox-container">
+  <div class="jxa-hero">
+    <div>
+      <div class="jxa-hero__eyebrow">Tailored Application Simulator</div>
+      <h1 class="jxa-hero__title">Autofill <em>Sandbox</em> Portal</h1>
+      <p class="jxa-hero__sub">Preview ATS keyword matching, adaptive resume generation, and automated form population before submitting.</p>
+    </div>
+    <span class="portal-pill" id="portal-badge">GENERIC FORM</span>
   </div>
 
   <div class="sandbox-layout">
     <!-- Left Column: Job Spec and Adapted Resume -->
     <div class="pane">
-      <div class="pane-title">TARGET JOB REQUIREMENTS</div>
+      <div class="pane-title">Target Job Requirements</div>
       <div class="job-header">
         <div>
           <span class="job-company" id="job-company">—</span>
           <h2 class="job-title-display" id="job-title">—</h2>
-          <div style="font-family:var(--mono); font-size:11px; color:var(--dim);" id="job-location">—</div>
+          <div class="job-location" id="job-location">—</div>
         </div>
-        <div class="job-company" id="job-salary" style="color:var(--alert); font-size:16px;">—</div>
+        <div class="job-salary-badge" id="job-salary">—</div>
       </div>
-      
+
       <p class="job-desc-text" id="job-desc">—</p>
 
       <div class="match-card">
         <div class="match-score-row">
-          <span style="font-family:var(--mono); font-size:11px; color:var(--muted)">ATS Match Confidence</span>
+          <span class="match-score-label">ATS Match Confidence</span>
           <span class="match-score-val" id="match-val">0%</span>
         </div>
         <div class="skills-tags" id="skills-container"></div>
       </div>
 
-      <div class="pane-title">ADAPTIVE RESUME SUMMARY</div>
+      <div class="pane-title">Adaptive Resume Summary</div>
       <div class="resume-pane" id="adapted-resume-preview">Generating tailored resume summary...</div>
     </div>
 
     <!-- Right Column: Auto-apply form -->
     <div class="pane">
-      <div class="pane-title">SIMULATED FORM AUTOFILLED</div>
+      <div class="pane-title">Simulated Form Autofilled</div>
       <form id="apply-form" onsubmit="event.preventDefault(); submitForm();">
-        <div style="display:grid; grid-template-columns: 1fr; gap:16px;">
+        <div style="display:grid; grid-template-columns: 1fr; gap:15px;">
           <div class="form-group">
-            <label>Full Name</label>
+            <label for="form-name">Full Name</label>
             <input type="text" class="form-input" id="form-name" required>
           </div>
           <div class="form-group">
-            <label>Email Address</label>
+            <label for="form-email">Email Address</label>
             <input type="email" class="form-input" id="form-email" required>
           </div>
           <div class="form-group">
-            <label>Phone Number</label>
+            <label for="form-phone">Phone Number</label>
             <input type="text" class="form-input" id="form-phone">
           </div>
           <div class="form-group">
-            <label>LinkedIn URL</label>
+            <label for="form-linkedin">LinkedIn URL</label>
             <input type="url" class="form-input" id="form-linkedin">
           </div>
           <div class="form-group">
-            <label>Portfolio / Website</label>
+            <label for="form-portfolio">Portfolio / Website</label>
             <input type="url" class="form-input" id="form-portfolio">
           </div>
           <div class="form-group">
-            <label>Tailored Summary / Cover Letter Statement</label>
+            <label for="form-summary">Tailored Summary / Cover Letter Statement</label>
             <textarea class="form-input" id="form-summary" style="height:120px; resize:vertical;"></textarea>
           </div>
-          
-          <div class="form-group" style="margin-top:10px;">
-            <div class="console-log" id="sandbox-log">> Initializing autofill logic...</div>
+
+          <div class="form-group" style="margin-top:4px;">
+            <div class="console-log" id="sandbox-log">&gt; Initializing autofill logic...</div>
           </div>
 
           <button type="submit" class="btn-submit">Submit Tailored Application</button>
@@ -350,7 +364,7 @@ let profileData = null;
 
 function addLog(text) {
   const log = document.getElementById('sandbox-log');
-  log.innerHTML += `<br>> ${text}`;
+  log.innerHTML += `<br>&gt; ${text}`;
   log.scrollTop = log.scrollHeight;
 }
 
@@ -369,7 +383,6 @@ async function loadData() {
       const activeId = parsed.activeProfileId || "default";
       profileData = parsed.profile || (parsed.profiles && parsed.profiles[activeId]) || {};
     } else {
-      // Fallback
       profileData = JSON.parse(localStorage.getItem('jxa_local_profile') || '{}');
     }
   } catch (e) {
@@ -410,8 +423,7 @@ function calculateMatching() {
   if (!targetJob) return;
 
   const required = targetJob.skillsRequired || [];
-  
-  // Extract user skills
+
   let userSkills = [];
   if (profileData && profileData.skills) {
     userSkills = profileData.skills.split(',').map(s => s.trim().toLowerCase());
@@ -427,7 +439,7 @@ function calculateMatching() {
 
     const tag = document.createElement('span');
     tag.className = `skill-tag ${isMatch ? 'match' : 'missing'}`;
-    tag.textContent = `${isMatch ? '✓' : '✖'} ${skill}`;
+    tag.textContent = `${isMatch ? '✓' : '✕'} ${skill}`;
     container.appendChild(tag);
   });
 
@@ -444,9 +456,8 @@ function generateAdaptedResume(matchPercentage, requiredSkills) {
   const role = targetJob.title;
   const company = targetJob.company;
 
-  // Build an optimized adapted resume professional summary
   let userSkillsString = profileData.skills || "";
-  let matchedSkills = requiredSkills.filter(s => 
+  let matchedSkills = requiredSkills.filter(s =>
     userSkillsString.toLowerCase().includes(s.toLowerCase())
   );
 
@@ -466,8 +477,7 @@ EXPERIENCE LOG (TAILORED HIGHLIGHTS):
 - Refined DOM attributes and CSS selector structures for high-accuracy form actions.`;
 
   document.getElementById('adapted-resume-preview').textContent = summary;
-  
-  // Save adapted resume in localStorage
+
   localStorage.setItem('jxa_adapted_resume', summary);
   addLog("[RESUME] Resume dynamically optimized for ATS crawler keywords.");
 
@@ -477,7 +487,6 @@ EXPERIENCE LOG (TAILORED HIGHLIGHTS):
 function triggerAutofill(adaptedSummary) {
   addLog("[AUTOFILL] Firing Autofill events mapping DOM input values...");
 
-  // Match fields
   document.getElementById('form-name').value = profileData.fullName || "";
   document.getElementById('form-email').value = profileData.email || "";
   document.getElementById('form-phone').value = profileData.phone || "";
@@ -495,7 +504,6 @@ async function submitForm() {
   addLog("[EXEC] Sending payload and logging application tracker history...");
 
   if (typeof addApplication === "function") {
-    // Log tracking application
     addApplication({
       company: targetJob.company,
       role: targetJob.title,
