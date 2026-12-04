@@ -233,12 +233,12 @@ body::after {
 }
 .select-input:focus { 
   border-color: #15803D; 
-  background-color: #101830;
+  background-color: #FFFFFF;
   box-shadow: 0 0 0 2px rgba(47, 221, 196, 0.18);
 }
 .select-input option {
-  background-color: #0d1526 !important;
-  color: #e8eaf6 !important;
+  background-color: #FFFFFF !important;
+  color: #0A2540 !important;
   padding: 10px 12px;
   font-family: var(--body);
   font-size: 13px;
@@ -246,8 +246,8 @@ body::after {
 
 /* Secondary Button - Glassy navy/violet styling to blend harmoniously with deep navy background */
 .btn-secondary {
-  background: rgba(13, 21, 38, 0.75) !important;
-  color: #c7d2fe !important;
+  background: #FFFFFF !important;
+  color: #0A2540 !important;
   border: 1px solid rgba(91, 79, 232, 0.35) !important;
   backdrop-filter: blur(10px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
@@ -348,7 +348,7 @@ body::after {
   text-align: center;
   cursor: pointer;
   transition: all .2s;
-  background: rgba(0,0,0,0.15);
+  background: #F6F9FC;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -575,47 +575,47 @@ mark.kw-miss {
   font-weight: 600;
 }
 
-body.jxa-workspace .ats-container { max-width: 1560px; margin: 0 auto; padding: 24px 28px; }
-body.jxa-workspace .ats-card,
-body.jxa-workspace .dropzone,
-body.jxa-workspace .results-card { background: #FFFFFF !important; border-color: #E3E6EB !important; color: #17191F !important; box-shadow: 0 2px 8px rgba(23,25,31,0.04) !important; }
-body.jxa-workspace .page-label { color: #16865D !important; font-weight: 600 !important; }
-body.jxa-workspace .score-card { background: #F8F9FB !important; border: 1px solid #E3E6EB !important; }
+body .ats-container { max-width: 1560px; margin: 0 auto; padding: 24px 28px; }
+body .ats-card,
+body .dropzone,
+body .results-card { background: #FFFFFF !important; border-color: #E3E6EB !important; color: #17191F !important; box-shadow: 0 2px 8px rgba(23,25,31,0.04) !important; }
+body .page-label { color: #16865D !important; font-weight: 600 !important; }
+body .score-card { background: #F8F9FB !important; border: 1px solid #E3E6EB !important; }
 
 /* ── Mockup-Matched Light Editorial Studio Theme ── */
-body.jxa-workspace {
+body {
   background: #F6F9FC !important;
   color: #0A2540 !important;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
-body.jxa-workspace::before,
-body.jxa-workspace::after { display: none !important; }
-body.jxa-workspace .container,
-body.jxa-workspace .studio-container,
-body.jxa-workspace .builder-shell {
+body::before,
+body::after { display: none !important; }
+body .container,
+body .studio-container,
+body .builder-shell {
   max-width: 1260px;
   margin: 0 auto;
 }
-body.jxa-workspace .page-header {
+body .page-header {
   border-bottom: none !important;
   margin-bottom: 18px !important;
 }
-body.jxa-workspace .page-title,
-body.jxa-workspace h1,
-body.jxa-workspace h2,
-body.jxa-workspace h3 {
+body .page-title,
+body h1,
+body h2,
+body h3 {
   font-family: "Geist", system-ui, -apple-system, sans-serif !important;
   color: #0A2540 !important;
 }
-body.jxa-workspace .card,
-body.jxa-workspace .panel,
-body.jxa-workspace .intake-card,
-body.jxa-workspace .studio-card,
-body.jxa-workspace .config-panel,
-body.jxa-workspace .ats-card,
-body.jxa-workspace .result-card,
-body.jxa-workspace .cl-panel,
-body.jxa-workspace .accordion-item {
+body .card,
+body .panel,
+body .intake-card,
+body .studio-card,
+body .config-panel,
+body .ats-card,
+body .result-card,
+body .cl-panel,
+body .accordion-item {
   background: #FFFFFF !important;
   border: 1px solid #E3E8EE !important;
   border-radius: 16px !important;
@@ -623,70 +623,70 @@ body.jxa-workspace .accordion-item {
   color: #0A2540 !important;
   backdrop-filter: none !important;
 }
-body.jxa-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-body.jxa-workspace select,
-body.jxa-workspace textarea {
+body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body select,
+body textarea {
   background: #FFFFFF !important;
   border: 1px solid #D2D6E4 !important;
   border-radius: 10px !important;
   color: #0A2540 !important;
 }
-body.jxa-workspace input:focus,
-body.jxa-workspace select:focus,
-body.jxa-workspace textarea:focus {
+body input:focus,
+body select:focus,
+body textarea:focus {
   border-color: #635BFF !important;
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
   outline: none !important;
 }
-body.jxa-workspace label {
+body label {
   color: #0A2540 !important;
   font-weight: 600 !important;
 }
-body.jxa-workspace .btn-primary,
-body.jxa-workspace .btn-generate,
-body.jxa-workspace button.primary {
+body .btn-primary,
+body .btn-generate,
+body button.primary {
   background: #635BFF !important;
   border-color: #635BFF !important;
   color: #FFFFFF !important;
   border-radius: 10px !important;
   font-weight: 600 !important;
 }
-body.jxa-workspace .btn-primary:hover,
-body.jxa-workspace .btn-generate:hover {
+body .btn-primary:hover,
+body .btn-generate:hover {
   background: #5249F0 !important;
 }
-body.jxa-workspace .btn-ghost,
-body.jxa-workspace .btn-secondary {
+body .btn-ghost,
+body .btn-secondary {
   background: #FFFFFF !important;
   border: 1px solid #D2D6E4 !important;
   color: #0A2540 !important;
   border-radius: 10px !important;
 }
-body.jxa-workspace .tab-btn.active,
-body.jxa-workspace .studio-tab.active,
-body.jxa-workspace .nav-pill.active {
+body .tab-btn.active,
+body .studio-tab.active,
+body .nav-pill.active {
   background: #EDE9FE !important;
   color: #5B4FE8 !important;
   border-color: #DDD6FE !important;
   font-weight: 600 !important;
 }
 
-body.jxa-workspace .score-ring-card,
-body.jxa-workspace .breakdown-card,
-body.jxa-workspace .keywords-card {
+body .score-ring-card,
+body .breakdown-card,
+body .keywords-card {
   background: #FFFFFF !important;
   border: 1px solid #E3E8EE !important;
   border-radius: 16px !important;
 }
-body.jxa-workspace .kw-match,
-body.jxa-workspace .chip-match {
+body .kw-match,
+body .chip-match {
   background: #DCFCE7 !important;
   color: #15803D !important;
   border: 1px solid #BBF7D0 !important;
   border-radius: 999px !important;
 }
-body.jxa-workspace .kw-miss,
-body.jxa-workspace .chip-miss {
+body .kw-miss,
+body .chip-miss {
   background: #FEE2E2 !important;
   color: #B91C1C !important;
   border: 1px solid #FECACA !important;
@@ -695,13 +695,14 @@ body.jxa-workspace .chip-miss {
 
 
 /* ATS Checker Full-Width Top Input + Results Below */
-body.jxa-workspace { background: #F6F9FC !important; }
-body.jxa-workspace .grid {
+body { background: #F6F9FC !important; }
+body:not(.jxa-workspace) .container { padding-top: 28px !important; }
+body .grid {
   display: flex !important;
   flex-direction: column !important;
   gap: 22px !important;
 }
-body.jxa-workspace .left-col {
+body .left-col {
   display: grid !important;
   grid-template-columns: 1.15fr 1fr !important;
   gap: 20px !important;
@@ -709,18 +710,18 @@ body.jxa-workspace .left-col {
   width: 100% !important;
 }
 @media (max-width: 900px) {
-  body.jxa-workspace .left-col { grid-template-columns: 1fr !important; }
+  body .left-col { grid-template-columns: 1fr !important; }
 }
-body.jxa-workspace .right-col { width: 100% !important; }
-body.jxa-workspace #results-placeholder { display: none !important; }
-body.jxa-workspace .results-panel { width: 100% !important; }
+body .right-col { width: 100% !important; }
+body #results-placeholder { display: none !important; }
+body .results-panel { width: 100% !important; }
 
 
 /* Eliminate nested scrollbars in ATS Checker */
-body.jxa-workspace .left-col,
-body.jxa-workspace .right-col,
-body.jxa-workspace .card,
-body.jxa-workspace .results-panel {
+body .left-col,
+body .right-col,
+body .card,
+body .results-panel {
   max-height: none !important;
   height: auto !important;
   overflow: visible !important;
@@ -743,6 +744,7 @@ body.jxa-workspace .results-panel {
 .pub-ft .fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid #E3E8EE;color:#33465C}
 @media(max-width:860px){.hd .lk,.hd .cta .g{display:none}.hd .bar,.pub-ft .c{padding:0 18px}.pub-ft .fg{grid-template-columns:1fr 1fr}}
 </style>
+<script src="claude-nav.js?v=1"></script>
 </head>
 <body class="jxa-workspace">
 
@@ -881,29 +883,6 @@ body.jxa-workspace .results-panel {
 
     <!-- Right Column: Results Dashboard -->
     <div class="right-col">
-      <!-- Modern Empty State Displayed Before Analysis -->
-      <div id="results-placeholder" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; border: 1px dashed var(--glass-border); border-radius: 12px; background: rgba(255,255,255,0.015); color: var(--muted); text-align: center; padding: 24px;">
-        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(91,79,232,0.1); border: 1px solid rgba(91,79,232,0.3); display: flex; align-items: center; justify-content: center; margin-bottom: 14px;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        </div>
-        <div style="font-family: var(--display); font-size: 20px; font-weight: 900; text-transform: uppercase; color: var(--white); margin-bottom: 4px; letter-spacing: 0.5px;">Awaiting Document Input</div>
-        <div style="font-size: 12.5px; max-width: 360px; line-height: 1.5; color: var(--dim); margin-bottom: 20px;">Paste a job description on the left, upload your resume, and click Analyze to test keyword coverage, formatting, and role alignment.</div>
-        <div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;">
-          <div style="display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted);">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Single-Column Check</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted);">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Exact Keyword Gaps</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted);">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>4-Line Summary Audit</span>
-          </div>
-        </div>
-      </div>
-
       <!-- Results panel -->
       <div class="results-panel" id="results-panel">
         <div class="score-badge">
@@ -1530,7 +1509,7 @@ runBtn.addEventListener('click', async () => {
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="status-dot-pulse working"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
     <span>Analyzing Document...</span>
   `;
-  placeholderPanel.style.display = 'none';
+  if (placeholderPanel) placeholderPanel.style.display = 'none';
   resultsPanel.style.display = 'none';
   
   updateStatus('Parsing resume structure and keyword density...', 'working');
@@ -1731,7 +1710,7 @@ runBtn.addEventListener('click', async () => {
       } catch (e) {}
 
       updateStatus(result.isValidResume === false ? 'Document validation failed' : `Analysis complete • Compatibility: ${score}%`, 'idle');
-      placeholderPanel.style.display = 'none';
+      if (placeholderPanel) placeholderPanel.style.display = 'none';
       resultsPanel.style.display = 'flex';
       if (result.isValidResume !== false) {
         showToast(`✓ ATS Analysis Complete: ${score}% match score!`, 'success');

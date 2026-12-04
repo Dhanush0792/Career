@@ -6,222 +6,135 @@
 <link rel="icon" href="https://jobxapply.netlify.app/favicon.ico?v=7" sizes="any">
 <link rel="icon" type="image/png" sizes="512x512" href="https://jobxapply.netlify.app/assets/app-logo.png">
 <link rel="apple-touch-icon" href="https://jobxapply.netlify.app/assets/app-logo.png">
-<title>JobXApply // Universal Browser Extension</title>
-<meta name="description" content="The universal browser extension that automates job applications across 50+ portals including LinkedIn, Indeed, Naukri, and Workday in one click.">
+<title>JobXApply // One-Click Autofill Browser Extension</title>
+<meta name="description" content="Fill any job application form in one click across LinkedIn, Naukri, Greenhouse, Lever, and Workday with the JobXApply Manifest V3 browser extension.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://jobxapply.netlify.app/extension-landing.html">
-
-<!-- Open Graph / Social -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JobXApply">
 <meta property="og:url" content="https://jobxapply.netlify.app/extension-landing.html">
-<meta property="og:title" content="Universal Job Application Autofill Extension - JobXApply">
-<meta property="og:description" content="Autofill complex job application forms across 50+ portals in one click with verified career data.">
+<meta property="og:title" content="One-Click Autofill Browser Extension - JobXApply">
+<meta property="og:description" content="Fill any job application form in one click across LinkedIn, Naukri, Greenhouse, Lever, and Workday.">
 <meta property="og:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
-
-<!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Job Application Autofill Extension - JobXApply">
-<meta name="twitter:description" content="Autofill complex job application forms across 50+ portals in one click with verified career data.">
+<meta name="twitter:title" content="One-Click Autofill Browser Extension - JobXApply">
+<meta name="twitter:description" content="Fill any job application form in one click across 50+ job portals.">
 <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="claude-nav.js?v=1"></script>
 <style>
 :root{--ink:#0A2540;--mut:#33465C;--l:#F6F9FC;--hair:#E3E8EE;--ind:#635BFF;--ok:#15BE53;--or:#FF8A3D;--f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--m:"Geist Mono",ui-monospace,monospace;--out:cubic-bezier(.2,1,.2,1);box-sizing:border-box}
 *,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:90px;scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--ink);font:400 16.5px/1.7 var(--f);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#fff;color:var(--ink);font:400 16.5px/1.65 var(--f);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:var(--ind);text-decoration:none}a:hover{text-decoration:underline}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ind);outline-offset:3px;border-radius:6px}
-.c,.container{max-width:1120px;margin:0 auto;padding:0 32px}
-.wrap{max-width:840px;margin:0 auto;padding:48px 32px 72px}
-/* Claude Sticky Header */
-.hd{position:sticky;top:0;z-index:50;height:76px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
-.bar{max-width:1200px;margin:0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 32px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.03em;margin-right:24px;color:var(--ink);text-decoration:none}
-.mk{display:inline-block;width:22px;height:22px;border-radius:6px;background:var(--ink);position:relative;flex:none}
-.mk::before,.mk::after{content:"";position:absolute;left:5px;right:5px;height:2px;border-radius:2px;background:#fff}.mk::before{top:7px}.mk::after{top:12px;right:10px}
-.lk{display:flex;gap:2px}.lk a{font-size:15px;font-weight:500;padding:8px 13px;color:var(--ink);border-radius:99px;text-decoration:none}.lk a:hover{background:rgba(10,37,64,.05);text-decoration:none}
-.cta{margin-left:auto;display:flex;align-items:center;gap:8px}
-.btn,.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:99px;background:var(--ind);color:#fff !important;font-weight:500;font-size:14.5px;border:0;cursor:pointer;text-decoration:none !important;transition:background .15s}.btn:hover,.btn-primary:hover{background:#5249F0}
-.btn.g,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:99px;background:#fff;color:var(--ink) !important;border:1px solid var(--hair);font-weight:500;font-size:14.5px;text-decoration:none !important}.btn.g:hover,.btn-ghost:hover{background:var(--l);border-color:#CBD5E1}
-.hd .btn.g{border:0;background:none;height:38px;padding:0 16px}.hd .btn.g:hover{background:rgba(10,37,64,.05)}
-.hd .btn{height:38px;padding:0 18px;font-size:14px}
-@media(max-width:860px){.lk,.cta .g{display:none}.bar,.c,.container,.wrap{padding-left:18px;padding-right:18px}}
-/* Claude Subpage Hero & Typography */
-.ph{position:relative;padding:64px 0 36px;overflow:hidden;border-bottom:1px solid var(--hair);margin-bottom:40px}
-.rib{position:absolute;top:-140px;right:-4%;width:54%;height:380px;transform:skewY(-10deg);transform-origin:100% 0;-webkit-mask-image:linear-gradient(100deg,transparent 6%,#000 46%);mask-image:linear-gradient(100deg,transparent 6%,#000 46%);background:linear-gradient(120deg,#FDEBD6,#FF8A3D 35%,#F2467C 60%,#7A3CFF);opacity:.75}
+.c{max-width:1120px;margin:0 auto;padding:0 32px}
+.ph{position:relative;padding:68px 0 44px;overflow:hidden;border-bottom:1px solid var(--hair)}
+.rib{position:absolute;top:-140px;right:-4%;width:54%;height:380px;transform:skewY(-10deg);transform-origin:100% 0;-webkit-mask-image:linear-gradient(100deg,transparent 6%,#000 46%);mask-image:linear-gradient(100deg,transparent 6%,#000 46%);background:linear-gradient(120deg,#FDEBD6,#FF8A3D 35%,#F2467C 60%,#7A3CFF);opacity:.75;animation:ribFloat 8s ease-in-out infinite alternate}
 .rib::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#fff 95%)}
+@keyframes ribFloat{0%{transform:skewY(-10deg) translateY(0)}100%{transform:skewY(-8deg) translateY(10px)}}
 .ph .c{position:relative;z-index:2}
-.eyebrow,.tag,.page-label{font:500 12.5px var(--m);color:var(--ind);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
-h1,.page-title{margin:0 0 12px;font-weight:400;font-size:clamp(32px,4.2vw,50px);line-height:1.08;letter-spacing:-.04em;color:var(--ink)}
-h1 em,.page-title em{font-style:normal;color:var(--ind)}
-h1 span{color:var(--ind) !important}
-h2{margin:32px 0 12px;font-weight:500;font-size:23px;letter-spacing:-.025em;color:var(--ink)}
-h3{margin:20px 0 8px;font-weight:600;font-size:17px;color:var(--ink)}
-p{margin:0 0 16px;color:var(--mut)}
-ul,ol{margin:0 0 18px;padding-left:22px;color:var(--mut);display:grid;gap:6px}
-code{font-family:var(--m);font-size:13.5px;background:var(--l);padding:2px 6px;border-radius:6px;color:var(--ink)}
-.back{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:20px}.back:hover{color:var(--ink)}
-.meta{font-family:var(--m);font-size:13px;color:var(--mut);margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--hair)}
-/* Cards & Blocks */
-.container{padding-top:44px;padding-bottom:72px}
-.page-header{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--hair)}
-.hero-subtitle{font-size:18px;color:var(--mut);max-width:62ch;margin:0 0 28px}
-.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px}
-.card,.section-card{background:#fff;border:1px solid var(--hair);border-radius:20px;padding:28px 32px;margin-bottom:20px;box-shadow:0 12px 30px -24px rgba(50,50,93,.22)}
-.card-title{font-weight:500;font-size:20px;letter-spacing:-.02em;color:var(--ink);margin:0 0 14px}
-.fifty-word-ans{background:#F4F2FF;border:1px solid #DDD6FE;border-radius:14px;padding:18px 20px;color:var(--ink);font-size:15.5px;line-height:1.65;margin-bottom:16px}
-.card strong,.section-card strong{color:var(--ink) !important}
-.cta-box,.bottom-cta,.security-section,.visual-section{background:var(--l);border:1px solid var(--hair);border-radius:20px;padding:30px 32px;margin-top:32px;display:flex;flex-direction:column;gap:16px}
-.cta-box strong{color:var(--ink) !important;font-size:17px}
-.browser-support{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:40px}
-.browser-item{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:0 8px 20px -18px rgba(50,50,93,.2)}
-.browser-icon{width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:12px;font-weight:600;flex:none}
-.support-badge{font-family:var(--m);font-size:10.5px;color:#059669;font-weight:600;letter-spacing:.04em}
+.eyebrow{font:500 12.5px var(--m);color:var(--ind);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+h1{margin:0;font-weight:400;font-size:clamp(34px,4.5vw,56px);line-height:1.06;letter-spacing:-.04em;color:var(--ink)}
+h1 em{font-style:normal;color:var(--ind)}
+.meta-sub{margin:14px 0 24px;font-size:17.5px;color:var(--mut);max-width:60ch}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 22px;border-radius:99px;background:var(--ind);color:#fff !important;font-weight:500;font-size:15px;text-decoration:none !important;transition:background .15s}.btn:hover{background:#5249F0}
+.btn.out{background:#fff;color:var(--ink) !important;border:1px solid var(--hair)}.btn.out:hover{background:var(--l);border-color:#CBD5E1}
+.sec{padding:48px 0 72px}
+.browser-support{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:36px}
+.browser-item{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:0 8px 20px -18px rgba(50,50,93,.2)}
+.browser-icon{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:12px;font-weight:600;flex:none}
+.support-badge{font-family:var(--m);font-size:10.5px;color:#059669;font-weight:600}
 .support-badge.dev-badge{color:#D97706}
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:32px 0}
-.pillar-card{background:#fff;border:1px solid var(--hair);border-radius:20px;padding:28px;box-shadow:0 12px 30px -24px rgba(50,50,93,.22)}
-.pillar-icon{font-family:var(--m);font-size:12.5px;font-weight:600;color:var(--ind);margin-bottom:10px}
-.pillar-title{margin:0 0 8px;font-weight:500;font-size:19px;letter-spacing:-.02em;color:var(--ink)}
-.pillar-desc{margin:0;font-size:15px;color:var(--mut);line-height:1.6}
-.security-features,.visual-box{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.security-features span,.tier-tag{background:#fff;border:1px solid var(--hair);padding:7px 14px;border-radius:99px;font-family:var(--m);font-size:12.5px;color:var(--ink)}
-.security-title{margin:0 0 8px;font-weight:500;font-size:24px;letter-spacing:-.025em;color:var(--ink)}
-.security-desc{margin:0;color:var(--mut)}
-/* Footer */
-footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px solid var(--hair);margin-top:40px}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:36px}
+.cd{background:#fff;border:1px solid var(--hair);border-radius:20px;padding:28px;box-shadow:0 12px 30px -24px rgba(50,50,93,.22)}
+.num{font-family:var(--m);font-size:12px;font-weight:600;color:var(--ind);margin-bottom:10px}
+.cd h3{margin:0 0 8px;font-weight:500;font-size:20px;letter-spacing:-.02em;color:var(--ink)}
+.cd p{margin:0;color:var(--mut);font-size:15px}
+.box{background:var(--l);border:1px solid var(--hair);border-radius:22px;padding:30px 32px;margin-bottom:24px}
+.box h2{margin:0 0 8px;font-weight:500;font-size:24px;letter-spacing:-.025em}
+.box p{margin:0 0 16px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tags span{background:#fff;border:1px solid var(--hair);padding:7px 14px;border-radius:99px;font-family:var(--m);font-size:12.5px;color:var(--ink)}
+footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px solid var(--hair)}
 .fg{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:32px}.fg b{display:block;font-weight:600;color:var(--ink);margin-bottom:10px}.fg a{display:block;color:var(--mut);padding:4px 0}.fg a:hover{color:var(--ink)}
 .fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--hair);color:var(--mut)}
-@media(max-width:800px){.pillars,.fg{grid-template-columns:1fr}.card,.section-card,.cta-box{padding:22px 18px}}
+@media(max-width:860px){.pillars,.fg{grid-template-columns:1fr}.c{padding:0 18px}}
 </style>
 </head>
 <body>
-<header class="hd" id="pub-hd">
-  <div class="bar">
-    <a class="brand" href="index.html"><i class="mk"></i>JobXApply</a>
-    <nav class="lk" aria-label="Primary">
-      <a href="features.html">Features</a>
-      <a href="how-it-works.html">How it works</a>
-      <a href="portals.html">Portals</a>
-      <a href="ats-checker.html">ATS Checker</a>
-      <a href="pricing.html">Pricing</a>
-    </nav>
-    <div class="cta"><a class="btn g" href="auth.html">Sign in</a><a class="btn" href="auth.html">Get started</a></div>
-  </div>
-</header>
-<div class="container">
-  <h1>FILL ANY JOB FORM IN <br><span style="color:var(--primary)">ONE CLICK</span></h1>
-  <p class="hero-subtitle">The only browser extension that brings your centralized career data to every hiring portal on the internet. Fast, accurate, and completely secure.</p>
-
-  <div class="hero-ctas">
-    <a href="extension-setup.html" class="btn-primary">View Setup Guide (Edge &amp; Desktop)</a>
-    <a href="#" class="btn-ghost" id="download-zip-btn">Download Extension ZIP</a>
-  </div>
-
-  <div class="browser-support" style="flex-wrap:wrap; gap:16px; justify-content:center;">
-    <div class="browser-item">
-      <div class="browser-icon">Ch</div>
-      <div>Chrome <br><span class="support-badge">FULL SUPPORT</span></div>
-    </div>
-    <div class="browser-item">
-      <div class="browser-icon">Br</div>
-      <div>Brave <br><span class="support-badge">FULL SUPPORT</span></div>
-    </div>
-    <div class="browser-item">
-      <div class="browser-icon">Ed</div>
-      <div>Microsoft Edge <br><span class="support-badge">PRIMARY RELEASE</span></div>
-    </div>
-    <div class="browser-item">
-      <div class="browser-icon">Op</div>
-      <div>Opera <br><span class="support-badge">FULL SUPPORT</span></div>
-    </div>
-    <div class="browser-item">
-      <div class="browser-icon">Px</div>
-      <div>Perplexity / Arc <br><span class="support-badge">FULL SUPPORT</span></div>
-    </div>
-    <div class="browser-item">
-      <div class="browser-icon">Fx</div>
-      <div>Firefox <br><span class="support-badge dev-badge">DEV SUPPORT</span></div>
-    </div>
-  </div>
-
-  <div class="pillars">
-    <div class="pillar-card">
-      <div class="pillar-icon">01</div>
-      <h3 class="pillar-title">DETECT</h3>
-      <p class="pillar-desc">Instantly identifies the job portal you're on in milliseconds. Works with LinkedIn, Greenhouse, Workday, Lever, and dozens more.</p>
-    </div>
-    <div class="pillar-card">
-      <div class="pillar-icon">02</div>
-      <h3 class="pillar-title">MAP</h3>
-      <p class="pillar-desc">Matches your master profile fields to the portal's form using dedicated CSS selector maps and an intelligent scoring heuristic.</p>
-    </div>
-    <div class="pillar-card">
-      <div class="pillar-icon">03</div>
-      <h3 class="pillar-title">FILL</h3>
-      <p class="pillar-desc">Safely injects your data into the form inputs and fires SPA-compatible React/Angular events to ensure the site registers your text.</p>
-    </div>
-  </div>
-
-  <div class="security-section">
-    <div class="security-content">
-      <h2 class="security-title">Local-First Security Architecture</h2>
-      <p class="security-desc">We never transmit your raw career data. Your profile is encrypted locally on your device using a passcode-derived key before it ever hits our servers. The extension decrypts it purely in-memory.</p>
-      <div class="security-features">
-        <span>AES-256 Encryption Standard</span>
-        <span>PBKDF2 Passcode Derivation</span>
-        <span>Zero-Knowledge Server Infrastructure</span>
-        <span>No Plaintext Data Transfer</span>
+<header class="hd" id="pub-hd"></header>
+<main>
+  <div class="ph">
+    <div class="rib" aria-hidden="true"></div>
+    <div class="c">
+      <div class="eyebrow">Manifest V3 Extension</div>
+      <h1>Fill any job form in <em>one click</em>.</h1>
+      <p class="meta-sub">The browser extension that brings your centralized career data to every hiring portal on the internet. Fast, accurate, and local-first.</p>
+      <div class="hero-ctas">
+        <a href="extension-setup.html" class="btn">View Setup Guide (Edge &amp; Desktop) &rsaquo;</a>
+        <a href="#" class="btn out" id="download-zip-btn">Download Extension ZIP</a>
       </div>
     </div>
   </div>
 
-  <div class="visual-section">
-    <h2 style="font-size:36px;margin-bottom:16px;">One Extension, Infinite Portals</h2>
-    <p style="color:var(--muted)">Our multi-tier engine supports dedicated maps for top sites and universal fallback for custom HR systems.</p>
-    <div class="visual-box">
-      <div class="tier-tag">LinkedIn Easy Apply</div>
-      <div class="tier-tag">Naukri</div>
-      <div class="tier-tag">Greenhouse</div>
-      <div class="tier-tag">Workday</div>
-      <div class="tier-tag">Lever</div>
-      <div class="tier-tag">Ashby</div>
-      <div class="tier-tag">iCIMS</div>
-      <div class="tier-tag">SmartRecruiters</div>
-      <div class="tier-tag" style="color:var(--primary);border-color:var(--primary);">+ Universal Form Engine</div>
+  <div class="c sec">
+    <div class="browser-support">
+      <div class="browser-item"><div class="browser-icon">Ch</div><div>Chrome<br><span class="support-badge">FULL SUPPORT</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Br</div><div>Brave<br><span class="support-badge">FULL SUPPORT</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Ed</div><div>Microsoft Edge<br><span class="support-badge">PRIMARY RELEASE</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Op</div><div>Opera<br><span class="support-badge">FULL SUPPORT</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Px</div><div>Perplexity / Arc<br><span class="support-badge">FULL SUPPORT</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Fx</div><div>Firefox<br><span class="support-badge dev-badge">DEV SUPPORT</span></div></div>
+    </div>
+
+    <div class="pillars">
+      <div class="cd"><div class="num">01 // DETECT</div><h3>Instant Portal Recognition</h3><p>Identifies the job portal you're on in milliseconds across LinkedIn, Greenhouse, Workday, Lever, and dozens more.</p></div>
+      <div class="cd"><div class="num">02 // MAP</div><h3>3-Tier Field Matching</h3><p>Matches your master profile fields to the portal's form using dedicated CSS selector maps and an intelligent scoring heuristic.</p></div>
+      <div class="cd"><div class="num">03 // FILL</div><h3>SPA-Safe Injection</h3><p>Safely injects your data and fires React/Angular input events so modern hiring portals register every field.</p></div>
+    </div>
+
+    <div class="box">
+      <h2>Local-First Security Architecture</h2>
+      <p>We never transmit your raw career data unencrypted when passcode encryption is enabled. Your profile is encrypted locally and decrypted in-memory.</p>
+      <div class="tags">
+        <span>AES-256 Encryption Standard</span>
+        <span>PBKDF2 Passcode Derivation</span>
+        <span>Zero-Knowledge Sync</span>
+        <span>Human Review Before Submit</span>
+      </div>
+    </div>
+
+    <div class="box" style="margin-bottom:0;">
+      <h2>One Extension, Infinite Portals</h2>
+      <p>Dedicated field maps for top job boards plus universal heuristic fallback for custom company career pages.</p>
+      <div class="tags">
+        <span>LinkedIn Easy Apply</span><span>Naukri</span><span>Greenhouse</span><span>Workday</span><span>Lever</span><span>Ashby</span><span>iCIMS</span><span>SmartRecruiters</span>
+        <span style="color:var(--ind);border-color:#C7D2FE;">+ Universal Form Engine</span>
+      </div>
     </div>
   </div>
-
-</div>
-
+</main>
+<footer><div class="c"><div class="fg">
+  <div><a class="jxa-brand" href="index.html" style="margin:0 0 12px"><i class="jxa-mk"></i>JobXApply</a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
+  <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker-info.html">Tracker</a><a href="portals.html">Portals</a></div>
+  <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder-info.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
+  <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
+</div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 <script>
-// If logged in, prioritize Extension Setup
-const token = localStorage.getItem('jxa_token') || "";
+const token = localStorage.getItem('jxa_token') || '';
 if (token) {
-  const ctaBtn = document.querySelector('.hero-ctas .btn-primary');
-  if (ctaBtn) {
-    ctaBtn.textContent = 'Go to Extension Setup & Pairing ›';
-  }
+  const ctaBtn = document.querySelector('.hero-ctas .btn');
+  if (ctaBtn) ctaBtn.textContent = 'Go to Extension Setup & Pairing ›';
 }
-
 document.getElementById('download-zip-btn').addEventListener('click', (e) => {
   e.preventDefault();
-  // Direct extension download via API
   const host = window.location.hostname;
-  const apiBase = (host === 'localhost' || host === '127.0.0.1')
-    ? 'http://localhost:8787/api'
-    : 'https://jobxapply-backend.onrender.com/api';
+  const apiBase = (host === 'localhost' || host === '127.0.0.1') ? 'http://localhost:8787/api' : 'https://jobxapply-backend.onrender.com/api';
   window.location.href = `${apiBase}/extension/download`;
 });
 </script>
-<footer id="pub-ft"><div class="c"><div class="fg">
-  <div><a class="brand" href="index.html" style="margin:0 0 12px"><i class="mk"></i>JobXApply</a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
-  <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker.html">Tracker</a><a href="portals.html">Portals</a></div>
-  <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
-  <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
-</div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 </body>
 </html>
