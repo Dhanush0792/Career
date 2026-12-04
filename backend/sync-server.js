@@ -854,7 +854,9 @@ async function getRequestUser(req) {
         decoded.email_confirmed_at ||
         decoded.confirmed_at ||
         decoded.app_metadata?.email_confirmed ||
-        decoded.email_verified === true
+        decoded.email_verified === true ||
+        decoded.user_metadata?.email_verified === true ||
+        decoded.app_metadata?.provider === "google"
       );
       const isAdminEmail = ADMIN_EMAILS.has((email || "").toLowerCase().trim()) && isEmailConfirmed;
       const isOAuthToken = Boolean(decoded.sub && (decoded.role === "authenticated" || decoded.app_metadata?.provider));
