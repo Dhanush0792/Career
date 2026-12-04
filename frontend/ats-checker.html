@@ -1326,7 +1326,7 @@ function extractJdDetails(explicitText) {
     const skillsToShow = Array.isArray(parsedJd.skills) ? parsedJd.skills : [];
     if (skillsToShow.length > 0) {
       jdSkillsPreviewTags.innerHTML = skillsToShow.slice(0, 12).map(sk =>
-        '<span style="background:rgba(47,221,196,0.15); border:1px solid rgba(47,221,196,0.4); color:#15BE53; font-family:'Geist Mono', ui-monospace, monospace; font-size:9px; padding:2px 8px; border-radius:12px; text-transform:uppercase;">' + sk + '</span>'
+        '<span style="background:#ECFDF5; border:1px solid #A7F3D0; color:#059669; font-family:var(--m); font-size:10px; padding:2px 8px; border-radius:12px; text-transform:uppercase;">' + sk + '</span>'
       ).join('');
     } else {
       jdSkillsPreviewTags.innerHTML = '<span style="color:#5F7089; font-size:11px;">No specific technical skills detected in this JD.</span>';
