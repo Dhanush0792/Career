@@ -4,10 +4,15 @@
  * ATS Tier Filtering, Payment Receipts, Funnel Analytics & Admin Grants/Payments.
  */
 
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
 try {
   require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 } catch (e) {}
+
+const TEST_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "jxa-monetization-test-"));
+process.env.JOBXAPPLY_DATA_DIR = TEST_DATA_DIR;
 
 const http = require("http");
 const { spawn } = require("child_process");
@@ -93,16 +98,19 @@ async function run() {
     await waitForServer();
 
     const freeEmail = `free_${Date.now()}@example.com`;
+    const freeUserId = `u_monet_${Date.now()}`;
     const adminEmail = "admin@jobxapply.app";
 
-    const regFree = await reqJson("POST", "/auth/register", {
+    const freeToken = jwt.sign({
+      sub: freeUserId,
       email: freeEmail,
-      password: "Password123!",
-      name: "Free Tester"
-    });
-    assert(regFree.status === 201 && regFree.body.token, "Registered Free test user");
-    const freeToken = regFree.body.token;
-    const freeUserId = regFree.body.user.id;
+      role: "authenticated",
+      email_confirmed_at: new Date().toISOString(),
+      app_metadata: { provider: "google" },
+      user_metadata: { full_name: "Free Tester" }
+    }, process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET, { expiresIn: "1h" });
+    const profInit = await reqJson("GET", "/profile", null, freeToken);
+    assert(profInit.status === 200 && profInit.body.tier === "free", "Provisioned Free OAuth test user");
 
     // 1. Public Plan Catalog
     const plansRes = await reqJson("GET", "/plans");
@@ -110,60 +118,84 @@ async function run() {
     assert(Array.isArray(plansRes.body.plans) && plansRes.body.plans.length === 2, "Catalog exposes exactly 2 plans (Free & Pro)");
     assert(plansRes.body.autoRenew === false && plansRes.body.billingModel === "one_time_prepaid", "Catalog specifies one-time prepaid, no auto-renew");
 
-    // 2. Autofill Monthly Quota (10/month Free + Release + Idempotency)
-    for (let i = 1; i <= 10; i++) {
+    // 2. Autofill is Unlimited on Free + Idempotency + Telemetry
+    for (let i = 1; i <= 12; i++) {
       const a = await reqJson("POST", "/usage/autofill/authorize", { operationId: `op_af_${i}`, portal: "linkedin" }, freeToken);
       if (i === 1) {
-        assert(a.status === 200 && a.body.ok, "1st autofill reservation succeeds");
+        assert(a.status === 200 && a.body.ok && a.body.remaining === null, "1st autofill reservation succeeds with unlimited remaining=null");
         const dup = await reqJson("POST", "/usage/autofill/authorize", { operationId: `op_af_${i}`, portal: "linkedin" }, freeToken);
         assert(dup.status === 200 && dup.body.idempotent === true, "Duplicate operationId reservation is idempotent");
       }
       const c = await reqJson("POST", "/usage/autofill/complete", { operationId: `op_af_${i}` }, freeToken);
-      if (i === 10) assert(c.status === 200 && c.body.usage.autofills.remaining === 0, "10th autofill finalized, remaining=0");
+      if (i === 12) assert(c.status === 200 && c.body.usage.autofills.unlimited === true && c.body.usage.autofills.used === 12, "12th Free autofill succeeds (unlimited=true, used=12)");
     }
-    const af11 = await reqJson("POST", "/usage/autofill/authorize", { operationId: "op_af_11", portal: "linkedin" }, freeToken);
-    assert(af11.status === 403 && af11.body.code === "QUOTA_EXCEEDED" && af11.body.upgradeRequired === true, "11th autofill blocked with 403 QUOTA_EXCEEDED");
 
-    // Test release on separate user
-    const free2Res = await reqJson("POST", "/auth/register", { email: `free2_${Date.now()}@example.com`, password: "Password123!", name: "Free Two" });
-    const free2Token = free2Res.body.token;
-    const rsv = await reqJson("POST", "/usage/autofill/authorize", { operationId: "op_rel_1" }, free2Token);
-    assert(rsv.status === 200 && rsv.body.remaining === 9, "Reservation decrements remaining to 9");
-    const rel = await reqJson("POST", "/usage/autofill/release", { operationId: "op_rel_1" }, free2Token);
-    assert(rel.status === 200 && rel.body.usage.autofills.remaining === 10, "Releasing failed autofill restores remaining to 10");
+    // Test release on limited metric (resume_export: 5/month Free)
+    const free2Token = jwt.sign({
+      sub: `u_monet2_${Date.now()}`,
+      email: `free2_${Date.now()}@example.com`,
+      role: "authenticated",
+      email_confirmed_at: new Date().toISOString(),
+      app_metadata: { provider: "google" },
+      user_metadata: { full_name: "Free Two" }
+    }, process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET, { expiresIn: "1h" });
+    await reqJson("GET", "/profile", null, free2Token);
+    const rsv = await reqJson("POST", "/usage/authorize", { metricKey: "resume_export", operationId: "op_rel_1" }, free2Token);
+    assert(rsv.status === 200 && rsv.body.remaining === 4, "Resume export reservation decrements remaining to 4");
+    const rel = await reqJson("POST", "/usage/release", { operationId: "op_rel_1" }, free2Token);
+    assert(rel.status === 200 && rel.body.usage.resumeExports.remaining === 5, "Releasing failed resume export restores remaining to 5");
 
-    // 3. Resume Export Quota (2/month Free)
-    const res1 = await reqJson("POST", "/resume/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
-    const res2 = await reqJson("POST", "/resume/generate", { templateId: "02", data: { fullName: "Tester" } }, freeToken);
-    const res3 = await reqJson("POST", "/resume/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
-    assert(res1.status === 200 && res2.status === 200, "Free user completes 2 monthly resume exports");
-    assert(res3.status === 403 && res3.body.code === "QUOTA_EXCEEDED", "3rd monthly resume export blocked with 403 QUOTA_EXCEEDED");
+    // 3. Nested Resume Export Quota (5 total/mo, max 2 JD-tailored inside total)
+    for (let i = 1; i <= 2; i++) {
+      const tRes = await reqJson("POST", "/usage/authorize", { metricKey: "resume_tailored_export", operationId: `op_tres_${i}` }, freeToken);
+      assert(tRes.status === 200, `Free user reserves tailored resume #${i}`);
+      await reqJson("POST", "/usage/complete", { operationId: `op_tres_${i}` }, freeToken);
+    }
+    const tRes3 = await reqJson("POST", "/usage/authorize", { metricKey: "resume_tailored_export", operationId: "op_tres_3" }, freeToken);
+    assert(tRes3.status === 403 && tRes3.body.code === "QUOTA_EXCEEDED", "3rd tailored resume blocked (2/2 tailored used)");
 
-    // 4. Cover Letter Template Gate & 2/month Quota
+    // Still has 3 general resume exports remaining (5 - 2 = 3)
+    for (let i = 1; i <= 3; i++) {
+      const rOk = await reqJson("POST", "/resume/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
+      assert(rOk.status === 200, `Free user completes remaining general resume export #${i} (total ${2 + i}/5)`);
+    }
+    const res6 = await reqJson("POST", "/resume/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
+    assert(res6.status === 403 && res6.body.code === "QUOTA_EXCEEDED", "6th total monthly resume export blocked with 403 QUOTA_EXCEEDED");
+
+    // 4. Nested Cover Letter Template Gate & 5 total / 2 tailored Quota
     const clProTpl = await reqJson("POST", "/cover-letter/generate", { templateId: "02", data: { fullName: "Tester" } }, freeToken);
     assert(clProTpl.status === 403 && clProTpl.body.code === "FEATURE_REQUIRES_PRO", "Free user blocked from Pro cover letter template 02");
-    const cl1 = await reqJson("POST", "/cover-letter/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
-    const cl2 = await reqJson("POST", "/cover-letter/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
-    const cl3 = await reqJson("POST", "/cover-letter/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
-    assert(cl1.status === 200 && cl2.status === 200, "Free user completes 2 monthly cover letter exports on template 01");
-    assert(cl3.status === 403 && cl3.body.code === "QUOTA_EXCEEDED", "3rd monthly cover letter export blocked with 403 QUOTA_EXCEEDED");
+    for (let i = 1; i <= 2; i++) {
+      const tCl = await reqJson("POST", "/usage/authorize", { metricKey: "cover_letter_tailored_export", operationId: `op_tcl_${i}` }, freeToken);
+      assert(tCl.status === 200, `Free user reserves tailored cover letter #${i}`);
+      await reqJson("POST", "/usage/complete", { operationId: `op_tcl_${i}` }, freeToken);
+    }
+    const tCl3 = await reqJson("POST", "/usage/authorize", { metricKey: "cover_letter_tailored_export", operationId: "op_tcl_3" }, freeToken);
+    assert(tCl3.status === 403 && tCl3.body.code === "QUOTA_EXCEEDED", "3rd tailored cover letter blocked (2/2 tailored used)");
+    for (let i = 1; i <= 3; i++) {
+      const clOk = await reqJson("POST", "/cover-letter/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
+      assert(clOk.status === 200, `Free user completes remaining general cover letter #${i} on template 01 (total ${2 + i}/5)`);
+    }
+    const cl6 = await reqJson("POST", "/cover-letter/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
+    assert(cl6.status === 403 && cl6.body.code === "QUOTA_EXCEEDED", "6th total monthly cover letter export blocked with 403 QUOTA_EXCEEDED");
 
-    // 5. Tracker Capacity (20 max Free)
-    const apps20 = Array.from({ length: 20 }, (_, i) => ({ id: `a${i}`, company: `Corp ${i}`, role: "SWE", status: "Applied" }));
-    const trOk = await reqJson("POST", "/tracker", { applications: apps20 }, freeToken);
-    assert(trOk.status === 200 && trOk.body.syncedCount === 20, "Free user saves 20 tracker entries");
-    const apps21 = [...apps20, { id: "a20", company: "Corp 20", role: "SWE", status: "Applied" }];
-    const trFail = await reqJson("POST", "/tracker", { applications: apps21 }, freeToken);
-    assert(trFail.status === 403 && trFail.body.code === "TRACKER_CAPACITY_REACHED", "21st tracker entry blocked with 403 TRACKER_CAPACITY_REACHED");
+    // 5. Tracker Capacity (Unlimited on Free)
+    const apps25 = Array.from({ length: 25 }, (_, i) => ({ id: `a${i}`, company: `Corp ${i}`, role: "SWE", status: "Applied" }));
+    const trOk = await reqJson("POST", "/tracker", { applications: apps25 }, freeToken);
+    assert(trOk.status === 200 && trOk.body.syncedCount === 25, "Free user saves 25+ tracker entries (unlimited)");
 
-    // 6. ATS Basic vs Pro Breakdown
-    const atsFree = await reqJson("POST", "/ats/analyze", { role: "default", jdText: "React TypeScript Node.js Docker Kubernetes AWS SQL Python", profile: { fullName: "Tester", skills: "HTML" } }, freeToken);
-    assert(atsFree.status === 200 && atsFree.body.detailLevel === "basic" && atsFree.body.missingKeywords.length <= 3 && atsFree.body.upgradeRequired === true,
-      "Free ATS analysis returns basic summary + max 3 missing keywords");
+    // 6. ATS Matching Quota (10/month Free)
+    for (let i = 1; i <= 10; i++) {
+      const aMatch = await reqJson("POST", "/usage/authorize", { metricKey: "ats_match", operationId: `op_ats_${i}` }, free2Token);
+      assert(aMatch.status === 200, `Free user completes ATS match #${i}`);
+      await reqJson("POST", "/usage/complete", { operationId: `op_ats_${i}` }, free2Token);
+    }
+    const aMatch11 = await reqJson("POST", "/usage/authorize", { metricKey: "ats_match", operationId: "op_ats_11" }, free2Token);
+    assert(aMatch11.status === 403 && aMatch11.body.code === "QUOTA_EXCEEDED", "11th monthly ATS match blocked with 403 QUOTA_EXCEEDED");
 
     // 7. Funnel Analytics Event + Deduplication
-    const evtRes = await reqJson("POST", "/analytics/event", { eventName: "paywall_shown", metadata: { featureKey: "tracker" } }, freeToken);
-    const evtDup = await reqJson("POST", "/analytics/event", { eventName: "paywall_shown", metadata: { featureKey: "tracker" } }, freeToken);
+    const evtRes = await reqJson("POST", "/analytics/event", { eventName: "paywall_shown", metadata: { featureKey: "resume_export" } }, freeToken);
+    const evtDup = await reqJson("POST", "/analytics/event", { eventName: "paywall_shown", metadata: { featureKey: "resume_export" } }, freeToken);
     assert(evtRes.status === 200 && evtRes.body.ok === true, "Funnel analytics event accepted");
     assert(evtDup.status === 200 && evtDup.body.deduplicated === true, "Duplicate funnel event within 60s is deduplicated");
 
@@ -172,14 +204,6 @@ async function run() {
     assert(crossOp.status === 403, "Cross-account operationId rejected (403)");
     const malRel = await reqJson("POST", "/usage/autofill/release", { operationId: "op_af_1" }, freeToken);
     assert(malRel.status === 400, "Release on already-finalized operation rejected (400)");
-
-    // 7c. Concurrent tracker capacity atomicity (20 allowed, 21 rejected)
-    const [conc20, conc21] = await Promise.all([
-      reqJson("POST", "/tracker", { applications: apps20 }, free2Token),
-      reqJson("POST", "/tracker", { applications: apps21 }, free2Token)
-    ]);
-    assert(conc20.status === 200 && conc21.status === 403 && conc21.body.code === "TRACKER_CAPACITY_REACHED",
-      "Concurrent tracker requests enforce 20-entry Free cap atomically");
 
     // 8. Admin RBAC & Audited Grant -> Pro Unlocks Everything
     const nonAdminDenied = await reqJson("GET", "/admin/payments", null, freeToken);
@@ -199,21 +223,21 @@ async function run() {
     // Verify Pro capabilities unlocked
     const clProUnlocked = await reqJson("POST", "/cover-letter/generate", { templateId: "05", data: { fullName: "Tester" } }, freeToken);
     assert(clProUnlocked.status === 200, "Granted Pro user unlocks cover letter template 05 & unlimited exports");
-    const trProUnlocked = await reqJson("POST", "/tracker", { applications: apps21 }, freeToken);
-    assert(trProUnlocked.status === 200 && trProUnlocked.body.syncedCount === 21, "Granted Pro user saves 21st tracker entry");
+    const trProUnlocked = await reqJson("POST", "/tracker", { applications: apps25 }, freeToken);
+    assert(trProUnlocked.status === 200 && trProUnlocked.body.syncedCount === 25, "Granted Pro user saves 25 tracker entries");
 
     const adminPay = await reqJson("GET", "/admin/payments", null, adminToken);
     assert(adminPay.status === 200 && adminPay.body.ok && Array.isArray(adminPay.body.auditLogs) && adminPay.body.auditLogs.length >= 1,
       "Admin payments & audit logs endpoint returns structured data");
 
-    // Revoke Pro -> preserves 21 saved tracker items (never deletes!) while blocking 22nd
+    // Revoke Pro -> preserves all 25 saved tracker items (never deletes!) and keeps unlimited tracking on Free
     const revokeOk = await reqJson("POST", "/admin/grants", { userId: freeUserId, action: "revoke", environment: "test", reason: "End of QA test" }, adminToken);
     assert(revokeOk.status === 200 && revokeOk.body.audit.action === "admin_revoke_pro", "Admin audited Pro revoke succeeded");
-    const apps21Edit = apps21.map((a, idx) => idx === 0 ? { ...a, status: "Interview" } : a);
-    const trEditAfterDowngrade = await reqJson("POST", "/tracker", { applications: apps21Edit }, freeToken);
-    assert(trEditAfterDowngrade.status === 200, "Downgraded user can still edit existing 21 tracker items (no data loss)");
-    const tr22AfterDowngrade = await reqJson("POST", "/tracker", { applications: [...apps21Edit, { id: "a21", company: "New", role: "SWE", status: "Applied" }] }, freeToken);
-    assert(tr22AfterDowngrade.status === 403 && tr22AfterDowngrade.body.code === "TRACKER_CAPACITY_REACHED", "Downgraded user cannot add 22nd item above 20 cap");
+    const apps25Edit = apps25.map((a, idx) => idx === 0 ? { ...a, status: "Interview" } : a);
+    const trEditAfterDowngrade = await reqJson("POST", "/tracker", { applications: apps25Edit }, freeToken);
+    assert(trEditAfterDowngrade.status === 200, "Downgraded user retains and edits all 25 tracker items (no data loss)");
+    const tr26AfterDowngrade = await reqJson("POST", "/tracker", { applications: [...apps25Edit, { id: "a25", company: "New", role: "SWE", status: "Applied" }] }, freeToken);
+    assert(tr26AfterDowngrade.status === 200 && tr26AfterDowngrade.body.syncedCount === 26, "Downgraded user retains unlimited Free tracking (26th item allowed)");
 
   } finally {
     serverProc.kill();

@@ -14,17 +14,30 @@
 <meta property="og:url" content="https://jobxapply.netlify.app/salary-calculator.html">
 <meta property="og:title" content="Salary Benchmark &amp; Offer Negotiation Calculator - JobXApply">
 <meta property="og:description" content="Calculate market compensation benchmarks and optimize your counter-offers with real compensation formulas.">
-<meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta property="og:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Salary Benchmark &amp; Negotiation Tool - JobXApply">
 <meta name="twitter:description" content="Calculate market compensation benchmarks and optimize your counter-offers with real compensation formulas.">
-<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "JobXApply Salary Benchmark & Offer Negotiation Calculator",
+  "url": "https://jobxapply.netlify.app/salary-calculator.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "description": "Interactive compensation benchmark and offer negotiation calculator for software engineering, data science, product, and design roles.",
+  "publisher": { "@type": "Organization", "name": "JobXApply", "url": "https://jobxapply.netlify.app/" }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght=700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
 body { padding-top: 80px; padding-bottom: 90px; }
@@ -51,7 +64,7 @@ body::after {
   gap: 16px;
 }
 .page-label {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--primary);
   letter-spacing: .12em;
@@ -60,7 +73,7 @@ body::after {
   font-weight: 700;
 }
 .page-title {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 32px;
   font-weight: 900;
   text-transform: uppercase;
@@ -83,7 +96,7 @@ body::after {
 
 .card {
   border: 1px solid var(--glass-border);
-  background: rgba(255,255,255,0.035);
+  background: #FFFFFF;
   padding: 24px;
   border-radius: 16px;
   backdrop-filter: blur(16px);
@@ -91,7 +104,7 @@ body::after {
 }
 
 .card__title {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   color: var(--primary);
@@ -107,7 +120,7 @@ body::after {
 
 .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .form-label {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   color: var(--muted);
   text-transform: uppercase;
@@ -115,7 +128,7 @@ body::after {
   font-weight: 600;
 }
 .form-input, .select-input {
-  background: rgba(7, 10, 24, 0.7);
+  background: #F8F9FB;
   border: 1px solid var(--glass-border);
   padding: 11px 14px;
   color: var(--white);
@@ -135,7 +148,7 @@ body::after {
   background: var(--primary);
   color: var(--white);
   border: none;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -155,7 +168,7 @@ body::after {
 
 /* Benchmark Result Meter */
 .standing-badge {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   padding: 5px 12px;
   border-radius: 14px;
@@ -167,7 +180,7 @@ body::after {
 .standing-top { background: rgba(47, 221, 196, 0.15); color: var(--success); border: 1px solid rgba(47, 221, 196, 0.35); }
 
 .benchmark-meter-box {
-  background: rgba(0,0,0,0.3);
+  background:#FFFFFF;
   border: 1px solid var(--glass-border);
   border-radius: 12px;
   padding: 18px;
@@ -176,14 +189,14 @@ body::after {
 .meter-labels {
   display: flex;
   justify-content: space-between;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   color: var(--dim);
   margin-bottom: 8px;
 }
 .meter-track {
   height: 10px;
-  background: rgba(255,255,255,0.08);
+  background: #FFFFFF;
   border-radius: 6px;
   position: relative;
   overflow: hidden;
@@ -214,14 +227,14 @@ body::after {
   text-align: center;
 }
 .stat-val {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 900;
   color: var(--white);
   margin-bottom: 4px;
 }
 .stat-lbl {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 9.5px;
   color: var(--dim);
   text-transform: uppercase;
@@ -235,10 +248,10 @@ body::after {
   margin-bottom: 14px;
 }
 .template-tab {
-  background: rgba(255,255,255,0.04);
+  background: #FFFFFF;
   border: 1px solid var(--glass-border);
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10.5px;
   font-weight: 700;
   padding: 8px 14px;
@@ -253,7 +266,7 @@ body::after {
 }
 
 .email-box {
-  background: rgba(7, 10, 24, 0.75);
+  background: #F8F9FB;
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   padding: 16px;
@@ -272,12 +285,12 @@ body::after {
 .collapsible-trigger {
   width: 100%;
   text-align: left;
-  background: rgba(255,255,255,0.03);
+  background: #FFFFFF;
   border: 1px solid var(--glass-border);
   padding: 14px 18px;
   border-radius: 10px;
   color: var(--white);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -289,8 +302,8 @@ body::after {
   transition: all 0.2s;
 }
 .collapsible-trigger:hover {
-  background: rgba(255,255,255,0.06);
-  border-color: rgba(255,255,255,0.25);
+  background: #FFFFFF;
+  border-color: #E3E6EB;
 }
 .collapsible-content {
   display: none;
@@ -301,23 +314,112 @@ body::after {
   margin-top: 10px;
 }
 .collapsible-content.open { display: block; }
+
+body.jxa-workspace .salary-container { max-width: 1440px; margin: 0 auto; padding: 24px 28px; }
+body.jxa-workspace .benchmark-meter-box,
+body.jxa-workspace .email-box { background: #F8F9FB !important; border-color: #E3E6EB !important; color: #17191F !important; }
+
+
+/* ── Mockup-Matched Light Editorial SaaS Theme ── */
+body, body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body::before, body::after { display: none !important; }
+h1, h2, h3, h4, .page-title {
+  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
+  color: #0A2540 !important;
+}
+.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
+.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0A2540 !important;
+  backdrop-filter: none !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0A2540 !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #635BFF !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+.btn-primary, button.primary, .cta-btn {
+  background: #635BFF !important;
+  border-color: #635BFF !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.btn-primary:hover, button.primary:hover { background: #5249F0 !important; }
+.btn-ghost, .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0A2540 !important;
+  border-radius: 10px !important;
+}
+.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+.bench-bar-fill { background: #635BFF !important; border-radius: 999px !important; }
+/* Claude Public Header & Footer (when logged out) */
+.hd{position:sticky;top:0;z-index:50;height:76px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #E3E8EE;font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+.hd .bar{max-width:1200px;margin:0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 32px}
+.hd .brand,.pub-ft .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.03em;margin-right:24px;color:#0A2540;text-decoration:none}
+.hd .mk,.pub-ft .mk{display:inline-block;width:22px;height:22px;border-radius:6px;background:#0A2540;position:relative;flex:none}
+.hd .mk::before,.hd .mk::after,.pub-ft .mk::before,.pub-ft .mk::after{content:"";position:absolute;left:5px;right:5px;height:2px;border-radius:2px;background:#fff}
+.hd .mk::before,.pub-ft .mk::before{top:7px}.hd .mk::after,.pub-ft .mk::after{top:12px;right:10px}
+.hd .lk{display:flex;gap:2px}.hd .lk a{font-size:15px;font-weight:500;padding:8px 13px;color:#0A2540;border-radius:99px;text-decoration:none}.hd .lk a:hover{background:rgba(10,37,64,.05)}
+.hd .cta{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hd .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 18px;border-radius:99px;background:#635BFF;color:#fff;font-weight:500;font-size:14px;border:0;cursor:pointer;text-decoration:none}.hd .btn:hover{background:#5249F0}
+.hd .btn.g{background:none;color:#0A2540}.hd .btn.g:hover{background:rgba(10,37,64,.05)}
+.pub-ft{background:#F6F9FC;padding:56px 0 40px;font-size:14px;border-top:1px solid #E3E8EE;margin-top:48px;font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+.pub-ft .c{max-width:1120px;margin:0 auto;padding:0 32px}
+.pub-ft .fg{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:32px}.pub-ft .fg b{display:block;font-weight:600;color:#0A2540;margin-bottom:10px}.pub-ft .fg a{display:block;color:#33465C;padding:4px 0;text-decoration:none}.pub-ft .fg a:hover{color:#0A2540}
+.pub-ft .fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid #E3E8EE;color:#33465C}
+@media(max-width:860px){.hd .lk,.hd .cta .g{display:none}.hd .bar,.pub-ft .c{padding:0 18px}.pub-ft .fg{grid-template-columns:1fr 1fr}}
 </style>
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
-<body>
+<body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
+<header class="hd" id="pub-hd" style="display:none;">
+  <div class="bar">
+    <a class="brand" href="index.html"><i class="mk"></i>JobXApply</a>
+    <nav class="lk" aria-label="Primary">
+      <a href="features.html">Features</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="portals.html">Portals</a>
+      <a href="ats-checker.html">ATS Checker</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="cta"><a class="btn g" href="auth.html">Sign in</a><a class="btn" href="auth.html">Get started</a></div>
+  </div>
+</header>
 
 <div class="salary-container">
   
   <header class="page-header">
     <div>
-      <div class="page-label">COMPENSATION INTELLIGENCE &amp; COUNTER-OFFER SUITE</div>
+      <div class="page-label">SALARY BENCHMARK &amp; OFFER NEGOTIATION TOOL</div>
       <h1 class="page-title">Salary Benchmark &amp; <em>Negotiation Guide</em></h1>
     </div>
-    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:rgba(47,221,196,0.08); border:1px solid rgba(47,221,196,0.3); border-radius:20px; padding:6px 14px;">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2FDDC4" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span id="signup-badge-text" style="font-family:var(--mono); font-size:11px; font-weight:700; color:#2FDDC4; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
+    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:20px; padding:6px 14px;">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="signup-badge-text" style="font-family:var(--mono); font-size:11px; font-weight:700; color:#059669; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
     </div>
   </header>
 
@@ -326,7 +428,7 @@ body::after {
     <!-- STEP 1: OFFER PARAMETERS INPUT -->
     <div class="card">
       <div class="card__title">
-        <span>01 // YOUR JOB OFFER</span>
+        <span>YOUR JOB OFFER</span>
       </div>
 
       <div class="form-group">
@@ -378,7 +480,7 @@ body::after {
       <!-- STEP 2: BENCHMARK STANDING -->
       <div class="card">
         <div class="card__title">
-          <span>02 // MARKET REALITY BENCHMARK</span>
+          <span>Indicative Benchmark Range (Built-in static estimates &mdash; not live market data)</span>
           <span id="benchmark-standing" class="standing-badge standing-median">Calculating...</span>
         </div>
 
@@ -416,7 +518,7 @@ body::after {
       <!-- STEP 3: READY-TO-SEND COUNTER-OFFER EMAILS -->
       <div class="card">
         <div class="card__title">
-          <span>03 // READY-TO-SEND COUNTER-OFFER EMAILS</span>
+          <span>READY-TO-SEND COUNTER-OFFER EMAILS</span>
           <span style="font-size: 10px; color: var(--dim); font-weight: normal;">1-Click Copy</span>
         </div>
 
@@ -455,11 +557,11 @@ body::after {
           Approximate monthly take-home paycheck after standard tax deductions and provident fund / social security.
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-          <div style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 8px; border: 1px solid var(--glass-border); text-align: center;">
+          <div style="background:#FFFFFF; padding: 14px; border-radius: 8px; border: 1px solid var(--glass-border); text-align: center;">
             <div style="font-size: 10px; font-family: var(--mono); color: var(--dim); text-transform: uppercase;">Estimated Monthly In-Hand</div>
             <div id="monthly-inhand-val" style="font-family: var(--display); font-size: 26px; font-weight: 900; color: var(--success); margin-top: 4px;">-</div>
           </div>
-          <div style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 8px; border: 1px solid var(--glass-border); text-align: center;">
+          <div style="background:#FFFFFF; padding: 14px; border-radius: 8px; border: 1px solid var(--glass-border); text-align: center;">
             <div style="font-size: 10px; font-family: var(--mono); color: var(--dim); text-transform: uppercase;">Effective Tax / Deductions Rate</div>
             <div id="monthly-tax-rate" style="font-family: var(--display); font-size: 26px; font-weight: 900; color: var(--primary); margin-top: 4px;">-</div>
           </div>
@@ -483,7 +585,7 @@ body::after {
       <a href="extension-landing.html" class="btn" style="background: var(--primary); color: #fff; padding: 10px 20px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px;">
         GET EXTENSION FREE &rsaquo;
       </a>
-      <a href="auth.html#signup" class="btn" style="background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); color: #fff; padding: 10px 18px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 6px;">
+      <a href="auth.html#signup" class="btn" style="background:#FFFFFF; border: 1px solid #E3E8EE; color: #0A2540; padding: 10px 18px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 99px;">
         CREATE ACCOUNT
       </a>
     </div>
@@ -492,16 +594,20 @@ body::after {
 </div>
 
 <script>
-// 100% Free Public Access: Unify public header with public-nav.js when logged out
+// 100% Free Public Access: Show Claude public header when logged out, workspace sidebar when signed in
 (function initToolNav() {
   const navEl = document.getElementById('main-nav');
+  const pubHd = document.getElementById('pub-hd');
+  const pubFt = document.getElementById('pub-ft');
   if (localStorage.getItem('jxa_token')) {
+    if (pubHd) pubHd.style.display = 'none';
+    if (pubFt) pubFt.style.display = 'none';
     if (typeof renderNav === 'function') renderNav(navEl, 'salary-calculator.html');
   } else {
+    document.body.classList.remove('jxa-workspace');
     if (navEl) navEl.style.display = 'none';
-    const s = document.createElement('script');
-    s.src = 'public-nav.js';
-    document.body.appendChild(s);
+    if (pubHd) pubHd.style.display = 'block';
+    if (pubFt) pubFt.style.display = 'block';
   }
 })();
 
@@ -746,5 +852,11 @@ function updateTakeHomePay() {
 // Initial calculation
 runSalaryBenchmark();
 </script>
+<footer class="pub-ft" id="pub-ft" style="display:none;"><div class="c"><div class="fg">
+  <div><a class="brand" href="index.html" style="margin:0 0 12px"><i class="mk"></i>JobXApply</a><span style="color:#33465C">Application infrastructure for students and freshers in India.</span></div>
+  <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker.html">Tracker</a><a href="portals.html">Portals</a></div>
+  <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
+  <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
+</div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 </body>
 </html>

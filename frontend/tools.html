@@ -1,401 +1,271 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="https://jobxapply.netlify.app/favicon.ico" sizes="any">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="https://jobxapply.netlify.app/favicon.ico?v=7" sizes="any">
 <link rel="icon" type="image/png" sizes="512x512" href="https://jobxapply.netlify.app/assets/app-logo.png">
 <link rel="apple-touch-icon" href="https://jobxapply.netlify.app/assets/app-logo.png">
-  <title>Free Career Tools &amp; AI Utilities // JobXApply</title>
-  <meta name="description" content="Explore JobXApply's free suite of career tools: ATS Resume Checker, Dual-Pane Resume Builder, AI Cover Letter Generator, Salary Calculator, and Government Resizer.">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://jobxapply.netlify.app/tools.html">
+<title>Free Career Tools &amp; AI Utilities // JobXApply</title>
+<meta name="description" content="Explore JobXApply's free suite of career tools: ATS Resume Checker, Dual-Pane Resume Builder, AI Cover Letter Generator, Salary Calculator, and Government Resizer.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://jobxapply.netlify.app/tools.html">
 
-  <!-- Open Graph / Social -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="JobXApply">
-  <meta property="og:url" content="https://jobxapply.netlify.app/tools.html">
-  <meta property="og:title" content="Free Career Tools &amp; AI Utilities - JobXApply">
-  <meta property="og:description" content="Explore JobXApply's free suite of career tools: ATS Checker, Resume Builder, Cover Letter AI, Salary Calculator, and Govt Resizer.">
-  <meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JobXApply">
+<meta property="og:url" content="https://jobxapply.netlify.app/tools.html">
+<meta property="og:title" content="Free Career Tools &amp; AI Utilities - JobXApply">
+<meta property="og:description" content="Explore JobXApply's free suite of career tools: ATS Checker, Resume Builder, Cover Letter AI, Salary Calculator, and Govt Resizer.">
+<meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
 
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Free Career Tools &amp; AI Utilities - JobXApply">
-  <meta name="twitter:description" content="Explore JobXApply's free suite of career tools: ATS Checker, Resume Builder, Cover Letter AI, Salary Calculator, and Govt Resizer.">
-  <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
-  
-  <!-- CSS Variables & Base Rules matching theme -->
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Career Tools &amp; AI Utilities - JobXApply">
+<meta name="twitter:description" content="Explore JobXApply's free suite of career tools: ATS Checker, Resume Builder, Cover Letter AI, Salary Calculator, and Govt Resizer.">
+<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
 
-    :root {
-      --bg: #070a18;
-      --glass-bg: rgba(11, 16, 32, 0.7);
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --text: rgba(244, 247, 255, 0.75);
-      --white: #ffffff;
-      --muted: #8b92b6;
-      --primary: #5B4FE8;
-      --success: #2FDDC4;
-      --display: 'Space Grotesk', sans-serif;
-      --mono: 'JetBrains Mono', monospace;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--display);
-      line-height: 1.6;
-      overflow-x: hidden;
-      padding-top: 100px;
-    }
-
-    /* Grid background */
-    body::after {
-      content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 40px 24px;
-      position: relative;
-      z-index: 10;
-    }
-
-    .header-section {
-      text-align: center;
-      margin-bottom: 60px;
-    }
-    .header-section h1 {
-      font-size: 3.5rem;
-      color: var(--white);
-      text-transform: uppercase;
-      letter-spacing: -1px;
-      line-height: 1.1;
-      margin-bottom: 16px;
-    }
-    .header-section p {
-      font-size: 1.2rem;
-      color: var(--muted);
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* Tools Showcase Cards */
-    .tools-list {
-      display: flex;
-      flex-direction: column;
-      gap: 40px;
-      margin-bottom: 80px;
-    }
-    .tool-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 40px;
-      backdrop-filter: blur(16px);
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 40px;
-      align-items: center;
-      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-    .tool-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--primary);
-      box-shadow: 0 12px 36px rgba(91, 79, 232, 0.15);
-    }
-
-    /* Target highlight flash effect */
-    .highlight-flash {
-      animation: flash-animation 1.5s ease-out;
-    }
-    @keyframes flash-animation {
-      0% { border-color: var(--success); box-shadow: 0 0 0 4px rgba(47, 221, 196, 0.2); }
-      100% { border-color: var(--glass-border); box-shadow: none; }
-    }
-
-    .tool-info h2 {
-      font-family: var(--display);
-      font-size: 2.2rem;
-      color: var(--white);
-      margin-bottom: 12px;
-      text-transform: uppercase;
-    }
-    .tool-info p {
-      font-size: 1.05rem;
-      color: var(--text);
-      margin-bottom: 24px;
-    }
-
-    .feature-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 30px;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-    .feature-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--muted);
-    }
-    .feature-item span {
-      color: var(--success);
-      font-weight: bold;
-    }
-
-    /* Buttons */
-    .btn-launch {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary);
-      color: var(--white);
-      border: none;
-      border-radius: 8px;
-      padding: 14px 28px;
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .btn-launch:hover {
-      background: #6f65f0;
-      transform: scale(1.02);
-    }
-
-    /* Mock visual/graphic representation of each tool */
-    .tool-visual {
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      padding: 24px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      height: 240px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
-    }
-    .visual-header {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding-bottom: 8px;
-      color: var(--white);
-    }
-
-    @media (max-width: 768px) {
-      .tool-card {
-        grid-template-columns: 1fr;
-        padding: 24px;
-      }
-      .header-section h1 {
-        font-size: 2.5rem;
-      }
-    }
-  </style>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A2540;--mut:#33465C;--l:#F6F9FC;--hair:#E3E8EE;--ind:#635BFF;--ok:#15BE53;--or:#FF8A3D;--f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--m:"Geist Mono",ui-monospace,monospace;--out:cubic-bezier(.2,1,.2,1);box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 16.5px/1.65 var(--f);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--ind);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ind);outline-offset:3px;border-radius:6px}
+.c{max-width:1120px;margin:0 auto;padding:0 32px}
+.hd{position:sticky;top:0;z-index:50;height:76px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
+.bar{max-width:1200px;margin:0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 32px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.03em;margin-right:24px;color:var(--ink);text-decoration:none}
+.mk{display:inline-block;width:22px;height:22px;border-radius:6px;background:var(--ink);position:relative;flex:none}
+.mk::before,.mk::after{content:"";position:absolute;left:5px;right:5px;height:2px;border-radius:2px;background:#fff}.mk::before{top:7px}.mk::after{top:12px;right:10px}
+.lk{display:flex;gap:2px}.lk a{font-size:15px;font-weight:500;padding:8px 13px;color:var(--ink);border-radius:99px;text-decoration:none}.lk a:hover{background:rgba(10,37,64,.05);text-decoration:none}
+.cta{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:99px;background:var(--ind);color:#fff;font-weight:500;font-size:14.5px;border:0;cursor:pointer;text-decoration:none}.btn:hover{background:#5249F0;text-decoration:none}
+.btn.g{background:none;color:var(--ink)}.btn.g:hover{background:rgba(10,37,64,.05)}
+@media(max-width:860px){.lk,.cta .g{display:none}.bar,.c{padding:0 18px}}
+.ph{position:relative;padding:68px 0 40px;overflow:hidden;border-bottom:1px solid var(--hair)}
+.rib{position:absolute;top:-140px;right:-4%;width:54%;height:380px;transform:skewY(-10deg);transform-origin:100% 0;-webkit-mask-image:linear-gradient(100deg,transparent 6%,#000 46%);mask-image:linear-gradient(100deg,transparent 6%,#000 46%);background:linear-gradient(120deg,#FDEBD6,#FF8A3D 35%,#F2467C 60%,#7A3CFF);opacity:.75}
+.rib::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#fff 95%)}
+.ph .c{position:relative;z-index:2}
+.eyebrow{font:500 12.5px var(--m);color:var(--ind);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+h1{margin:0;font-weight:400;font-size:clamp(34px,4.5vw,56px);line-height:1.06;letter-spacing:-.04em;color:var(--ink)}
+h1 em{font-style:normal;color:var(--ind)}
+.meta-sub{margin:14px 0 0;font-size:17.5px;color:var(--mut);max-width:60ch}
+.sec{padding:48px 0 72px}
+.tools-list{display:flex;flex-direction:column;gap:24px}
+.tool-card{background:#fff;border:1px solid var(--hair);border-radius:22px;padding:34px;box-shadow:0 12px 30px -24px rgba(50,50,93,.22);display:grid;grid-template-columns:1.15fr 0.85fr;gap:32px;align-items:center;transition:border-color .2s,box-shadow .2s}
+.tool-card.highlight-flash{border-color:var(--ind);box-shadow:0 0 0 4px rgba(99,91,255,.15)}
+.tool-info h2{margin:0 0 10px;font-weight:500;font-size:25px;letter-spacing:-.03em;color:var(--ink)}
+.tool-info p{margin:0 0 18px;color:var(--mut);font-size:15.5px;line-height:1.65}
+.feature-list{display:grid;gap:8px;margin-bottom:22px}
+.feature-item{font-size:14.5px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.feature-item span{font-family:var(--m);font-size:12px;color:var(--ok);font-weight:600}
+.btn-launch{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 20px;border-radius:99px;background:var(--ind);color:#fff;font-size:14.5px;font-weight:500;text-decoration:none;transition:background .2s}
+.btn-launch:hover{background:#5249F0;text-decoration:none}
+.tool-visual{background:var(--l);border:1px solid var(--hair);border-radius:16px;padding:18px;font-family:var(--m);font-size:12px;color:var(--ink);display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.visual-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--hair);font-size:11px;font-weight:600;color:var(--mut)}
+.status-ok{color:#059669;font-weight:600}
+.status-warn{color:#D97706;font-weight:600}
+.status-bad{color:#DC2626}
+footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px solid var(--hair)}
+.fg{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:32px}.fg b{display:block;font-weight:600;color:var(--ink);margin-bottom:10px}.fg a{display:block;color:var(--mut);padding:4px 0}.fg a:hover{color:var(--ink)}
+.fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--hair);color:var(--mut)}
+@media(max-width:860px){.tool-card{grid-template-columns:1fr;padding:24px 20px}.fg{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
-  <!-- Inject Header Public Navigation -->
-  <script src="public-nav.js"></script>
+<header class="hd">
+  <div class="bar">
+    <a class="brand" href="index.html"><i class="mk"></i>JobXApply</a>
+    <nav class="lk" aria-label="Primary">
+      <a href="features.html">Features</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="portals.html">Portals</a>
+      <a href="ats-checker.html">ATS Checker</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="cta"><a class="btn g" href="auth.html">Sign in</a><a class="btn" href="auth.html">Get started</a></div>
+  </div>
+</header>
 
-  <div class="container">
-    
-    <header class="header-section">
-      <h1>FREE CAREER <em>TOOLKIT</em></h1>
-      <p>Seamlessly build resume structures, test ATS parsing compatibility, compose matching cover letters, and configure browser extension mappings.</p>
-    </header>
+<main>
+  <div class="ph">
+    <div class="rib" aria-hidden="true"></div>
+    <div class="c">
+      <div class="eyebrow">Career Utilities</div>
+      <h1>Free Career <em>Toolkit</em></h1>
+      <p class="meta-sub">Seamlessly build resume structures, test ATS parsing compatibility, compose matching cover letters, and configure browser extension mappings.</p>
+    </div>
+  </div>
 
+  <div class="c sec">
     <div class="tools-list">
-      
-      <!-- ‘ RESUME BUILDER -->
       <section class="tool-card" id="resume-builder">
         <div class="tool-info">
           <h2>Resume Builder</h2>
           <p>Create clean, professional black-and-white resumes designed to score high on modern parser systems. Features a real-time layout editor and synchronization module.</p>
           <div class="feature-list">
-            <div class="feature-item"><span>[[OK]]</span> 10 Premium ATS-optimized templates</div>
-            <div class="feature-item"><span>[[OK]]</span> Debounced cloud auto-save & sync</div>
-            <div class="feature-item"><span>[[OK]]</span> Instant PDF or Raw LaTeX output</div>
+            <div class="feature-item"><span>[OK]</span> 10 Premium ATS-optimized templates</div>
+            <div class="feature-item"><span>[OK]</span> Debounced cloud auto-save &amp; sync</div>
+            <div class="feature-item"><span>[OK]</span> Instant PDF or Raw LaTeX output</div>
           </div>
           <a href="resume-builder.html" class="btn-launch">Launch Resume Builder &rsaquo;</a>
         </div>
         <div class="tool-visual">
           <div class="visual-header">
             <span>RESUME_CORE.TEX</span>
-            <span style="color:var(--success)">SYNCED</span>
+            <span class="status-ok">SYNCED</span>
           </div>
-          <div style="white-space:pre;line-height:1.4;opacity:0.85;">
-\documentclass{resume}
+          <div style="white-space:pre-wrap;line-height:1.5;color:var(--mut);">\documentclass{resume}
 \name{Rahul Sharma}
 \contact{Bangalore, Karnataka}{rahul.sharma@example.com}
 \section{Experience}
 \item Developed JobXApply frontend client...
-\item Optimized 3D vector map layers...
-          </div>
-          <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;font-size:10px;">
+\item Optimized 3D vector map layers...</div>
+          <div style="border-top:1px solid var(--hair);padding-top:8px;font-size:11px;color:var(--mut);">
             Lines: 124 | Words: 420 | Size: 1.9kb
           </div>
         </div>
       </section>
 
-      <!-- ‘¡ ATS CHECKER -->
       <section class="tool-card" id="ats-checker">
         <div class="tool-info">
           <h2>ATS Checker</h2>
           <p>Scan your resume details against specific target job profiles. Receive immediate compatibility scoring, semantic alignment feedback, and targeted suggestions.</p>
           <div class="feature-list">
-            <div class="feature-item"><span>[[OK]]</span> Preset profiles: SDE, Backend, Marketing...</div>
-            <div class="feature-item"><span>[[OK]]</span> Live vocabulary density auditing</div>
-            <div class="feature-item"><span>[[OK]]</span> Actionable keyword insertion suggestions</div>
+            <div class="feature-item"><span>[OK]</span> Preset profiles: SDE, Backend, Marketing...</div>
+            <div class="feature-item"><span>[OK]</span> Live vocabulary density auditing</div>
+            <div class="feature-item"><span>[OK]</span> Actionable keyword insertion suggestions</div>
           </div>
           <a href="ats-checker.html" class="btn-launch">Launch ATS Checker &rsaquo;</a>
         </div>
         <div class="tool-visual">
           <div class="visual-header">
             <span>ATS_CHECKER_LOGS</span>
-            <span style="color:#e2b616">EVALUATING</span>
+            <span class="status-warn">EVALUATING</span>
           </div>
-          <div style="line-height:1.5;">
+          <div style="line-height:1.55;color:var(--mut);">
             [STATUS] Analyzing profile structure...<br>
             [STATUS] Calculating vocabulary density...<br>
-            <span style="color:var(--success)">[MATCH] Role compatibility score: 87%</span><br>
-            <span style="color:#ef4444">[MISSING] missing: Node.js, JWT, Redis</span>
+            <span class="status-ok">[MATCH] Role compatibility score: 87%</span><br>
+            <span class="status-bad">[MISSING] missing: Node.js, JWT, Redis</span>
           </div>
-          <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:5px;overflow:hidden;">
-            <div style="width:87%;height:100%;background:var(--success)"></div>
+          <div style="height:8px;background:var(--hair);border-radius:99px;overflow:hidden;">
+            <div style="width:87%;height:100%;background:var(--ok)"></div>
           </div>
         </div>
       </section>
 
-      <!-- SALARY CALCULATOR & NEGOTIATOR -->
       <section class="tool-card" id="salary-calculator">
         <div class="tool-info">
           <h2>Salary Benchmark &amp; Counter-Offer Engine</h2>
           <p>Instant compensation intelligence comparing your offer against verified market percentiles (25th to 90th). Generate battle-tested counter-offer email rebuttals with 100% free public access.</p>
           <div class="feature-list">
-            <div class="feature-item"><span>[[OK]]</span> Verified US &amp; India tech market percentiles</div>
-            <div class="feature-item"><span>[[OK]]</span> 4 one-click counter-offer email scripts</div>
-            <div class="feature-item"><span>[[OK]]</span> Estimated monthly in-hand take-home paycheck</div>
+            <div class="feature-item"><span>[OK]</span> Verified US &amp; India tech market percentiles</div>
+            <div class="feature-item"><span>[OK]</span> 4 one-click counter-offer email scripts</div>
+            <div class="feature-item"><span>[OK]</span> Estimated monthly in-hand take-home paycheck</div>
           </div>
           <a href="salary-calculator.html" class="btn-launch">Launch Free Salary Calculator &rsaquo;</a>
         </div>
         <div class="tool-visual">
           <div class="visual-header">
             <span>COMPENSATION_AUDIT</span>
-            <span style="color:var(--success)">ANALYZED</span>
+            <span class="status-ok">ANALYZED</span>
           </div>
-          <div style="line-height:1.5;">
+          <div style="line-height:1.55;color:var(--mut);">
             [MARKET] Role: Software Engineer (Mid-Level)<br>
             [BENCHMARK] 50th Median: $175,000 / &#8377;26 LPA<br>
-            <span style="color:var(--success)">[RECOMMENDATION] Counter-offer target: +14%</span><br>
-            <span style="color:#2FDDC4">[SCRIPTS] 4 Recruiter Rebuttals Ready</span>
+            <span class="status-ok">[RECOMMENDATION] Counter-offer target: +14%</span><br>
+            <span style="color:var(--ind);font-weight:600;">[SCRIPTS] 4 Recruiter Rebuttals Ready</span>
           </div>
-          <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:5px;overflow:hidden;">
-            <div style="width:78%;height:100%;background:linear-gradient(90deg, #4f6ef7, #2fddc4)"></div>
+          <div style="height:8px;background:var(--hair);border-radius:99px;overflow:hidden;">
+            <div style="width:78%;height:100%;background:linear-gradient(90deg,#635BFF,#15BE53)"></div>
           </div>
         </div>
       </section>
 
-      <!-- ‘¢ COVER LETTER -->
       <section class="tool-card" id="cover-letter">
         <div class="tool-info">
           <h2>Cover Letter</h2>
           <p>Automatically compose targeted, tailored cover letters matching your profile details to specific positions, minimizing application writing overhead.</p>
           <div class="feature-list">
-            <div class="feature-item"><span>[[OK]]</span> Dynamic token-based matching</div>
-            <div class="feature-item"><span>[[OK]]</span> Structured professional layouts</div>
-            <div class="feature-item"><span>[[OK]]</span> Automatic PDF exports</div>
+            <div class="feature-item"><span>[OK]</span> Dynamic token-based matching</div>
+            <div class="feature-item"><span>[OK]</span> Structured professional layouts</div>
+            <div class="feature-item"><span>[OK]</span> Automatic PDF exports</div>
           </div>
           <a href="cover-letter.html" class="btn-launch">Launch Cover Letter &rsaquo;</a>
         </div>
-        <div class="tool-visual" style="color:rgba(255,255,255,0.65)">
+        <div class="tool-visual">
           <div class="visual-header">
             <span>COVER_LETTER.TXT</span>
-            <span style="color:var(--success)">GENERATED</span>
+            <span class="status-ok">GENERATED</span>
           </div>
-          <div style="white-space:pre-wrap;font-size:10px;line-height:1.4;">
-Dear Hiring Manager,
+          <div style="white-space:pre-wrap;line-height:1.5;color:var(--mut);">Dear Hiring Manager,
 
-I am writing to express my strong interest in the SDE position. My credentials match your specifications...
-          </div>
-          <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;font-size:10px;color:var(--muted)">
+I am writing to express my strong interest in the SDE position. My credentials match your specifications...</div>
+          <div style="border-top:1px solid var(--hair);padding-top:8px;font-size:11px;color:var(--mut);">
             Target: SDE | Tone: Professional
           </div>
         </div>
       </section>
 
-      <!-- ‘£ AUTOFILL LAB -->
       <section class="tool-card" id="autofill-lab">
         <div class="tool-info">
           <h2>Autofill Lab</h2>
           <p>Sync your local data vault and test browser extension rules on various mock forms. Map selectors to input fields for instant single-click submittals.</p>
           <div class="feature-list">
-            <div class="feature-item"><span>[[OK]]</span> Sandbox validation for custom input rules</div>
-            <div class="feature-item"><span>[[OK]]</span> Dynamic schema inspection tools</div>
-            <div class="feature-item"><span>[[OK]]</span> Real-time data encryption preview</div>
+            <div class="feature-item"><span>[OK]</span> Sandbox validation for custom input rules</div>
+            <div class="feature-item"><span>[OK]</span> Dynamic schema inspection tools</div>
+            <div class="feature-item"><span>[OK]</span> Real-time data encryption preview</div>
           </div>
           <a href="autofill-lab.html" class="btn-launch">Open Autofill Lab &rsaquo;</a>
         </div>
         <div class="tool-visual">
           <div class="visual-header">
             <span>AUTOFILL_SANDBOX</span>
-            <span style="color:var(--success)">ACTIVE</span>
+            <span class="status-ok">ACTIVE</span>
           </div>
-          <div style="line-height:1.5;">
+          <div style="line-height:1.55;color:var(--mut);">
             Input: [Full Name] &rarr; #candidate-name<br>
             Input: [Email Address] &rarr; #candidate-email<br>
             Input: [Github Link] &rarr; #github-url<br>
-            <span style="color:var(--success)">[MAP_PASS] Fields parsed: 3/3 matched</span>
+            <span class="status-ok">[MAP_PASS] Fields parsed: 3/3 matched</span>
           </div>
-          <div style="font-size:9px;color:var(--muted);">
+          <div style="font-size:11px;color:var(--mut);">
             Active selector map: standard-v3-map.json
           </div>
         </div>
       </section>
-
     </div>
   </div>
+</main>
 
-  <script>
-    // Smooth scroll and flash highlight handler for tool targets
-    function handleHashScroll() {
-      if (window.location.hash) {
-        const target = document.querySelector(window.location.hash);
-        if (target) {
-          setTimeout(() => {
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            
-            // Apply highlight flash
-            target.classList.add('highlight-flash');
-            
-            // Clean up highlight class after animation runs
-            setTimeout(() => {
-              target.classList.remove('highlight-flash');
-            }, 1600);
-          }, 300);
-        }
-      }
+<footer><div class="c"><div class="fg">
+  <div><a class="brand" href="index.html" style="margin:0 0 12px"><i class="mk"></i>JobXApply</a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
+  <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker.html">Tracker</a><a href="portals.html">Portals</a></div>
+  <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
+  <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
+</div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
+
+<script>
+function handleHashScroll() {
+  if (window.location.hash) {
+    const target = document.querySelector(window.location.hash);
+    if (target) {
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('highlight-flash');
+        setTimeout(() => target.classList.remove('highlight-flash'), 1600);
+      }, 300);
     }
-
-    window.addEventListener('load', handleHashScroll);
-    window.addEventListener('hashchange', handleHashScroll);
-  </script>
+  }
+}
+window.addEventListener('load', handleHashScroll);
+window.addEventListener('hashchange', handleHashScroll);
+</script>
 </body>
 </html>

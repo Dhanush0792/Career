@@ -23,23 +23,23 @@
 <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
 :root {
-  --base: #0B1020;
-  --primary: #5B4FE8;
+  --base: #FFFFFF;
+  --primary: #635BFF;
   --success: #2FDDC4;
   --alert: #F5A623;
   --white: #ffffff;
   --text: #f4f7ff;
   --muted: rgba(244,247,255,0.65);
   --dim: rgba(244,247,255,0.4);
-  --glass-bg: rgba(255,255,255,0.06);
-  --glass-border: rgba(255,255,255,0.15);
-  --mono: 'JetBrains Mono', monospace;
-  --display: 'Barlow Condensed', sans-serif;
+  --glass-bg: #F6F9FC;
+  --glass-border: #E3E8EE;
+  --mono: "Geist Mono", monospace;
+  --display: "Geist", sans-serif;
   --body: 'Inter', sans-serif;
 }
 * { box-sizing: border-box; }
@@ -48,7 +48,7 @@ body {
   font-family: var(--body);
   color: var(--text);
   background-color: var(--base);
-  background-image: radial-gradient(circle at 15% 20%, rgba(91,79,232,0.12) 0%, transparent 45%), radial-gradient(circle at 85% 75%, rgba(47,221,196,0.07) 0%, transparent 45%);
+  
   min-height: 100vh;
   padding-top: 80px;
 }
@@ -60,7 +60,7 @@ body::after {
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; position: relative; z-index: 10; }
 
 .page-header { width: 100%; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; }
-.page-title { font-family: var(--display); font-size: 36px; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.05em; }
+.page-title { font-family: var(--font-heading); font-size: 36px; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.05em; }
 
 .search-box {
   background: var(--glass-bg);
@@ -87,13 +87,13 @@ body::after {
   gap: 8px;
 }
 .search-group label {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   text-transform: uppercase;
   color: var(--muted);
 }
 .search-input, .search-select {
-  background: rgba(7, 10, 24, 0.6);
+  background: #F8F9FB;
   border: 1px solid var(--glass-border);
   padding: 12px 14px;
   font-family: var(--body);
@@ -108,7 +108,7 @@ body::after {
   border-color: var(--primary);
 }
 .search-select option {
-  background: #0B1020;
+  background: #F5F6F8;
   color: var(--white);
 }
 
@@ -118,7 +118,7 @@ body::after {
   border: none;
   border-radius: 8px;
   padding: 14px 24px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-weight: 700;
   font-size: 12px;
   text-transform: uppercase;
@@ -129,7 +129,7 @@ body::after {
 .btn-search:hover { background: #6c61f0; }
 
 .recs-header {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 20px;
   color: var(--success);
   margin: 30px 0 16px;
@@ -169,23 +169,23 @@ body::after {
   margin-bottom: 12px;
 }
 .job-company {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--success);
   text-transform: uppercase;
 }
 .job-portal {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 9px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: #FFFFFF;
+  border:1px solid #E3E8EE;
   color: var(--muted);
   padding: 2px 8px;
   border-radius: 4px;
 }
 
 .match-badge {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   padding: 3px 8px;
@@ -200,13 +200,13 @@ body::after {
   border-color: rgba(245,166,35,0.2);
 }
 .match-badge.none {
-  background: rgba(255,255,255,0.02);
+  background: #FFFFFF;
   color: var(--dim);
-  border-color: rgba(255,255,255,0.05);
+  border-color: #E3E6EB;
 }
 
 .job-title {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 22px;
   color: var(--white);
   margin: 0 0 8px 0;
@@ -216,7 +216,7 @@ body::after {
 .job-meta {
   display: flex;
   gap: 16px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--dim);
   margin-bottom: 14px;
@@ -233,7 +233,7 @@ body::after {
   margin-bottom: 20px;
 }
 .skills-preview-title {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 9px;
   text-transform: uppercase;
   color: var(--dim);
@@ -245,11 +245,11 @@ body::after {
   gap: 6px;
 }
 .skill-item-tag {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 9px;
   padding: 2px 6px;
   border-radius: 3px;
-  background: rgba(255,255,255,0.03);
+  background: #FFFFFF;
   color: var(--muted);
 }
 .skill-item-tag.match {
@@ -262,11 +262,11 @@ body::after {
   justify-content: space-between;
   align-items: center;
   margin-top: auto;
-  border-top: 1px solid rgba(255,255,255,0.05);
+  border-top: 1px solid #F6F9FC;
   padding-top: 16px;
 }
 .job-salary {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   color: var(--alert);
@@ -277,7 +277,7 @@ body::after {
   border: 1px solid var(--primary);
   border-radius: 8px;
   padding: 8px 16px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -297,14 +297,88 @@ body::after {
   padding: 60px 40px;
   text-align: center;
 }
+
+body.jxa-workspace .jobs-container { max-width: 1440px; margin: 0 auto; padding: 24px 28px; }
+body.jxa-workspace .job-card { background: #FFFFFF !important; border-color: #E3E6EB !important; color: #17191F !important; }
+
+
+/* ── Mockup-Matched Light Editorial SaaS Theme ── */
+body, body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body::before, body::after { display: none !important; }
+h1, h2, h3, h4, .page-title {
+  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
+  color: #0A2540 !important;
+}
+.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
+.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0A2540 !important;
+  backdrop-filter: none !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0A2540 !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #635BFF !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+.btn-primary, button.primary, .cta-btn {
+  background: #635BFF !important;
+  border-color: #635BFF !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.btn-primary:hover, button.primary:hover { background: #5249F0 !important; }
+.btn-ghost, .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0A2540 !important;
+  border-radius: 10px !important;
+}
+.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+.job-card.selected { border-color: #635BFF !important; background: #F5F3FF !important; }
+
+/* Find Jobs Light Editorial Fix */
+:root { --glass-bg: #FFFFFF; --glass-border: #E3E8EE; --white: #0A2540; --text: #0A2540; --muted: #475569; --dim: #64748B; --primary: #635BFF; --success: #16A34A; }
+body.jxa-workspace { background: #F6F9FC !important; color: #0A2540 !important; }
+.search-box, .filter-bar, .job-card, .job-detail, .recs-section {
+  background: #FFFFFF !important; border: 1px solid #E3E8EE !important; border-radius: 16px !important; color: #0A2540 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+.job-card * , .job-detail * { color: inherit; }
+.job-title, .job-detail-title, h1, h2, h3 { color: #0A2540 !important; font-family: "Geist", system-ui, -apple-system, sans-serif !important; }
+.job-company, .job-meta, .job-snippet, .job-desc { color: #475569 !important; }
+.match-badge, .score-pill { background: #DCFCE7 !important; color: #15803D !important; border: 1px solid #86EFAC !important; font-weight: 700 !important; }
+.portal-badge, .skill-tag { background: #EDE9FE !important; color: #5249F0 !important; border: 1px solid #C7D2FE !important; }
+
 </style>
 </head>
-<body>
+<body class="jxa-workspace">
 <nav class="nav" id="main-nav"></nav>
 
 <div class="container">
   <div class="page-header">
-    <h1 class="page-title">Job Discovery</h1>
+    <h1 class="page-title">Job Discovery <span style="font-family:var(--mono);font-size:11px;vertical-align:middle;padding:4px 10px;border-radius:999px;background:rgba(245,166,35,0.14);border:1px solid rgba(245,166,35,0.35);color:var(--alert);letter-spacing:.08em;">SAMPLE PREVIEW</span></h1>
+    <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">Demonstration feed showing ATS match previews with 3 sample listings. Live multi-portal job aggregation is scheduled for a future release.</p>
   </div>
 
   <form class="search-box" id="search-form" onsubmit="event.preventDefault(); searchJobs();">
@@ -408,9 +482,13 @@ async function searchJobs() {
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
-    const response = await fetch(`/api/jobs/search?q=${encodeURIComponent(q)}&l=${encodeURIComponent(l)}`, { headers });
+    const response = await fetch(`${(window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1')?'http://localhost:8787':'https://jobxapply-backend.onrender.com'}/api/jobs/search?q=${encodeURIComponent(q)}&l=${encodeURIComponent(l)}`, { headers });
     const data = await response.json();
 
+    if (response.ok && data.source === 'local_database') {
+      listEl.innerHTML = '<div class="empty-state" style="padding:36px 24px;text-align:center;"><h3 style="margin:0 0 8px;">Live Job Discovery Is Not Connected</h3><p style="color:#475569;max-width:520px;margin:0 auto 18px;">External job-board aggregation is not enabled in this environment, and sample placeholder listings are hidden. Browse jobs directly on your preferred portals, use the JobXApply extension to autofill, and track every application in your Tracker.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><a href="tracker.html" class="jxa-btn jxa-btn-primary jxa-btn-sm">Open Application Tracker &rarr;</a><a href="portals.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">View Supported Portals</a></div></div>';
+      return;
+    }
     if (response.ok && data.jobs && data.jobs.length > 0) {
       
       // Calculate matching scores and map

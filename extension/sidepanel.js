@@ -256,7 +256,13 @@ function updateDashboardUI() {
       const row = document.createElement("div");
       row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); padding:6px 10px; border-radius:6px; cursor:pointer;";
       row.title = "Click to copy";
-      row.innerHTML = `<span style="font-size:10px; font-weight:700; color:var(--muted);">${it.label}:</span> <span style="font-size:11px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;">${it.val}</span>`;
+      const lblSpan = document.createElement("span");
+      lblSpan.style.cssText = "font-size:10px; font-weight:700; color:var(--muted);";
+      lblSpan.textContent = `${it.label}:`;
+      const valSpan = document.createElement("span");
+      valSpan.style.cssText = "font-size:11px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;";
+      valSpan.textContent = it.val || "";
+      row.append(lblSpan, document.createTextNode(" "), valSpan);
       row.addEventListener("click", () => {
         navigator.clipboard.writeText(it.val);
         showToast(`Copied ${it.label}`);
@@ -268,18 +274,30 @@ function updateDashboardUI() {
   // Render Recent Applications in Dashboard
   const appContainer = document.getElementById("dashRecentApps");
   if (appContainer) {
+    appContainer.textContent = "";
     if (!applications || applications.length === 0) {
-      appContainer.innerHTML = `<div style="text-align:center; padding:10px; color:var(--dim);">No applications logged yet. Track jobs directly from your browser!</div>`;
+      const emptyDiv = document.createElement("div");
+      emptyDiv.style.cssText = "text-align:center; padding:10px; color:var(--dim);";
+      emptyDiv.textContent = "No applications logged yet. Track jobs directly from your browser!";
+      appContainer.appendChild(emptyDiv);
     } else {
-      appContainer.innerHTML = applications.slice(0, 3).map((app) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); padding:6px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
-          <div>
-            <span style="font-weight:700; color:#fff;">${app.company || "Unknown"}</span>
-            <span style="color:var(--dim);"> &bull; ${app.role || "Role"}</span>
-          </div>
-          <span style="font-size:9.5px; font-family:var(--mono); padding:2px 6px; border-radius:4px; background:rgba(91,79,232,0.18); color:#a59bf7;">${app.status || "Applied"}</span>
-        </div>
-      `).join("");
+      applications.slice(0, 3).forEach((app) => {
+        const card = document.createElement("div");
+        card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); padding:6px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);";
+        const left = document.createElement("div");
+        const comp = document.createElement("span");
+        comp.style.cssText = "font-weight:700; color:#fff;";
+        comp.textContent = app.company || "Unknown";
+        const role = document.createElement("span");
+        role.style.cssText = "color:var(--dim);";
+        role.textContent = ` • ${app.role || "Role"}`;
+        left.append(comp, role);
+        const badge = document.createElement("span");
+        badge.style.cssText = "font-size:9.5px; font-family:var(--mono); padding:2px 6px; border-radius:4px; background:rgba(91,79,232,0.18); color:#a59bf7;";
+        badge.textContent = app.status || "Applied";
+        card.append(left, badge);
+        appContainer.appendChild(card);
+      });
     }
   }
 }
@@ -296,26 +314,41 @@ function loadTrackerData() {
 function renderTrackerList() {
   const container = document.getElementById("trackerList");
   if (!container) return;
+  container.textContent = "";
   if (!applications || applications.length === 0) {
-    container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--dim); font-size:11px;">No applications tracked yet.</div>`;
+    const empty = document.createElement("div");
+    empty.style.cssText = "text-align:center; padding:20px; color:var(--dim); font-size:11px;";
+    empty.textContent = "No applications tracked yet.";
+    container.appendChild(empty);
     return;
   }
-  container.innerHTML = applications.map((app, idx) => `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px;">
-      <div>
-        <div style="font-size:12px; font-weight:700; color:#fff;">${app.company || "Company"}</div>
-        <div style="font-size:10.5px; color:var(--muted);">${app.role || "Role"} &bull; <span style="font-size:9px; color:var(--dim);">${new Date(app.appliedAt || Date.now()).toLocaleDateString()}</span></div>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span style="font-size:10px; font-family:var(--mono); padding:3px 7px; border-radius:4px; background:rgba(47,221,196,0.12); color:#2FDDC4; font-weight:700;">${app.status}</span>
-        <button data-del="${idx}" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:13px;" title="Delete">&times;</button>
-      </div>
-    </div>
-  `).join("");
+  applications.forEach((app, idx) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px;";
+    const left = document.createElement("div");
+    const compDiv = document.createElement("div");
+    compDiv.style.cssText = "font-size:12px; font-weight:700; color:#fff;";
+    compDiv.textContent = app.company || "Company";
+    const metaDiv = document.createElement("div");
+    metaDiv.style.cssText = "font-size:10.5px; color:var(--muted);";
+    metaDiv.appendChild(document.createTextNode(`${app.role || "Role"} • `));
+    const dateSpan = document.createElement("span");
+    dateSpan.style.cssText = "font-size:9px; color:var(--dim);";
+    dateSpan.textContent = new Date(app.appliedAt || Date.now()).toLocaleDateString();
+    metaDiv.appendChild(dateSpan);
+    left.append(compDiv, metaDiv);
 
-  container.querySelectorAll("[data-del]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = parseInt(btn.getAttribute("data-del"), 10);
+    const right = document.createElement("div");
+    right.style.cssText = "display:flex; align-items:center; gap:8px;";
+    const statusSpan = document.createElement("span");
+    statusSpan.style.cssText = "font-size:10px; font-family:var(--mono); padding:3px 7px; border-radius:4px; background:rgba(47,221,196,0.12); color:#2FDDC4; font-weight:700;";
+    statusSpan.textContent = app.status || "Applied";
+    const delBtn = document.createElement("button");
+    delBtn.setAttribute("data-del", String(idx));
+    delBtn.style.cssText = "background:none; border:none; color:var(--danger); cursor:pointer; font-size:13px;";
+    delBtn.title = "Delete";
+    delBtn.textContent = "×";
+    delBtn.addEventListener("click", () => {
       applications.splice(idx, 1);
       chrome.storage.local.set({ jobxapplyApplications: applications }, () => {
         renderTrackerList();
@@ -323,6 +356,9 @@ function renderTrackerList() {
         showToast("Application removed");
       });
     });
+    right.append(statusSpan, delBtn);
+    row.append(left, right);
+    container.appendChild(row);
   });
 }
 
@@ -370,9 +406,15 @@ async function trackCurrentJobFromActiveTab() {
 
       applications.unshift(newApp);
       chrome.storage.local.set({ jobxapplyApplications: applications }, () => {
-        renderTrackerList();
-        updateDashboardUI();
-        showToast(`Tracked: ${newApp.role} @ ${newApp.company}!`, 3000);
+        chrome.runtime.sendMessage({ type: "jobxapply:syncTrackerApp", app: newApp }, (syncRes) => {
+          renderTrackerList();
+          updateDashboardUI();
+          if (syncRes?.ok) {
+            showToast(`Tracked & synced: ${newApp.role} @ ${newApp.company}!`, 3000);
+          } else {
+            showToast(`Tracked locally: ${newApp.role} @ ${newApp.company}`, 3000);
+          }
+        });
       });
     });
   } catch (err) {
@@ -403,12 +445,13 @@ function saveNewApplication() {
 
   applications.unshift(app);
   chrome.storage.local.set({ jobxapplyApplications: applications }, () => {
+    chrome.runtime.sendMessage({ type: "jobxapply:syncTrackerApp", app }, () => {});
     document.getElementById("trCompany").value = "";
     document.getElementById("trRole").value = "";
     document.getElementById("trUrl").value = "";
     renderTrackerList();
     updateDashboardUI();
-    showToast(`Tracked application for ${company}!`);
+    showToast(`Tracked & synced application for ${company}!`);
   });
 }
 
@@ -421,6 +464,7 @@ async function executeAutofill() {
       return;
     }
 
+    showToast("1/3 Checking profile details & quota...", 2000);
     const authRes = await new Promise((r) =>
       chrome.runtime.sendMessage({
         type: "jobxapply:authorizeAutofill",
@@ -533,23 +577,37 @@ function runAtsAnalysis() {
   if (scoreBar) scoreBar.style.width = `${score}%`;
 
   if (matchedEl) {
-    matchedEl.innerHTML = matched.slice(0, 15).map((m) => `
-      <span style="font-size:9.5px; font-family:var(--mono); padding:2px 6px; border-radius:4px; background:rgba(47,221,196,0.15); color:#2FDDC4;">+ ${m}</span>
-    `).join("");
+    matchedEl.textContent = "";
+    matched.slice(0, 15).forEach((m) => {
+      const sp = document.createElement("span");
+      sp.style.cssText = "font-size:9.5px; font-family:var(--mono); padding:2px 6px; border-radius:4px; background:rgba(47,221,196,0.15); color:#2FDDC4;";
+      sp.textContent = `+ ${m}`;
+      matchedEl.appendChild(sp);
+    });
   }
 
   if (missingEl) {
-    missingEl.innerHTML = missing.slice(0, 15).map((m) => `
-      <span style="font-size:9.5px; font-family:var(--mono); padding:2px 6px; border-radius:4px; background:rgba(245,166,35,0.15); color:#ffc254;">- ${m}</span>
-    `).join("");
+    missingEl.textContent = "";
+    missing.slice(0, 15).forEach((m) => {
+      const sp = document.createElement("span");
+      sp.style.cssText = "font-size:9.5px; font-family:var(--mono); padding:2px 6px; border-radius:4px; background:rgba(245,166,35,0.15); color:#ffc254;";
+      sp.textContent = `- ${m}`;
+      missingEl.appendChild(sp);
+    });
   }
 
   if (suggEl) {
-    suggEl.innerHTML = `
-      <li>Incorporate missing keywords (${missing.slice(0, 4).join(", ")}) into your experience bullet points.</li>
-      <li>Keep single-column typography to maximize machine parseability.</li>
-      <li>Ensure job title matches the target title directly in your resume header.</li>
-    `;
+    suggEl.textContent = "";
+    const tips = [
+      `Incorporate missing keywords (${missing.slice(0, 4).join(", ")}) into your experience bullet points.`,
+      "Keep single-column typography to maximize machine parseability.",
+      "Ensure job title matches the target title directly in your resume header."
+    ];
+    tips.forEach((t) => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      suggEl.appendChild(li);
+    });
   }
 
   showToast(`ATS Score calculated: ${score}%`);
@@ -688,15 +746,12 @@ function getTailoredProfileForActiveJob() {
   const extracted = JDMatcher.extractKeywordsFromJD(jdText);
   const highPriority = (extracted?.highPriority || []).slice(0, 5);
 
-  // Blend top job keywords into skills if not already present
-  let existingSkills = Array.isArray(p.skills) ? [...p.skills] : (typeof p.skills === "string" ? p.skills.split(",").map(s => s.trim()) : []);
-  const lowerExisting = new Set(existingSkills.map(s => s.toLowerCase()));
-  highPriority.forEach(hp => {
-    if (!lowerExisting.has(hp.toLowerCase())) {
-      existingSkills.push(hp);
-    }
-  });
-  p.skills = existingSkills;
+  // Anti-fabrication: ONLY reorder verified user skills so JD-matched skills appear first; never inject missing skills
+  let existingSkills = Array.isArray(p.skills) ? [...p.skills] : (typeof p.skills === "string" ? p.skills.split(",").map(s => s.trim()).filter(Boolean) : []);
+  const prioritySet = new Set(highPriority.map(hp => hp.toLowerCase()));
+  const matchedFirst = existingSkills.filter(s => prioritySet.has(s.toLowerCase()));
+  const remaining = existingSkills.filter(s => !prioritySet.has(s.toLowerCase()));
+  p.skills = [...matchedFirst, ...remaining];
 
   if (currentActiveJob.title && currentActiveJob.title !== "Target Role") {
     p.targetRole = currentActiveJob.title;
@@ -828,6 +883,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("spOpenFullTabBtn")?.addEventListener("click", () => {
     chrome.tabs.create({ url: chrome.runtime.getURL("sidepanel.html") });
   });
+  document.getElementById("spCloseBtn")?.addEventListener("click", () => window.close());
 
   // 1-Click Sync from Website / Cloud
   document.getElementById("spSyncBtn")?.addEventListener("click", async () => {
@@ -965,18 +1021,150 @@ document.addEventListener("DOMContentLoaded", async () => {
             ? `Pro active until ${new Date(ent.expiresAt).toLocaleDateString()}`
             : "Pro Plan Active";
         } else {
-          const af = ent.usage && ent.usage.autofills;
-          badge.textContent = af && af.limit !== null ? `FREE · ${af.remaining}/${af.limit}` : "FREE";
+          badge.textContent = "FREE";
           badge.style.color = "var(--muted)";
-          badge.title = af && af.limit !== null
-            ? `Free Tier: ${af.remaining} of ${af.limit} autofills remaining this month`
-            : "Free Tier (10 autofills/mo)";
+          badge.title = "Free Tier: Unlimited Autofill & Tracking";
         }
       }
     });
   }
   refreshSidePanelEntitlement(true);
   document.getElementById("spSyncBtn")?.addEventListener("click", () => refreshSidePanelEntitlement(true));
+
+  // ── Unified 6-Stage Application Copilot Wiring ────────────────────────────
+  function syncCopilotJobHeader() {
+    const titleEl = document.getElementById("spCopilotTitle");
+    const metaEl = document.getElementById("spCopilotMeta");
+    if (titleEl) titleEl.textContent = currentActiveJob?.title || "Active Job Application";
+    if (metaEl) {
+      const parts = [currentActiveJob?.company, currentActiveJob?.location, currentPortalRule?.portal].filter(Boolean);
+      const hasJd = Boolean(currentActiveJob?.description && currentActiveJob.description.length > 40);
+      metaEl.textContent = (parts.join(" • ") || "Ready") + (hasJd ? " • JD Detected" : " • Paste JD if needed");
+    }
+  }
+  setTimeout(syncCopilotJobHeader, 600);
+
+  async function authorizeExtensionMetric(metricKey) {
+    const opId = `ext_${metricKey}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const auth = await new Promise((r) =>
+      chrome.runtime.sendMessage({ type: "jobxapply:authorizeUsage", metricKey, operationId: opId }, r)
+    );
+    if (auth && !auth.ok && auth.code === "QUOTA_EXCEEDED") {
+      const resetStr = auth.resetsAt ? new Date(auth.resetsAt).toLocaleDateString() : "1st of next month";
+      showToast(`${metricKey.replace(/_/g, " ")} allowance reached (resets ${resetStr}). Quick Autofill & existing docs remain unlimited — upgrade to Pro (₹199/30d) for unlimited tailoring.`, 5500);
+      return { ok: false, opId };
+    }
+    return { ok: true, opId };
+  }
+
+  async function runCopilotMatch(overrideJdText = "") {
+    if (overrideJdText) {
+      currentActiveJob = { ...(currentActiveJob || {}), description: overrideJdText };
+    }
+    const jdText = currentActiveJob?.description || "";
+    if (!jdText || jdText.trim().length < 30) {
+      showToast("No JD detected on this page — expand 'Edit / Paste Job Description' to paste it.");
+      return;
+    }
+    const gate = await authorizeExtensionMetric("ats_match");
+    if (!gate.ok) return;
+    const p = activeProfile || {};
+    const scoreObj = JDMatcher.computeMatchScore(p, jdText);
+    chrome.runtime.sendMessage({ type: "jobxapply:completeUsage", operationId: gate.opId }, () => {});
+    const matchCard = document.getElementById("spCopilotMatchCard");
+    const prepCard = document.getElementById("spCopilotPrepCard");
+    const badge = document.getElementById("spMatchScoreBadge");
+    const summary = document.getElementById("spMatchSkillsSummary");
+    if (matchCard) matchCard.style.display = "block";
+    if (prepCard) prepCard.style.display = "block";
+    if (badge) badge.textContent = `${scoreObj.score || 0}%`;
+    if (summary) {
+      const matched = (scoreObj.matched || []).slice(0, 8).join(", ") || "None yet";
+      const missing = (scoreObj.missing || []).slice(0, 8).join(", ") || "None";
+      summary.innerHTML = `<div style="color:#2FDDC4;margin-bottom:4px;"><strong>Matched:</strong> ${matched}</div><div style="color:#F5A623;"><strong>Missing Requirements:</strong> ${missing}</div>`;
+    }
+    syncCopilotJobHeader();
+    showToast(`Match complete: ${scoreObj.score || 0}% estimated alignment`);
+  }
+
+  document.getElementById("spMatchResumeBtn")?.addEventListener("click", () => runCopilotMatch());
+  document.getElementById("spApplyManualJdBtn")?.addEventListener("click", () => {
+    const val = document.getElementById("spManualJdInput")?.value?.trim() || "";
+    runCopilotMatch(val);
+  });
+  document.getElementById("spBuildTailoredBtn")?.addEventListener("click", () => {
+    const prepCard = document.getElementById("spCopilotPrepCard");
+    if (prepCard) prepCard.style.display = "block";
+    showToast("Tailored resume ready — select template & download or attach.");
+  });
+  document.getElementById("spDownloadTailoredBtn")?.addEventListener("click", async () => {
+    const gate = await authorizeExtensionMetric("resume_tailored_export");
+    if (!gate.ok) return;
+    handleDownloadTailoredResume();
+    chrome.runtime.sendMessage({ type: "jobxapply:completeUsage", operationId: gate.opId }, () => {});
+  });
+  document.getElementById("spResTabDownloadBtn")?.addEventListener("click", async () => {
+    const gate = await authorizeExtensionMetric("resume_tailored_export");
+    if (!gate.ok) return;
+    handleDownloadTailoredResume();
+    chrome.runtime.sendMessage({ type: "jobxapply:completeUsage", operationId: gate.opId }, () => {});
+  });
+  document.getElementById("spAttachResumeBtn")?.addEventListener("click", handleAutoAttachResumeToForm);
+  document.getElementById("spResTabAttachBtn")?.addEventListener("click", handleAutoAttachResumeToForm);
+  document.getElementById("spAttachAndFillBtn")?.addEventListener("click", async () => {
+    await handleAutoAttachResumeToForm();
+    await executeAutofill();
+    const rev = document.getElementById("spCopilotReviewCard");
+    const det = document.getElementById("spReviewDetails");
+    if (rev) rev.style.display = "block";
+    if (det) det.textContent = "Application fields filled and document attachment attempted. Please review all fields on the page before clicking Submit manually.";
+  });
+  const generateCoverInPanel = async () => {
+    const gate = await authorizeExtensionMetric("cover_letter_tailored_export");
+    if (!gate.ok) return;
+    const tailored = getTailoredProfileForActiveJob();
+    const jdText = currentActiveJob?.description || `${currentActiveJob?.title || ""} ${currentActiveJob?.company || ""}`;
+    const letter = CoverLetterEngine.generateCoverLetter(tailored, {
+      companyName: currentActiveJob?.company || "Hiring Team",
+      jobTitle: currentActiveJob?.title || "Candidate",
+      template: "technical",
+      jdText
+    });
+    const out = document.getElementById("spCoverLetterOutput");
+    if (out) out.value = letter;
+    chrome.runtime.sendMessage({ type: "jobxapply:completeUsage", operationId: gate.opId }, () => {});
+    document.querySelector('[data-view="resumesView"]')?.click();
+    showToast("Generated tailored cover letter!");
+  };
+  document.getElementById("spGenCoverQuickBtn")?.addEventListener("click", generateCoverInPanel);
+  document.getElementById("spResTabGenCoverBtn")?.addEventListener("click", generateCoverInPanel);
+  document.getElementById("spResTabCopyCoverBtn")?.addEventListener("click", async () => {
+    const txt = document.getElementById("spCoverLetterOutput")?.value || "";
+    if (!txt) return showToast("Generate a cover letter first.");
+    try { await navigator.clipboard.writeText(txt); showToast("Copied cover letter!"); } catch (_) {}
+  });
+  document.getElementById("spMarkSubmittedBtn")?.addEventListener("click", () => {
+    const company = currentActiveJob?.company || "Target Company";
+    const role = currentActiveJob?.title || "Target Role";
+    const app = {
+      id: "app_" + Date.now().toString(36),
+      company,
+      role,
+      portal: currentPortalRule?.portal || "Web Portal",
+      status: "submitted",
+      date: new Date().toISOString().split("T")[0],
+      appliedAt: Date.now(),
+      url: currentActiveJob?.url || "",
+      notes: "Marked as submitted manually after review."
+    };
+    applications.unshift(app);
+    chrome.storage.local.set({ jobxapplyApplications: applications }, () => {
+      chrome.runtime.sendMessage({ type: "jobxapply:syncTrackerApp", app }, () => {});
+      renderTrackerList();
+      updateDashboardUI();
+      showToast(`Marked as Submitted: ${role} @ ${company}`);
+    });
+  });
 
   // Listen to tab events to update detected portal live in the side panel
   if (chrome.tabs && chrome.tabs.onActivated) {

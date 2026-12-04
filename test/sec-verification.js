@@ -38,15 +38,18 @@ async function testAsync(name, fn) {
 
 async function run() {
   // --- SEC-01: Extension manifest & origin check ---
-  test('SEC-01: manifest.json contains externally_connectable with authorized origins', () => {
+  test('SEC-01: manifest.json contains externally_connectable with production origin only (dev origins in manifest.dev.json)', () => {
     const manifest = JSON.parse(fs.readFileSync('extension/manifest.json', 'utf8'));
     assert(manifest.externally_connectable, 'externally_connectable key missing');
     assert(Array.isArray(manifest.externally_connectable.matches), 'matches must be array');
     const matches = manifest.externally_connectable.matches;
     assert(matches.includes('https://jobxapply.netlify.app/*'), 'missing jobxapply.netlify.app');
-    assert(matches.includes('https://careerhub-app.netlify.app/*'), 'missing careerhub-app.netlify.app');
-    assert(matches.some(m => m.includes('localhost')), 'missing localhost');
-    assert(matches.some(m => m.includes('127.0.0.1')), 'missing 127.0.0.1');
+    assert(!matches.some(m => m.includes('localhost')), 'production manifest must not include localhost');
+    assert(!matches.some(m => m.includes('127.0.0.1')), 'production manifest must not include 127.0.0.1');
+    assert(!matches.some(m => m.includes('careerhub-app.netlify.app')), 'production manifest must not include legacy careerhub-app.netlify.app');
+    assert(!matches.some(m => m.includes('*.netlify.app')), 'production manifest must not include wildcard *.netlify.app');
+    const devManifest = JSON.parse(fs.readFileSync('extension/manifest.dev.json', 'utf8'));
+    assert(devManifest.externally_connectable.matches.some(m => m.includes('localhost')), 'manifest.dev.json must include localhost');
   });
 
   test('SEC-01: content.js contains isAuthorizedAppOrigin guarding message handlers', () => {
@@ -119,10 +122,11 @@ async function run() {
     assert.strictEqual(safeUrl('google.com/careers'), 'https://google.com/careers');
   });
 
-  // --- SEC-06: escHtml in resume-builder.html ---
-  test('SEC-06: resume-builder.html escHtml escapes HTML entities', () => {
+  // --- SEC-06: escHtml in resume-engine.js / resume-builder.html ---
+  test('SEC-06: resume-builder.html & resume-engine.js escHtml escapes HTML entities', () => {
     const resume = fs.readFileSync('frontend/resume-builder.html', 'utf8');
-    assert(resume.includes('function escHtml(str)'), 'escHtml missing in resume-builder.html');
+    const engine = fs.readFileSync('frontend/assets/js/resume-engine.js', 'utf8');
+    assert(engine.includes('function escHtml(str)') && resume.includes('Engine.escHtml'), 'escHtml missing in resume-engine.js or resume-builder.html');
 
     function escHtml(str) {
       if (str === null || str === undefined) return '';

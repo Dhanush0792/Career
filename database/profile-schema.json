@@ -3,111 +3,361 @@
   "title": "JobXApply Profile",
   "type": "object",
   "additionalProperties": true,
-  "required": ["fullName"],
+  "required": [
+    "fullName"
+  ],
   "properties": {
-    "id": { "type": "string" },
-    "profileName": { "type": "string" },
-    "fullName": { "type": "string", "minLength": 1 },
-    "firstName": { "type": "string" },
-    "lastName": { "type": "string" },
-    "age": { "type": "integer" },
-    "dob": { "type": "string" },
-    "fatherName": { "type": "string" },
-    "motherName": { "type": "string" },
-    "email": { "type": "string" },
-    "phone": { "type": "string" },
-    "address": { "type": "string" },
-    "city": { "type": "string" },
-    "state": { "type": "string" },
-    "country": { "type": "string" },
-    "zip": { "type": "string" },
-    "headline": { "type": "string" },
-    "summary": { "type": "string" },
-    "education": { "type": "string" },
-    "college": { "type": "string" },
-    "experience": { "type": "string" },
-    "skills": { "type": "string" },
-    "linkedin": { "type": "string" },
-    "github": { "type": "string" },
-    "portfolio": { "type": "string" },
-    "leetcode": { "type": "string" },
-    "phoneCode": { "type": "string" },
-    "availability": { "type": "string" },
-    "noticePeriod": { "type": "integer" },
-    "totalExperience": { "type": "integer" },
-    "edu10_school": { "type": "string" },
-    "edu10_board": { "type": "string" },
-    "edu10_year": { "type": "string" },
-    "edu10_cgpa": { "type": "string" },
-    "edu12_school": { "type": "string" },
-    "edu12_board": { "type": "string" },
-    "edu12_year": { "type": "string" },
-    "edu12_cgpa": { "type": "string" },
-    "eduGrad_college": { "type": "string" },
-    "eduGrad_degree": { "type": "string" },
-    "eduGrad_stream": { "type": "string" },
-    "eduGrad_year": { "type": "string" },
-    "eduGrad_cgpa": { "type": "string" },
-    "eduGrad_pursuing": { "type": "boolean" },
-    "eduPG_college": { "type": "string" },
-    "eduPG_degree": { "type": "string" },
-    "eduPG_stream": { "type": "string" },
-    "eduPG_year": { "type": "string" },
-    "eduPG_cgpa": { "type": "string" },
-    "eduPG_pursuing": { "type": "boolean" },
-    "eduMasters_college": { "type": "string" },
-    "eduMasters_degree": { "type": "string" },
-    "eduMasters_stream": { "type": "string" },
-    "eduMasters_year": { "type": "string" },
-    "eduMasters_cgpa": { "type": "string" },
-    "eduMasters_pursuing": { "type": "boolean" },
-    "eduPhD_college": { "type": "string" },
-    "eduPhD_degree": { "type": "string" },
-    "eduPhD_stream": { "type": "string" },
-    "eduPhD_year": { "type": "string" },
-    "eduPhD_cgpa": { "type": "string" },
-    "eduPhD_pursuing": { "type": "boolean" },
-    "certifications": { "type": "array" },
-    "skillsList": { "type": "array" },
-    "customSnippets": { "type": "array" },
-    "uploadedDocs": { "type": "object" },
-    "q_why_hire": { "type": "string" },
-    "q_why_company": { "type": "string" },
-    "q_achievement": { "type": "string" },
-    "q_challenge": { "type": "string" },
-    "q_strengths_weaknesses": { "type": "string" },
-    "q_leadership": { "type": "string" },
-    "workAuthStatus": { "type": "string" },
-    "requireSponsorship": { "type": "string" },
-    "visaType": { "type": "string" },
-    "noticePeriodDays": { "type": "string" },
-    "willingToRelocate": { "type": "string" },
-    "willingToTravel": { "type": "string" },
-    "earliestStartDate": { "type": "string" },
-    "currentFixedSalary": { "type": "string" },
-    "currentSalaryCurrency": { "type": "string" },
-    "expectedFixedSalary": { "type": "string" },
-    "expectedSalaryCurrency": { "type": "string" },
-    "salaryNegotiable": { "type": "string" },
-    "genderIdentity": { "type": "string" },
-    "veteranStatus": { "type": "string" },
-    "disabilityStatus": { "type": "string" },
-    "raceEthnicity": { "type": "string" },
-    "legallyAuthorized": { "type": "string" },
-    "previouslyEmployedHere": { "type": "string" },
-    "hasRelativesHere": { "type": "string" },
-    "securityClearance": { "type": "string" },
-    "resumeDraft": { "type": "string" },
-    "targetRole": { "type": "string" },
-    "targetRoles": { "type": "string" },
-    "alternativeEmail": { "type": "string" },
-    "pincode": { "type": "string" },
-    "maritalStatus": { "type": "string" },
-    "employmentStatus": { "type": "string" },
-    "expectedSalary": { "type": "string" },
-    "handicapped": { "type": "string" },
-    "healthIssues": { "type": "string" },
-    "coverLetterDraft": { "type": "string" },
-    "otherDocuments": { "type": "string" }
+    "id": {
+      "type": "string"
+    },
+    "profileName": {
+      "type": "string"
+    },
+    "fullName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "firstName": {
+      "type": "string"
+    },
+    "lastName": {
+      "type": "string"
+    },
+    "age": {
+      "type": "integer"
+    },
+    "dob": {
+      "type": "string"
+    },
+    "fatherName": {
+      "type": "string"
+    },
+    "motherName": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "zip": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "education": {
+      "type": [
+        "string",
+        "array"
+      ]
+    },
+    "college": {
+      "type": "string"
+    },
+    "experience": {
+      "type": [
+        "string",
+        "array"
+      ]
+    },
+    "skills": {
+      "type": [
+        "string",
+        "array"
+      ]
+    },
+    "linkedin": {
+      "type": "string"
+    },
+    "github": {
+      "type": "string"
+    },
+    "portfolio": {
+      "type": "string"
+    },
+    "leetcode": {
+      "type": "string"
+    },
+    "phoneCode": {
+      "type": "string"
+    },
+    "availability": {
+      "type": "string"
+    },
+    "noticePeriod": {
+      "type": "integer"
+    },
+    "totalExperience": {
+      "type": "integer"
+    },
+    "edu10_school": {
+      "type": "string"
+    },
+    "edu10_board": {
+      "type": "string"
+    },
+    "edu10_year": {
+      "type": "string"
+    },
+    "edu10_cgpa": {
+      "type": "string"
+    },
+    "edu12_school": {
+      "type": "string"
+    },
+    "edu12_board": {
+      "type": "string"
+    },
+    "edu12_year": {
+      "type": "string"
+    },
+    "edu12_cgpa": {
+      "type": "string"
+    },
+    "eduGrad_college": {
+      "type": "string"
+    },
+    "eduGrad_degree": {
+      "type": "string"
+    },
+    "eduGrad_stream": {
+      "type": "string"
+    },
+    "eduGrad_year": {
+      "type": "string"
+    },
+    "eduGrad_cgpa": {
+      "type": "string"
+    },
+    "eduGrad_pursuing": {
+      "type": "boolean"
+    },
+    "eduPG_college": {
+      "type": "string"
+    },
+    "eduPG_degree": {
+      "type": "string"
+    },
+    "eduPG_stream": {
+      "type": "string"
+    },
+    "eduPG_year": {
+      "type": "string"
+    },
+    "eduPG_cgpa": {
+      "type": "string"
+    },
+    "eduPG_pursuing": {
+      "type": "boolean"
+    },
+    "eduMasters_college": {
+      "type": "string"
+    },
+    "eduMasters_degree": {
+      "type": "string"
+    },
+    "eduMasters_stream": {
+      "type": "string"
+    },
+    "eduMasters_year": {
+      "type": "string"
+    },
+    "eduMasters_cgpa": {
+      "type": "string"
+    },
+    "eduMasters_pursuing": {
+      "type": "boolean"
+    },
+    "eduPhD_college": {
+      "type": "string"
+    },
+    "eduPhD_degree": {
+      "type": "string"
+    },
+    "eduPhD_stream": {
+      "type": "string"
+    },
+    "eduPhD_year": {
+      "type": "string"
+    },
+    "eduPhD_cgpa": {
+      "type": "string"
+    },
+    "eduPhD_pursuing": {
+      "type": "boolean"
+    },
+    "certifications": {
+      "type": [
+        "string",
+        "array"
+      ]
+    },
+    "skillsList": {
+      "type": "array"
+    },
+    "customSnippets": {
+      "type": "array"
+    },
+    "uploadedDocs": {
+      "type": "object"
+    },
+    "q_why_hire": {
+      "type": "string"
+    },
+    "q_why_company": {
+      "type": "string"
+    },
+    "q_achievement": {
+      "type": "string"
+    },
+    "q_challenge": {
+      "type": "string"
+    },
+    "q_strengths_weaknesses": {
+      "type": "string"
+    },
+    "q_leadership": {
+      "type": "string"
+    },
+    "workAuthStatus": {
+      "type": "string"
+    },
+    "requireSponsorship": {
+      "type": "string"
+    },
+    "visaType": {
+      "type": "string"
+    },
+    "noticePeriodDays": {
+      "type": "string"
+    },
+    "willingToRelocate": {
+      "type": [
+        "string",
+        "boolean"
+      ]
+    },
+    "willingToTravel": {
+      "type": "string"
+    },
+    "earliestStartDate": {
+      "type": "string"
+    },
+    "currentFixedSalary": {
+      "type": "string"
+    },
+    "currentSalaryCurrency": {
+      "type": "string"
+    },
+    "expectedFixedSalary": {
+      "type": "string"
+    },
+    "expectedSalaryCurrency": {
+      "type": "string"
+    },
+    "salaryNegotiable": {
+      "type": "string"
+    },
+    "genderIdentity": {
+      "type": "string"
+    },
+    "veteranStatus": {
+      "type": "string"
+    },
+    "disabilityStatus": {
+      "type": "string"
+    },
+    "raceEthnicity": {
+      "type": "string"
+    },
+    "legallyAuthorized": {
+      "type": "string"
+    },
+    "previouslyEmployedHere": {
+      "type": "string"
+    },
+    "hasRelativesHere": {
+      "type": "string"
+    },
+    "securityClearance": {
+      "type": "string"
+    },
+    "resumeDraft": {
+      "type": "string"
+    },
+    "targetRole": {
+      "type": "string"
+    },
+    "targetRoles": {
+      "type": "string"
+    },
+    "alternativeEmail": {
+      "type": "string"
+    },
+    "pincode": {
+      "type": "string"
+    },
+    "maritalStatus": {
+      "type": "string"
+    },
+    "employmentStatus": {
+      "type": "string"
+    },
+    "expectedSalary": {
+      "type": "string"
+    },
+    "handicapped": {
+      "type": "string"
+    },
+    "healthIssues": {
+      "type": "string"
+    },
+    "coverLetterDraft": {
+      "type": "string"
+    },
+    "otherDocuments": {
+      "type": "string"
+    },
+    "projects": {
+      "type": [
+        "string",
+        "array"
+      ]
+    },
+    "languages": {
+      "type": [
+        "string",
+        "array"
+      ]
+    },
+    "experienceList": {
+      "type": "array"
+    },
+    "projectsList": {
+      "type": "array"
+    },
+    "certificationsList": {
+      "type": "array"
+    },
+    "educationEntries": {
+      "type": "array"
+    }
   }
 }

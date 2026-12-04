@@ -1,7 +1,41 @@
-// ─── Auto-pair Extension (Secure) ─────────────────────────────────────────
+// ─── Auto-pair Extension (Secure externally_connectable channel) ────────────
 // SECURITY: Never dispatch raw credentials on window — any page script can listen.
-// Instead, post only a signal to the extension via chrome.runtime.sendMessage.
-// The extension fetches its own token from chrome.storage.local directly.
+// Communication with the extension goes strictly via chrome.runtime.sendMessage(extId, ...)
+// which Chrome restricts to externally_connectable exact origins.
+let _jobxapplyExtensionId = '';
+if (typeof window !== 'undefined') {
+  window.addEventListener('jobxapply:pongExtension', (e) => {
+    if (e?.detail?.extensionId) {
+      _jobxapplyExtensionId = String(e.detail.extensionId);
+    }
+  });
+  window.addEventListener('message', (e) => {
+    if (e.origin === window.location.origin && e.data?.type === 'JOBXAPPLY_EXTENSION_PONG' && e.data?.extensionId) {
+      _jobxapplyExtensionId = String(e.data.extensionId);
+    }
+  });
+}
+
+function sendToJobXApplyExtension(type, payload = {}, cb = null) {
+  try {
+    if (!_jobxapplyExtensionId || typeof chrome === 'undefined' || !chrome?.runtime?.sendMessage) {
+      if (typeof cb === 'function') cb(null);
+      return false;
+    }
+    chrome.runtime.sendMessage(_jobxapplyExtensionId, { type, ...payload }, (res) => {
+      if (chrome.runtime.lastError) {
+        if (typeof cb === 'function') cb(null);
+        return;
+      }
+      if (typeof cb === 'function') cb(res || null);
+    });
+    return true;
+  } catch (_) {
+    if (typeof cb === 'function') cb(null);
+    return false;
+  }
+}
+
 (function() {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
   const token = localStorage.getItem('jxa_token') || "";
@@ -197,12 +231,22 @@ function triggerSessionLogout(reason = 'logged_out', navigate = true) {
     _activeSSE = null;
   }
 
-  // 2. Clear all local application keys from localStorage & sessionStorage
+  // 2. Clear all local application & Supabase session keys from localStorage & sessionStorage
   try {
-    const localKeys = Object.keys(localStorage).filter(k => k.startsWith('jxa_'));
-    localKeys.forEach(k => localStorage.removeItem(k));
-    const sessionKeys = Object.keys(sessionStorage).filter(k => k.startsWith('jxa_') && k !== 'jxa_logged_out');
-    sessionKeys.forEach(k => sessionStorage.removeItem(k));
+    const clearAuthKeys = (store) => {
+      if (!store) return;
+      Object.keys(store).forEach((k) => {
+        if (k.startsWith('jxa_') || (k.startsWith('sb-') && k.endsWith('-auth-token'))) {
+          if (store === sessionStorage && k === 'jxa_logged_out') return;
+          store.removeItem(k);
+        }
+      });
+    };
+    clearAuthKeys(localStorage);
+    clearAuthKeys(sessionStorage);
+    if (typeof window !== 'undefined' && window.supabaseClient?.auth?.signOut) {
+      window.supabaseClient.auth.signOut().catch(() => {});
+    }
     if (reason === 'logged_out' || reason === 'unauthenticated') {
       sessionStorage.setItem('jxa_logged_out', '1');
     }
@@ -214,15 +258,13 @@ function triggerSessionLogout(reason = 'logged_out', navigate = true) {
   }
   _lastActivityUpdate = 0;
 
-  // 4. Notify extension of signed-out state
+  // 4. Notify extension of signed-out state via externally_connectable channel
   if (typeof window !== 'undefined') {
     try {
       window.dispatchEvent(new CustomEvent("jobxapply:authReady", {
         detail: { paired: false, email: "" }
       }));
-      window.dispatchEvent(new CustomEvent("jobxapply:shareAuth", {
-        detail: { token: "", email: "" }
-      }));
+      sendToJobXApplyExtension("jobxapply:saveAuth", { token: "", email: "" });
     } catch(e) {}
   }
 
@@ -317,7 +359,7 @@ function requireAuth() {
     'resume-builder-info', 'cover-letter-info', 'autofill-lab-info',
     'gov-resizer', 'roadmap-software-engineer', 'roadmap-data-scientist', 'gov-ssc-cgl', 'gov-ibps-po', 'resume-importance'
   ];
-  if (publicPages.includes(page)) {
+  if (!isInAdmin && publicPages.includes(page)) {
     if (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_token')) {
       pullApplicationsFromServer().catch(() => {});
     }
@@ -346,7 +388,7 @@ function requireAuth() {
       invalidReason = 'inactivity';
     } else if (!token && hasRefreshToken) {
       isValidToken = true;
-      tokenRole = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_role')) || 'user';
+      tokenRole = 'user';
       triggerSilentTokenRefresh();
       recordUserActivity(true);
     } else {
@@ -368,25 +410,19 @@ function requireAuth() {
         }
 
         if (isValidToken) {
-          const storedRole = typeof localStorage !== 'undefined' ? localStorage.getItem('jxa_role') : null;
-
-          if (storedRole === 'admin') {
-            tokenRole = 'admin';
-          } else if (payload.role && payload.role !== 'authenticated') {
-            tokenRole = payload.role;
+          // Never trust mutable localStorage.jxa_role for privilege elevation; derive from signed JWT claims
+          if (payload.app_metadata?.role === 'admin' || (payload.role && payload.role !== 'authenticated')) {
+            tokenRole = payload.role === 'admin' || payload.app_metadata?.role === 'admin' ? 'admin' : payload.role;
           } else {
-            tokenRole = payload.user_metadata?.role || payload.app_metadata?.role || storedRole || 'user';
-          }
-          if (tokenRole === 'admin' && typeof localStorage !== 'undefined') {
-            localStorage.setItem('jxa_role', 'admin');
+            tokenRole = 'user';
           }
           // Touch activity timestamp
           recordUserActivity();
         }
       } else {
-        // Opaque token / fallback token
+        // Opaque token / fallback token — never grant admin from localStorage
         isValidToken = true;
-        tokenRole = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_role')) || 'user';
+        tokenRole = 'user';
         recordUserActivity();
       }
     }
@@ -417,15 +453,13 @@ function requireAuth() {
     pullApplicationsFromServer().catch(() => {});
     connectSSE().catch(() => {});
 
-    // Proactively share authentication session with the extension content script
+    // Proactively share authentication session with the extension via externally_connectable channel
     try {
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('jobxapply:shareAuth', {
-          detail: {
-            token: token,
-            email: (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_user_email')) || ''
-          }
-        }));
+        sendToJobXApplyExtension('jobxapply:saveAuth', {
+          token: token,
+          email: (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_user_email')) || ''
+        });
       }
     } catch (e) {}
     return true; // Session verified
@@ -932,12 +966,12 @@ async function loadProfile() {
       safeSetItem('jxa_local_state', JSON.stringify(state));
       safeSetItem('jxa_profile_cache', JSON.stringify(state.profile || {}));
 
-      // Broadcast to extension content script
+      // Sync profile to extension via externally_connectable channel
       try {
         if (typeof window !== 'undefined' && state.profile && (state.profile.fullName || state.profile.email)) {
-          window.dispatchEvent(new CustomEvent("jobxapply:saveWebProfileToExtension", {
-            detail: { profile: state.profile }
-          }));
+          sendToJobXApplyExtension("jobxapply:saveWebProfileToExtension", {
+            profile: state.profile
+          });
         }
       } catch (e) {}
 
@@ -1134,19 +1168,14 @@ async function saveProfile(profileData) {
       };
       safeSetItem('jxa_local_state', JSON.stringify(decryptedServerState));
 
-      // Notify extension: auth & profile are available
+      // Notify extension: auth & profile are available via externally_connectable channel
       try {
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent("jobxapply:saveWebProfileToExtension", {
-            detail: { profile: cleanProfile }
-          }));
-          window.dispatchEvent(new CustomEvent("jobxapply:shareAuth", {
-            detail: {
-              token: token || "",
-              email: localStorage.getItem('jxa_user_email') || cleanProfile.email || "",
-              passcode: passcode || ""
-            }
-          }));
+          sendToJobXApplyExtension("jobxapply:saveWebProfileToExtension", { profile: cleanProfile });
+          sendToJobXApplyExtension("jobxapply:saveAuth", {
+            token: token || "",
+            email: localStorage.getItem('jxa_user_email') || cleanProfile.email || ""
+          });
           window.dispatchEvent(new CustomEvent("jobxapply:authReady", {
             detail: { paired: true, email: localStorage.getItem('jxa_user_email') || "" }
           }));
@@ -1465,8 +1494,8 @@ async function syncApplications(localApps = null) {
       const errData = await res.json().catch(() => ({}));
       if (window.JobXApplyPaywall) {
         window.JobXApplyPaywall.show({
-          title: 'Application Tracker Limit Reached (20/20)',
-          message: errData.error || 'Free plan supports up to 20 saved applications. Upgrade to Pro for unlimited tracking.',
+          title: 'Plan Allowance Reached',
+          message: errData.error || 'Upgrade to Pro for unlimited access.',
           featureKey: 'tracker'
         });
       }
@@ -1560,10 +1589,222 @@ const NAV_ITEMS = [
  * @param {HTMLElement} container - The nav element to fill.
  * @param {string} activePage - The current page filename (e.g. 'dashboard.html').
  */
+function ensureWorkspaceDesignLoaded() {
+  if (typeof document === 'undefined') return;
+  if (!document.getElementById('jxa-workspace-css')) {
+    const link = document.createElement('link');
+    link.id = 'jxa-workspace-css';
+    link.rel = 'stylesheet';
+    link.href = 'workspace-design.css?v=1';
+    document.head.appendChild(link);
+  }
+  if (!document.getElementById('jxa-geist-font')) {
+    const f = document.createElement('link');
+    f.id = 'jxa-geist-font';
+    f.rel = 'stylesheet';
+    f.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap';
+    document.head.appendChild(f);
+  }
+}
+
 function renderNav(container, activePage) {
   const token = localStorage.getItem('jxa_token');
-  const role = localStorage.getItem('jxa_role');
-  const isAdmin = role === 'admin';
+  const payload = parseJwtPayload(token);
+  const isAdmin = Boolean(payload && (payload.role === 'admin' || payload.app_metadata?.role === 'admin'));
+
+  // Authenticated Workspace Shell (Persistent Collapsible Sidebar + Top Header)
+  const WORKSPACE_PAGES = new Set([
+    'dashboard.html', 'profile-setup.html', 'tracker.html', 'jobs.html',
+    'resume-builder.html', 'ats-checker.html', 'cover-letter.html',
+    'salary-calculator.html', 'autofill-lab.html', 'extension-setup.html',
+    'settings.html', 'apply-sandbox.html'
+  ]);
+  const AUTH_SUPPORT_PAGES = new Set(['contact.html', 'privacy-terms.html', 'pricing.html']);
+
+  if (WORKSPACE_PAGES.has(activePage) || (token && AUTH_SUPPORT_PAGES.has(activePage))) {
+    ensureWorkspaceDesignLoaded();
+    document.body.classList.add('jxa-workspace');
+    if (localStorage.getItem('jxa_sidebar_collapsed') === '1') {
+      document.body.classList.add('jxa-sidebar-collapsed');
+    }
+    if (!token) {
+      // Render minimal light header if unauthenticated (e.g. public ATS checker / Salary Guide)
+      container.className = '';
+      container.style.cssText = '';
+      document.body.style.paddingLeft = '0';
+      container.innerHTML = `
+        <header class="jxa-ws-topbar" style="left:0;">
+          <a href="index.html" class="jxa-ws-brand-link" style="text-decoration:none;">
+            <img src="assets/app-logo.png?v=7" alt="JobXApply" style="width:28px;height:28px;object-fit:contain;border-radius:6px;">
+            <span>JobXApply</span>
+          </a>
+          <div class="jxa-ws-topbar-right">
+            <a href="auth.html" class="jxa-ws-logout-btn" style="display:inline-flex;align-items:center;text-decoration:none;background:#20232B;color:#FFFFFF;border-color:#20232B;">Sign in</a>
+          </div>
+        </header>
+      `;
+      return;
+    }
+
+    const PAGE_TITLES = {
+      'dashboard.html': 'Overview',
+      'profile-setup.html': 'Career Profile',
+      'tracker.html': 'Applications',
+      'jobs.html': 'Find Jobs',
+      'resume-builder.html': 'Resume Studio',
+      'ats-checker.html': 'ATS Checker',
+      'cover-letter.html': 'Cover Letters',
+      'salary-calculator.html': 'Salary Guide',
+      'autofill-lab.html': 'Autofill Lab',
+      'extension-setup.html': 'Browser Extension',
+      'settings.html': 'Settings',
+      'apply-sandbox.html': 'Autofill Test Form',
+      'contact.html': 'Help & Support',
+      'privacy-terms.html': 'Privacy & Terms',
+      'pricing.html': 'Plans & Pricing'
+    };
+
+    const GROUPS = [
+      {
+        title: 'Workspace',
+        items: [
+          { href: 'dashboard.html', label: 'Overview', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>' },
+          { href: 'profile-setup.html', label: 'Career Profile', icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+          { href: 'tracker.html', label: 'Applications', icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
+          { href: 'jobs.html', label: 'Find Jobs', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' }
+        ]
+      },
+      {
+        title: 'Career tools',
+        items: [
+          { href: 'resume-builder.html', label: 'Resume Studio', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>' },
+          { href: 'ats-checker.html', label: 'ATS Checker', icon: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>' },
+          { href: 'cover-letter.html', label: 'Cover Letters', icon: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>' },
+          { href: 'salary-calculator.html', label: 'Salary Guide', icon: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' }
+        ]
+      },
+      {
+        title: 'Browser tools',
+        items: [
+          { href: 'autofill-lab.html', label: 'Autofill Lab', icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' },
+          { href: 'extension-setup.html', label: 'Browser Extension', icon: '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>' }
+        ]
+      }
+    ];
+
+    const groupsHtml = GROUPS.map(g => {
+      const linksHtml = g.items.map(it => {
+        const activeCls = it.href === activePage ? ' active' : '';
+        return `<a href="${it.href}" class="jxa-ws-link${activeCls}" title="${it.label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg><span class="jxa-ws-label">${it.label}</span></a>`;
+      }).join('');
+      return `<div class="jxa-ws-group"><div class="jxa-ws-group-title">${g.title}</div>${linksHtml}</div>`;
+    }).join('');
+
+    const userEmail = localStorage.getItem('jxa_user_email') || payload?.email || 'Member';
+    const userInitial = String(userEmail).charAt(0).toUpperCase();
+    const tier = (localStorage.getItem('jxa_tier') || 'free').toLowerCase() === 'pro' ? 'Pro' : 'Free';
+
+    container.className = '';
+    container.style.cssText = '';
+    container.innerHTML = `
+      <div class="jxa-ws-backdrop" id="jxa-ws-backdrop"></div>
+      <aside class="jxa-ws-sidebar" id="jxa-ws-sidebar" aria-label="Workspace navigation">
+        <div class="jxa-ws-brand">
+          <a href="dashboard.html" class="jxa-ws-brand-link">
+            <img src="assets/app-logo.png?v=7" alt="JobXApply">
+            <span class="jxa-ws-label">JobXApply</span>
+          </a>
+          <button type="button" class="jxa-ws-collapse-btn" id="jxa-ws-collapse-btn" title="Toggle sidebar" aria-label="Toggle sidebar">&#8249;</button>
+        </div>
+        ${groupsHtml}
+        <div class="jxa-ws-footer">
+          <a href="contact.html" class="jxa-ws-link${activePage === 'contact.html' ? ' active' : ''}" title="Help &amp; Support">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span class="jxa-ws-label">Help &amp; Support</span>
+          </a>
+          <a href="privacy-terms.html" class="jxa-ws-link${activePage === 'privacy-terms.html' ? ' active' : ''}" title="Privacy &amp; Terms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="jxa-ws-label">Privacy &amp; Terms</span>
+          </a>
+          <a href="settings.html" class="jxa-ws-link${activePage === 'settings.html' ? ' active' : ''}" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="jxa-ws-label">Settings</span>
+          </a>
+          ${isAdmin ? `<a href="admin/index.html" class="jxa-ws-link" title="Admin Console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="jxa-ws-label">Admin</span></a>` : ''}
+          <a href="${tier === 'Pro' ? 'settings.html' : 'pricing.html'}" class="jxa-ws-upgrade-card">
+            <div class="jxa-ws-label">
+              <div class="jxa-ws-upgrade-title">&#9813; ${tier} Plan</div>
+              <div class="jxa-ws-upgrade-sub">${tier === 'Pro' ? 'Unlimited access active.' : 'Upgrade to Pro for unlimited access.'}</div>
+            </div>
+            <span class="jxa-ws-upgrade-arrow">&rarr;</span>
+          </a>
+        </div>
+      </aside>
+      <header class="jxa-ws-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="jxa-ws-mobile-btn" id="jxa-ws-mobile-btn" aria-label="Open menu">&#9776;</button>
+          <span class="jxa-ws-breadcrumb">${PAGE_TITLES[activePage] || 'Workspace'}</span>
+        </div>
+        <div class="jxa-ws-topbar-right">
+          <div class="jxa-dropdown" id="jxa-quick-create-dd">
+            <button type="button" class="jxa-dropdown-trigger primary" aria-haspopup="true" aria-expanded="false">+ Create &#9662;</button>
+            <div class="jxa-dropdown-menu" role="menu">
+              <a href="tracker.html#new" class="jxa-dropdown-item" role="menuitem">Log Application</a>
+              <a href="resume-builder.html" class="jxa-dropdown-item" role="menuitem">New Resume</a>
+              <a href="cover-letter.html" class="jxa-dropdown-item" role="menuitem">New Cover Letter</a>
+              <a href="ats-checker.html" class="jxa-dropdown-item" role="menuitem">Check ATS Score</a>
+            </div>
+          </div>
+          <span class="jxa-ws-tier-badge">${tier}</span>
+          <div class="jxa-dropdown" id="jxa-account-dd">
+            <button type="button" class="jxa-dropdown-trigger" aria-haspopup="true" aria-expanded="false">${userInitial} &#9662;</button>
+            <div class="jxa-dropdown-menu" role="menu">
+              <div style="padding:8px 12px 6px;font-size:12px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${userEmail}</div>
+              <div class="jxa-dropdown-divider"></div>
+              <a href="profile-setup.html" class="jxa-dropdown-item" role="menuitem">Career Profile</a>
+              <a href="settings.html" class="jxa-dropdown-item" role="menuitem">Settings &amp; Billing</a>
+              <a href="contact.html" class="jxa-dropdown-item" role="menuitem">Help &amp; Support</a>
+              <a href="privacy-terms.html" class="jxa-dropdown-item" role="menuitem">Privacy &amp; Terms</a>
+              <div class="jxa-dropdown-divider"></div>
+              <button type="button" class="jxa-dropdown-item" role="menuitem" style="color:#DC2626;" onclick="logout()">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+    `;
+
+    container.querySelectorAll('.jxa-dropdown').forEach(dd => {
+      const btn = dd.querySelector('.jxa-dropdown-trigger');
+      if (!btn) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasOpen = dd.classList.contains('open');
+        container.querySelectorAll('.jxa-dropdown').forEach(x => x.classList.remove('open'));
+        if (!wasOpen) dd.classList.add('open');
+        btn.setAttribute('aria-expanded', dd.classList.contains('open') ? 'true' : 'false');
+      });
+    });
+    document.addEventListener('click', () => {
+      container.querySelectorAll('.jxa-dropdown').forEach(x => x.classList.remove('open'));
+    });
+
+    const collapseBtn = document.getElementById('jxa-ws-collapse-btn');
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        const collapsed = document.body.classList.toggle('jxa-sidebar-collapsed');
+        localStorage.setItem('jxa_sidebar_collapsed', collapsed ? '1' : '0');
+      });
+    }
+    const mobileBtn = document.getElementById('jxa-ws-mobile-btn');
+    const backdrop = document.getElementById('jxa-ws-backdrop');
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => document.body.classList.toggle('jxa-sidebar-mobile-open'));
+    }
+    if (backdrop) {
+      backdrop.addEventListener('click', () => document.body.classList.remove('jxa-sidebar-mobile-open'));
+    }
+    return;
+  }
 
   let links = NAV_ITEMS.map(item => {
     let href = item.href;
@@ -1599,7 +1840,7 @@ function renderNav(container, activePage) {
     <div class="nav__inner">
       <a href="${token ? 'dashboard.html' : 'index.html'}" class="nav__brand" aria-label="JobXApply Home">
         <div class="nav__brand-icon">
-          <img src="assets/app-logo.png?v=6" alt="JobXApply Logo">
+          <img src="assets/app-logo.png?v=7" alt="JobXApply Logo">
         </div>
         <span class="nav__brand-text">Job<span>X</span>Apply</span>
       </a>
@@ -1633,23 +1874,28 @@ function renderNav(container, activePage) {
  * Call this at the top of every admin page.
  */
 function requireAdmin() {
-  if (!localStorage.getItem('jxa_token')) {
+  const token = localStorage.getItem('jxa_token');
+  if (!token) {
     if (document.documentElement) document.documentElement.style.display = 'none';
     window.location.replace('../auth.html');
     return;
   }
-  if (localStorage.getItem('jxa_role') !== 'admin') {
+  const payload = parseJwtPayload(token);
+  const isJwtAdmin = Boolean(payload && (payload.role === 'admin' || payload.app_metadata?.role === 'admin'));
+  if (!isJwtAdmin) {
     if (document.documentElement) document.documentElement.style.display = 'none';
     window.location.replace('../dashboard.html');
   }
 }
 
 /**
- * Get the current user's role.
- * @returns {string} 'admin' | 'user' | ''
+ * Get the current user's role from signed JWT claims.
+ * @returns {string} 'admin' | 'user'
  */
 function getRole() {
-  return localStorage.getItem('jxa_role') || 'user';
+  const payload = parseJwtPayload(localStorage.getItem('jxa_token'));
+  if (payload && (payload.role === 'admin' || payload.app_metadata?.role === 'admin')) return 'admin';
+  return 'user';
 }
 
 /**
@@ -2227,12 +2473,14 @@ function parseResumeToStructuredData(text) {
 
   // 5. Section Slicing & Line Clustering
   const SECTION_HEADERS = {
-    summary: /^(summary|professional summary|profile|about me|executive summary|objective)\b/i,
+    summary: /^(summary|professional summary|profile|about me|executive summary|objective|career objective)\b/i,
     experience: /^(experience|work experience|employment history|work history|professional experience|internships?)\b/i,
     education: /^(education|academic background|qualifications|academic history|academics)\b/i,
     skills: /^(skills|technical skills|core competencies|technologies|tools|skillset)\b/i,
     projects: /^(projects|key projects|personal projects|technical projects|academic projects)\b/i,
-    certifications: /^(certifications?|certificates?|licenses?|training)\b/i
+    certifications: /^(certifications?|certificates?|licenses?|credentials?)\b/i,
+    achievements: /^(achievements?|awards?|honors?|publications?|patents?|scholarships?)\b/i,
+    additional: /^(additional information|additional details|other information|languages?|availability|interests?|hobbies|declaration|references|personal details)\b/i
   };
 
   const sections = {
@@ -2241,7 +2489,9 @@ function parseResumeToStructuredData(text) {
     education: [],
     skills: [],
     projects: [],
-    certifications: []
+    certifications: [],
+    achievements: [],
+    additional: []
   };
 
   let currentSection = null;
@@ -2249,10 +2499,12 @@ function parseResumeToStructuredData(text) {
     const line = lines[i];
     let matchedHeader = null;
     const cleanLineHeader = line.replace(/[^a-zA-Z\s]/g, "").trim();
-    for (const [secKey, rx] of Object.entries(SECTION_HEADERS)) {
-      if (rx.test(cleanLineHeader)) {
-        matchedHeader = secKey;
-        break;
+    if (cleanLineHeader.length > 0 && cleanLineHeader.length <= 48 && cleanLineHeader.split(/\s+/).length <= 6) {
+      for (const [secKey, rx] of Object.entries(SECTION_HEADERS)) {
+        if (rx.test(cleanLineHeader)) {
+          matchedHeader = secKey;
+          break;
+        }
       }
     }
     if (matchedHeader) {
@@ -2260,6 +2512,14 @@ function parseResumeToStructuredData(text) {
       continue;
     }
     if (currentSection && sections[currentSection]) {
+      if (currentSection === "certifications") {
+        // Guard against non-credential lines (relocation, shift preferences, availability, headings)
+        if (/^(additional information|availability|languages?|hobbies|interests?)\b/i.test(line) ||
+            /\b(open to relocat|willing to relocat|rotational shift|shift-based|immediate joiner|notice period|marital status|date of birth)\b/i.test(line)) {
+          sections.additional.push(line);
+          continue;
+        }
+      }
       sections[currentSection].push(line);
     }
   }
@@ -2749,7 +3009,7 @@ function scoreResumeData(profile, targetRole, textOverride = null, fileType = 'p
       }
     }
 
-    if (cleanText.includes(kwLow) || (kwLow.length > 4 && cleanText.includes(kwLow.substring(0, kwLow.length - 2)))) {
+    if (kwLow.length > 3 && /^[a-z0-9.+#]+$/.test(kwLow) && cleanText.includes(kwLow)) {
       return 0.5; // 50% credit
     }
 
@@ -2991,6 +3251,9 @@ function analyzeSummaryFourLines(candidateSummary, roleKey) {
  * - Inserts paragraph breaks only on genuine vertical drops.
  */
 function reconstructPdfPageText(textContent) {
+  if (typeof JXA_LayoutNormalizer !== 'undefined' && typeof JXA_LayoutNormalizer.reconstructPdfPage === 'function') {
+    return JXA_LayoutNormalizer.reconstructPdfPage(textContent).text;
+  }
   if (!textContent || !Array.isArray(textContent.items) || textContent.items.length === 0) {
     return '';
   }
@@ -3133,17 +3396,130 @@ function reconstructPdfPageText(textContent) {
  * Deterministic Job Description (JD) Semantic Parser
  * Extracts role, hiring company, required experience, skills, and qualifications.
  */
+function validateJobDescription(text) {
+  if (!text || typeof text !== "string") {
+    return { valid: false, reason: "Job description text is empty." };
+  }
+  const clean = text.trim();
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (clean.length < 40 || words.length < 8) {
+    return { valid: false, reason: "Text is too short to be a valid job description (minimum 40 characters and 8 words)." };
+  }
+
+  // Reject repetitive gibberish (e.g. "asdf asdf asdf..." or single repeated word)
+  const uniqueWords = new Set(words.map(w => w.toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean));
+  if (uniqueWords.size < 5) {
+    return { valid: false, reason: "Text lacks meaningful variety and does not appear to be a real job description." };
+  }
+
+  const lower = clean.toLowerCase();
+  const jdSignals = [
+    "responsibilities", "requirements", "qualifications", "experience", "skills",
+    "candidate", "role", "position", "job", "hiring", "apply", "team", "company",
+    "salary", "compensation", "benefits", "full-time", "part-time", "internship",
+    "contract", "remote", "hybrid", "on-site", "onsite", "bachelor", "master",
+    "degree", "years", "yrs", "proficient", "knowledge", "ability to", "looking for",
+    "we are seeking", "job description", "about the role", "what you will do",
+    "who you are", "must have", "nice to have", "preferred", "work with", "manage",
+    "develop", "design", "analyze", "collaborate", "support", "operations"
+  ];
+  let signalHits = 0;
+  for (const sig of jdSignals) {
+    if (lower.includes(sig)) signalHits++;
+  }
+
+  let skillHits = 0;
+  if (typeof EXTENSIVE_SKILLS_TAXONOMY !== "undefined" && Array.isArray(EXTENSIVE_SKILLS_TAXONOMY)) {
+    for (const skill of EXTENSIVE_SKILLS_TAXONOMY) {
+      const rx = new RegExp('(^|[^a-zA-Z0-9])' + skill.replace(/[.+]/g, '\\$&') + '(?![a-zA-Z0-9])', 'i');
+      if (rx.test(clean)) {
+        skillHits++;
+        if (skillHits >= 2) break;
+      }
+    }
+  }
+
+  if (signalHits < 2 && skillHits === 0) {
+    return {
+      valid: false,
+      reason: "This text does not appear to be a job description (missing role, responsibilities, requirements, or job-related terms)."
+    };
+  }
+
+  return { valid: true, reason: "" };
+}
+
 function parseJdToStructuredData(text) {
   if (!text || typeof text !== "string") {
-    return { role: "Default / General Role", roleKey: "default", company: "", experience: "", skills: [], location: "", education: "" };
+    return { isValidJd: false, invalidReason: "Job description is empty.", role: "", roleKey: "default", company: "", experience: "", skills: [], location: "", education: "" };
+  }
+
+  if (typeof window !== "undefined" && window.JXA_JdParser && typeof window.JXA_JdParser.parseJobDescription === "function") {
+    const parsed = window.JXA_JdParser.parseJobDescription(text);
+    const jdCheck = validateJobDescription(text);
+    if (!jdCheck.valid) {
+      return {
+        isValidJd: false,
+        invalidReason: jdCheck.reason,
+        role: "",
+        roleKey: "default",
+        company: "",
+        experience: "",
+        skills: [],
+        location: "",
+        education: ""
+      };
+    }
+    const loc = [parsed.location, parsed.workArrangement].filter(Boolean).join(" — ") || "";
+    const expStr = parsed.minExperienceYears != null
+      ? (parsed.maxExperienceYears != null ? `${parsed.minExperienceYears}-${parsed.maxExperienceYears} years` : `${parsed.minExperienceYears}+ years`)
+      : (parsed.isFresher ? "0-1 years (Entry Level / Fresher)" : "");
+    const allSkills = [...new Set([
+      ...(parsed.requiredSkills || []),
+      ...(parsed.preferredSkills || []),
+      ...(parsed.unspecifiedSkills || [])
+    ])];
+    return {
+      isValidJd: true,
+      invalidReason: "",
+      role: parsed.jobTitle || "General / Unspecified Role",
+      roleKey: "default",
+      company: parsed.companyName || "",
+      experience: expStr,
+      skills: allSkills,
+      requiredSkills: parsed.requiredSkills || [],
+      preferredSkills: parsed.preferredSkills || [],
+      alternativeGroups: parsed.alternativeGroups || [],
+      negatedRequirements: parsed.negatedRequirements || [],
+      location: loc,
+      education: (parsed.requiredEducation || []).join("; "),
+      responsibilities: parsed.responsibilities || [],
+      employmentType: parsed.employmentType || "",
+      compensation: parsed.compensation || ""
+    };
+  }
+
+  const jdCheck = validateJobDescription(text);
+  if (!jdCheck.valid) {
+    return {
+      isValidJd: false,
+      invalidReason: jdCheck.reason,
+      role: "",
+      roleKey: "default",
+      company: "",
+      experience: "",
+      skills: [],
+      location: "",
+      education: ""
+    };
   }
 
   const clean = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const lower = clean.toLowerCase();
 
   // 1. Detect Role & Role Key
-  let detectedRole = "Software Development Engineer";
-  let roleKey = "sde";
+  let detectedRole = "General / Unspecified Role";
+  let roleKey = "default";
 
   if (lower.includes("java developer") || lower.includes("java backend") || lower.includes("spring boot developer")) {
     detectedRole = "Java Developer";
@@ -3229,6 +3605,8 @@ function parseJdToStructuredData(text) {
   }
 
   return {
+    isValidJd: true,
+    invalidReason: "",
     role: detectedRole,
     roleKey,
     company,
@@ -3240,6 +3618,7 @@ function parseJdToStructuredData(text) {
 }
 
 if (typeof window !== 'undefined') {
+  window.validateJobDescription = validateJobDescription;
   window.validateResumeDocument = validateResumeDocument;
   window.parseResumeToStructuredData = parseResumeToStructuredData;
   window.parseJdToStructuredData = parseJdToStructuredData;
@@ -3334,7 +3713,7 @@ const JobXApplyCheckout = {
           localStorage.setItem('jxa_tier', 'pro');
           if (data.subscription) localStorage.setItem('jxa_subscription', JSON.stringify(data.subscription));
         }
-        window.dispatchEvent(new CustomEvent('jobxapply:refreshEntitlement'));
+        sendToJobXApplyExtension('jobxapply:refreshEntitlement');
         onState('success', 'Pro entitlement verified and synced!');
         if (!callbacks.suppressReceipt && data.receipt && window.JobXApplyReceipt) {
           window.JobXApplyReceipt.show(data.receipt);
@@ -3384,7 +3763,10 @@ const JobXApplyCheckout = {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ plan: 'pro' })
+        body: JSON.stringify({
+          plan: 'pro',
+          checkoutAccepted: callbacks.checkoutAccepted !== false
+        })
       });
 
       const orderData = await orderRes.json();
@@ -3442,7 +3824,7 @@ const JobXApplyCheckout = {
                   localStorage.setItem('jxa_subscription', JSON.stringify(verifyData.subscription));
                 }
               }
-              window.dispatchEvent(new CustomEvent('jobxapply:refreshEntitlement'));
+              sendToJobXApplyExtension('jobxapply:refreshEntitlement');
               release();
               onState('success', 'Payment verified! Pro access is now active.');
               JobXApplyTrackFunnel('checkout_completed', { orderId: orderData.order_id });
@@ -3539,9 +3921,13 @@ const JobXApplyPaywall = {
           <li>Unlimited Resume &amp; all 10 Cover Letter templates</li>
           <li>One-time prepaid 30-day pass &mdash; no auto-renewal</li>
         </ul>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:#cbd5e1;margin-bottom:14px;cursor:pointer;">
+          <input type="checkbox" id="jxa-pw-accept" style="margin-top:2px;">
+          <span>I agree to the one-time prepaid charge of <strong>₹199 for 30 days</strong> (no auto-renewal) and accept the <a href="privacy-terms.html#tab-terms" target="_blank" style="color:#a78bfa;text-decoration:underline;">Terms</a> and <a href="privacy-terms.html#tab-storage" target="_blank" style="color:#a78bfa;text-decoration:underline;">Refund Policy</a>.</span>
+        </label>
         <div id="jxa-pw-status" style="display:none;font-size:12px;margin-bottom:12px;padding:8px 10px;border-radius:8px;background:rgba(91,79,232,.15);color:#c4b5fd;"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" id="jxa-pw-upgrade" style="flex:1;min-width:170px;padding:10px 14px;border-radius:10px;border:none;background:#5b4fe8;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">Upgrade to Pro &mdash; ₹199</button>
+          <button type="button" id="jxa-pw-upgrade" disabled style="flex:1;min-width:170px;padding:10px 14px;border-radius:10px;border:none;background:#5b4fe8;color:#fff;font-weight:700;font-size:13px;cursor:pointer;opacity:0.6;">Upgrade to Pro &mdash; ₹199</button>
           <button type="button" id="jxa-pw-close" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#d1d5db;font-weight:600;font-size:13px;cursor:pointer;">Keep Free</button>
         </div>
       </div>
@@ -3552,9 +3938,17 @@ const JobXApplyPaywall = {
     overlay.querySelector('#jxa-pw-close').addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
 
+    const chkAccept = overlay.querySelector('#jxa-pw-accept');
     const upBtn = overlay.querySelector('#jxa-pw-upgrade');
     const stBox = overlay.querySelector('#jxa-pw-status');
+    if (chkAccept && upBtn) {
+      chkAccept.addEventListener('change', () => {
+        upBtn.disabled = !chkAccept.checked;
+        upBtn.style.opacity = chkAccept.checked ? '1' : '0.6';
+      });
+    }
     upBtn.addEventListener('click', () => {
+      if (!chkAccept || !chkAccept.checked) return;
       JobXApplyTrackFunnel('paywall_upgrade_clicked', { featureKey });
       if (!getEffectiveAuthToken()) {
         window.location.href = `auth.html?next=${encodeURIComponent(window.location.pathname.split('/').pop() || 'dashboard.html')}`;
@@ -3564,6 +3958,7 @@ const JobXApplyPaywall = {
       stBox.style.display = 'block';
       stBox.textContent = 'Opening secure checkout...';
       JobXApplyCheckout.startProCheckout({
+        checkoutAccepted: true,
         onState: (_, msg) => { stBox.textContent = msg; },
         onSuccess: (data) => {
           close();

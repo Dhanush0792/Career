@@ -46,7 +46,7 @@ function resolvePaymentEnvironmentForGateway() {
 /**
  * Authoritative Server-Side Order Creation
  */
-async function createOrderForUser({ user, planId = "pro", clientAmount, clientCurrency, receipt, rzpClient = null }) {
+async function createOrderForUser({ user, planId = "pro", clientAmount, clientCurrency, receipt, checkoutTermsVersion = null, checkoutAcceptedAt = null, rzpClient = null }) {
   if (!user || !user.id) {
     throw makeHttpError(401, "Authentication required");
   }
@@ -155,6 +155,8 @@ async function createOrderForUser({ user, planId = "pro", clientAmount, clientCu
     durationDays: plan.durationDays,
     environment,
     status: rzpOrder.status || "created",
+    checkoutTermsVersion: checkoutTermsVersion || null,
+    checkoutAcceptedAt: checkoutAcceptedAt || null,
     createdAt: now,
     updatedAt: now
   };
@@ -293,6 +295,10 @@ async function fulfillCapturedPaymentTx(tx, { environment, order, rzpPayment, so
     snapshot: {
       receiptId,
       merchantName: "JobXApply",
+      brandName: "MissionHouse",
+      website: "https://jobxapply.netlify.app",
+      supportEmail: "missionhousehq@gmail.com",
+      supportHours: "Monday–Saturday, 10 AM–6 PM IST",
       planName: "JobXApply Pro (30-Day Prepaid Pass)",
       billingModel: "one_time_prepaid",
       autoRenew: false,

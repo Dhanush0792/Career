@@ -18,22 +18,42 @@ Disallow: /maintenance.html
 Disallow: /onboarding.html
 Disallow: /404.html
 
-# ── Generative Engine Optimization (GEO) & AI Search Agents ──
-# Explicitly allowing AI search bots, answer engines, and LLM web retrievers with protected routes
-User-agent: GPTBot
-User-agent: ChatGPT-User
-User-agent: OAI-SearchBot
-User-agent: ClaudeBot
-User-agent: Claude-Web
-User-agent: anthropic-ai
-User-agent: PerplexityBot
-User-agent: Google-Extended
+# ── Search Discovery & Live Answer Retrieval Crawlers ──
+# PerplexityBot, OAI-SearchBot, Claude-SearchBot, Googlebot, Bingbot, etc. are search/answer crawlers
 User-agent: Googlebot
 User-agent: Googlebot-Image
 User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /database/
+Disallow: /dashboard.html
+Disallow: /settings.html
+Disallow: /profile-setup.html
+Disallow: /auth.html
+Disallow: /auth-callback.html
+Disallow: /reset-password.html
+Disallow: /apply-sandbox.html
+Disallow: /autofill-lab.html
+Disallow: /maintenance.html
+Disallow: /onboarding.html
+Disallow: /404.html
+
+# ── AI Model Training Crawlers ──
+# Separated from search discovery; retains owner's explicit policy (public pages allowed, private routes disallowed)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: cohere-ai
-User-agent: DuckAssistBot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
@@ -52,6 +72,5 @@ Disallow: /404.html
 
 # Canonical Sitemaps & LLM Context Documents
 Sitemap: https://jobxapply.netlify.app/sitemap.xml
-# LLM knowledge files for AI Agent retrieval
 # See: https://jobxapply.netlify.app/llms.txt
 # See: https://jobxapply.netlify.app/llms-full.txt

@@ -46,8 +46,8 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
 body { padding-top: 80px; }
@@ -57,8 +57,8 @@ body::after {
   background-size: 160px 160px;
 }
 .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 10; }
-.page-label { font-family:var(--mono); font-size:10px; color:var(--primary); letter-spacing:.14em; text-transform:uppercase; margin-bottom:4px; }
-.page-title { font-family:var(--display); font-size:36px; font-weight:900; text-transform:uppercase; color:var(--white); }
+.page-label { font-family: var(--font-body); font-size:10px; color:var(--primary); letter-spacing:.14em; text-transform:uppercase; margin-bottom:4px; }
+.page-title { font-family: var(--font-heading); font-size:36px; font-weight:900; text-transform:uppercase; color:var(--white); }
 .page-title em { font-style:normal; color:var(--primary); }
 
 /* Browser detection hero */
@@ -76,14 +76,14 @@ body::after {
   flex-shrink:0;
 }
 .detect-info { flex:1; }
-.detect-label { font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; margin-bottom:4px; }
-.detect-browser { font-family:var(--display); font-size:24px; font-weight:900; color:var(--white); text-transform:uppercase; }
-.detect-sub { font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:2px; }
+.detect-label { font-family: var(--font-body); font-size:9px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; margin-bottom:4px; }
+.detect-browser { font-family: var(--font-heading); font-size:24px; font-weight:900; color:var(--white); text-transform:uppercase; }
+.detect-sub { font-family: var(--font-body); font-size:10px; color:var(--muted); margin-top:2px; }
 .add-btn {
   display:inline-flex; align-items:center; gap:10px;
   height:52px; padding:0 28px;
   background:var(--primary); color:var(--white);
-  font-family:var(--mono); font-size:12px; font-weight:700;
+  font-family: var(--font-body); font-size:12px; font-weight:700;
   letter-spacing:.1em; text-transform:uppercase;
   border:none; border-radius:14px; cursor:pointer;
   box-shadow:0 8px 24px rgba(91,79,232,.35);
@@ -105,7 +105,7 @@ body::after {
 }
 .card--full { grid-column:1/-1; }
 .card__title {
-  font-family:var(--mono); font-size:10px; font-weight:700;
+  font-family: var(--font-body); font-size:10px; font-weight:700;
   letter-spacing:.12em; color:var(--primary); text-transform:uppercase;
   border-bottom:1px solid var(--glass-border); padding-bottom:8px;
 }
@@ -115,23 +115,23 @@ body::after {
 .step {
   display:flex; gap:14px; align-items:flex-start;
   padding:12px; border:1px solid rgba(255,255,255,.06);
-  border-radius:10px; background:rgba(7,10,24,.4);
+  border-radius:10px; background: #F8F9FB;
 }
 .step__num {
   width:28px; height:28px; border-radius:50%;
   background:var(--primary); color:#fff;
-  font-family:var(--mono); font-size:11px; font-weight:700;
+  font-family: var(--font-body); font-size:11px; font-weight:700;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
 .step__num.done { background:var(--success); }
 .step__num.optional { background:rgba(255,255,255,.1); color:var(--muted); }
 .step__body { flex:1; }
-.step__title { font-family:var(--mono); font-size:11px; font-weight:700; color:var(--white); margin-bottom:3px; }
-.step__desc { font-family:var(--mono); font-size:10px; color:var(--muted); line-height:1.55; }
+.step__title { font-family: var(--font-body); font-size:11px; font-weight:700; color:var(--white); margin-bottom:3px; }
+.step__desc { font-family: var(--font-body); font-size:10px; color:var(--muted); line-height:1.55; }
 .step__code {
   margin-top:6px; padding:6px 10px;
   background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.08);
-  border-radius:6px; font-family:var(--mono); font-size:10px;
+  border-radius:6px; font-family: var(--font-body); font-size:10px;
   color:var(--success); user-select:all;
 }
 .step__action { margin-top:8px; }
@@ -139,7 +139,7 @@ body::after {
 /* Browser tabs */
 .browser-tabs { display:flex; gap:0; border-bottom:1px solid var(--glass-border); margin-bottom:16px; }
 .btab {
-  font-family:var(--mono); font-size:10px; font-weight:700;
+  font-family: var(--font-body); font-size:10px; font-weight:700;
   color:var(--muted); padding:8px 16px; cursor:pointer;
   border-bottom:2px solid transparent; transition:all .15s;
   background:none; border-top:none; border-left:none; border-right:none;
@@ -151,20 +151,20 @@ body::after {
 /* Portal list */
 .portal-chips { display:flex; flex-wrap:wrap; gap:8px; }
 .portal-chip {
-  font-family:var(--mono); font-size:9px; font-weight:700;
+  font-family: var(--font-body); font-size:9px; font-weight:700;
   padding:4px 12px; border-radius:4px; border:1px solid;
   letter-spacing:.06em; text-transform:uppercase;
 }
 .chip-t1 { color:var(--success); border-color:rgba(47,221,196,.3); background:rgba(47,221,196,.07); }
 .chip-t2 { color:var(--primary); border-color:rgba(91,79,232,.3); background:rgba(91,79,232,.07); }
-.chip-t3 { color:var(--muted); border-color:rgba(255,255,255,.12); }
+.chip-t3 { color:var(--muted); border-color: #E3E6EB; }
 
 /* Download button */
 .dl-btn {
   display:inline-flex; align-items:center; gap:8px;
   height:44px; padding:0 22px;
   background:transparent; color:var(--white);
-  font-family:var(--mono); font-size:10px; font-weight:700;
+  font-family: var(--font-body); font-size:10px; font-weight:700;
   letter-spacing:.1em; text-transform:uppercase;
   border:1px solid var(--glass-border); border-radius:10px; cursor:pointer;
   transition:all .2s;
@@ -183,19 +183,134 @@ body::after {
 /* Status indicator */
 .ext-status {
   display:inline-flex; align-items:center; gap:6px;
-  font-family:var(--mono); font-size:10px;
+  font-family: var(--font-body); font-size:10px;
   padding:4px 12px; border:1px solid; border-radius:4px;
 }
 .ext-status.connected { color:var(--success); border-color:rgba(47,221,196,.3); background:rgba(47,221,196,.07); }
-.ext-status.disconnected { color:var(--muted); border-color:rgba(255,255,255,.12); }
+.ext-status.disconnected { color:var(--muted); border-color: #E3E6EB; }
 .ext-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
 .ext-dot.pulse { animation:pulse 2s infinite; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+body.jxa-workspace .setup-container { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
+body.jxa-workspace .dl-btn { background: #20232B !important; color: #FFFFFF !important; border-radius: 10px !important; }
+body.jxa-workspace .btab-btn { color: #555D6B !important; }
+body.jxa-workspace .btab-btn.active { color: #2544B8 !important; border-bottom-color: #3155E7 !important; }
+body.jxa-workspace #pairing-code { color: #3155E7 !important; font-family: "Geist Mono", monospace !important; }
+body.jxa-workspace .console-box { background: #F8F9FB !important; border-color: #E3E6EB !important; color: #555D6B !important; }
+
+
+/* ── Mockup-Matched Light Editorial SaaS Theme ── */
+body, body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body::before, body::after { display: none !important; }
+h1, h2, h3, h4, .page-title {
+  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
+  color: #0A2540 !important;
+}
+.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
+.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0A2540 !important;
+  backdrop-filter: none !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0A2540 !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #635BFF !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+.btn-primary, button.primary, .cta-btn {
+  background: #635BFF !important;
+  border-color: #635BFF !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.btn-primary:hover, button.primary:hover { background: #5249F0 !important; }
+.btn-ghost, .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0A2540 !important;
+  border-radius: 10px !important;
+}
+.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+.step-num { background: #EDE9FE !important; color: #635BFF !important; }
+
+body.jxa-workspace { background: #F6F9FC !important; }
+.ext-hero, .hero-banner {
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.92) 0%, rgba(237, 233, 254, 0.92) 100%) !important;
+  border: 1px solid #C7D2FE !important;
+  border-radius: 18px !important;
+  padding: 24px 28px !important;
+  color: #0A2540 !important;
+}
+.ext-hero *, .hero-banner * { color: #0A2540 !important; }
+.ext-hero .btn-primary, .hero-banner .btn-primary, .ext-hero a.btn { color: #FFFFFF !important; background: #635BFF !important; }
+.pairing-code-box, .code-box {
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%) !important;
+  border: 1.5px solid #A5B4FC !important;
+  border-radius: 14px !important;
+  color: #312E81 !important;
+}
+.pairing-code, #pairing-code { color: #3730A3 !important; font-weight: 800 !important; }
+.step-card, .install-step {
+  background: #F8FAFC !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 12px !important;
+  color: #0A2540 !important;
+}
+.url-pill, code, pre {
+  background: #E2E8F0 !important;
+  color: #0A2540 !important;
+  border-radius: 8px !important;
+}
+
+
+/* Extension Setup Component Consistency */
+.install-card, .pair-card, .portals-card, .how-card, .card {
+  background: #FFFFFF !important; border: 1px solid #E3E8EE !important; border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important; color: #0A2540 !important;
+}
+.browser-tab {
+  background: #F1F5F9 !important; color: #475569 !important; border: 1px solid #E3E8EE !important;
+  border-radius: 10px !important; padding: 8px 14px !important; font-weight: 600 !important;
+}
+.browser-tab.active {
+  background: #EDE9FE !important; color: #5249F0 !important; border-color: #A5B4FC !important;
+}
+.portal-pill, .platform-badge {
+  background: #EFF6FF !important; color: #1D4ED8 !important; border: 1px solid #BFDBFE !important;
+  border-radius: 10px !important; font-weight: 600 !important;
+}
+.step-num, .step-badge {
+  background: #635BFF !important; color: #FFFFFF !important; border-radius: 999px !important;
+}
+#ext-status-badge { background: #FEF3C7 !important; color: #B45309 !important; border: 1px solid #FDE68A !important; border-radius: 999px !important; padding: 4px 12px !important; }
+
 </style>
 
-  <link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
+  <link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
-<body>
+<body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
 
@@ -205,7 +320,7 @@ body::after {
     <h1 class="page-title">INSTALL <em>AUTOFILL ENGINE</em></h1>
   </div>
 
-  <div style="margin-top:20px; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:14px; padding:18px 24px;">
+  <div style="margin-top:20px; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid var(--glass-border); border-radius:14px; padding:18px 24px;">
     <div>
       <div style="font-family:var(--mono); font-size:10px; color:var(--primary); text-transform:uppercase; letter-spacing:0.1em; font-weight:700;">CROSS-PORTAL ASSISTANT</div>
       <div style="font-family:var(--display); font-size:24px; font-weight:900; color:#fff; text-transform:uppercase; margin-top:2px;">JobXApply Browser Extension</div>
@@ -225,7 +340,7 @@ body::after {
 
     <!-- Card 1: Installation Guide -->
     <div class="card">
-      <div class="card__title">01 // INSTALL GUIDE</div>
+      <div class="card__title">INSTALL GUIDE</div>
 
       <div class="browser-tabs" id="browser-tabs" style="overflow-x:auto; flex-wrap:wrap; gap:4px;">
         <button class="btab active" data-browser="chrome" onclick="switchBrowserTab('chrome')">Chrome</button>
@@ -497,7 +612,7 @@ body::after {
 
     <!-- Card 2: Pairing / Status -->
     <div class="card">
-      <div class="card__title">02 // PAIR WITH YOUR PROFILE</div>
+      <div class="card__title">PAIR WITH YOUR PROFILE</div>
 
       <div style="font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.6;">
         After installing the extension, open its popup and enter this pairing code to link it with your JobXApply profile and sync server.
@@ -505,7 +620,7 @@ body::after {
 
       <div style="border:1px solid var(--glass-border); background:rgba(7,10,24,.6); border-radius:12px; padding:20px; text-align:center;">
         <div style="font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px;">ACTIVE PAIRING CODE</div>
-        <div id="pairing-code" style="font-family:'JetBrains Mono',monospace; font-size:32px; font-weight:700; color:var(--primary); letter-spacing:.2em;">CB-000000</div>
+        <div id="pairing-code" style="font-family:"Geist Mono",monospace; font-size:32px; font-weight:700; color:var(--primary); letter-spacing:.2em;">CB-000000</div>
         <div style="font-family:var(--mono); font-size:9px; color:var(--dim); margin-top:6px;" id="code-expiry">Expires in 5:00</div>
       </div>
 
@@ -523,9 +638,6 @@ body::after {
         </div>
       </div>
 
-      <button class="add-btn" id="simulate-pair-btn" onclick="simulatePairing()" style="width:100%;justify-content:center;height:44px;font-size:10px;">
-        SIMULATE EXTENSION PAIRING
-      </button>
 
       <div class="console-box" id="console">
         <div class="console-line">[SYS_INIT] Pairing system ready. Install the extension and enter the code.</div>
@@ -534,7 +646,7 @@ body::after {
 
     <!-- Card 3: Supported Portals (full width) -->
     <div class="card card--full">
-      <div class="card__title">03 // SUPPORTED JOB PORTALS</div>
+      <div class="card__title">SUPPORTED JOB PORTALS</div>
       <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:12px;">
         The extension detects which portal you are on and chooses the most accurate fill strategy. Tier 1 portals use dedicated field maps; Tier 2 uses ATS-specific selectors; Tier 3 uses the universal heuristic engine.
       </div>
@@ -580,7 +692,7 @@ body::after {
 
     <!-- Card 4: How autofill works -->
     <div class="card card--full">
-      <div class="card__title">04 // HOW AUTOFILL WORKS</div>
+      <div class="card__title">HOW AUTOFILL WORKS</div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;">
         <div style="padding:16px;border-right:1px solid var(--glass-border);text-align:center;">
           <div style="font-size:24px;margin-bottom:8px;"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
@@ -677,27 +789,31 @@ function detectBrowser() {
   let compatible = true;
   let sub = 'Chromium-based - Full support';
 
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
   const isBrave = Boolean(navigator.brave && typeof navigator.brave.isBrave === 'function');
 
-  if (isBrave) {
-    browser = 'Brave'; svgKey = 'brave'; tabKey = 'brave'; sub = 'Chromium-based Shield Engine - Full support';
+  if (isMobile) {
+    browser = 'Mobile Browser (Desktop Required)'; svgKey = 'generic'; tabKey = 'edge'; compatible = false;
+    sub = 'Browser extensions require desktop Edge, Chrome, Brave, or Firefox. All JobXApply web tools work on mobile!';
+  } else if (isBrave) {
+    browser = 'Brave'; svgKey = 'brave'; tabKey = 'brave'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/OPR\/|Opera\//.test(ua)) {
-    browser = 'Opera'; svgKey = 'opera'; tabKey = 'opera'; sub = 'Chromium-based - Full support';
+    browser = 'Opera'; svgKey = 'opera'; tabKey = 'opera'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/Edg\//.test(ua)) {
-    browser = 'Microsoft Edge'; svgKey = 'edge'; tabKey = 'edge'; sub = 'Chromium-based - Full support';
+    browser = 'Microsoft Edge'; svgKey = 'edge'; tabKey = 'edge'; sub = 'Primary Release Target — Edge Add-ons & ZIP supported';
   } else if (/Arc\//.test(ua)) {
-    browser = 'Arc Browser'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based - Full support';
+    browser = 'Arc Browser'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/Perplexity/i.test(ua) || /Comet/i.test(ua)) {
-    browser = 'Perplexity Comet'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based - Full support';
+    browser = 'Perplexity Comet'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/Vivaldi\//.test(ua)) {
-    browser = 'Vivaldi'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based - Full support';
+    browser = 'Vivaldi'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/Firefox\//.test(ua)) {
-    browser = 'Mozilla Firefox'; svgKey = 'firefox'; tabKey = 'firefox'; sub = 'Gecko-based - Full support';
+    browser = 'Mozilla Firefox'; svgKey = 'firefox'; tabKey = 'firefox'; sub = 'Gecko-based — Temporary developer install supported';
   } else if (/Chrome\//.test(ua)) {
-    browser = 'Google Chrome'; svgKey = 'chrome'; tabKey = 'chrome'; sub = 'Chromium-based - Full support';
+    browser = 'Google Chrome'; svgKey = 'chrome'; tabKey = 'chrome'; sub = 'Manual ZIP install supported (Chrome Web Store planned after Edge launch)';
   } else if (/Safari\//.test(ua) && !/Chrome/.test(ua)) {
     browser = 'Safari'; svgKey = 'generic'; compatible = false;
-    sub = 'Safari has limited extension support. Use Chrome, Brave, Edge, or Firefox.';
+    sub = 'Safari has limited extension support. Use desktop Microsoft Edge, Chrome, Brave, or Firefox.';
   } else {
     browser = 'Chromium Browser'; svgKey = 'generic'; sub = 'Chromium compatibility enabled.';
   }
@@ -772,24 +888,24 @@ function handleAddToBrowser() {
   overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;`;
   overlay.innerHTML = `
     <div style="background:#0d1426;border:1px solid rgba(91,79,232,0.4);border-radius:20px;padding:32px;max-width:500px;width:100%;font-family:monospace;">
-      <div style="font-size:18px;font-weight:900;color:#f4f7ff;margin-bottom:6px;">Install in ${browserName}</div>
-      <div style="font-size:11px;color:rgba(244,247,255,0.55);margin-bottom:24px;">Follow these steps - takes about 30 seconds</div>
+      <div style="font-size:18px;font-weight:900;color:#0A2540;margin-bottom:6px;">Install in ${browserName}</div>
+      <div style="font-size:11px;color:#475569;margin-bottom:24px;">Follow these steps - takes about 30 seconds</div>
       <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
         <div style="display:flex;gap:12px;align-items:flex-start;">
           <div style="width:24px;height:24px;border-radius:50%;background:#5b4fe8;color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
-          <div><div style="color:#f4f7ff;font-size:12px;font-weight:700;margin-bottom:2px;">Extract the ZIP file</div><div style="color:rgba(244,247,255,0.5);font-size:11px;">Unzip the downloaded file to a folder you'll remember (e.g. Desktop/jobxapply-ext)</div></div>
+          <div><div style="color:#0A2540;font-size:12px;font-weight:700;margin-bottom:2px;">Extract the ZIP file</div><div style="color:#475569;font-size:11px;">Unzip the downloaded file to a folder you'll remember (e.g. Desktop/jobxapply-ext)</div></div>
         </div>
         <div style="display:flex;gap:12px;align-items:flex-start;">
           <div style="width:24px;height:24px;border-radius:50%;background:#5b4fe8;color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
-          <div><div style="color:#f4f7ff;font-size:12px;font-weight:700;margin-bottom:2px;">Open Extensions Manager</div><div style="color:rgba(244,247,255,0.5);font-size:11px;">Open a new tab and paste this address:</div><div style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 10px;margin-top:6px;font-size:12px;color:#2fddc4;user-select:all;">${managerUrl}</div><div style="font-size:10px;color:rgba(244,247,255,0.4);margin-top:4px;">[OK] Already copied to your clipboard</div></div>
+          <div><div style="color:#0A2540;font-size:12px;font-weight:700;margin-bottom:2px;">Open Extensions Manager</div><div style="color:#475569;font-size:11px;">Open a new tab and paste this address:</div><div style="background:#FFFFFF;border:1px solid #E3E8EE;border-radius:6px;padding:6px 10px;margin-top:6px;font-size:12px;color:#15803D;user-select:all;">${managerUrl}</div><div style="font-size:10px;color:#475569;margin-top:4px;">[OK] Already copied to your clipboard</div></div>
         </div>
         <div style="display:flex;gap:12px;align-items:flex-start;">
           <div style="width:24px;height:24px;border-radius:50%;background:#5b4fe8;color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
-          <div><div style="color:#f4f7ff;font-size:12px;font-weight:700;margin-bottom:2px;">Enable Developer Mode</div><div style="color:rgba(244,247,255,0.5);font-size:11px;">Toggle "Developer mode" in the extensions page.</div></div>
+          <div><div style="color:#0A2540;font-size:12px;font-weight:700;margin-bottom:2px;">Enable Developer Mode</div><div style="color:#475569;font-size:11px;">Toggle "Developer mode" in the extensions page.</div></div>
         </div>
         <div style="display:flex;gap:12px;align-items:flex-start;">
-          <div style="width:24px;height:24px;border-radius:50%;background:#2fddc4;color:#070a18;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
-          <div><div style="color:#2fddc4;font-size:12px;font-weight:700;margin-bottom:2px;">Load Unpacked</div><div style="color:rgba(244,247,255,0.5);font-size:11px;">Click "Load unpacked" and select the <b style="color:#f4f7ff">extracted folder</b> (the one containing manifest.json).</div></div>
+          <div style="width:24px;height:24px;border-radius:50%;background:#15803D;color:#F6F9FC;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
+          <div><div style="color:#15803D;font-size:12px;font-weight:700;margin-bottom:2px;">Load Unpacked</div><div style="color:#475569;font-size:11px;">Click "Load unpacked" and select the <b style="color:#0A2540">extracted folder</b> (the one containing manifest.json).</div></div>
         </div>
       </div>
       <button onclick="this.closest('div[style*=fixed]').remove()" style="width:100%;padding:12px;background:linear-gradient(135deg,#5b4fe8,#796df0);border:none;border-radius:10px;color:white;font-size:13px;font-weight:700;cursor:pointer;">[OK] Got It - Opening Downloads</button>
@@ -904,40 +1020,6 @@ function copyCode() {
 // Initial code
 generateCode();
 
-// ─── Simulate Pairing ────────────────────────────────────────────────────────
-function simulatePairing() {
-  const btn = document.getElementById('simulate-pair-btn');
-  btn.disabled = true;
-  addLog('[HANDSHAKE] Receiving incoming pairing request...', 'info');
-
-  const token = localStorage.getItem('jxa_token') || '';
-  const email = localStorage.getItem('jxa_user_email') || 'user@jobxapply.app';
-  const passcode = localStorage.getItem('jxa_passcode') || '';
-
-  setTimeout(() => {
-    addLog(`[HANDSHAKE] Code matched: ${codeValue}`, 'info');
-    setTimeout(() => {
-      addLog('[HANDSHAKE] Exchanging AES session key and sync credentials...', 'info');
-      
-      // Dispatch real shareAuth event to content script & background worker
-      try {
-        window.dispatchEvent(new CustomEvent('jobxapply:shareAuth', {
-          detail: { token, email, passcode }
-        }));
-      } catch (e) {
-        console.warn('Share auth event error:', e);
-      }
-
-      setTimeout(() => {
-        localStorage.setItem('jxa_extension_coupled', 'true');
-        addLog('[SUCCESS] Extension paired. Sync active.', 'success');
-        setExtStatus(true);
-        btn.disabled = false;
-        showToast('Extension paired successfully!', 'success');
-      }, 900);
-    }, 700);
-  }, 600);
-}
 
 function setExtStatus(connected) {
   const badge = document.getElementById('ext-status-badge');

@@ -6,6 +6,9 @@ const crypto = require("crypto");
 require("dotenv").config();
 const _jwtSecretFromEnv = process.env.JWT_SECRET;
 if (!_jwtSecretFromEnv) {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("FATAL: JWT_SECRET environment variable must be set in production.");
+  }
   console.warn(
     "[AUTH] WARNING: JWT_SECRET environment variable is not set. " +
     "A random secret has been generated for this session. " +
@@ -106,6 +109,9 @@ async function loginUser(req, res, bodyData, helpers = {}) {
       if (helpers.recordLoginFailure) helpers.recordLoginFailure(email);
       return sendJson(res, 401, { ok: false, error: "Invalid email or password" });
     }
+    if (user.status === "suspended") {
+      return sendJson(res, 403, { ok: false, error: "Account is suspended. Please contact support." });
+    }
     
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
@@ -119,7 +125,8 @@ async function loginUser(req, res, bodyData, helpers = {}) {
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
     
     // Set secure HttpOnly session cookie
-    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=604800`);
+    const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
+    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}; Max-Age=604800`);
 
     sendJson(res, 200, {
       ok: true,
@@ -155,6 +162,9 @@ async function loginAdmin(req, res, bodyData, helpers = {}) {
       if (helpers.recordLoginFailure) helpers.recordLoginFailure(email);
       return sendJson(res, 401, { ok: false, error: "Invalid credentials or administrative privileges required." });
     }
+    if (user.status === "suspended") {
+      return sendJson(res, 403, { ok: false, error: "Account is suspended." });
+    }
     
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
@@ -177,7 +187,8 @@ async function loginAdmin(req, res, bodyData, helpers = {}) {
     );
 
     // Set secure HttpOnly session cookie
-    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200`);
+    const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
+    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}; Max-Age=43200`);
     
     sendJson(res, 200, {
       ok: true,
@@ -247,12 +258,34 @@ async function resetPassword(req, res, bodyData) {
   return sendJson(res, 400, { ok: false, error: "Password reset is deprecated. Please sign in using Google Sign-In." });
 }
 
-// In-memory token revocation cache (SEC-12)
-const revokedTokens = new Set();
+// Bounded in-memory token revocation cache (SEC-12 / F-17)
+const MAX_REVOKED_TOKENS = 10000;
+const revokedTokens = new Map(); // token -> expiresAtMs
+
+function pruneRevokedTokens() {
+  const now = Date.now();
+  for (const [tok, exp] of revokedTokens.entries()) {
+    if (exp && now > exp) revokedTokens.delete(tok);
+  }
+  while (revokedTokens.size >= MAX_REVOKED_TOKENS) {
+    const oldest = revokedTokens.keys().next().value;
+    if (oldest === undefined) break;
+    revokedTokens.delete(oldest);
+  }
+}
 
 function revokeToken(token) {
   if (token && typeof token === "string") {
-    revokedTokens.add(token.trim());
+    const clean = token.trim();
+    let expMs = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    try {
+      const decoded = jwt.decode(clean);
+      if (decoded && typeof decoded.exp === "number") {
+        expMs = decoded.exp * 1000;
+      }
+    } catch (e) {}
+    pruneRevokedTokens();
+    revokedTokens.set(clean, expMs);
     return true;
   }
   return false;
@@ -260,7 +293,14 @@ function revokeToken(token) {
 
 function isTokenRevoked(token) {
   if (!token || typeof token !== "string") return false;
-  return revokedTokens.has(token.trim());
+  const clean = token.trim();
+  if (!revokedTokens.has(clean)) return false;
+  const expMs = revokedTokens.get(clean);
+  if (expMs && Date.now() > expMs) {
+    revokedTokens.delete(clean);
+    return false;
+  }
+  return true;
 }
 
 // Middleware helper

@@ -3,532 +3,289 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobXApply Admin // Content & Feature Flags</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style-glass.css">
+<title>JobXApply Owner // Features, CMS &amp; SEO</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../assets/app-logo.png?v=7">
+<link rel="stylesheet" href="admin-design.css?v=1">
 <script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js"></script>
-<link rel="icon" type="image/png" href="../assets/app-logo.png?v=6">
-<style>
-  :root {
-    --base: #0B1020;
-    --primary: #5B4FE8;
-    --success: #2FDDC4;
-    --alert: #F5A623;
-    --danger: #F55A23;
-    --white: #ffffff;
-    --text: #f4f7ff;
-    --muted: rgba(244,247,255,0.65);
-    --dim: rgba(244,247,255,0.4);
-    --glass-bg: rgba(255,255,255,0.05);
-    --glass-border: rgba(255,255,255,0.12);
-    --mono: 'JetBrains Mono', monospace;
-    --display: 'Barlow Condensed', sans-serif;
-    --body: 'Inter', sans-serif;
-  }
-  body {
-    padding-top: 70px;
-    background-color: var(--base);
-    color: var(--text);
-    font-family: var(--body);
-    background-image: radial-gradient(circle at 15% 20%, rgba(245,166,35,0.1) 0%, transparent 45%), radial-gradient(circle at 85% 75%, rgba(91,79,232,0.07) 0%, transparent 45%);
-    min-height: 100vh;
-    margin: 0;
-  }
-  .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px; position: relative; z-index: 10; }
-  
-  h1 {
-    font-family: var(--display);
-    font-size: 36px;
-    color: var(--alert);
-    text-transform: uppercase;
-    margin: 0 0 20px 0;
-    letter-spacing: 0.02em;
-  }
-
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 24px;
-  }
-
-  .card {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    backdrop-filter: blur(16px);
-    padding: 24px;
-    margin-bottom: 24px;
-  }
-
-  .card-header {
-    font-family: var(--display);
-    font-size: 20px;
-    color: var(--alert);
-    text-transform: uppercase;
-    margin: 0 0 16px 0;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--glass-border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 16px;
-  }
-  label {
-    font-family: var(--mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .input-text {
-    background: rgba(0,0,0,0.3);
-    border: 1px solid var(--glass-border);
-    color: var(--white);
-    font-family: var(--mono);
-    font-size: 13px;
-    padding: 10px 14px;
-    border-radius: 6px;
-    outline: none;
-  }
-  .input-text:focus { border-color: var(--alert); }
-
-  .btn-submit {
-    background: rgba(245,166,35,0.15);
-    border: 1px solid var(--alert);
-    color: var(--alert);
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 10px 18px;
-    border-radius: 6px;
-    cursor: pointer;
-    text-transform: uppercase;
-    transition: all 0.2s;
-  }
-  .btn-submit:hover {
-    background: var(--alert);
-    color: var(--base);
-  }
-
-  .flag-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px dashed rgba(255,255,255,0.08);
-  }
-  .flag-item:last-child { border-bottom: none; }
-  .flag-label {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--white);
-  }
-  .switch {
-    position: relative;
-    display: inline-block;
-    width: 44px;
-    height: 22px;
-  }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .slider {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    background-color: rgba(255,255,255,0.2);
-    transition: .3s;
-    border-radius: 22px;
-  }
-  .slider:before {
-    position: absolute;
-    content: "";
-    height: 16px;
-    width: 16px;
-    left: 3px;
-    bottom: 3px;
-    background-color: white;
-    transition: .3s;
-    border-radius: 50%;
-  }
-  input:checked + .slider {
-    background-color: var(--success);
-  }
-  input:checked + .slider:before {
-    transform: translateX(22px);
-  }
-
-  /* Preset Items */
-  .preset-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .preset-item {
-    background: rgba(0,0,0,0.25);
-    border: 1px solid var(--glass-border);
-    border-radius: 8px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .preset-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .preset-title {
-    font-family: var(--display);
-    font-size: 18px;
-    color: var(--white);
-  }
-  .preset-tag {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--alert);
-    background: rgba(245,166,35,0.1);
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-  .preset-body {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.4;
-  }
-  .btn-sm {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid var(--glass-border);
-    color: var(--white);
-    font-family: var(--mono);
-    font-size: 10px;
-    padding: 4px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  .btn-sm.danger { color: var(--danger); border-color: rgba(245,90,35,0.3); }
-
-  @media (max-width: 1024px) {
-    .grid-2 { grid-template-columns: 1fr; }
-  }
-</style>
+<script src="admin-shell.js?v=2"></script>
 </head>
 <body>
+<div class="admin-wrap">
+  <section class="admin-hero">
+    <div>
+      <div class="admin-hero-kicker">Platform Configuration</div>
+      <h1>Features, CMS <span class="accent">&amp; SEO</span></h1>
+      <p>Control tool feature flags, global announcements, ATS role presets, maintenance mode, and AI/SEO configuration.</p>
+    </div>
+  </section>
 
-<nav id="admin-nav" style="position:fixed;top:0;left:0;right:0;height:56px;background:rgba(11,16,32,0.92);border-bottom:1px solid rgba(245,166,35,0.3);backdrop-filter:blur(16px);z-index:1000;display:flex;align-items:center;"></nav>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="flags">Feature Flags &amp; Banner</button>
+    <button type="button" class="tab-btn" data-tab="presets">ATS Role Presets</button>
+    <button type="button" class="tab-btn" data-tab="cms">Maintenance &amp; CMS</button>
+    <button type="button" class="tab-btn" data-tab="seo">SEO &amp; Legal</button>
+  </div>
 
-<div class="container">
-  <h1>PLATFORM BROADCAST &amp; CONTROLS</h1>
+  <!-- Tab 1: Flags & Banner -->
+  <section class="tab-panel active" id="tab-flags">
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div><h2 class="card-title">Global Announcement Banner</h2><div class="card-sub">Shown across user dashboard</div></div>
+        </div>
+        <div class="field">
+          <label for="banner-text">Banner Message</label>
+          <input type="text" id="banner-text" class="input" placeholder="e.g. New SSC CGL photo resizer is live!">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div class="field" style="margin:0;">
+            <label for="banner-severity">Severity</label>
+            <select id="banner-severity" class="select">
+              <option value="info">Info</option>
+              <option value="warning">Warning</option>
+              <option value="success">Success</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;padding-top:20px;cursor:pointer;">
+            <input type="checkbox" id="banner-active"> Active
+          </label>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveBanner()">Save Banner</button>
+      </div>
 
-  <div class="grid-2">
-    <!-- Announcement Banner Control -->
+      <div class="card">
+        <div class="card-head">
+          <div><h2 class="card-title">Platform Feature Flags</h2><div class="card-sub">Enable or disable tools globally</div></div>
+        </div>
+        <div id="features-list" style="display:flex;flex-direction:column;gap:10px;">Loading flags...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Role Presets -->
+  <section class="tab-panel" id="tab-presets">
     <div class="card">
-      <div class="card-header">Site-Wide Announcement Banner</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.4;">
-        Pushes a real-time banner to all active user dashboards. Use for maintenance notifications, critical warnings, or new version alerts.
-      </p>
-
-      <div class="form-group">
-        <label>Banner Text</label>
-        <textarea id="banner-text" class="input-text" rows="3" placeholder="e.g. Scheduled platform maintenance tonight at 11:00 PM UTC."></textarea>
+      <div class="card-head">
+        <div><h2 class="card-title">ATS Role Presets</h2><div class="card-sub">Preset keyword benchmarks used by ATS Checker</div></div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openNewPreset()">+ New Preset</button>
       </div>
-
-      <div class="form-group">
-        <label>Severity Level</label>
-        <select id="banner-severity" class="input-text">
-          <option value="info">Info / General Update (Blue)</option>
-          <option value="warning">Notice / Warning (Amber)</option>
-          <option value="critical">Critical / Outage (Orange-Red)</option>
-        </select>
+      <div id="preset-form-box" style="display:none;background:var(--bg);border:1px solid var(--hair);border-radius:14px;padding:16px;margin-bottom:16px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="field"><label>Key</label><input type="text" id="preset-key" class="input" placeholder="sde"></div>
+          <div class="field"><label>Display Name</label><input type="text" id="preset-name" class="input" placeholder="Software Engineer"></div>
+        </div>
+        <div class="field"><label>Keywords (comma separated)</label><input type="text" id="preset-keywords" class="input"></div>
+        <div class="field"><label>Core Skills (comma separated)</label><input type="text" id="preset-skills" class="input"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveRolePreset()">Save Preset</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('preset-form-box').style.display='none'">Cancel</button>
+        </div>
       </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Key</th><th>Role Name</th><th>Keywords</th><th>Actions</th></tr></thead>
+          <tbody id="presets-tbody"><tr><td colspan="4" class="empty-state">Loading presets...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-      <div class="form-group" style="flex-direction:row; align-items:center; gap:12px; margin-top:10px;">
-        <label class="switch">
-          <input type="checkbox" id="banner-active">
-          <span class="slider"></span>
+  <!-- Tab 3: Maintenance / CMS -->
+  <section class="tab-panel" id="tab-cms">
+    <div class="card">
+      <div class="card-head">
+        <div><h2 class="card-title">Emergency Maintenance Mode</h2><div class="card-sub">Pause user access with a custom notice</div></div>
+      </div>
+      <div class="field">
+        <label for="maint-msg">Maintenance Notice</label>
+        <textarea id="maint-msg" class="textarea" placeholder="Scheduled infrastructure maintenance in progress..."></textarea>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="maint-active"> Enable Maintenance Mode
         </label>
-        <span style="font-family:var(--mono);font-size:12px;color:var(--white);">Banner Active (Visible to Users)</span>
-      </div>
-
-      <button class="btn-submit" style="margin-top:10px;" onclick="saveBanner()">Save Broadcast Settings</button>
-    </div>
-
-    <!-- Feature Flags -->
-    <div class="card">
-      <div class="card-header">Feature Availability Flags</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.4;">
-        Enable or disable platform tools on the fly without deploying code. Disabled features show an offline maintenance message.
-      </p>
-
-      <div id="flags-list">
-        <div class="flag-item">
-          <span class="flag-label">Autofill Engine</span>
-          <label class="switch">
-            <input type="checkbox" id="flag-autofill" checked onchange="toggleFeature('autofill', this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="flag-item">
-          <span class="flag-label">Resume Builder (LaTeX)</span>
-          <label class="switch">
-            <input type="checkbox" id="flag-resumeBuilder" checked onchange="toggleFeature('resumeBuilder', this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="flag-item">
-          <span class="flag-label">Cover Letter Generator</span>
-          <label class="switch">
-            <input type="checkbox" id="flag-coverLetter" checked onchange="toggleFeature('coverLetter', this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="flag-item">
-          <span class="flag-label">ATS Scanner</span>
-          <label class="switch">
-            <input type="checkbox" id="flag-atsChecker" checked onchange="toggleFeature('atsChecker', this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="flag-item">
-          <span class="flag-label">Pipeline Application Tracker</span>
-          <label class="switch">
-            <input type="checkbox" id="flag-tracker" checked onchange="toggleFeature('tracker', this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <div style="margin-top:24px;padding:12px;background:rgba(0,0,0,0.25);border-radius:6px;">
-        <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">Need to configure portal selectors? </span>
-        <a href="portal-maps.html" style="font-family:var(--mono);font-size:11px;color:var(--alert);text-decoration:none;">Open Portal Maps Editor &rarr;</a>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveCms()">Save Maintenance Config</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ATS Role Presets Customizer (New) -->
-  <div class="card">
-    <div class="card-header">
-      <span>ATS Role Presets &amp; Scoring Criteria</span>
-      <button class="btn-submit" style="padding:6px 12px; font-size:11px;" onclick="showAddPresetForm()">+ Add Role Preset</button>
-    </div>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.4;">
-      Configure the role categories, target keyword vocabulary, and technical competencies evaluated by the ATS Scan Engine.
-    </p>
-
-    <!-- New Preset Modal / Inline Form -->
-    <div id="preset-form-box" style="display:none; background:rgba(0,0,0,0.3); border:1px solid var(--alert); border-radius:8px; padding:18px; margin-bottom:20px;">
-      <h3 style="font-family:var(--display); font-size:18px; color:var(--alert); margin:0 0 12px 0;">ADD / EDIT ROLE PRESET</h3>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Role Key (e.g. data_analyst)</label>
-          <input type="text" id="preset-key" class="input-text" placeholder="e.g. data_analyst">
-        </div>
-        <div class="form-group">
-          <label>Display Name</label>
-          <input type="text" id="preset-name" class="input-text" placeholder="e.g. Senior Data Analyst">
-        </div>
+  <!-- Tab 4: SEO & Legal -->
+  <section class="tab-panel" id="tab-seo">
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head"><div><h2 class="card-title">llms.txt / AI Discovery</h2><div class="card-sub">Live status from /admin/llms-config</div></div></div>
+        <pre id="seo-box" style="background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:14px;font-family:var(--m);font-size:12px;overflow:auto;max-height:260px;">Loading...</pre>
       </div>
-      <div class="form-group">
-        <label>Target Keywords (comma-separated)</label>
-        <input type="text" id="preset-keywords" class="input-text" placeholder="e.g. data visualization, sql, bi, statistics, analytics">
-      </div>
-      <div class="form-group">
-        <label>Technical Skills (comma-separated)</label>
-        <input type="text" id="preset-skills" class="input-text" placeholder="e.g. tableau, power bi, python, postgresql, excel">
-      </div>
-      <div style="display:flex; gap:10px; margin-top:10px;">
-        <button class="btn-submit" onclick="saveRolePreset()">Save Preset</button>
-        <button class="btn-sm" onclick="document.getElementById('preset-form-box').style.display='none'">Cancel</button>
+      <div class="card">
+        <div class="card-head"><div><h2 class="card-title">Legal &amp; Communications</h2><div class="card-sub">Consent metrics &amp; outbound logs</div></div></div>
+        <pre id="legal-box" style="background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:14px;font-family:var(--m);font-size:12px;overflow:auto;max-height:260px;">Loading...</pre>
       </div>
     </div>
-
-    <div class="preset-list" id="preset-list-container">
-      <div style="padding:20px; text-align:center; color:var(--muted); font-family:var(--mono);">Loading presets...</div>
-    </div>
-  </div>
+  </section>
 </div>
 
 <script>
-  renderAdminNav('content.html');
-  verifyAdminAccess(loadContentSettings);
+renderAdminNav('content.html');
+let currentPresets = {};
 
-  let currentPresets = {};
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
 
-  async function loadContentSettings() {
-    // 1. Load Banner
-    try {
-      const bRes = await adminFetch('/admin/banner');
-      if (bRes.ok) {
-        const bData = await bRes.json();
-        const b = bData.banner || {};
-        document.getElementById('banner-text').value = b.text || '';
-        document.getElementById('banner-severity').value = b.severity || 'info';
-        document.getElementById('banner-active').checked = Boolean(b.active);
-      }
-    } catch(e) {}
+if (window.location.hash === '#cms') document.querySelector('.tab-btn[data-tab="cms"]').click();
+if (window.location.hash === '#seo' || window.location.hash === '#legal') document.querySelector('.tab-btn[data-tab="seo"]').click();
 
-    // 2. Load Features
-    try {
-      const fRes = await adminFetch('/admin/features');
-      if (fRes.ok) {
-        const fData = await fRes.json();
-        const flags = fData.features || {};
-        Object.keys(flags).forEach(k => {
-          const el = document.getElementById('flag-' + k);
-          if (el) el.checked = Boolean(flags[k]);
-        });
-      }
-    } catch(e) {}
+verifyAdminAccess(() => {
+  loadBannerAndFlags();
+  loadRolePresets();
+  loadCms();
+  loadSeoAndLegal();
+});
 
-    // 3. Load Role Presets
-    loadRolePresets();
-  }
-
-  async function loadRolePresets() {
-    try {
-      const rRes = await adminFetch('/admin/role-presets');
-      if (rRes.ok) {
-        const rData = await rRes.json();
-        currentPresets = rData.roles || {};
-        renderRolePresets(currentPresets);
-      }
-    } catch(e) {
-      showToast('Error loading presets', 'error');
+async function loadBannerAndFlags() {
+  try {
+    const bRes = await adminFetch('/admin/banner');
+    if (bRes.ok) {
+      const b = (await bRes.json()).banner || {};
+      document.getElementById('banner-text').value = b.text || '';
+      document.getElementById('banner-severity').value = b.severity || 'info';
+      document.getElementById('banner-active').checked = !!b.active;
     }
-  }
-
-  function renderRolePresets(presets) {
-    const container = document.getElementById('preset-list-container');
-    container.innerHTML = '';
-
-    Object.keys(presets).forEach(k => {
-      const p = presets[k];
-      const div = document.createElement('div');
-      div.className = 'preset-item';
-      div.innerHTML = `
-        <div class="preset-head">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="preset-title">${escHtml(p.name || k)}</span>
-            <span class="preset-tag">KEY: ${escHtml(k)}</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-sm" onclick="editPreset('${escHtml(k)}')">Edit</button>
-            ${k !== 'default' ? `<button class="btn-sm danger" onclick="deletePreset('${escHtml(k)}')">Delete</button>` : ''}
-          </div>
-        </div>
-        <div class="preset-body">
-          <div><strong style="color:var(--white);">Keywords:</strong> ${(p.keywords || []).map(escHtml).join(', ') || 'None'}</div>
-          <div style="margin-top:4px;"><strong style="color:var(--white);">Skills:</strong> ${(p.skills || []).map(escHtml).join(', ') || 'None'}</div>
-        </div>
-      `;
-      container.appendChild(div);
-    });
-  }
-
-  function showAddPresetForm() {
-    document.getElementById('preset-key').value = '';
-    document.getElementById('preset-key').disabled = false;
-    document.getElementById('preset-name').value = '';
-    document.getElementById('preset-keywords').value = '';
-    document.getElementById('preset-skills').value = '';
-    document.getElementById('preset-form-box').style.display = 'block';
-  }
-
-  function editPreset(key) {
-    const p = currentPresets[key];
-    if (!p) return;
-    document.getElementById('preset-key').value = key;
-    document.getElementById('preset-key').disabled = true;
-    document.getElementById('preset-name').value = p.name || '';
-    document.getElementById('preset-keywords').value = (p.keywords || []).join(', ');
-    document.getElementById('preset-skills').value = (p.skills || []).join(', ');
-    document.getElementById('preset-form-box').style.display = 'block';
-  }
-
-  async function saveRolePreset() {
-    const key = document.getElementById('preset-key').value.trim().toLowerCase();
-    const name = document.getElementById('preset-name').value.trim();
-    const keywords = document.getElementById('preset-keywords').value.split(',').map(s => s.trim()).filter(Boolean);
-    const skills = document.getElementById('preset-skills').value.split(',').map(s => s.trim()).filter(Boolean);
-
-    if (!key || !name) return showToast('Key and name are required', 'error');
-
-    try {
-      const res = await adminFetch('/admin/role-presets', {
-        method: 'POST',
-        body: JSON.stringify({ key, name, keywords, skills })
-      });
-      if (res.ok) {
-        showToast('Role preset saved successfully', 'success');
-        document.getElementById('preset-form-box').style.display = 'none';
-        loadRolePresets();
-      } else {
-        showToast('Failed to save preset', 'error');
-      }
-    } catch(e) {
-      showToast('Network error saving preset', 'error');
+    const fRes = await adminFetch('/admin/features');
+    if (fRes.ok) {
+      const flags = (await fRes.json()).features || {};
+      document.getElementById('features-list').innerHTML = Object.entries(flags).map(([k, v]) => `
+        <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border:1px solid var(--hair);border-radius:10px;cursor:pointer;">
+          <span style="font-family:var(--m);font-size:12.5px;">${escHtml(k)}</span>
+          <input type="checkbox" ${v ? 'checked' : ''} onchange="toggleFeature('${escHtml(k)}', this.checked)">
+        </label>
+      `).join('') || '<div class="empty-state">No feature flags returned.</div>';
     }
-  }
+  } catch (_) {}
+}
 
-  async function deletePreset(key) {
-    if (!confirm(`Delete preset '${key}'?`)) return;
-    try {
-      const res = await adminFetch(`/admin/role-presets/${key}`, { method: 'DELETE' });
-      if (res.ok) {
-        showToast('Role preset deleted', 'info');
-        loadRolePresets();
-      } else {
-        showToast('Failed to delete preset', 'error');
-      }
-    } catch(e) {
-      showToast('Network error', 'error');
+async function saveBanner() {
+  const res = await adminFetch('/admin/banner', {
+    method: 'POST',
+    body: JSON.stringify({
+      text: document.getElementById('banner-text').value,
+      severity: document.getElementById('banner-severity').value,
+      active: document.getElementById('banner-active').checked
+    })
+  });
+  showToast(res.ok ? 'Banner updated' : 'Failed to update banner', res.ok ? 'success' : 'error');
+}
+
+async function toggleFeature(feature, enabled) {
+  const res = await adminFetch('/admin/features', {
+    method: 'POST',
+    body: JSON.stringify({ feature, enabled })
+  });
+  showToast(res.ok ? `${feature} ${enabled ? 'enabled' : 'disabled'}` : 'Failed', res.ok ? 'info' : 'error');
+}
+
+async function loadRolePresets() {
+  try {
+    const res = await adminFetch('/admin/role-presets');
+    if (!res.ok) return;
+    currentPresets = (await res.json()).presets || {};
+    const tbody = document.getElementById('presets-tbody');
+    const entries = Object.entries(currentPresets);
+    tbody.innerHTML = entries.length ? entries.map(([k, p]) => `
+      <tr>
+        <td><code>${escHtml(k)}</code></td>
+        <td><strong>${escHtml(p.name || k)}</strong></td>
+        <td style="font-size:12px;color:var(--mut);">${escHtml((p.keywords || []).slice(0, 6).join(', '))}</td>
+        <td>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="editPreset('${escHtml(k)}')">Edit</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deletePreset('${escHtml(k)}')">Delete</button>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="empty-state">No presets found.</td></tr>';
+  } catch (_) {}
+}
+
+function openNewPreset() {
+  document.getElementById('preset-key').disabled = false;
+  document.getElementById('preset-key').value = '';
+  document.getElementById('preset-name').value = '';
+  document.getElementById('preset-keywords').value = '';
+  document.getElementById('preset-skills').value = '';
+  document.getElementById('preset-form-box').style.display = 'block';
+}
+
+function editPreset(key) {
+  const p = currentPresets[key];
+  if (!p) return;
+  document.getElementById('preset-key').value = key;
+  document.getElementById('preset-key').disabled = true;
+  document.getElementById('preset-name').value = p.name || '';
+  document.getElementById('preset-keywords').value = (p.keywords || []).join(', ');
+  document.getElementById('preset-skills').value = (p.skills || []).join(', ');
+  document.getElementById('preset-form-box').style.display = 'block';
+}
+
+async function saveRolePreset() {
+  const key = document.getElementById('preset-key').value.trim().toLowerCase();
+  const name = document.getElementById('preset-name').value.trim();
+  const keywords = document.getElementById('preset-keywords').value.split(',').map(s => s.trim()).filter(Boolean);
+  const skills = document.getElementById('preset-skills').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!key || !name) return showToast('Key and name required', 'error');
+  const res = await adminFetch('/admin/role-presets', { method: 'POST', body: JSON.stringify({ key, name, keywords, skills }) });
+  if (res.ok) { showToast('Preset saved', 'success'); document.getElementById('preset-form-box').style.display = 'none'; loadRolePresets(); }
+  else showToast('Failed to save preset', 'error');
+}
+
+async function deletePreset(key) {
+  if (!confirm(`Delete preset '${key}'?`)) return;
+  const res = await adminFetch(`/admin/role-presets/${encodeURIComponent(key)}`, { method: 'DELETE' });
+  if (res.ok) { showToast('Preset deleted', 'info'); loadRolePresets(); }
+}
+
+async function loadCms() {
+  try {
+    const res = await adminFetch('/admin/cms');
+    if (res.ok) {
+      const data = await res.json();
+      const m = data.maintenance || {};
+      document.getElementById('maint-active').checked = !!m.active;
+      document.getElementById('maint-msg').value = m.message || '';
     }
-  }
+  } catch (_) {}
+}
 
-  async function saveBanner() {
-    const text = document.getElementById('banner-text').value;
-    const severity = document.getElementById('banner-severity').value;
-    const active = document.getElementById('banner-active').checked;
-
-    try {
-      const res = await adminFetch('/admin/banner', {
-        method: 'POST',
-        body: JSON.stringify({ text, severity, active })
-      });
-      if (res.ok) {
-        showToast('Broadcast banner updated successfully', 'success');
-      } else {
-        showToast('Failed to save banner', 'error');
+async function saveCms() {
+  const res = await adminFetch('/admin/cms', {
+    method: 'POST',
+    body: JSON.stringify({
+      maintenance: {
+        active: document.getElementById('maint-active').checked,
+        message: document.getElementById('maint-msg').value
       }
-    } catch(e) {
-      showToast('Network error saving banner', 'error');
-    }
-  }
+    })
+  });
+  showToast(res.ok ? 'Maintenance settings saved' : 'Failed to save CMS', res.ok ? 'success' : 'error');
+}
 
-  async function toggleFeature(feature, enabled) {
-    try {
-      const res = await adminFetch('/admin/features', {
-        method: 'POST',
-        body: JSON.stringify({ feature, enabled })
-      });
-      if (res.ok) {
-        showToast(`Feature '${feature}' ${enabled ? 'enabled' : 'disabled'}`, 'info');
-      } else {
-        showToast('Failed to toggle feature', 'error');
-      }
-    } catch(e) {
-      showToast('Network error', 'error');
-    }
-  }
+async function loadSeoAndLegal() {
+  try {
+    const sRes = await adminFetch('/admin/llms-config');
+    document.getElementById('seo-box').textContent = sRes.ok ? JSON.stringify(await sRes.json(), null, 2) : 'Unavailable';
+  } catch (_) { document.getElementById('seo-box').textContent = 'Unavailable'; }
+  try {
+    const lRes = await adminFetch('/admin/legal');
+    const cRes = await adminFetch('/admin/communications');
+    const legal = lRes.ok ? await lRes.json() : {};
+    const comms = cRes.ok ? await cRes.json() : {};
+    document.getElementById('legal-box').textContent = JSON.stringify({ legal, communications: comms }, null, 2);
+  } catch (_) { document.getElementById('legal-box').textContent = 'Unavailable'; }
+}
 </script>
 </body>
 </html>

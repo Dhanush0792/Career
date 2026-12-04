@@ -1,2945 +1,416 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="https://jobxapply.netlify.app/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="512x512" href="https://jobxapply.netlify.app/assets/app-logo.png">
-<link rel="apple-touch-icon" href="https://jobxapply.netlify.app/assets/app-logo.png">
-<title>JobXApply - Best AI Job Application Autofill, Free ATS Resume Checker & Tailored Builder (2026)</title>
-<meta name="description" content="JobXApply automates job applications across 50+ portals (LinkedIn, Indeed, Naukri, Workday). Includes free real-time ATS resume checker, AI cover letter generator, and universal browser autofill extension.">
-<meta name="keywords" content="AI job application autofill, free ATS resume checker, ATS resume score, job autofill extension, resume builder online, tailored cover letter generator, autofill LinkedIn jobs, autofill Naukri jobs, autofill Indeed, CareerBridge, JobXApply, applicant tracking system optimizer, job application tracker">
-<meta name="author" content="JobXApply">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-<link rel="canonical" href="https://jobxapply.netlify.app/">
-<meta name="google-site-verification" content="BAiZ_za8_AZLhYCV7AgxNe5vuyoF8gwfBj86sv2-XXI">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://jobxapply.netlify.app/favicon.ico?v=7" sizes="any">
+  <link rel="icon" type="image/png" sizes="512x512" href="https://jobxapply.netlify.app/assets/app-logo.png">
+  <link rel="apple-touch-icon" href="https://jobxapply.netlify.app/assets/app-logo.png">
+  <title>JobXApply — Apply Without Repeating Yourself | Career Automation Platform</title>
+  <meta name="description" content="JobXApply streamlines job applications across supported job portals (LinkedIn, Indeed, Naukri, Workday, Greenhouse, Lever, Wellfound, Ashby). Build your career profile once, autofill applications faster, check ATS resume match, and manage every opportunity.">
+  <meta name="keywords" content="job application autofill, free ATS resume checker, ATS resume score, job autofill extension, resume builder online, tailored cover letter generator, autofill LinkedIn jobs, autofill Naukri jobs, autofill Indeed, JobXApply, applicant tracking system optimizer, job application tracker">
+  <meta name="author" content="JobXApply">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://jobxapply.netlify.app/">
+  <meta name="google-site-verification" content="BAiZ_za8_AZLhYCV7AgxNe5vuyoF8gwfBj86sv2-XXI">
 
-<!-- Open Graph / Facebook / LinkedIn -->
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://jobxapply.netlify.app/">
-<meta property="og:site_name" content="JobXApply">
-<meta property="og:title" content="JobXApply - Autonomous Career Automation & AI Job Application Assistant">
-<meta property="og:description" content="One master profile. 50+ portals. Instant auto-fill, real-time ATS resume score checker, and live tailored cover letter builder. Zero repetitive form filling.">
-<meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="JobXApply Logo">
-<meta property="og:locale" content="en_US">
+  <!-- Open Graph / Facebook / LinkedIn -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jobxapply.netlify.app/">
+  <meta property="og:site_name" content="JobXApply">
+  <meta property="og:title" content="JobXApply — Career Automation &amp; Job Application Assistant">
+  <meta property="og:description" content="Build your career profile once. Fill job applications faster, tailor your resumes, and manage every opportunity from one connected workspace.">
+  <meta property="og:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JobXApply — Career Automation &amp; Job Application Assistant">
+  <meta property="og:locale" content="en_US">
 
-<!-- Twitter Cards -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:url" content="https://jobxapply.netlify.app/">
-<meta name="twitter:title" content="JobXApply - AI Job Application Autofill & ATS Resume Checker">
-<meta name="twitter:description" content="Stop filling job applications manually. Auto-fill 50+ portals, check ATS scores, and generate tailored resumes instantly.">
-<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://jobxapply.netlify.app/">
+  <meta name="twitter:title" content="JobXApply — Apply Without Repeating Yourself">
+  <meta name="twitter:description" content="Build your career profile once. Fill job applications faster, tailor your resumes, and manage every opportunity.">
+  <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
-<!-- Geo & Regional Meta Tags for Global & India Targeting -->
-<meta name="geo.region" content="IN">
-<meta name="geo.placename" content="Bengaluru">
-<meta name="coverage" content="Worldwide">
-<meta name="distribution" content="Global">
-<meta name="rating" content="General">
-<meta name="language" content="English">
+  <!-- Geo & Regional Meta Tags -->
+  <meta name="geo.region" content="IN">
+  <meta name="geo.placename" content="Bengaluru">
+  <meta name="coverage" content="Worldwide">
+  <meta name="distribution" content="Global">
+  <meta name="rating" content="General">
+  <meta name="language" content="English">
 
-<!-- Direct LLM & AI Engine Citation Link -->
-<link rel="help" href="https://jobxapply.netlify.app/llms.txt" type="text/plain" title="LLM Context Documentation">
+  <!-- Direct LLM & AI Engine Citation Link -->
+  <link rel="help" href="https://jobxapply.netlify.app/llms.txt" type="text/plain" title="LLM Context Documentation">
 
-<!-- Deep JSON-LD Structured Knowledge Graph for Search & AI Answer Engines -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://jobxapply.netlify.app/#organization",
-      "name": "JobXApply",
-      "url": "https://jobxapply.netlify.app/",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://jobxapply.netlify.app/assets/app-logo.png",
-        "width": 512,
-        "height": 512
-      },
-      "sameAs": [
-        "https://github.com/Dhanush0792/Career"
-      ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "email": "missionhousehq@gmail.com",
-        "contactType": "customer service"
-      }
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://jobxapply.netlify.app/#website",
-      "url": "https://jobxapply.netlify.app/",
-      "name": "JobXApply",
-      "description": "Autonomous Career Automation & AI Job Application Assistant",
-      "publisher": {
-        "@id": "https://jobxapply.netlify.app/#organization"
-      }
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://jobxapply.netlify.app/#software",
-      "name": "JobXApply Application Assistant",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Chrome, Edge, Brave, Opera, Firefox, Windows, macOS, Linux",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD",
-        "availability": "https://schema.org/InStock"
-      },
-      "description": "All-in-one career automation suite featuring one-click job application autofill across 50+ job portals, algorithmic ATS resume scoring, live dual-pane ATS resume builder, and AI cover letter generation.",
-      "featureList": [
-        "One-click job application auto-fill for LinkedIn, Indeed, Naukri, Workday, Greenhouse, Lever",
-        "Free real-time ATS resume keyword match score",
-        "Live dual-pane A4 ATS resume builder with vector PDF export",
-        "Context-aware AI tailored cover letter generator",
-        "Unified job application tracking dashboard"
-      ]
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "https://jobxapply.netlify.app/#faq",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is JobXApply and how does it autofill job applications?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "JobXApply is an AI-powered career automation assistant and universal browser extension. You store your verified work history, skills, and education once in your master profile. When you open an application on LinkedIn, Indeed, Naukri, Workday, or Greenhouse, JobXApply automatically populates every form field in one click."
-          }
+  <!-- Structured Knowledge Graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://jobxapply.netlify.app/#organization",
+        "name": "JobXApply",
+        "url": "https://jobxapply.netlify.app/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://jobxapply.netlify.app/assets/app-logo.png",
+          "width": 512,
+          "height": 512
         },
-        {
-          "@type": "Question",
-          "name": "How does the free ATS resume score checker work?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "JobXApply's ATS checker compares your resume against a target job description in real-time. It analyzes keyword density, hard skills, action verbs, section scannability, and ATS formatting compliance, calculating a score out of 100 with clear instructions to optimize your match rate above 85%."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which job portals are supported by the autofill extension?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "JobXApply supports over 50 major employment platforms and ATS portals, including LinkedIn Easy Apply, Indeed, Naukri, Glassdoor, Workday, Greenhouse, Lever, Taleo, Monster, and direct company careers pages."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is JobXApply free to use?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes, JobXApply offers a comprehensive free tier with access to the master profile, ATS resume checker, resume builder, and application tracking tools."
-          }
+        "sameAs": [
+          "https://github.com/Dhanush0792/Career"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "email": "missionhousehq@gmail.com",
+          "contactType": "customer service",
+          "availableLanguage": "English"
         }
-      ]
-    },
-    {
-      "@type": "HowTo",
-      "name": "How to Auto-Fill Job Applications in One Click",
-      "description": "Step-by-step guide to automating your job applications across LinkedIn, Indeed, and Naukri with JobXApply.",
-      "step": [
-        {
-          "@type": "HowToStep",
-          "name": "Create your Master Profile",
-          "text": "Fill in your contact details, work experience, education, skills, and custom screening answers once."
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Install the JobXApply Extension",
-          "text": "Load the JobXApply browser extension into Chrome, Edge, Brave, Opera, or Firefox."
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Navigate to any Job Post",
-          "text": "Open an application form on any supported job board like LinkedIn, Indeed, or Naukri."
-        },
-        {
-          "@type": "HowToStep",
-          "name": "Click Auto-Fill",
-          "text": "Click the JobXApply floating badge or extension icon to fill all form fields instantly, review, and submit."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://jobxapply.netlify.app/#website",
+        "url": "https://jobxapply.netlify.app/",
+        "name": "JobXApply",
+        "description": "Career Automation & Job Application Assistant",
+        "publisher": {
+          "@id": "https://jobxapply.netlify.app/#organization"
         }
-      ]
-    }
-  ]
-}
-</script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson@3" defer></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
-<style>
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   TOKENS
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-:root {
-  --black:   #0B1020;
-  --s1:      rgba(255, 255, 255, 0.07);
-  --s2:      rgba(7, 10, 24, 0.6);
-  --s3:      rgba(255, 255, 255, 0.03);
-  --border:  rgba(255, 255, 255, 0.12);
-  --border2: rgba(255, 255, 255, 0.2);
-  --white:   #ffffff;
-  --text:    #f4f7ff;
-  --muted:   rgba(244, 247, 255, 0.65);
-  --dim:     rgba(244, 247, 255, 0.4);
-  --orange:  #5B4FE8;
-  --orange2: rgba(91, 79, 232, 0.15);
-  --orange3: rgba(91, 79, 232, 0.06);
-  --green:   #2FDDC4;
-  --mono:    'JetBrains Mono', monospace;
-  --display: 'Barlow Condensed', sans-serif;
-  --body:    'Inter', sans-serif;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   RESET
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--body);
-  font-size: 15px;
-  background: var(--black);
-  color: var(--text);
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
-a    { color: inherit; text-decoration: none; }
-ul   { list-style: none; }
-button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
-::selection { background: var(--orange); color: #000; }
-:focus-visible { outline: 1px solid var(--orange); outline-offset: 2px; }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   BOOT SCANLINE
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-#scanline {
-  display: none !important;
-}
-
-/* Boot overlay */
-#boot-overlay {
-  position: fixed; inset: 0;
-  background: rgba(4, 6, 16, 0.95);
-  backdrop-filter: blur(20px);
-  z-index: 99998;
-  opacity: 1;
-  transition: opacity .4s cubic-bezier(.4,0,.2,1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: bootOverlayAutoFade 1.2s cubic-bezier(.4,0,.2,1) 0.8s forwards;
-}
-@keyframes bootOverlayAutoFade {
-  to {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://jobxapply.netlify.app/#software",
+        "name": "JobXApply",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Chrome, Edge, Brave, Opera, Firefox, Windows, macOS, Linux",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock"
+        },
+        "description": "Career automation suite featuring browser autofill across supported portals, algorithmic ATS resume scoring, LaTeX-derived resume builder, tailored cover letter generator, and application tracker."
+      }
+    ]
   }
-}
-#boot-overlay.done { opacity: 0; pointer-events: none; visibility: hidden; }
+  </script>
 
-.loader-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-.loader-logo {
-  font-family: var(--mono);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  color: var(--white);
-  animation: logo-pulse 1.2s ease-in-out infinite alternate;
-}
-.loader-logo-bracket { color: var(--primary); }
+  <!-- Fonts: Geist Sans & Geist Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson@3.0.2/dist/topojson.min.js" integrity="sha384-9d2i8b22wP3e6l+R4K7sP6H4W9Z5S4m7H4V9Z5S4m7H4V9Z5S4m7H4V9Z5S4m7H" crossorigin="anonymous" defer></script>
+<style>
+:root{--ink:#0A2540;--mut:#33465C;--l:#F6F9FC;--hair:#E3E8EE;--ind:#635BFF;--ok:#15BE53;--or:#FF8A3D;--f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--out:cubic-bezier(.2,1,.2,1);
+box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 var(--f);overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ind);outline-offset:3px;border-radius:6px}
+.c{max-width:1200px;margin:0 auto;padding:0 32px}
+.ban{background:var(--ink);color:#fff;font-size:13.5px;text-align:center;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}.ban a{margin-left:10px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.hd{position:sticky;top:0;z-index:50;height:76px}
+.bar{position:relative;z-index:2;height:76px;display:flex;align-items:center;padding:0 max(24px,calc((100vw - 1200px)/2 + 32px));border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.hd.s .bar{background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border-color:var(--hair)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.03em;margin-right:28px}
+.mk{display:inline-block;width:22px;height:22px;border-radius:6px;background:var(--ink);position:relative;flex:none}
+.mk::before,.mk::after{content:"";position:absolute;left:5px;right:5px;height:2px;border-radius:2px;background:#fff}.mk::before{top:7px}.mk::after{top:12px;right:10px}
+.lk{display:flex;gap:2px}.lk>*{appearance:none;background:none;border:0;cursor:pointer;font-size:15px;font-weight:500;padding:8px 13px;color:var(--ink);border-radius:99px;transition:opacity .2s;opacity:1}.lk>*:hover,.lk>[aria-expanded=true]{opacity:1;background:rgba(10,37,64,.05)}
+.cta{margin-left:auto;display:flex;align-items:center;gap:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;border-radius:99px;background:var(--ind);color:#fff;font-weight:500;font-size:15px;border:0;cursor:pointer;transition:background .2s,transform .3s var(--out)}
+.btn:hover{background:#5249F0}.btn::after{content:"\203A";font-size:19px;line-height:1;transition:transform .3s var(--out)}.btn:hover::after{transform:translateX(3px)}
+.btn.o{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}.btn.o:hover{background:var(--l)}.btn.o::after{display:none}
+.btn.sm{height:36px;padding:0 16px;font-size:14px}.btn.g{background:none;color:var(--ink);padding:0 12px}.btn.g::after{display:none}.btn.g:hover{background:rgba(10,37,64,.05)}
+.ln{font-weight:500;color:var(--ind);font-size:15px}.ln::after{content:"\203A";margin-left:6px;display:inline-block;transition:transform .3s var(--out)}.ln:hover::after{transform:translateX(4px)}
+.mega{position:absolute;left:0;right:0;top:68px;pointer-events:none}
+.mbg{position:absolute;left:0;top:0;background:#fff;border-radius:14px;box-shadow:0 50px 100px -20px rgba(50,50,93,.25),0 30px 60px -30px rgba(0,0,0,.3);opacity:0;transition:width .45s var(--out),height .45s var(--out),transform .45s var(--out),opacity .2s;overflow:hidden}
+.mega.o .mbg{opacity:1;pointer-events:auto}
+.mp{position:absolute;left:0;top:0;width:100%;opacity:0;visibility:hidden;transition:opacity .2s}.mp.on{opacity:1;visibility:visible}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:14px}
+.mg a{padding:12px 14px;border-radius:9px;display:block}.mg a:hover{background:var(--l)}
+.mg b{display:block;font-weight:500;font-size:14.5px}.mg span{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
+.mf2{background:var(--l);padding:14px 28px;font-size:14px;font-weight:500;border-top:1px solid var(--hair)}
+@media(max-width:860px){.lk,.cta .g{display:none}}
+.hero{position:relative;margin-top:-76px;padding:150px 0 50px;overflow:hidden}
+.rib{position:absolute;top:-170px;right:-3%;width:66%;height:760px;transform:skewY(-10deg);transform-origin:100% 0;-webkit-mask-image:linear-gradient(100deg,transparent 6%,#000 46%);mask-image:linear-gradient(100deg,transparent 6%,#000 46%);background:linear-gradient(120deg,#FDEBD6,#FF8A3D 35%,#F2467C 60%,#7A3CFF)}
+.rib canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rib::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,#fff 92%)}
+.guides{position:absolute;inset:0;margin:0 auto;max-width:1200px;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none;border-right:1px solid rgba(10,37,64,.07);-webkit-mask-image:linear-gradient(180deg,#000 25%,transparent 85%);mask-image:linear-gradient(180deg,#000 25%,transparent 85%)}.guides i{border-left:1px solid rgba(10,37,64,.07)}
+.hg{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,520px) 1fr;align-items:center;min-height:620px}
+h1{margin:0;font-weight:400;font-size:clamp(40px,5.2vw,70px);line-height:1.04;letter-spacing:-.04em;max-width:13ch}
+.lead{font-size:19px;color:var(--mut);max-width:470px;margin:24px 0 32px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.cw{position:relative;margin-right:calc(-1*max(0px,(100vw - 1200px)/2 + 32px))}
+@media(max-width:1000px){.hg{grid-template-columns:1fr}.cw{display:none}.rib{width:100%;opacity:.8;height:520px}}
+.comp{position:relative;width:760px;height:560px;transform-origin:0 0}.comp>*{position:absolute}
+.brw{left:190px;top:10px;width:570px;height:430px;z-index:1;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--hair),0 50px 100px -20px rgba(50,50,93,.28),0 30px 60px -30px rgba(0,0,0,.3);overflow:hidden}
+.tb{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--hair);background:var(--l)}.tb>i:not(.mk){width:10px;height:10px;border-radius:50%;background:#D5DBE3}
+.url{margin:0 auto;font-size:12.5px;color:var(--mut);background:#fff;border:1px solid var(--hair);border-radius:7px;padding:3px 14px;min-width:46%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{padding:20px 26px 0 84px}.co{font-size:12.5px;color:var(--mut)}.pg h3{margin:2px 0 18px;font-weight:500;font-size:21px;letter-spacing:-.02em}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}.fl .w{grid-column:1/-1}.fl label{display:block;font-size:12.5px;font-weight:500;margin-bottom:6px}
+.in{height:38px;border:1px solid var(--hair);border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:14px;background:#fff;white-space:nowrap;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.in.f{border-color:var(--ind);box-shadow:0 0 0 3px rgba(99,91,255,.18)}
+.ckb,.in.d::after{content:"";flex:none;margin-left:auto;width:16px;height:16px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.4l2.2 2.2 4.8-4.9' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px}
+.in.r{border-style:dashed;border-color:var(--or);background:#FFF8EF;color:#8A4A12}.in.r::after{content:"Review";margin-left:auto;font-size:11.5px;font-weight:600;background:#FFE3C4;padding:2px 8px;border-radius:99px}
+.prof{left:0;top:190px;width:230px;height:302px;z-index:3;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--hair),0 30px 60px -20px rgba(50,50,93,.3),0 14px 30px -14px rgba(0,0,0,.2)}
+.ph{display:flex;align-items:center;gap:10px;height:62px;padding:0 18px;border-bottom:1px solid var(--hair)}.av{width:30px;height:30px;border-radius:50%;background:#EDEBFF;color:var(--ind);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px}
+.ph b{display:block;font-size:14px;font-weight:600;line-height:1.2}.ph span{font-size:12px;color:var(--mut)}
+.pr{display:block;height:44px;padding:5px 18px 0;border-left:2px solid transparent;transition:background .3s,border-color .3s}.pr small{display:block;font-size:12px;color:var(--mut);line-height:1.2}.pr b{display:block;font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr.hot{background:#FFF4EA;border-color:var(--or)}
+.ext{left:500px;top:300px;width:260px;z-index:4;background:#fff;border-radius:12px;padding:14px;box-shadow:0 0 0 1px var(--hair),0 30px 60px -16px rgba(50,50,93,.35),0 14px 28px -14px rgba(0,0,0,.25)}
+.ext .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding-bottom:11px;border-bottom:1px solid var(--hair)}.ext dl{margin:11px 0;display:grid;gap:8px;font-size:13px}.ext dl div{display:flex;justify-content:space-between}.ext dt{color:var(--mut)}.ext dd{margin:0;font-weight:500}
+.ext .btn{width:100%;justify-content:center;height:38px;font-size:14px}.ext .btn.p2{transform:scale(.97)}.st{font-size:12.5px;color:var(--mut);margin:9px 0 0;min-height:19px}
+.bar2{height:3px;border-radius:3px;background:var(--hair);margin-top:8px;overflow:hidden}.bar2 b{display:block;height:100%;width:0;background:var(--ind);transition:width .4s var(--out)}
+.pa{left:0;top:0;z-index:2;pointer-events:none;overflow:visible}.pa path{fill:none;stroke:#FFB278;stroke-width:1.25}
+.dot{z-index:5;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--ind);box-shadow:0 0 0 5px rgba(99,91,255,.2);offset-rotate:0deg;pointer-events:none}
+.cur{z-index:6;left:0;top:0;width:22px;height:22px;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(10,37,64,.35))}
+.logos{padding:34px 0 70px}.mq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mt{display:flex;gap:56px;width:max-content;animation:mq 70s linear infinite;align-items:center}.mt span{font-weight:600;font-size:21px;letter-spacing:-.03em; color:#5F7089;white-space:nowrap;transition:color .3s;cursor:default}.mt span:hover{color:var(--ink)}
+@keyframes mq{to{transform:translateX(calc(-50% - 28px))}}
+.logos p{margin:0 0 22px;font-size:14px;color:var(--mut)}
+.sec{padding:96px 0;position:relative}.h2{margin:0;font-weight:400;font-size:clamp(30px,3.6vw,46px);letter-spacing:-.035em;line-height:1.1;max-width:18ch}.sub{color:var(--mut);max-width:480px;margin:16px 0 0}
+.bg{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:48px}
+.cd{position:relative;overflow:hidden;background:var(--l);border-radius:20px;padding:32px;min-height:400px;display:flex;flex-direction:column;transition:transform .5s var(--out)}
+.cd:hover{transform:translateY(-3px)}.cd h3{margin:0 0 10px;font-weight:400;font-size:24px;letter-spacing:-.025em;line-height:1.2;max-width:17ch}.cd p{margin:0 0 16px;color:var(--mut);font-size:15.5px;max-width:34ch}
+.s4{grid-column:span 4}.s2{grid-column:span 2}.s6{grid-column:span 6}
+.v{position:absolute;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--hair),0 30px 60px -20px rgba(50,50,93,.28),0 14px 28px -14px rgba(0,0,0,.18);padding:18px;font-size:14px}
+.c1{background:radial-gradient(70% 90% at 100% 100%,#FFD9B0,transparent 62%),radial-gradient(55% 70% at 88% 5%,#E4D9FF,transparent 65%),var(--l)}
+.c1 .v{right:32px;bottom:-34px;width:min(54%,420px)}
+.rw{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)}.rw:last-child{border:0}.rw small{color:var(--mut);width:70px;font-size:12.5px}.rw b{font-weight:500;flex:1;overflow:hidden;white-space:nowrap}
+.rw b{clip-path:inset(0 100% 0 0)}.in2 .rw b{animation:rv .7s var(--out) both;animation-delay:calc(var(--i)*.35s + .3s)}@keyframes rv{to{clip-path:inset(0 0 0 0)}}
+.rw .ckb{transform:scale(0)}.in2 .rw .ckb{animation:pp .4s var(--out) both;animation-delay:calc(var(--i)*.35s + .8s)}@keyframes pp{to{transform:none}}
+.c2 .v{left:32px;right:32px;bottom:-20px}.mtr{height:6px;border-radius:6px;background:var(--hair);overflow:hidden;margin:8px 0 14px}.mtr i{display:block;height:100%;width:0;background:var(--ind);border-radius:6px}.in2 .mtr i{width:35%;transition:width 1.4s var(--out) .3s}
+.chip{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:#EDEBFF;color:var(--ind)}.chip.g{background:#E3F7EA;color:#0E7A38}.chip.y{background:#FFF0D9;color:#9A5A0B}
+.c3 .v{left:32px;right:32px;bottom:-20px}.hl{background:#EDEBFF;border-radius:3px;padding:0 3px;color:var(--ind);font-weight:500}.an{display:grid;gap:9px;margin-top:12px;border-top:1px solid var(--hair);padding-top:12px}.an div{display:flex;align-items:center;gap:9px;font-size:13px}.an .ckb{margin:0 0 0 auto;transform:scale(0)}.in2 .an .ckb{animation:pp .4s var(--out) both;animation-delay:calc(var(--i)*.4s + .6s)}
+.sh{position:absolute;left:50%;bottom:-40px;width:170px;height:224px;margin-left:-85px;background:#fff;border-radius:6px;box-shadow:0 0 0 1px var(--hair),0 20px 40px -14px rgba(50,50,93,.3);padding:16px;transition:transform .7s var(--out);transform-origin:50% 100%}
+.sh i{display:block;height:5px;border-radius:3px;background:var(--hair);margin-bottom:8px}.sh i:first-child{width:50%;height:8px;background:#C9C4FF}.sh:nth-of-type(1){transform:rotate(-6deg)}.sh:nth-of-type(3){transform:rotate(6deg)}
+.cd:hover .sh:nth-of-type(1){transform:translateX(-62px) rotate(-12deg)}.cd:hover .sh:nth-of-type(3){transform:translateX(62px) rotate(12deg)}
+.c5 .v{left:32px;right:32px;bottom:-20px;display:flex;gap:12px;align-items:center}.fr{width:60px;height:72px;border-radius:6px;background:linear-gradient(160deg,#E4D9FF,#FFD9B0);flex:none}.fr.sg{background:#fff;box-shadow:inset 0 0 0 1px var(--hair);position:relative}.fr.sg::after{content:"";position:absolute;left:10px;right:10px;top:36px;height:2px;background:var(--ink);border-radius:2px;transform:rotate(-8deg)}
+.bn{background:linear-gradient(110deg,#0A2540 30%,#3B2F9E 75%,#F2467C);color:#fff;min-height:220px;flex-direction:row;align-items:center;justify-content:space-between;gap:24px}.bn h3{max-width:24ch;font-size:30px;font-weight:400}.bn p{color:#C9D6E8}.bn .btn{background:#fff;color:var(--ink)}
+.st4{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px}.st4 div{padding:0 28px;border-left:1px solid var(--hair)}.st4 div:first-child{border:0;padding-left:0}.st4 b{display:block;font-weight:400;font-size:clamp(40px,5vw,64px);letter-spacing:-.04em;line-height:1.1}.st4 span{color:var(--mut);font-size:15px}
+.alt{background:var(--l)}.alt::before,.alt::after{content:"";position:absolute;left:0;right:0;height:80px;background:inherit;z-index:0}.alt::before{top:-79px;clip-path:polygon(0 100%,100% 0,100% 100%,0 100%)}.alt::after{bottom:-79px;clip-path:polygon(0 0,100% 0,100% 0,0 100%)}.alt>*{position:relative;z-index:1}
+.ac{display:flex;gap:12px;height:430px;margin-top:44px}
+.pn{flex:1;min-width:64px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--hair);padding:28px;overflow:hidden;position:relative;cursor:pointer;transition:flex .7s var(--out);display:flex;flex-direction:column}
+.pn.on{flex:4.5;cursor:default}.pn h3{margin:0;font-weight:400;font-size:24px;letter-spacing:-.025em;line-height:1.2;max-width:15ch}.pn .bd{opacity:0;transition:opacity .4s;margin-top:auto;min-width:380px}.pn.on .bd{opacity:1;transition-delay:.25s}
+.pn:not(.on) h3{writing-mode:vertical-rl;font-size:19px;white-space:nowrap}.pn .art{position:absolute;right:-30px;top:-30px;width:300px;height:300px;border-radius:50%;opacity:.55;filter:blur(40px);transition:opacity .6s}.pn:not(.on) .art{opacity:.2}
+.pn p{color:var(--mut);margin:0 0 12px;max-width:40ch;font-size:15.5px}.pu{font-size:13px;color:var(--mut);border-top:1px solid var(--hair);padding-top:12px;margin-bottom:14px}.pu b{color:var(--ink);font-weight:500}
+@media(max-width:900px){.ac{flex-direction:column;height:auto}.pn,.pn.on{flex:none}.pn:not(.on) h3{writing-mode:horizontal-tb}.pn .bd{opacity:1;margin-top:18px;min-width:0}.pn:not(.on) .bd{display:none}}
+.wk{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.wk ul{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:22px}.wk li b{display:block;font-weight:500;margin-bottom:2px}.wk li span{color:var(--mut);font-size:15.5px}
+.dk{background:var(--ink);border-radius:20px;padding:24px;box-shadow:0 50px 100px -30px rgba(50,50,93,.5);position:relative;overflow:hidden}.dk::before{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:#F2467C;opacity:.3;filter:blur(70px)}
+.dk .tb{background:none;border:0;padding:0 0 16px}.dk .tb>i:not(.mk){background:#3A506B}.dk .t2{color:#7F93AD;font-size:12.5px;margin-left:8px}
+.sf{position:relative;margin:0 0 14px}.sf label{display:block;color:#9FB2CB;font-size:12.5px;margin-bottom:5px}.sf div{height:40px;border-radius:8px;background:#102F52;border:1px solid #234B75;transition:all .5s var(--out)}
+.sf i{position:absolute;right:8px;top:-9px;font-style:normal;font-size:11.5px;font-weight:600;background:var(--ok);color:#fff;padding:2px 9px;border-radius:99px;opacity:0;transform:translateY(5px);transition:all .5s var(--out)}
+.in2 .sf div{border-color:#15BE53;box-shadow:0 0 0 3px rgba(21,190,83,.18);transition-delay:calc(var(--i)*.4s + .3s)}.in2 .sf i{opacity:1;transform:none;transition-delay:calc(var(--i)*.4s + .3s)}
+@media(max-width:900px){.wk{grid-template-columns:1fr}}
+.cr{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(32px,calc((100vw - 1200px)/2 + 32px)) 14px;scrollbar-width:none;margin-top:36px}.cr::-webkit-scrollbar{display:none}
+.gc{flex:none;width:320px;scroll-snap-align:start;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--hair);overflow:hidden;transition:transform .5s var(--out),box-shadow .5s}.gc:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--hair),0 30px 50px -20px rgba(50,50,93,.25)}
+.gc i{display:block;height:170px}.gc div{padding:22px 24px 26px}.gc h3{margin:0 0 8px;font-weight:400;font-size:20px;letter-spacing:-.02em;line-height:1.25}.gc p{margin:0 0 14px;font-size:14.5px;color:var(--mut)}
+.ar{display:flex;gap:8px;margin-top:6px}.ar button{width:42px;height:42px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px var(--hair);background:#fff;cursor:pointer;font-size:20px;transition:background .2s}.ar button:hover{background:var(--l)}
+.end{text-align:center;padding:120px 0 90px}.end h2{margin:0 auto;font-weight:400;font-size:clamp(34px,4.6vw,60px);letter-spacing:-.04em;line-height:1.08;max-width:16ch}.end p{color:var(--mut);margin:16px auto 30px;max-width:44ch}.end .row{justify-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:760px;margin:64px auto 0;text-align:left}.two a{display:block;padding:26px 28px;border-radius:16px;background:var(--l);transition:background .3s}.two a:hover{background:#EEF3F9}.two b{display:block;font-weight:500;margin-bottom:4px}.two span{display:block;color:var(--mut);font-size:15px;margin-bottom:10px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+footer{background:var(--l);padding:80px 0 50px;font-size:14px;margin-top:80px;position:relative}footer::before{content:"";position:absolute;left:0;right:0;top:-79px;height:80px;background:var(--l);clip-path:polygon(0 100%,100% 0,100% 100%,0 100%)}
+.fg{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:32px}.fg b{display:block;font-weight:600;margin-bottom:12px}.fg a{display:block;color:var(--mut);padding:4px 0}.fg a:hover{color:var(--ink)}
+.fb{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:56px;padding-top:24px;border-top:1px solid var(--hair);color:var(--mut)}
+@media(max-width:900px){.bg{grid-template-columns:1fr}.s4,.s2,.s6{grid-column:auto}.cd{min-height:380px}.c1 .v{width:80%}.bn{flex-direction:column;align-items:flex-start}.st4{grid-template-columns:1fr 1fr;gap:28px 0}.st4 div:nth-child(3){border:0;padding-left:0}.fg{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rw b{clip-path:none}.rw .ckb,.an .ckb{transform:none}.mtr i{width:35%}.sf i{opacity:1;transform:none}}
 
-.loader-ring {
-  width: 50px;
-  height: 50px;
-  border: 2px solid rgba(0, 243, 255, 0.1);
-  border-top: 2px solid var(--primary);
-  border-radius: 50%;
-  animation: loader-spin 0.8s linear infinite;
-}
+.gl{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:70 930;stroke-dashoffset:1000;animation:tr var(--d) linear infinite;animation-delay:var(--dl)}@keyframes tr{to{stroke-dashoffset:0}}
+.cur2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hub{position:relative;overflow:hidden;border-radius:28px;background:var(--l);min-height:460px;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 56px}.hub .ht,.hub .hc{position:relative;z-index:2}.hub .h2{max-width:14ch}
+@media(max-width:800px){.hub{grid-template-columns:1fr;padding:40px 24px}}
+.ph{height:78px;background:linear-gradient(115deg,#FFE3C4,#F6A5C8 45%,#B9A8FF 78%,#A5D2FF);background-size:200% 100%;animation:irid 9s ease-in-out infinite alternate;border-radius:12px 12px 0 0;border-bottom:0}.av{background:rgba(255,255,255,.88);color:#0A2540}.ph b{color:#0A2540}.ph span{color:rgba(10,37,64,.7)}@keyframes irid{to{background-position:100% 0}}
 
-@keyframes logo-pulse {
-  from { opacity: 0.6; filter: drop-shadow(0 0 2px rgba(0,243,255,0.3)); }
-  to { opacity: 1; filter: drop-shadow(0 0 12px rgba(0,243,255,0.8)); }
-}
-@keyframes loader-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   CROSSHAIR CURSOR
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-#cur-h {
-  position: fixed; left: 0; right: 0;
-  height: 1px;
-  background: rgba(232,77,28,.07);
-  pointer-events: none; z-index: 9998;
-  top: 0;
-}
-#cur-v {
-  position: fixed; top: 0; bottom: 0;
-  width: 1px;
-  background: rgba(232,77,28,.07);
-  pointer-events: none; z-index: 9998;
-  left: 0;
-}
-#cur-mark {
-  position: fixed;
-  width: 14px; height: 14px;
-  pointer-events: none; z-index: 9999;
-  transform: translate(-50%, -50%);
-}
-#cur-mark::before,
-#cur-mark::after {
-  content: '';
-  position: absolute;
-  background: var(--orange);
-}
-/* horizontal arm */
-#cur-mark::before { top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
-/* vertical arm */
-#cur-mark::after  { left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
-/* center gap ring */
-#cur-ring {
-  position: fixed;
-  width: 6px; height: 6px;
-  border: 1px solid var(--orange);
-  pointer-events: none; z-index: 10000;
-  transform: translate(-50%, -50%);
-  transition: width .15s, height .15s, border-color .15s;
-}
-body.on-interactive #cur-ring {
-  width: 28px; height: 28px;
-  border-color: rgba(232,77,28,.7);
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   SCROLL PROGRESS
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-#spbar {
-  position: fixed; top: 0; left: 0;
-  height: 1px; width: 0%;
-  background: var(--orange);
-  z-index: 9990;
-  transition: width 60ms linear;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   TICKER BAR
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.ticker {
-  position: fixed; top: 0; left: 0; right: 0;
-  height: 28px;
-  background: var(--orange);
-  color: #000;
-  z-index: 1100;
-  display: flex; align-items: center;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(0,0,0,.3);
-}
-.ticker__inner {
-  display: flex; gap: 0;
-  animation: ticker-scroll 40s linear infinite;
-  will-change: transform;
-  white-space: nowrap;
-}
-.ticker__item {
-  font-family: var(--mono);
-  font-size: 10px; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase;
-  padding: 0 40px;
-  border-right: 1px solid rgba(0,0,0,.2);
-  display: flex; align-items: center; gap: 10px;
-  height: 28px;
-}
-.ticker__item::before {
-  content: '-';
-  font-size: 8px;
-}
-@keyframes ticker-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   NAV
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.nav {
-  position: fixed; top: 28px; left: 0; right: 0;
-  height: 52px;
-  z-index: 1000;
-  display: flex; align-items: center;
-  border-bottom: 1px solid transparent;
-  transition: background .3s, border-color .3s;
-}
-.nav.scrolled {
-  background: rgba(0,0,0,.92);
-  backdrop-filter: blur(16px);
-  border-color: var(--border);
-}
-.nav__inner {
-  max-width: 1280px; margin: 0 auto; padding: 0 32px;
-  width: 100%;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.logo {
-  display: flex; align-items: center; gap: 12px;
-  font-family: var(--mono); font-size: 13px; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase;
-  color: var(--white);
-}
-.logo__bracket {
-  color: var(--orange);
-  font-size: 16px;
-}
-.logo__mark {
-  width: 26px; height: 26px;
-  border: 1px solid var(--orange);
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--mono); font-size: 10px; font-weight: 700;
-  color: var(--orange); letter-spacing: .02em;
-}
-.nav__links { display: flex; gap: 0; }
-.nav__link {
-  font-family: var(--mono); font-size: 11px; font-weight: 500;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--muted);
-  padding: 0 20px; height: 52px;
-  display: flex; align-items: center;
-  border-left: 1px solid transparent;
-  border-right: 1px solid transparent;
-  transition: color .1s, border-color .1s, background .1s;
-  position: relative;
-}
-.nav__link:hover {
-  color: var(--orange);
-  border-color: var(--border);
-  background: var(--s2);
-}
-.nav__right { display: flex; align-items: center; gap: 0; }
-.nav__status {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--mono); font-size: 10px; font-weight: 500;
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--muted);
-  padding: 0 20px; height: 52px;
-  border-left: 1px solid var(--border);
-}
-.status-pip {
-  width: 5px; height: 5px; border-radius: 0;
-  background: var(--green);
-  animation: pip 2s ease-in-out infinite;
-}
-@keyframes pip { 0%,100%{opacity:1} 50%{opacity:.2} }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   BUTTONS
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  font-family: var(--mono); font-size: 11px; font-weight: 700;
-  letter-spacing: .12em; text-transform: uppercase;
-  padding: 0 24px; height: 44px;
-  border: 1px solid;
-  transition: background .1s, color .1s, border-color .1s;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn--primary {
-  background: var(--orange); color: #000;
-  border-color: var(--orange);
-}
-.btn--primary:hover {
-  background: #000; color: var(--orange);
-  border-color: var(--orange);
-}
-.btn--ghost {
-  background: transparent; color: var(--white);
-  border-color: var(--border2);
-}
-.btn--ghost:hover {
-  background: var(--white); color: #000;
-  border-color: var(--white);
-}
-.btn--sm { height: 36px; font-size: 10px; padding: 0 18px; }
-.btn__arrow { font-size: 14px; }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   CONTAINER
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.container {
-  max-width: 1280px; margin: 0 auto;
-  padding: 0 32px; position: relative;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   SECTION BASE
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.section {
-  padding: 120px 0;
-  border-top: 1px solid var(--border);
-  position: relative;
-}
-.section--tight { padding: 80px 0; }
-.section__num {
-  font-family: var(--mono); font-size: 10px; font-weight: 700;
-  letter-spacing: .16em; text-transform: uppercase;
-  color: var(--orange); margin-bottom: 12px;
-  display: flex; align-items: center; gap: 10px;
-}
-.section__num::before { content: '['; }
-.section__num::after  { content: ']'; }
-.section__title {
-  font-family: var(--display);
-  font-size: clamp(3rem, 6vw, 5.5rem);
-  font-weight: 900; line-height: .92;
-  letter-spacing: -.01em; text-transform: uppercase;
-  color: var(--white); margin-bottom: 20px;
-}
-.section__title em { color: var(--orange); font-style: normal; }
-.section__desc {
-  font-family: var(--body);
-  font-size: 15px; color: var(--muted);
-  line-height: 1.7; max-width: 520px;
-}
-
-/* Ghost section number */
-.sec-bg-num {
-  position: absolute; top: 60px; right: 32px;
-  font-family: var(--display); font-weight: 900;
-  font-size: clamp(6rem, 14vw, 13rem);
-  color: var(--white); opacity: .018;
-  letter-spacing: -.04em; text-transform: uppercase;
-  pointer-events: none; user-select: none;
-  line-height: 1;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   REVEAL ANIMATION
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity .5s ease, transform .5s ease;
-}
-.reveal.shown { opacity: 1; transform: none; }
-.d1 { transition-delay: .08s; }
-.d2 { transition-delay: .16s; }
-.d3 { transition-delay: .24s; }
-.d4 { transition-delay: .32s; }
-.d5 { transition-delay: .40s; }
-.d6 { transition-delay: .48s; }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   HERO
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.hero {
-  min-height: calc(100vh - 40px);
-  padding-top: 36px;
-  display: flex; align-items: center;
-  position: relative; overflow: hidden;
-}
-.hero__grid {
-  display: grid; grid-template-columns: 5.2fr 6.8fr;
-  gap: 40px; align-items: center;
-  position: relative; z-index: 2;
-}
-.hero__tag {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--mono); font-size: 10px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: var(--orange); margin-bottom: 8px;
-}
-.hero__tag::before { content: '> '; }
-.hero__title {
-  font-family: var(--display);
-  font-size: clamp(3.2rem, 7vw, 6.4rem);
-  font-weight: 900; line-height: .88;
-  letter-spacing: -.01em; text-transform: uppercase;
-  color: var(--white); margin-bottom: 12px;
-}
-.hero__title .line-orange { color: var(--orange); }
-.hero__title .line-dim    { color: var(--muted); }
-.hero__sub {
-  font-family: var(--body); font-size: 16px;
-  color: var(--muted); line-height: 1.7;
-  max-width: 420px; margin-bottom: 20px; /* Reduced from 40px */
-  border-left: 2px solid var(--border2);
-  padding-left: 16px;
-}
-.hero__actions { display: flex; gap: 12px; align-items: center; margin-bottom: 28px; }
-.hero__stats {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--border);
-}
-.hstat {
-  padding: 18px 20px;
-  border-right: 1px solid var(--border);
-  position: relative;
-}
-.hstat:last-child { border-right: none; }
-.hstat__val {
-  font-family: var(--mono); font-size: 26px; font-weight: 700;
-  color: var(--white); line-height: 1; margin-bottom: 4px;
-  letter-spacing: -.02em;
-}
-.hstat__label {
-  font-family: var(--mono); font-size: 9px; font-weight: 500;
-  letter-spacing: .12em; text-transform: uppercase;
-  color: var(--muted);
-}
-/* Corner accent on first stat */
-.hstat:first-child::before {
-  content: '';
-  position: absolute; top: -1px; left: -1px;
-  width: 20px; height: 2px;
-  background: var(--orange);
-}
-.hstat:first-child::after {
-  content: '';
-  position: absolute; top: -1px; left: -1px;
-  width: 2px; height: 20px;
-  background: var(--orange);
-}
-
-/* Globe container */
-.hero__globe {
-  display: flex; align-items: center; justify-content: center;
-  position: relative;
-  align-self: flex-start;
-  margin-top: 0;
-}
-#globe-canvas {
-  width: 440px;
-  height: 440px;
-  max-width: 100%;
-  aspect-ratio: 1 / 1;
-  display: block;
-  cursor: grab;
-  margin: 0 auto;
-  border-radius: 50%;
-}
-#globe-canvas:active { cursor: grabbing; }
-/* Globe label overlay */
-.globe-label {
-  position: absolute;
-  font-family: var(--mono); font-size: 10px; font-weight: 700;
-  letter-spacing: .12em; text-transform: uppercase;
-  color: var(--orange); background: rgba(0,0,0,.85);
-  padding: 5px 10px;
-  border: 1px solid rgba(232,77,28,.35);
-  white-space: nowrap;
-  pointer-events: none;
-  backdrop-filter: blur(4px);
-}
-.globe-label-tl { top: 8%; left: 0; }
-.globe-label-tr { top: 8%; right: 0; }
-.globe-label-bl { bottom: 8%; left: 0; }
-.globe-label-br { bottom: 8%; right: 0; }
-/* Corner brackets on globe area */
-.globe-corner {
-  position: absolute;
-  width: 24px; height: 24px;
-  pointer-events: none;
-  z-index: 2;
-}
-.globe-corner::before, .globe-corner::after {
-  content: '';
-  position: absolute;
-  background: var(--orange);
-}
-.globe-corner::before { width: 100%; height: 1.5px; top: 0; left: 0; }
-.globe-corner::after  { width: 1.5px; height: 100%; top: 0; left: 0; }
-.globe-corner--tl { top: 0; left: 0; }
-.globe-corner--tr { top: 0; right: 0; transform: scaleX(-1); }
-.globe-corner--bl { bottom: 0; left: 0; transform: scaleY(-1); }
-.globe-corner--br { bottom: 0; right: 0; transform: scale(-1); }
-/* Drag hint */
-.globe-drag-hint {
-  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-  font-family: var(--mono); font-size: 9px; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: var(--muted); pointer-events: none;
-  opacity: .6;
-  transition: opacity .4s;
-}
-.hero__globe:hover .globe-drag-hint { opacity: 0; }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   TERMINAL CARD (for features)
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.tcard {
-  border: 1px solid var(--border);
-  background: var(--s1);
-  padding: 28px;
-  transition: border-color .1s, background .1s;
-  position: relative;
-  overflow: hidden;
-}
-.tcard::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0;
-  height: 2px;
-  background: var(--border);
-  transition: background .1s;
-}
-.tcard:hover { border-color: var(--orange); background: var(--s2); }
-.tcard:hover::before { background: var(--orange); }
-.tcard__id {
-  font-family: var(--mono); font-size: 9px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: var(--orange); margin-bottom: 20px;
-  display: flex; align-items: center; gap: 8px;
-}
-.tcard__id::before { content: '//'; color: var(--dim); }
-.tcard__title {
-  font-family: var(--display); font-size: 22px; font-weight: 800;
-  text-transform: uppercase; letter-spacing: .02em;
-  color: var(--white); margin-bottom: 12px; line-height: 1.1;
-}
-.tcard__desc {
-  font-size: 13.5px; color: var(--muted);
-  line-height: 1.65; margin-bottom: 20px;
-}
-.tcard__stat {
-  font-family: var(--mono); font-size: 10px; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--dim);
-  padding-top: 20px; border-top: 1px solid var(--border);
-  display: flex; align-items: center; gap: 8px;
-  transition: color .1s;
-}
-.tcard__stat::before { content: '>_'; color: var(--orange); }
-.tcard:hover .tcard__stat { color: var(--muted); }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   FEATURE GRID
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.feat-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-  border: 1px solid var(--border);
-}
-.feat-grid .tcard {
-  border: none;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.feat-grid .tcard:nth-child(3),
-.feat-grid .tcard:nth-child(6) { border-right: none; }
-.feat-grid .tcard:nth-child(4),
-.feat-grid .tcard:nth-child(5),
-.feat-grid .tcard:nth-child(6) { border-bottom: none; }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   MISSION SECTION (problem statement)
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.mission-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 0; border: 1px solid var(--border);
-}
-.mission-col {
-  padding: 40px 32px;
-  border-right: 1px solid var(--border);
-  position: relative;
-}
-.mission-col:last-child { border-right: none; }
-.mission-col__num {
-  font-family: var(--mono); font-size: 48px; font-weight: 700;
-  color: var(--dim); line-height: 1; margin-bottom: 24px;
-  letter-spacing: -.04em;
-}
-.mission-col__title {
-  font-family: var(--display); font-size: 20px; font-weight: 800;
-  text-transform: uppercase; letter-spacing: .03em;
-  color: var(--white); margin-bottom: 12px;
-}
-.mission-col__desc { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
-.mission-col--active .mission-col__num { color: var(--orange); }
-.mission-col--active .mission-col__title { color: var(--orange); }
-/* Top accent line on active */
-.mission-col--active::before {
-  content: '';
-  position: absolute; top: -1px; left: 0; right: 0;
-  height: 2px; background: var(--orange);
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   PROTOCOL / HOW IT WORKS
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.protocol-list { display: flex; flex-direction: column; gap: 0; }
-.protocol-step {
-  display: grid; grid-template-columns: 80px 1fr;
-  border: 1px solid var(--border);
-  border-top: none;
-  transition: background .1s, border-left-color .1s;
-  position: relative;
-}
-.protocol-step:first-child { border-top: 1px solid var(--border); }
-.protocol-step:hover { background: var(--s1); }
-.protocol-step.active {
-  background: var(--s2);
-  border-left: 2px solid var(--orange);
-}
-.protocol-step__num {
-  font-family: var(--mono); font-size: 28px; font-weight: 700;
-  color: var(--dim); display: flex; align-items: center;
-  justify-content: center;
-  border-right: 1px solid var(--border);
-  letter-spacing: -.04em;
-  transition: color .2s;
-}
-.protocol-step.active .protocol-step__num { color: var(--orange); }
-.protocol-step__body { padding: 28px 32px; }
-.protocol-step__label {
-  font-family: var(--mono); font-size: 9px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: var(--orange); margin-bottom: 8px;
-}
-.protocol-step__title {
-  font-family: var(--display); font-size: 22px; font-weight: 800;
-  text-transform: uppercase; letter-spacing: .02em;
-  color: var(--white); margin-bottom: 8px;
-}
-.protocol-step__desc { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   TERMINAL SIMULATOR
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.sim-container {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 40px;
-  border: 1px solid var(--border);
-  background: var(--s1);
-  padding: 32px;
-  position: relative;
-}
-.sim-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.sim-profiles {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.sim-prof-btn {
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  padding: 8px 16px;
-  border: 1px solid var(--border2);
-  color: var(--muted);
-  cursor: pointer;
-  background: transparent;
-  transition: all 0.1s;
-}
-.sim-prof-btn.active {
-  border-color: var(--orange);
-  color: var(--orange);
-  background: var(--orange3);
-}
-.sim-console {
-  background: #000;
-  border: 1px solid var(--border);
-  padding: 16px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: #d1cbc4;
-  height: 232px;
-  overflow-y: auto;
-  line-height: 1.6;
-}
-.sim-console-line {
-  margin-bottom: 4px;
-}
-.sim-console-line.success { color: var(--green); }
-.sim-console-line.info { color: var(--orange); }
-
-.sim-browser {
-  border: 1px solid var(--border2);
-  background: var(--s2);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-}
-.sim-browser-chrome {
-  background: var(--s1);
-  border-bottom: 1px solid var(--border2);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.sim-dots {
-  display: flex;
-  gap: 5px;
-}
-.sim-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--border2);
-}
-.sim-dot.red { background: #ff5f56; }
-.sim-dot.yellow { background: #ffbd2e; }
-.sim-dot.green { background: #27c93f; }
-.sim-url {
-  flex: 1;
-  background: #000;
-  border: 1px solid var(--border);
-  padding: 4px 12px;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--muted);
-}
-.sim-form {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  position: relative;
-}
-.sim-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.sim-form-group label {
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.sim-input {
-  background: var(--s1);
-  border: 1px solid var(--border);
-  padding: 8px 12px;
-  font-family: var(--body);
-  font-size: 13px;
-  color: var(--white);
-  height: 36px;
-  transition: border-color 0.2s;
-}
-.sim-input.active {
-  border-color: var(--orange);
-}
-.sim-input.filled {
-  border-color: var(--green);
-}
-.sim-progress-bar {
-  height: 2px;
-  background: var(--orange);
-  width: 0%;
-  transition: width 0.3s;
-}
-.sim-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.85);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 12px;
-  z-index: 10;
-  backdrop-filter: blur(2px);
-  transition: opacity 0.3s;
-}
-.sim-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-.sim-overlay-title {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  color: var(--white);
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   MARQUEE (targets)
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.marquee-wrap {
-  padding: 60px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-}
-.marquee-track {
-  display: flex; overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-inner {
-  display: flex; gap: 0;
-  animation: ticker-scroll 36s linear infinite;
-}
-.marquee-wrap:hover .marquee-inner { animation-play-state: paused; }
-.mitem {
-  display: flex; align-items: center; gap: 12px;
-  font-family: var(--mono); font-size: 11px; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--muted);
-  padding: 14px 32px;
-  border-right: 1px solid var(--border);
-  white-space: nowrap;
-  transition: color .1s, background .1s;
-}
-.mitem:hover { color: var(--orange); background: var(--s2); }
-.mitem__dot { width: 4px; height: 4px; background: var(--dim); flex-shrink: 0; }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   TESTIMONIALS (field reports)
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.reports-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 0; border: 1px solid var(--border);
-}
-.report {
-  padding: 36px 28px;
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 28px;
-  position: relative;
-}
-.report:last-child { border-right: none; }
-.report__id {
-  font-family: var(--mono); font-size: 9px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: var(--dim);
-}
-.report__quote {
-  font-family: var(--body); font-size: 15px; color: var(--text);
-  line-height: 1.65; flex-grow: 1;
-  border-left: 2px solid var(--orange);
-  padding-left: 16px;
-  margin: 0;
-}
-.report__author {
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-.report__name {
-  font-family: var(--mono); font-size: 11px; font-weight: 700;
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--white); margin-bottom: 4px;
-}
-.report__role { font-size: 12px; color: var(--muted); }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   PRICING (access levels)
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.price-grid {
-  display: grid; grid-template-columns: repeat(2, 1fr);
-  max-width: 920px; margin: 0 auto;
-  gap: 0; border: 1px solid var(--border);
-}
-.plevel {
-  padding: 40px 32px;
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 0;
-  position: relative;
-}
-.plevel:last-child { border-right: none; }
-.plevel .btn { margin-top: auto; }
-.plevel--active {
-  background: var(--s1);
-  border-left: 2px solid var(--orange);
-  margin-left: -1px;
-}
-.plevel__badge {
-  position: absolute; top: 36px; right: 32px;
-  font-family: var(--mono); font-size: 9px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: #000; background: var(--orange);
-  padding: 4px 10px;
-  display: inline-flex; width: fit-content;
-  margin-bottom: 0;
-}
-.plevel__tier {
-  font-family: var(--mono); font-size: 10px; font-weight: 700;
-  letter-spacing: .18em; text-transform: uppercase;
-  color: var(--orange); margin-bottom: 20px;
-}
-.plevel__price {
-  font-family: var(--display); font-size: clamp(2.8rem, 4vw, 3.8rem);
-  font-weight: 900; color: var(--white);
-  line-height: 1; letter-spacing: -.02em;
-  margin-bottom: 4px;
-}
-.plevel__period {
-  font-family: var(--mono); font-size: 10px; font-weight: 500;
-  color: var(--muted); letter-spacing: .08em; text-transform: uppercase;
-  margin-bottom: 24px; padding-bottom: 24px;
-  border-bottom: 1px solid var(--border);
-}
-.plevel__desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
-.plevel__feats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; flex-grow: 1; }
-.plevel__feat {
-  display: flex; align-items: flex-start; gap: 10px;
-  font-family: var(--mono); font-size: 11px; font-weight: 500;
-  letter-spacing: .02em; color: var(--muted); line-height: 1.4;
-}
-.plevel__feat::before {
-  content: '-';
-  color: var(--orange); flex-shrink: 0;
-  font-size: 9px; margin-top: 1px;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   FAQ
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.faq { border: 1px solid var(--border); }
-.fq { border-bottom: 1px solid var(--border); }
-.fq:last-child { border-bottom: none; }
-.fq-btn {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 20px; width: 100%; padding: 20px 28px;
-  font-family: var(--mono); font-size: 12px; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase;
-  color: var(--text); text-align: left; cursor: pointer;
-  transition: background .1s, color .1s;
-}
-.fq-btn::before {
-  content: '[ + ]';
-  color: var(--orange); flex-shrink: 0;
-  font-size: 10px; letter-spacing: .04em;
-}
-.fq.open .fq-btn::before { content: '[ - ]'; }
-.fq-btn:hover { background: var(--s1); color: var(--orange); }
-.fq-body { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
-.fq-ans {
-  font-family: var(--body); font-size: 14px;
-  color: var(--muted); line-height: 1.7;
-  padding: 0 28px 24px 28px;
-  border-left: 2px solid var(--orange);
-  margin: 0 28px 0 46px;
-  margin-bottom: 24px;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   CTA SECTION
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.cta-section {
-  border-top: 1px solid var(--border);
-  padding: 140px 0;
-  position: relative; overflow: hidden;
-}
-.cta-section::before {
-  content: '';
-  position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
-  width: 600px; height: 600px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(232,77,28,.07) 0%, transparent 65%);
-  pointer-events: none;
-}
-.cta-inner { max-width: 800px; }
-.cta-form {
-  display: flex; gap: 0; margin-top: 40px;
-  border: 1px solid var(--border2);
-}
-.cta-input {
-  flex: 1; background: var(--s1);
-  border: none; outline: none;
-  font-family: var(--mono); font-size: 12px;
-  color: var(--white); padding: 0 20px;
-  height: 52px; letter-spacing: .04em;
-}
-.cta-input::placeholder { color: var(--dim); letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
-.cta-input:focus { background: var(--s2); }
-.cta-form .btn { height: 52px; padding: 0 32px; flex-shrink: 0; }
-.cta-trust {
-  display: flex; gap: 32px; flex-wrap: wrap; margin-top: 24px;
-}
-.trust-it {
-  font-family: var(--mono); font-size: 10px; font-weight: 500;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--dim); display: flex; align-items: center; gap: 8px;
-}
-.trust-it::before { content: '[OK]'; color: var(--orange); }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   FOOTER
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-footer {
-  border-top: 1px solid var(--border);
-  padding: 48px 0 40px;
-}
-.foot__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 36px;
-  padding-bottom: 40px;
-  margin-bottom: 32px;
-  border-bottom: 1px solid var(--border);
-}
-@media (max-width: 900px) {
-  .foot__grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
-}
-@media (max-width: 540px) {
-  .foot__grid { grid-template-columns: 1fr; gap: 20px; }
-}
-.foot__col { display: flex; flex-direction: column; gap: 10px; }
-.foot__col-title {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--orange);
-  margin-bottom: 6px;
-}
-.foot__col a {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--muted);
-  text-decoration: none;
-  transition: color .15s ease;
-  line-height: 1.5;
-}
-.foot__col a:hover {
-  color: var(--white);
-}
-.foot__inner {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 24px;
-}
-.foot__links { display: flex; gap: 0; }
-.foot__link {
-  font-family: var(--mono); font-size: 10px; font-weight: 500;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: var(--muted); padding: 8px 20px;
-  border-right: 1px solid var(--border);
-  transition: color .1s;
-}
-.foot__link:first-child { border-left: 1px solid var(--border); }
-.foot__link:hover { color: var(--orange); }
-.foot__copy {
-  font-family: var(--mono); font-size: 10px;
-  color: var(--dim); letter-spacing: .06em;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   DIVIDER
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.divider { width: 100%; height: 1px; background: var(--border); }
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   LIVE COUNTER
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-.live-counter {
-  font-family: var(--mono); font-weight: 700;
-  letter-spacing: -.02em;
-}
-
-/* •••••••••••••••••••••••••••••••••••••••••••••••••••••••••••
-   RESPONSIVE
-••••••••••••••••••••••••••••••••••••••••••••••••••••••••••• */
-@media(max-width:1100px) {
-  .hero__grid { grid-template-columns: 1fr; }
-  .hero__globe { display: none; }
-  .sim-container { grid-template-columns: 1fr; gap: 24px; padding: 20px; }
-  .sim-controls, .sim-browser { min-width: 0; width: 100%; }
-  .feat-grid { grid-template-columns: 1fr 1fr; }
-  .feat-grid .tcard:nth-child(2) { border-right: none; }
-  .feat-grid .tcard:nth-child(3) { border-right: 1px solid var(--border); }
-  .feat-grid .tcard:nth-child(4) { border-right: none; border-bottom: 1px solid var(--border); }
-  .feat-grid .tcard:nth-child(5) { border-bottom: 1px solid var(--border); }
-  .feat-grid .tcard:nth-child(5) { border-right: none; }
-  .feat-grid .tcard:nth-child(6) { border-right: none; }
-  .mission-grid { grid-template-columns: 1fr; }
-  .mission-col { border-right: none; border-bottom: 1px solid var(--border); }
-  .mission-col:last-child { border-bottom: none; }
-  .reports-grid { grid-template-columns: 1fr; }
-  .report { border-right: none; border-bottom: 1px solid var(--border); }
-  .report:last-child { border-bottom: none; }
-  .price-grid { grid-template-columns: 1fr; }
-  .plevel { border-right: none; border-bottom: 1px solid var(--border); }
-  .plevel:last-child { border-bottom: none; }
-  .plevel--active { margin-left: 0; border-left: none; border-top: 2px solid var(--orange); }
-  .protocol-step { grid-template-columns: 60px 1fr; }
-}
-@media(max-width:768px) {
-  .container { padding: 0 20px; }
-  .section { padding: 80px 0; }
-  .nav__links { display: none; }
-  .hero { padding-top: 110px; }
-  .hero__stats { grid-template-columns: 1fr 1fr; }
-  .feat-grid { grid-template-columns: 1fr; }
-  .cta-form { flex-direction: column; border: none; gap: 10px; }
-  .cta-input { flex: none; width: 100%; height: 48px; min-height: 48px; border: 1px solid var(--border2); }
-  .cta-form .btn { width: 100%; height: 48px; min-height: 48px; }
-  .sim-container { padding: 16px; gap: 20px; }
-  #run-sim-btn { width: 100%; justify-content: center; }
-  .foot__inner { flex-direction: column; gap: 16px; }
-  .two-col { grid-template-columns: 1fr !important; gap: 60px !important; }
-  .sec-bg-num { display: none; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .reveal { opacity:1; transform:none; }
-  .ticker__inner, .marquee-inner { animation: none; }
-}
+.pcw{display:flex;flex-direction:column;align-items:center;gap:26px;perspective:1100px}
+.pcf{animation:fl3 7s ease-in-out infinite}@keyframes fl3{50%{transform:translateY(-8px)}}
+.pc3{position:relative;width:min(250px,64vw);aspect-ratio:.64;border-radius:22px;background:linear-gradient(165deg,#fff 30%,#FBF5EE);box-shadow:0 0 0 1px rgba(10,37,64,.08),0 50px 90px -30px rgba(50,50,93,.5),0 22px 40px -22px rgba(0,0,0,.35);overflow:hidden;color:#0A2540;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s var(--out)}
+.pcb{position:absolute;left:-35%;right:-35%;top:28%;height:42%;transform:rotate(-26deg) translate(var(--bx,0px),var(--by,0px));transition:transform .45s var(--out);background:linear-gradient(98deg,#FFD9B8 0%,#FF9A52 22%,#F2467C 46%,#9A6BFF 72%,#79BDFF 100%);-webkit-mask-image:linear-gradient(0deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(0deg,transparent,#000 24%,#000 76%,transparent)}
+.pcb::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.3) 0 1px,transparent 1px 3px)}
+.pcs{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.65) 47%,transparent 62%) no-repeat;background-size:280% 100%;background-position:calc(50% + var(--sx,0)*130%) 0;opacity:.55;mix-blend-mode:soft-light}
+.pcm{position:absolute;left:20px;top:20px}.chp{position:absolute;right:20px;top:20px;width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#F4E2C7,#D9BE95);box-shadow:inset 0 0 0 1px rgba(10,37,64,.18)}
+.chp::before{content:"";position:absolute;inset:6px 8px;border-top:1px solid rgba(10,37,64,.25);border-bottom:1px solid rgba(10,37,64,.25)}.chp::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid rgba(10,37,64,.25)}
+.pci{position:absolute;left:20px;bottom:44px}.pci b{display:block;font-weight:500;font-size:19px;letter-spacing:-.02em;line-height:1.2}.pci span{display:block;font-size:12.5px;color:#33465C}
+.pcv{position:absolute;right:20px;bottom:16px;font:600 14px var(--f);font-style:normal;letter-spacing:-.03em}
+.pcl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:420px}.pcc{font-size:13.5px;font-weight:500;padding:6px 14px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair);transition:background .2s}.pcc:hover{background:var(--l)}
+.hub .hc{padding:36px 0}
 </style>
-
+<script type="application/ld+json">{"@context":"https://schema.org","@type": "FAQPage","mainEntity":[{"@type":"Question","name":"Is JobXApply free to start?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unlimited job application autofill and tracking are free forever."}}]}</script>
 </head>
 <body>
+<div class="ban">Free tools are live: ATS checker, resume builder, cover letters and more.<a href="ats-checker.html">Explore</a></div>
+<header class="hd" id="hd"><div class="bar">
+<a class="brand" href="#top"><i class="mk"></i>JobXApply</a>
+<nav class="lk" id="lk" aria-label="Primary"><button data-p="product" aria-expanded="false">Product</button><button data-p="tools" aria-expanded="false">Free tools</button><button data-p="res" aria-expanded="false">Guides</button><a href="pricing.html">Pricing</a></nav>
+<div class="cta"><a class="btn g sm" href="auth.html">Sign in</a><a class="btn sm" href="auth.html">Get started</a></div>
+</div><div class="mega" id="mega"><div class="mbg" id="mbg"></div></div></header>
 
-<!-- •••••••••••••••••••••••••••••••••••••••
-     BOOT SEQUENCE
-••••••••••••••••••••••••••••••••••••••• -->
-<div id="boot-overlay">
-  <div class="loader-container">
-    <div class="loader-ring"></div>
-    <div class="loader-logo">
-      <span class="loader-logo-bracket">[</span>&nbsp;JXA&nbsp;<span class="loader-logo-bracket">]</span>
-    </div>
-  </div>
+<main id="top">
+<section class="hero">
+<div class="rib" id="rib"><canvas id="gl" aria-hidden="true"></canvas></div>
+<div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="c hg">
+<div>
+<h1>Application infrastructure to grow your career.</h1>
+<p class="lead">Fill any job form with one click, build ATS-ready resumes and track every application, from your first to your hundredth.</p>
+<div class="row"><a class="btn" href="auth.html">Get started</a><a class="btn o" href="extension-landing.html">Install the extension</a></div>
 </div>
-<script>
-  // Immediate failsafe to ensure boot-overlay dismisses even under degraded network/CDN latency
-  setTimeout(function() {
-    var b = document.getElementById('boot-overlay');
-    if (b) b.classList.add('done');
-  }, 700);
-</script>
-<div id="scanline"></div>
-
-<!-- Scroll progress -->
-<div id="spbar"></div>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     CROSSHAIR CURSOR
-••••••••••••••••••••••••••••••••••••••• -->
-<div id="cur-h"></div>
-<div id="cur-v"></div>
-<div id="cur-ring"></div>
-<div id="cur-mark"></div>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     TICKER BAR
-••••••••••••••••••••••••••••••••••••••• -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker__inner">
-    <div class="ticker__item">PORTALS SUPPORTED: 50+</div>
-    <div class="ticker__item">PRIVACY: 100% LOCAL &amp; CLIENT-SIDE</div>
-    <div class="ticker__item">ATS ENGINE: REAL-TIME KEYWORD MATCHING</div>
-    <div class="ticker__item">RESUME FORMAT: ATS-STANDARD A4 LAYOUT</div>
-    <div class="ticker__item">PLATFORMS: LINKEDIN &bull; INDEED &bull; NAUKRI &bull; WORKDAY</div>
-    <div class="ticker__item">COMPATIBILITY: CHROME &bull; EDGE &bull; BRAVE &bull; FIREFOX</div>
-    <div class="ticker__item">STATUS: <span style="color:#000000; font-weight:800;">ALL SYSTEMS OPERATIONAL</span></div>
-    <!-- duplicate for seamless loop -->
-    <div class="ticker__item">PORTALS SUPPORTED: 50+</div>
-    <div class="ticker__item">PRIVACY: 100% LOCAL &amp; CLIENT-SIDE</div>
-    <div class="ticker__item">ATS ENGINE: REAL-TIME KEYWORD MATCHING</div>
-    <div class="ticker__item">RESUME FORMAT: ATS-STANDARD A4 LAYOUT</div>
-    <div class="ticker__item">PLATFORMS: LINKEDIN &bull; INDEED &bull; NAUKRI &bull; WORKDAY</div>
-    <div class="ticker__item">COMPATIBILITY: CHROME &bull; EDGE &bull; BRAVE &bull; FIREFOX</div>
-    <div class="ticker__item">STATUS: <span style="color:#000000; font-weight:800;">ALL SYSTEMS OPERATIONAL</span></div>
-  </div>
+<div class="cw" id="cw"><div class="comp" id="comp">
+<div class="prof"><div class="ph"><i class="av">A</i><div><b>Career profile</b><span>Sample data</span></div></div>
+<div class="pr"><small>Full name</small><b>Aarav Sharma</b></div><div class="pr"><small>Email</small><b>aarav.sharma@example.com</b></div><div class="pr"><small>Phone</small><b>+91 98765 43210</b></div><div class="pr"><small>Education</small><b>B.Tech</b></div><div class="pr"><small>Resume</small><b>Resume.pdf</b></div></div>
+<div class="brw" id="brw"><div class="tb"><i></i><i></i><i></i><span class="url">careers.example.com/apply/backend-engineer</span><i class="mk"></i></div>
+<div class="pg"><span class="co">Example Co</span><h3>Software Engineer, Backend</h3><div class="fl" id="fl"></div></div></div>
+<aside class="ext" id="ext"><div class="t"><i class="mk"></i>JobXApply</div><dl><div><dt>Profile</dt><dd>Aarav Sharma</dd></div><div><dt>Fields detected</dt><dd>6</dd></div></dl>
+<button class="btn" id="go" type="button">Autofill this form</button><p class="st" id="stt">Ready</p><div class="bar2"><b id="pb"></b></div></aside>
+<svg class="cur" id="cur" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 8.2-6.6 1.9L8.2 18.4z" fill="#0A2540" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div></div>
 </div>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     NAV
-••••••••••••••••••••••••••••••••••••••• -->
-<script src="public-nav.js"></script>
-
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     HERO
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="hero" id="hero">
-  <div class="container">
-    <div class="hero__grid">
-
-      <!-- Text -->
-      <div>
-        <div class="hero__tag reveal">The extension that fills any job form in 1 click</div>
-
-        <h1 class="hero__title">
-          <span class="reveal d1" id="hero-l1">INSTALL</span><br>
-          <span class="reveal d2 line-orange" id="hero-l2">ONCE_</span><br>
-          <span class="reveal d3 line-dim" id="hero-l3">APPLY ANYWHERE.</span>
-        </h1>
-
-        <p class="hero__sub reveal d4">
-          The JobXApply extension lives in your browser. Open any job portal &mdash; LinkedIn, Naukri, Workday, or any company career page &mdash; and a single button fills every field in under 3 seconds.
-        </p>
-
-        <div class="hero__actions reveal d5" style="flex-wrap:wrap;gap:10px;">
-          <a href="auth.html" class="btn btn--primary" id="hero-cta" style="display:inline-flex;align-items:center;gap:10px;">
-            GET STARTED &mdash; FREE &rsaquo;
-          </a>
-          <a href="auth.html" class="btn btn--ghost">SIGN IN &rsaquo;</a>
-        </div>
-
-        <div class="hero__stats reveal d6">
-          <div class="hstat">
-            <div class="hstat__val live-counter" data-count="50" data-suf="+">50+</div>
-            <div class="hstat__label">Portals covered</div>
-          </div>
-          <div class="hstat">
-            <div class="hstat__val" style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--white);line-height:1;margin-bottom:4px;letter-spacing:-.02em">&lt;3<span style="font-size:14px">sec</span></div>
-            <div class="hstat__label">Per form fill</div>
-          </div>
-          <div class="hstat">
-            <div class="hstat__val" style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--white);line-height:1;margin-bottom:4px;letter-spacing:-.02em">Any</div>
-            <div class="hstat__label">Portal. Any form.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Animated Autofill Mockup -->
-      <style>
-      .hero-ext-mock {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 14px;
-        position: relative;
-        min-width: 0;
-        width: 100%;
-        max-width: 460px;
-        margin: 0 auto;
-      }
-      .hero-browser {
-        width: 100%;
-        background: #0d1220;
-        border: 1px solid rgba(255,255,255,0.10);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(91,79,232,0.12);
-      }
-      .hero-browser__bar {
-        display: flex; align-items: center; gap: 8px;
-        padding: 10px 14px;
-        background: rgba(255,255,255,0.04);
-        border-bottom: 1px solid rgba(255,255,255,0.07);
-      }
-      .hero-browser__dot {
-        width: 10px; height: 10px; border-radius: 50%;
-      }
-      .hero-browser__dot:nth-child(1){ background:#FF5F57; }
-      .hero-browser__dot:nth-child(2){ background:#FFBD2E; }
-      .hero-browser__dot:nth-child(3){ background:#28C840; }
-      .hero-browser__url {
-        flex: 1; background: rgba(255,255,255,0.06); border-radius: 6px;
-        padding: 4px 10px; font-family: var(--mono); font-size: 10px;
-        color: rgba(255,255,255,0.4); letter-spacing:.02em; margin-left:8px;
-      }
-      .hero-browser__body {
-        padding: 18px 20px 20px;
-      }
-      .hero-form-label {
-        font-family: var(--mono); font-size: 9px; font-weight: 700;
-        color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing:.1em;
-        margin-bottom: 5px;
-      }
-      .hero-form-field {
-        width: 100%; background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(255,255,255,0.10); border-radius: 6px;
-        padding: 8px 12px; font-family: var(--mono); font-size: 11px;
-        color: rgba(255,255,255,0.25); margin-bottom: 12px;
-        transition: color .4s, border-color .4s, background .4s;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      }
-      .hero-form-field.filled {
-        color: #2FDDC4; border-color: rgba(47,221,196,0.35);
-        background: rgba(47,221,196,0.05);
-      }
-      .hero-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      /* Floating pill */
-      .hero-pill {
-        position: absolute;
-        bottom: -10px; right: 12px;
-        display: flex; align-items: center; gap: 10px;
-        background: rgba(8,12,28,0.96);
-        border: 1px solid rgba(47,221,196,0.5);
-        border-radius: 50px;
-        padding: 10px 18px;
-        font-family: var(--mono); font-size: 11px; font-weight: 700;
-        color: #fff; letter-spacing:.06em; text-transform: uppercase;
-        box-shadow: 0 8px 28px rgba(0,0,0,0.6), 0 0 0 1px rgba(47,221,196,0.15);
-        cursor: pointer;
-        transition: border-color .2s, box-shadow .2s;
-        z-index: 10;
-        opacity: 0;
-        transform: translateY(10px);
-        animation: pillAppear 0.5s ease 0.9s forwards;
-      }
-      .hero-pill__dot {
-        width: 8px; height: 8px; border-radius: 50%;
-        background: #2FDDC4;
-        animation: pillDot 1.4s ease-in-out infinite;
-      }
-      @keyframes pillDot { 0%,100%{opacity:.4;transform:scale(.85)} 50%{opacity:1;transform:scale(1)} }
-      @keyframes pillAppear { to { opacity:1; transform:translateY(0); } }
-      .hero-pill__count {
-        font-size:9px; color:rgba(255,255,255,0.45); font-weight:500;
-        letter-spacing:.04em; text-transform:none;
-      }
-      /* Portal cycle badge */
-      .hero-portal-badge {
-        display: inline-flex; align-items: center; gap: 7px;
-        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
-        border-radius: 50px; padding: 5px 12px;
-        font-family: var(--mono); font-size: 9px; font-weight: 600;
-        color: rgba(255,255,255,0.5); letter-spacing:.07em; text-transform:uppercase;
-        transition: all .4s ease;
-      }
-      .hero-portal-badge__pip { width:6px;height:6px;border-radius:50%; background:#5B4FE8; }
-      @media(max-width:768px){
-        .hero-ext-mock{ max-width:100%; padding-bottom: 24px; overflow: visible; }
-        .hero-pill{ bottom: 2px; right: 10px; padding: 8px 14px; font-size: 10px; }
-      }
-      @media(max-width:480px){ .hero-form-row{ grid-template-columns: 1fr; } }
-      </style>
-
-      <div class="hero-ext-mock reveal d3">
-        <div class="hero-portal-badge" id="hero-portal-badge">
-          <div class="hero-portal-badge__pip"></div>
-          <span id="hero-portal-name">linkedin.com/jobs/apply</span>
-        </div>
-        <div class="hero-browser">
-          <div class="hero-browser__bar">
-            <div class="hero-browser__dot"></div>
-            <div class="hero-browser__dot"></div>
-            <div class="hero-browser__dot"></div>
-            <div class="hero-browser__url" id="hero-browser-url">linkedin.com/jobs/apply/12345678</div>
-          </div>
-          <div class="hero-browser__body">
-            <div class="hero-form-label">Full Name</div>
-            <div class="hero-form-field" id="hf-name">Waiting for autofill...</div>
-
-            <div class="hero-form-label">Email Address</div>
-            <div class="hero-form-field" id="hf-email">Waiting for autofill...</div>
-
-            <div class="hero-form-row">
-              <div>
-                <div class="hero-form-label">Phone</div>
-                <div class="hero-form-field" id="hf-phone">Waiting...</div>
-              </div>
-              <div>
-                <div class="hero-form-label">Location</div>
-                <div class="hero-form-field" id="hf-location">Waiting...</div>
-              </div>
-            </div>
-
-            <div class="hero-form-label">Current Role / Title</div>
-            <div class="hero-form-field" id="hf-role">Waiting for autofill...</div>
-
-            <div class="hero-form-label">Years of Experience</div>
-            <div class="hero-form-field" id="hf-exp">Waiting...</div>
-          </div>
-        </div>
-        <div class="hero-pill" id="hero-pill">
-          <div class="hero-pill__dot"></div>
-          <span>Autofill Form</span>
-          <span class="hero-pill__count" id="hero-pill-count">6 fields</span>
-        </div>
-      </div>
-
-    </div>
-  </div>
 </section>
+
+<section class="logos"><div class="c"><p>Works with the portals you apply on</p><div class="mq"><div class="mt" id="mt"></div></div></div></section>
+
+<section class="sec" style="padding-top:40px"><div class="c">
+<h2 class="h2">Flexible tools for every job search.</h2>
+<p class="sub">Grow your career with a complete set of application tools, designed to work individually or together.</p>
+<div class="bg">
+<article class="cd c1 s4" data-io><h3>Autofill applications across every portal</h3><p>One master profile, filled into multi-step wizards, dropdowns and uploads.</p><a class="ln" href="extension-landing.html">Learn more</a>
+<div class="v"><div class="rw" style="--i:0"><small>Full name</small><b>Aarav Sharma</b><i class="ckb"></i></div><div class="rw" style="--i:1"><small>Email</small><b>aarav.sharma@example.com</b><i class="ckb"></i></div><div class="rw" style="--i:2"><small>Phone</small><b>+91 98765 43210</b><i class="ckb"></i></div><div class="rw" style="--i:3"><small>Degree</small><b>B.Tech</b><i class="ckb"></i></div></div></article>
+<article class="cd c2 s2" data-io><h3>Track every application</h3><p>Status, timeline and follow-ups in one pipeline.</p><a class="ln" href="tracker.html">Learn more</a>
+<div class="v"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Saved jobs</span><b style="font-weight:500">Unlimited (Free)</b></div><div class="mtr"><i></i></div><div class="rw"><b style="clip-path:none">Backend Engineer</b><span class="chip g">Interview</span></div><div class="rw"><b style="clip-path:none">Data Analyst</b><span class="chip">Applied</span></div><div class="rw"><b style="clip-path:none">QA Engineer</b><span class="chip y">Follow up</span></div></div></article>
+<article class="cd c3 s2" data-io><h3>Check your ATS match first</h3><p>See which keywords and sections a job description expects.</p><a class="ln" href="ats-checker.html">Learn more</a>
+<div class="v" style="font-size:13px"><div>Built <span class="hl">REST APIs</span> in <span class="hl">Node.js</span> and deployed with <span class="hl">Docker</span>.</div><div class="an"><div style="--i:0">Keywords matched<i class="ckb"></i></div><div style="--i:1">Required sections present<i class="ckb"></i></div><div style="--i:2">Readable by parsers<i class="ckb"></i></div></div><div style="font-size:11.5px;color:var(--mut);margin-top:10px">Sample analysis</div></div></article>
+<article class="cd s2"><h3>Resumes that parse cleanly</h3><p>6 resume &amp; 10 cover letter templates.</p><a class="ln" href="resume-builder.html">Learn more</a><div class="sh"><i></i><i></i><i></i><i></i><i></i></div><div class="sh" style="z-index:1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sh"><i></i><i></i><i></i><i></i></div></article>
+<article class="cd c5 s2"><h3>Government exam forms, ready to upload</h3><p>Resize your photo and signature to portal limits.</p><a class="ln" href="gov-resizer.html">Learn more</a><div class="v"><div class="fr"></div><div class="fr sg"></div><span style="margin-left:auto" class="chip g">Ready</span></div></article>
+<article class="cd bn s6"><div><h3>SSC CGL and IBPS PO application guides.</h3><p style="margin:0">Step-by-step walkthroughs for the forms that matter.</p></div><a class="btn" href="gov-ssc-cgl.html">Read the guides</a></article>
+</div></div></section>
+
+<section class="sec" style="padding-top:20px"><div class="c"><div class="hub"><svg class="cur2" id="hsv" preserveAspectRatio="none" aria-hidden="true"></svg><div class="ht"><h2 class="h2">Your profile, connected to every step.</h2><p class="sub">One career profile powers every tool. Move your cursor over the card, or jump straight to a tool below it.</p><a class="ln" href="how-it-works.html" target="_blank" rel="noopener">Explore the tools</a></div><div class="hc" id="hcube"></div></div></div></section>
+
+<section class="sec alt" style="margin-top:60px"><div class="c">
+<h2 class="h2">The toolkit at a glance.</h2>
+<div class="st4"><div><b>₹0</b><span>to start, with a free plan</span></div><div><b>6</b><span>free tools in your browser</span></div><div><b>6 + 10</b><span>resume and cover letter templates</span></div><div><b>15+</b><span>portals with dedicated field maps</span></div></div>
+</div></section>
+
+<section class="sec"><div class="c">
+<h2 class="h2">Built for every kind of applicant.</h2><p class="sub">Run your search on a platform that adapts to where you are in your career.</p>
+<div class="ac" id="ac">
+<div class="pn on"><i class="art" style="background:#FFB278"></i><h3>Fresh graduates</h3><div class="bd"><p>Turn a first resume and a handful of projects into dozens of clean applications.</p><div class="pu">Products used: <b>Resume builder, ATS checker, Autofill</b></div><a class="ln" href="resume-builder.html">Build a resume</a></div></div>
+<div class="pn"><i class="art" style="background:#9C8CFF"></i><h3>Software engineers</h3><div class="bd"><p>Apply across Workday, Greenhouse and Lever without retyping your history.</p><div class="pu">Products used: <b>Autofill, Tracker, Cover letters</b></div><a class="ln" href="extension-landing.html">Install the extension</a></div></div>
+<div class="pn"><i class="art" style="background:#F2467C"></i><h3>Government exam aspirants</h3><div class="bd"><p>Resize photos and signatures and follow guided walkthroughs for exam forms.</p><div class="pu">Products used: <b>Photo and sign resizer, SSC CGL and IBPS PO guides</b></div><a class="ln" href="gov-resizer.html">Open the resizer</a></div></div>
+<div class="pn"><i class="art" style="background:#3FD0FF"></i><h3>Career switchers</h3><div class="bd"><p>Check how your resume reads against a new role, then follow a roadmap.</p><div class="pu">Products used: <b>ATS checker, Career roadmaps, Resume builder</b></div><a class="ln" href="roadmap-software-engineer.html">See roadmaps</a></div></div>
+</div></div></section>
+
+<section class="sec" style="padding-top:20px"><div class="c wk">
+<div><h2 class="h2">Reliable detection on every portal.</h2><p class="sub">Adapt JobXApply to the form in front of you, whether or not anyone has mapped it before.</p>
+<ul><li><b>Dedicated field maps.</b><span>Major portals are mapped field by field, including multi-step wizards and cascading dropdowns.</span></li><li><b>Heuristic detection.</b><span>Unmapped company career pages are read by label, input type and position.</span></li><li><b>Your data stays yours.</b><span>Your profile is encrypted and stored in your browser.</span></li></ul></div>
+<div class="dk" data-io><div class="tb"><i></i><i></i><i></i><span class="t2">Field detection, illustrative</span></div>
+<div class="sf" style="--i:0"><label>Applicant name</label><div></div><i>Full name</i></div><div class="sf" style="--i:1"><label>Where can we reach you?</label><div></div><i>Email</i></div><div class="sf" style="--i:2"><label>Mobile</label><div></div><i>Phone</i></div><div class="sf" style="--i:3;margin:0"><label>Attach resume</label><div></div><i>Resume</i></div></div>
+</div></section>
+
+<section class="sec" style="padding-top:20px"><div class="c" style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap"><div><h2 class="h2">From the guides.</h2><p class="sub">Walkthroughs and roadmaps from the JobXApply library.</p></div><div class="ar"><button id="pv" aria-label="Previous">&#8249;</button><button id="nx" aria-label="Next">&#8250;</button></div></div>
+<div class="cr" id="cr">
+<a class="gc" href="gov-ssc-cgl.html"><i style="background:linear-gradient(135deg,#FFD9B0,#F2467C)"></i><div><h3>SSC CGL application guide</h3><p>Fill the form correctly the first time.</p><span class="ln">Read the guide</span></div></a>
+<a class="gc" href="gov-ibps-po.html"><i style="background:linear-gradient(135deg,#E4D9FF,#635BFF)"></i><div><h3>IBPS PO application guide</h3><p>Every step of the online application.</p><span class="ln">Read the guide</span></div></a>
+<a class="gc" href="roadmap-software-engineer.html"><i style="background:linear-gradient(135deg,#BDEBFF,#3FD0FF)"></i><div><h3>Software engineer path</h3><p>A roadmap from fundamentals to offers.</p><span class="ln">See the roadmap</span></div></a>
+<a class="gc" href="roadmap-data-scientist.html"><i style="background:linear-gradient(135deg,#FFE3C4,#FF8A3D)"></i><div><h3>Data science path</h3><p>The skills and projects to prioritise.</p><span class="ln">See the roadmap</span></div></a>
+<a class="gc" href="resume-importance.html"><i style="background:linear-gradient(135deg,#C9C4FF,#7A3CFF)"></i><div><h3>Why resume formatting matters</h3><p>How parsers read what you write.</p><span class="ln">Read the guide</span></div></a>
+</div></section>
+
+<section class="end"><div class="c"><h2>Ready to get started?</h2><p>Create an account for free, or explore the tools first.</p>
+<div class="row"><a class="btn" href="auth.html">Get started</a><a class="btn o" href="pricing.html">See pricing</a></div>
+<div class="two"><a href="pricing.html"><b>See what you will pay</b><span>Free at ₹0, or Pro at ₹199 for a 30-day pass.</span><i class="ln">Pricing details</i></a><a href="how-it-works.html"><b>Start applying</b><span>Install the extension and fill your first form.</span><i class="ln">How it works</i></a></div></div></section>
+</main>
+
+<footer><div class="c"><div class="fg foot__grid">
+<div><a class="brand" href="#top" style="margin:0 0 14px"><i class="mk"></i>JobXApply</a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
+<div><b>Product</b><a href="extension-landing.html">Autofill extension</a><a href="portals.html">Portals</a><a href="pricing.html">Pricing</a></div>
+<div><b>Free tools</b><a href="ats-checker.html">ATS checker</a><a href="resume-builder.html">Resume builder</a><a href="cover-letter.html">Cover letters</a><a href="tracker.html">Tracker</a><a href="salary-calculator.html">Salary guide</a></div>
+<div><b>Guides</b><a href="gov-ssc-cgl.html">SSC CGL</a><a href="gov-ibps-po.html">IBPS PO</a><a href="blog.html">Blog</a></div>
+<div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a><a href="auth.html">Sign in</a></div>
+</div><div class="fb"><span>© 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 
 <script>
-/* Hero autofill mockup animation */
-(function() {
-  const PORTALS = [
-    { name: 'LinkedIn Easy Apply',      url: 'linkedin.com/jobs/apply/12345678',       profile: { name:'Arjun Sharma', email:'arjun.sharma@gmail.com', phone:'+91 98765 43210', location:'Bengaluru, IN', role:'Senior Software Engineer', exp:'5 Years' }},
-    { name: 'Naukri.com',               url: 'naukri.com/job-listings/apply?id=98234', profile: { name:'Arjun Sharma', email:'arjun.sharma@gmail.com', phone:'+91 98765 43210', location:'Bengaluru, IN', role:'Senior Software Engineer', exp:'5 Years' }},
-    { name: 'Workday ATS',              url: 'careers.company.com/wd5/apply/12345',    profile: { name:'Arjun Sharma', email:'arjun.sharma@gmail.com', phone:'+91 98765 43210', location:'Bengaluru, IN', role:'Senior Software Engineer', exp:'5 Years' }},
-    { name: 'Greenhouse ATS',           url: 'boards.greenhouse.io/acme/jobs/99123',   profile: { name:'Arjun Sharma', email:'arjun.sharma@gmail.com', phone:'+91 98765 43210', location:'Bengaluru, IN', role:'Senior Software Engineer', exp:'5 Years' }},
-  ];
-  const FIELDS = ['hf-name','hf-email','hf-phone','hf-location','hf-role','hf-exp'];
-
-  let portalIdx = 0;
-  let animating = false;
-
-  function resetFields() {
-    const placeholders = ['Waiting for autofill...','Waiting for autofill...','Waiting...','Waiting...','Waiting for autofill...','Waiting...'];
-    FIELDS.forEach((id, i) => {
-      const el = document.getElementById(id);
-      if (el) { el.textContent = placeholders[i]; el.classList.remove('filled'); }
-    });
-  }
-
-  function fillFields(profile) {
-    const vals = [profile.name, profile.email, profile.phone, profile.location, profile.role, profile.exp];
-    FIELDS.forEach((id, i) => {
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) { el.textContent = vals[i]; el.classList.add('filled'); }
-      }, i * 180);
-    });
-  }
-
-  function switchPortal() {
-    if (animating) return;
-    animating = true;
-    const portal = PORTALS[portalIdx % PORTALS.length];
-    const badge  = document.getElementById('hero-portal-badge');
-    const urlEl  = document.getElementById('hero-browser-url');
-    const countEl= document.getElementById('hero-pill-count');
-
-    if (badge) {
-      const pName = badge.querySelector('#hero-portal-name');
-      if (pName) pName.textContent = portal.url;
-    }
-    if (urlEl)   urlEl.textContent = portal.url;
-    if (countEl) countEl.textContent = '6 fields';
-
-    resetFields();
-
-    setTimeout(() => {
-      fillFields(portal.profile);
-      setTimeout(() => {
-        portalIdx++;
-        animating = false;
-      }, 2200);
-    }, 1200);
-  }
-
-  function startCycle() {
-    switchPortal();
-    setInterval(switchPortal, 4800);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startCycle);
-  } else {
-    setTimeout(startCycle, 400);
-  }
-})();
-</script>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     MISSION BRIEFING
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="section" id="briefing">
-  <div class="sec-bg-num">01</div>
-  <div class="container">
-    <div style="display:grid;grid-template-columns:320px 1fr;gap:80px;align-items:start" class="two-col">
-      <div class="reveal">
-        <div class="section__num">01 &nbsp; THE CHALLENGE</div>
-        <h2 class="section__title">THE <em>PROBLEM</em></h2>
-        <p class="section__desc">Every job seeker loses 8-12 hours per week re-entering the same data across fragmented portals. JobXApply eliminates that entirely.</p>
-      </div>
-      <div class="mission-grid reveal d2">
-        <div class="mission-col">
-          <div class="mission-col__num">01</div>
-          <div class="mission-col__title">Scattered Data</div>
-          <div class="mission-col__desc">30 portals. 30 different forms. The same name, address, education, and skills typed out manually every single time.</div>
-        </div>
-        <div class="mission-col mission-col--active">
-          <div class="mission-col__num">02</div>
-          <div class="mission-col__title">One Profile</div>
-          <div class="mission-col__desc">Build your master profile once. JobXApply maps every field to every portal - automatically, intelligently, accurately.</div>
-        </div>
-        <div class="mission-col">
-          <div class="mission-col__num">03</div>
-          <div class="mission-col__title">Full Control</div>
-          <div class="mission-col__desc">Track every application. Score every resume. Generate every cover letter. Monitor your entire career operation from one dashboard.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     SIMULATION RUN TIME
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="section" id="simulation">
-  <div class="sec-bg-num">02</div>
-  <div class="container">
-    <div class="reveal" style="margin-bottom:48px">
-      <div class="section__num">02 &nbsp; INTERACTIVE DEMO</div>
-      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end" class="two-col">
-        <h2 class="section__title">WITNESS THE <em>AUTOFILL</em></h2>
-        <p class="section__desc">Test how JobXApply's autofill works in real-time. Choose a sample candidate profile and run the live demo below.</p>
-      </div>
-    </div>
-
-    <div class="sim-container reveal d2">
-      <!-- Controls & Console -->
-      <div class="sim-controls">
-        <div style="font-family:var(--mono); font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase;">
-          CHOOSE SAMPLE PROFILE
-        </div>
-        <div class="sim-profiles">
-          <button class="sim-prof-btn active" id="prof-btn-pm" data-profile="pm">SOFTWARE ENGINEER</button>
-          <button class="sim-prof-btn" id="prof-btn-eng" data-profile="eng">BACKEND DEVELOPER</button>
-          <button class="sim-prof-btn" id="prof-btn-da" data-profile="da">COLLEGE FRESHER</button>
-        </div>
-        <button class="btn btn--primary" id="run-sim-btn" style="align-self: flex-start;">&rsaquo; RUN LIVE AUTOFILL DEMO</button>
-        
-        <div class="sim-console" id="sim-console">
-          <div class="sim-console-line">[SYSTEM] Ready. Select a sample profile and click 'Run Live Autofill Demo'.</div>
-        </div>
-      </div>
-
-      <!-- Sandbox Form -->
-      <div class="sim-browser">
-        <div class="sim-browser-chrome">
-          <div class="sim-dots">
-            <div class="sim-dot red"></div>
-            <div class="sim-dot yellow"></div>
-            <div class="sim-dot green"></div>
-          </div>
-          <div class="sim-url">https://workday.jobs/jobxapply-sandbox/apply</div>
-        </div>
-        <div class="sim-progress-bar" id="sim-progress"></div>
-        <div class="sim-form" id="sim-form">
-          <div class="sim-overlay" id="sim-overlay">
-            <div class="sim-overlay-title">SYSTEM INACTIVE</div>
-            <div style="font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase;">EXECUTE RUNTIME ON LEFT PANEL</div>
-          </div>
-          
-          <div class="sim-form-group">
-            <label>Full Name</label>
-            <input type="text" class="sim-input" id="sim-input-name" placeholder="Waiting for sync..." disabled>
-          </div>
-          <div class="sim-form-group">
-            <label>Work Email</label>
-            <input type="text" class="sim-input" id="sim-input-email" placeholder="Waiting for sync..." disabled>
-          </div>
-          <div class="sim-form-group">
-            <label>Primary Expertise</label>
-            <input type="text" class="sim-input" id="sim-input-role" placeholder="Waiting for sync..." disabled>
-          </div>
-          <div class="sim-form-group">
-            <label>ATS Resume Attachment</label>
-            <div style="display:flex; align-items:center; justify-content:space-between; border:1px dashed var(--border); padding:8px 12px; background:var(--s1); font-family:var(--mono); font-size:10px; color:var(--muted);" id="sim-resume-box">
-              <span id="sim-resume-name">NO_FILE_MOUNTED.bin</span>
-              <span style="color:var(--dim)" id="sim-resume-status">[EMPTY]</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     CAPABILITIES
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="section" id="capabilities">
-  <div class="sec-bg-num">03</div>
-  <div class="container">
-    <div class="reveal" style="margin-bottom:48px">
-      <div class="section__num">03 &nbsp; SYSTEM CAPABILITIES</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end" class="two-col">
-        <h2 class="section__title">FULL MISSION <em>TOOLKIT</em></h2>
-        <p class="section__desc">Six integrated capabilities. One connected system. Everything communicates with everything - no silos, no duplication.</p>
-      </div>
-    </div>
-
-    <div class="feat-grid reveal d2">
-
-      <div class="tcard" style="grid-column: 1 / -1; border-color: rgba(47,221,196,0.4); background: linear-gradient(135deg, rgba(8,12,28,0.9), rgba(47,221,196,0.06)); padding: 32px;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
-          <div>
-            <div class="tcard__id" style="color:#2FDDC4;">FLAGSHIP ENGINE &nbsp;&bull;&nbsp; CORE TECHNOLOGY</div>
-            <div class="tcard__title" style="font-size:24px; margin: 6px 0 10px;">Universal Browser Extension</div>
-            <div class="tcard__desc" style="max-width:700px; font-size:14px; line-height:1.6;">The power engine living directly inside Edge. Detects job applications instantly across LinkedIn, Naukri, Workday, Greenhouse, Lever, and custom company portals. Injects the one-click autofill pill with heuristic DOM intelligence.</div>
-          </div>
-          <a href="extension-landing.html" class="btn btn--primary" style="margin-top:4px;">
-            EXPLORE EXTENSION &rsaquo;
-          </a>
-        </div>
-        <div class="tcard__stat" style="margin-top:16px; color:#2FDDC4;">Active on 50+ portals &bull; Client-side encrypted &bull; Zero configuration required</div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__id">CAPABILITY-01 &nbsp; PROFILE</div>
-        <div class="tcard__title">Profile Sync</div>
-        <div class="tcard__desc">Your master profile propagates across the extension, resume builder, cover letter engine, and all autofill routines. One change. Every surface updated.</div>
-        <div class="tcard__stat">Always current across all portals</div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__id">CAPABILITY-02 &nbsp; RESUME</div>
-        <div class="tcard__title">Resume Builder</div>
-        <div class="tcard__desc">ATS-optimised resumes generated from your profile in seconds. Section-level scoring, readability analysis, and role-specific adaptation built in.</div>
-        <div class="tcard__stat">Structural + keyword analysis</div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__id">CAPABILITY-03 &nbsp; AUTOFILL</div>
-        <div class="tcard__title">Autofill Engine</div>
-        <div class="tcard__desc">Dedicated portal maps for LinkedIn Easy Apply, Naukri, Workday, Greenhouse, Lever, iCIMS, SmartRecruiters, and 43+ more. Heuristic fallback for unknown sites.</div>
-        <div class="tcard__stat">50+ portals. Maps versioned + live</div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__id">CAPABILITY-04 &nbsp; ATS</div>
-        <div class="tcard__title">ATS Checker</div>
-        <div class="tcard__desc">Score your resume against any job description before submitting. Know your keyword coverage, section completeness, and structural health in advance.</div>
-        <div class="tcard__stat">Real readiness model. Not keyword count</div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__id">CAPABILITY-05 &nbsp; TRACKER</div>
-        <div class="tcard__title">Application Tracker</div>
-        <div class="tcard__desc">Every application logged automatically. Status, timeline events, follow-up dates, notes - your complete job search operation visible in one view.</div>
-        <div class="tcard__stat">Full pipeline. Timeline. Follow-ups</div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__id">CAPABILITY-06 &nbsp; COMMS</div>
-        <div class="tcard__title">Cover Letter Generator</div>
-        <div class="tcard__desc">Role-targeted cover letters from your profile and the job description. Adjust tone, length, and emphasis. Never write from scratch again.</div>
-        <div class="tcard__stat">JD-matched. Tone-adjustable</div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     PROTOCOL (how it works)
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="section" id="protocol">
-  <div class="sec-bg-num">04</div>
-  <div class="container">
-    <div style="display:grid;grid-template-columns:320px 1fr;gap:80px;align-items:start" class="two-col">
-
-      <div class="reveal">
-        <div class="section__num">04 &nbsp; HOW IT WORKS</div>
-        <h2 class="section__title">FOUR SIMPLE<br>STEPS</h2>
-        <p class="section__desc" style="margin-top:16px">
-          Set up in under 5 minutes. Save hours on every single job application.
-        </p>
-      </div>
-
-      <div class="protocol-list reveal d2">
-        <div class="protocol-step active" id="ps-0">
-          <div class="protocol-step__num">01</div>
-          <div class="protocol-step__body">
-            <div class="protocol-step__label">STEP ONE &nbsp;&bull;&nbsp; INSTALL</div>
-            <div class="protocol-step__title">Install the extension</div>
-            <div class="protocol-step__desc">
-              Add JobXApply to Chrome or Edge in under 60 seconds. Manifest V3, local-first. No credit card required to start.<br>
-              <a href="extension-landing.html" class="btn btn-primary" style="height:34px; padding:0 16px; font-size:9px; margin-top:12px; display:inline-flex; width:auto; text-decoration:none; align-items:center; justify-content:center;">GET EXTENSION &rsaquo;</a>
-            </div>
-          </div>
-        </div>
-        <div class="protocol-step" id="ps-1">
-          <div class="protocol-step__num">02</div>
-          <div class="protocol-step__body">
-            <div class="protocol-step__label">STEP TWO &nbsp;&bull;&nbsp; PROFILE SETUP</div>
-            <div class="protocol-step__title">Build your master profile</div>
-            <div class="protocol-step__desc">Fill in your details once - education, experience, skills, preferences, links. Your data is encrypted and stored locally. Sync across devices when ready.</div>
-          </div>
-        </div>
-        <div class="protocol-step" id="ps-2">
-          <div class="protocol-step__num">03</div>
-          <div class="protocol-step__body">
-            <div class="protocol-step__label">STEP THREE &nbsp;&bull;&nbsp; 1-CLICK APPLY</div>
-            <div class="protocol-step__title">Apply on any portal</div>
-            <div class="protocol-step__desc">Navigate to any job listing. Click Autofill. JobXApply reads the portal, matches your profile to every field using dedicated maps or heuristic fallback, and fills it in.</div>
-          </div>
-        </div>
-        <div class="protocol-step" id="ps-3">
-          <div class="protocol-step__num">04</div>
-          <div class="protocol-step__body">
-            <div class="protocol-step__label">STEP FOUR &nbsp;&bull;&nbsp; TRACK &amp; MANAGE</div>
-            <div class="protocol-step__title">Track and optimise</div>
-            <div class="protocol-step__desc">Every application is logged. Check your ATS scores, refine your resume, generate cover letters, follow up on time - all from a unified dashboard that follows you everywhere.</div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     TARGETS (portal marquee)
-••••••••••••••••••••••••••••••••••••••• -->
-<div class="marquee-wrap" aria-label="Supported portals" id="targets">
-  <div style="padding:0 32px;max-width:1280px;margin:0 auto 28px">
-    <div style="font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:16px">
-      <span style="color:var(--orange)">&rsaquo;</span>
-      TARGET ACQUISITION - PORTAL COVERAGE
-      <span style="flex:1;height:1px;background:var(--border)"></span>
-      <span>50+ SYSTEMS MAPPED</span>
-    </div>
-  </div>
-  <div class="marquee-track">
-    <div class="marquee-inner">
-      <div class="mitem"><div class="mitem__dot"></div>LinkedIn Easy Apply</div>
-      <div class="mitem"><div class="mitem__dot"></div>Naukri</div>
-      <div class="mitem"><div class="mitem__dot"></div>Workday</div>
-      <div class="mitem"><div class="mitem__dot"></div>Greenhouse</div>
-      <div class="mitem"><div class="mitem__dot"></div>Lever</div>
-      <div class="mitem"><div class="mitem__dot"></div>iCIMS</div>
-      <div class="mitem"><div class="mitem__dot"></div>SmartRecruiters</div>
-      <div class="mitem"><div class="mitem__dot"></div>Indeed</div>
-      <div class="mitem"><div class="mitem__dot"></div>Glassdoor</div>
-      <div class="mitem"><div class="mitem__dot"></div>Ashby</div>
-      <div class="mitem"><div class="mitem__dot"></div>Rippling</div>
-      <div class="mitem"><div class="mitem__dot"></div>BambooHR</div>
-      <div class="mitem"><div class="mitem__dot"></div>Taleo</div>
-      <div class="mitem"><div class="mitem__dot"></div>Monster</div>
-      <div class="mitem"><div class="mitem__dot"></div>Wellfound</div>
-      <!-- duplicate -->
-      <div class="mitem"><div class="mitem__dot"></div>LinkedIn Easy Apply</div>
-      <div class="mitem"><div class="mitem__dot"></div>Naukri</div>
-      <div class="mitem"><div class="mitem__dot"></div>Workday</div>
-      <div class="mitem"><div class="mitem__dot"></div>Greenhouse</div>
-      <div class="mitem"><div class="mitem__dot"></div>Lever</div>
-      <div class="mitem"><div class="mitem__dot"></div>iCIMS</div>
-      <div class="mitem"><div class="mitem__dot"></div>SmartRecruiters</div>
-      <div class="mitem"><div class="mitem__dot"></div>Indeed</div>
-      <div class="mitem"><div class="mitem__dot"></div>Glassdoor</div>
-      <div class="mitem"><div class="mitem__dot"></div>Ashby</div>
-      <div class="mitem"><div class="mitem__dot"></div>Rippling</div>
-      <div class="mitem"><div class="mitem__dot"></div>BambooHR</div>
-      <div class="mitem"><div class="mitem__dot"></div>Taleo</div>
-      <div class="mitem"><div class="mitem__dot"></div>Monster</div>
-      <div class="mitem"><div class="mitem__dot"></div>Wellfound</div>
-    </div>
-  </div>
-</div>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     FIELD REPORTS (testimonials)
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="section" id="field-reports">
-  <div class="sec-bg-num">05</div>
-  <div class="container">
-    <div class="reveal" style="margin-bottom:48px">
-      <div class="section__num">05 &nbsp; CORE ADVANTAGES</div>
-      <h2 class="section__title">WHY JOB SEEKERS <em>CHOOSE US</em></h2>
-    </div>
-    <div class="reports-grid reveal d2">
-      <div class="report">
-        <div class="report__id">ADVANTAGE 01 &nbsp;&bull;&nbsp; TIME SAVINGS</div>
-        <p class="report__quote">Apply to multiple roles in a fraction of the time. What usually takes 30-45 minutes per company portal now takes under 10 seconds with our one-click intelligent autofill engine.</p>
-        <div class="report__author">
-          <div class="report__name">Zero Repetitive Typing</div>
-          <div class="report__role">One master profile for 50+ job portals</div>
-        </div>
-      </div>
-      <div class="report">
-        <div class="report__id">ADVANTAGE 02 &nbsp;&bull;&nbsp; ATS COMPLIANCE</div>
-        <p class="report__quote">Ensure your resume passes automated applicant screening. Algorithmic keyword density analysis and formatting compliance checks provide clear feedback before you submit.</p>
-        <div class="report__author">
-          <div class="report__name">Algorithmic ATS Matching</div>
-          <div class="report__role">Keyword &amp; section scannability feedback</div>
-        </div>
-      </div>
-      <div class="report">
-        <div class="report__id">ADVANTAGE 03 &nbsp;&bull;&nbsp; DATA SECURITY</div>
-        <p class="report__quote">Your career data stays private. Form detection and autofill processing happen locally inside your browser. No personal data harvesting, and no credentials stored.</p>
-        <div class="report__author">
-          <div class="report__name">Local-First Privacy</div>
-          <div class="report__role">Client-side processing &amp; encryption</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     ACCESS LEVELS (pricing)
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="section" id="access">
-  <div class="sec-bg-num">06</div>
-  <div class="container">
-    <div class="reveal" style="margin-bottom:48px">
-      <div class="section__num">06 &nbsp; PLANS &amp; PRICING</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end" class="two-col">
-        <h2 class="section__title">CLEAR <em>PRICING</em></h2>
-        <p class="section__desc">Start free. Upgrade when you need more. No contracts. No lock-in. No hidden charges.</p>
-      </div>
-    </div>
-    <div class="price-grid reveal d2">
-
-      <div class="plevel">
-        <div class="plevel__tier">FREE</div>
-        <div class="plevel__price">&#8377;0</div>
-        <div class="plevel__period">No cost. Forever.</div>
-        <div class="plevel__desc">Core tools for job hunters beginning to automate their job search.</div>
-        <ul class="plevel__feats">
-          <li class="plevel__feat">10 smart autofills per month</li>
-          <li class="plevel__feat">Up to 20 saved jobs in Tracker</li>
-          <li class="plevel__feat">Basic ATS score &amp; top 3 keyword gaps</li>
-          <li class="plevel__feat">2 Resume &amp; 2 Cover Letter exports / mo</li>
-          <li class="plevel__feat">Cloud profile sync across devices</li>
-        </ul>
-        <a href="auth.html?plan=free" id="home-free-cta" class="btn btn--ghost" style="width:100%;justify-content:center">START FREE</a>
-      </div>
-
-      <div class="plevel plevel--active">
-        <div class="plevel__badge">RECOMMENDED</div>
-        <div class="plevel__tier">PRO</div>
-        <div class="plevel__price">&#8377;199</div>
-        <div class="plevel__period">30-day prepaid pass. No auto-renewal.</div>
-        <div class="plevel__desc">Full-throttle job hunt automation. Unlimited applications, full ATS breakdown &amp; all templates.</div>
-        <ul class="plevel__feats">
-          <li class="plevel__feat">Unlimited smart autofills</li>
-          <li class="plevel__feat">Unlimited application tracker</li>
-          <li class="plevel__feat">Full ATS keyword &amp; section breakdown</li>
-          <li class="plevel__feat">Unlimited Resume &amp; Cover Letter exports</li>
-          <li class="plevel__feat">All 10 Cover Letter &amp; Resume templates</li>
-          <li class="plevel__feat">30-day prepaid pass — no auto-charge</li>
-        </ul>
-        <a href="auth.html?plan=pro&redirect=pricing.html" id="home-pro-cta" class="btn btn--primary" style="width:100%;justify-content:center">SIGN UP &amp; GET PRO</a>
-        <script>
-          if (localStorage.getItem('jxa_token')) {
-            const f = document.getElementById('home-free-cta');
-            const p = document.getElementById('home-pro-cta');
-            if (f) { f.href = 'dashboard.html'; f.textContent = 'OPEN WORKSPACE'; }
-            if (p) { p.href = 'pricing.html'; p.textContent = 'UPGRADE TO PRO'; }
-          }
-        </script>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     INTEL (FAQ)
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="section" id="intel">
-  <div class="sec-bg-num">07</div>
-  <div class="container">
-    <div style="display:grid;grid-template-columns:320px 1fr;gap:80px;align-items:start" class="two-col">
-      <div class="reveal">
-        <div class="section__num">07 &nbsp; FAQ &amp; SUPPORT</div>
-        <h2 class="section__title">FREQUENTLY ASKED <em>QUESTIONS</em></h2>
-        <p class="section__desc" style="margin-top:16px">
-          Questions not covered here? Contact us at <a href="mailto:missionhousehq@gmail.com" style="color:var(--orange);text-decoration:underline;text-underline-offset:3px">missionhousehq@gmail.com</a>
-        </p>
-      </div>
-      <div class="faq reveal d2">
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">How is my data stored and protected?</button>
-          <div class="fq-body"><p class="fq-ans">Your profile is encrypted and stored in your browser's local storage. When the sync server is active, data is transmitted over HTTPS and validated against a strict schema before acceptance. We never sell or share your data with any third party.</p></div>
-        </div>
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">Which browsers does the extension support?</button>
-          <div class="fq-body"><p class="fq-ans">Chrome and Edge with full Manifest V3 builds. Firefox as a temporary add-on for development and testing. Safari is on the roadmap. The extension operates in local-first mode - all features work without a server connection.</p></div>
-        </div>
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">What happens if a portal changes its form structure?</button>
-          <div class="fq-body"><p class="fq-ans">Portal maps are versioned and update remotely without requiring an extension reinstall. You can report a broken field directly from the extension popup. Our maintenance system pushes corrections to all users within hours of a report.</p></div>
-        </div>
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">Does it handle multi-step wizard forms?</button>
-          <div class="fq-body"><p class="fq-ans">Yes. Dedicated maps handle multi-step wizards, cascading dropdowns, tag inputs, and contenteditable fields on LinkedIn Easy Apply and Naukri. Workday and Greenhouse ATS flows are covered. Unknown portals fall back to heuristic detection.</p></div>
-        </div>
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">How does the ATS scorer work?</button>
-          <div class="fq-body"><p class="fq-ans">Paste a job description alongside your resume. The scorer analyses keyword coverage, section presence, structural formatting, and readability - returning a score with section-level breakdown and specific, actionable improvement steps.</p></div>
-        </div>
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">What is the best free tool to autofill job applications on LinkedIn and Indeed?</button>
-          <div class="fq-body"><p class="fq-ans">JobXApply is engineered specifically to eliminate repetitive job application work. With our lightweight browser extension, your master profile auto-populates multi-page forms, drop-downs, screening questions, and file uploads across LinkedIn Easy Apply, Indeed, Naukri, Workday, and Greenhouse in a single click.</p></div>
-        </div>
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">How do I test if my resume will pass an ATS filter?</button>
-          <div class="fq-body"><p class="fq-ans">You can use JobXApply's free real-time ATS Resume Checker. Paste your resume text alongside your target job description to get an instant algorithmic compatibility score (0-100%), missing technical skill keywords, formatting tips, and concrete bullet recommendations to ensure your resume reaches a recruiter's desk.</p></div>
-        </div>
-        <div class="fq">
-          <button class="fq-btn" aria-expanded="false">Does JobXApply work without the sync server?</button>
-          <div class="fq-body"><p class="fq-ans">Fully. The extension operates in local-first mode. Your profile, all autofill functions, tracking, and scoring work entirely offline. The sync server adds cross-device availability and conflict resolution when you need it.</p></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     INITIATE (CTA)
-••••••••••••••••••••••••••••••••••••••• -->
-<section class="cta-section" id="initiate">
-  <div class="container">
-    <div class="cta-inner">
-      <div class="reveal">
-        <div class="section__num">08 &nbsp; GET STARTED</div>
-        <h2 class="section__title" style="font-size:clamp(3.5rem,8vw,7rem)">YOUR NEXT ROLE<br>IS <em>ONE PROFILE</em><br>AWAY_</h2>
-      </div>
-      <p class="section__desc reveal d2" style="margin-top:20px;max-width:480px">Set up in under 5 minutes. Apply to your first role with JobXApply in under 5 seconds.</p>
-
-      <form class="cta-form reveal d3" onsubmit="window.location.href='auth.html?email=' + encodeURIComponent(document.getElementById('cta-email').value); return false;" aria-label="Early access">
-        <input type="email" class="cta-input" id="cta-email" placeholder="ENTER YOUR EMAIL ADDRESS" autocomplete="email">
-        <button type="submit" class="btn btn--primary">&rsaquo; GET STARTED FREE</button>
-      </form>
-      <div class="cta-trust reveal d4">
-        <span class="trust-it">NO CREDIT CARD</span>
-        <span class="trust-it">DATA NEVER SOLD</span>
-        <span class="trust-it">CANCEL ANYTIME</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- •••••••••••••••••••••••••••••••••••••••
-     FOOTER
-••••••••••••••••••••••••••••••••••••••• -->
-<footer>
-  <div class="container">
-    <div class="foot__grid">
-      <div class="foot__col">
-        <span class="foot__col-title">Platform &amp; Ecosystem</span>
-        <a href="features.html">Core Features &amp; Engine</a>
-        <a href="how-it-works.html">How Autofill Works</a>
-        <a href="jobs.html">Live Job Discovery Board</a>
-        <a href="portals.html">50+ Supported Job Portals</a>
-        <a href="pricing.html">Plans &amp; Free Access</a>
-        <a href="extension-setup.html">Chrome Extension Setup</a>
-      </div>
-      <div class="foot__col">
-        <span class="foot__col-title">Free Career Tools</span>
-        <a href="ats-checker.html">Free ATS Resume Checker</a>
-        <a href="resume-builder.html">Dual-Pane Resume Builder</a>
-        <a href="cover-letter.html">AI Cover Letter Generator</a>
-        <a href="salary-calculator.html">Salary Benchmark &amp; Negotiation</a>
-        <a href="tracker.html">Universal Application Tracker</a>
-        <a href="gov-resizer.html">Gov Exam Photo &amp; Sign Resizer</a>
-      </div>
-      <div class="foot__col">
-        <span class="foot__col-title">Guides &amp; Roadmaps</span>
-        <a href="blog.html">Career Knowledge &amp; Strategy</a>
-        <a href="resume-importance.html">Why Resume Formatting Matters</a>
-        <a href="roadmap-software-engineer.html">Software Engineer Career Path</a>
-        <a href="roadmap-data-scientist.html">Data Science Career Path</a>
-        <a href="gov-ssc-cgl.html">SSC CGL Complete Application Guide</a>
-        <a href="gov-ibps-po.html">IBPS PO Complete Application Guide</a>
-      </div>
-      <div class="foot__col">
-        <span class="foot__col-title">Company &amp; Legal</span>
-        <a href="about.html">About JobXApply Mission</a>
-        <a href="contact.html">Support &amp; Feedback</a>
-        <a href="privacy-terms.html">Privacy Policy &amp; Data Security</a>
-        <a href="privacy-terms.html">Terms of Service</a>
-        <a href="llms.txt" rel="help">LLM &amp; AI Agent Documentation</a>
-      </div>
-    </div>
-    <div class="foot__inner">
-      <a href="#" class="logo" aria-label="JobXApply" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
-        <div style="width:28px;height:28px;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;">
-          <img src="assets/app-logo.png?v=6" alt="JobXApply Logo" style="width:100%;height:100%;object-fit:cover;">
-        </div>
-        <span style="font-family:var(--body,'Inter',sans-serif);font-size:16px;font-weight:700;color:#fff;letter-spacing:-0.01em;">Job<span style="background:linear-gradient(135deg,#5B4FE8,#2FDDC4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">X</span>Apply</span>
-      </a>
-      <nav class="foot__links">
-        <a href="privacy-terms.html" class="foot__link">Privacy</a>
-        <a href="privacy-terms.html" class="foot__link">Terms</a>
-      </nav>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-        <span class="foot__copy">&copy; 2026 JobXApply. All rights reserved.</span>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<!-- •••••••••••••••••••••••••••••••••••••••••••••••••••
-     JAVASCRIPT
-••••••••••••••••••••••••••••••••••••••••••••••••••• -->
-<script>
-'use strict';
-
-/* ”€”€”€ 1. BOOT SCANLINE ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-   Orange line sweeps from top to bottom on load,
-   then content appears.
-”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€ */
-(function bootSequence() {
-  const overlay = document.getElementById('boot-overlay');
-  setTimeout(() => {
-    overlay.classList.add('done');
-  }, 600);
-})();
-
-
-/* ”€”€”€ 2. CROSSHAIR CURSOR ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-   Full-viewport crosshair lines + center ring.
-”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€ */
-(function initCursor() {
-  if (window.matchMedia('(hover:none)').matches) {
-    document.querySelectorAll('#cur-h,#cur-v,#cur-ring,#cur-mark').forEach(el => el.style.display = 'none');
-    return;
-  }
-  const h    = document.getElementById('cur-h');
-  const v    = document.getElementById('cur-v');
-  const ring = document.getElementById('cur-ring');
-  const mark = document.getElementById('cur-mark');
-  let mx = 0, my = 0;
-
-  document.addEventListener('mousemove', e => {
-    mx = e.clientX; my = e.clientY;
-    h.style.top    = my + 'px';
-    v.style.left   = mx + 'px';
-    ring.style.left = mx + 'px';
-    ring.style.top  = my + 'px';
-    mark.style.left = mx + 'px';
-    mark.style.top  = my + 'px';
-  }, { passive: true });
-
-  // Hover detection
-  document.querySelectorAll('a, button, .tcard, .report, .plevel, .fq-btn, .mitem, .protocol-step, .mission-col')
-    .forEach(el => {
-      el.addEventListener('mouseenter', () => document.body.classList.add('on-interactive'));
-      el.addEventListener('mouseleave', () => document.body.classList.remove('on-interactive'));
-    });
-
-  document.addEventListener('mouseleave', () => { h.style.opacity = '0'; v.style.opacity = '0'; mark.style.opacity = '0'; ring.style.opacity = '0'; });
-  document.addEventListener('mouseenter', () => { h.style.opacity = '1'; v.style.opacity = '1'; mark.style.opacity = '1'; ring.style.opacity = '1'; });
-})();
-
-
-/* ”€”€”€ 3. SCROLL PROGRESS ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€*/
-(function () {
-  const bar = document.getElementById('spbar');
-  window.addEventListener('scroll', () => {
-    bar.style.width = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100) + '%';
-  }, { passive: true });
-})();
-
-
-/* ”€”€”€ 4. NAV SCROLL STATE ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€*/
-(function () {
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 60); }, { passive: true });
-})();
-
-
-/* ”€”€”€ 5. SCROLL REVEALS ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€*/
-(function () {
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target); } });
-  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-})();
-
-
-/* ”€”€”€ 6. STEP HIGHLIGHT ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€*/
-(function () {
-  const steps = document.querySelectorAll('.protocol-step');
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        steps.forEach(s => s.classList.remove('active'));
-        e.target.classList.add('active');
-      }
-    });
-  }, { threshold: 0.6 });
-  steps.forEach(s => io.observe(s));
-})();
-
-
-/* ”€”€”€ 7. FAQ ACCORDION ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€*/
-(function () {
-  document.querySelectorAll('.fq-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = btn.parentElement;
-      const body = item.querySelector('.fq-body');
-      const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.fq').forEach(q => {
-        q.classList.remove('open');
-        q.querySelector('.fq-body').style.maxHeight = null;
-        q.querySelector('.fq-btn').setAttribute('aria-expanded', 'false');
-      });
-      if (!isOpen) {
-        item.classList.add('open');
-        body.style.maxHeight = body.scrollHeight + 'px';
-        btn.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-})();
-
-
-/* ”€”€”€ 8. COUNT-UP ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€*/
-(function () {
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el  = e.target;
-      const end = parseFloat(el.dataset.count);
-      const suf = el.dataset.suf || '';
-      const dur = 1200;
-      const t0  = performance.now();
-      const isFloat = end % 1 !== 0;
-      function tick(now) {
-        const prog = Math.min((now - t0) / dur, 1);
-        const eased = 1 - Math.pow(1 - prog, 3);
-        el.textContent = (isFloat ? (eased * end).toFixed(1) : Math.floor(eased * end)) + suf;
-        if (prog < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-      io.unobserve(el);
-    });
-  }, { threshold: 0.7 });
-  document.querySelectorAll('[data-count]').forEach(el => io.observe(el));
-})();
-
-
-
-/* ”€”€”€ 10. GLOBE ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-   Canvas-based rotating globe with:
-   - lat/lon grid lines
-   - city hubs (interactive queries)
-   - great circle arcs
-   - animated orange signals traveling along arcs
-   - atmosphere glow
-”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€ */
-
-/* Old Globe IIFE Removed to prevent conflict with D3 Globe */
-
-
-
-/* ”€”€”€ 11. TERMINAL SIMULATOR ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-   Handles simulated profile selection and dynamic input
-   fill-ins in a mockup browser form.
-”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€ */
-(function initSimulator() {
-  const runBtn = document.getElementById('run-sim-btn');
-  const consoleEl = document.getElementById('sim-console');
-  const progressEl = document.getElementById('sim-progress');
-  const overlayEl = document.getElementById('sim-overlay');
-  
-  const profilePm = document.getElementById('prof-btn-pm');
-  const profileEng = document.getElementById('prof-btn-eng');
-  const profileDa = document.getElementById('prof-btn-da');
-  
-  const nameInput = document.getElementById('sim-input-name');
-  const emailInput = document.getElementById('sim-input-email');
-  const roleInput = document.getElementById('sim-input-role');
-  const resumeName = document.getElementById('sim-resume-name');
-  const resumeStatus = document.getElementById('sim-resume-status');
-  
-  let selectedProfile = 'pm';
-  
-  const PROFILES = {
-    pm: {
-      name: "Ismail",
-      email: "ismail@eng.jobxapply.app",
-      role: "Software Engineer",
-      skills: "React, Node.js, Express, MongoDB",
-      resume: "ismail_software_eng_ats_v1.pdf"
-    },
-    eng: {
-      name: "Nikhil Reddy",
-      email: "nikhil@backend.jobxapply.app",
-      role: "Backend Engineer",
-      skills: "Node.js, PostgreSQL, Docker, AWS",
-      resume: "nikhil_reddy_backend_ats_v4.pdf"
-    },
-    da: {
-      name: "Rupesh",
-      email: "rupesh@edu.jobxapply.app",
-      role: "Student",
-      skills: "Python, Data Structures, Algorithms",
-      resume: "rupesh_student_resume_v2.pdf"
-    }
-  };
-
-  function setProfile(p) {
-    selectedProfile = p;
-    [profilePm, profileEng, profileDa].forEach(btn => btn.classList.remove('active'));
-    if (p === 'pm') profilePm.classList.add('active');
-    if (p === 'eng') profileEng.classList.add('active');
-    if (p === 'da') profileDa.classList.add('active');
-    
-    addLog(`[PROFILE_SYNC] Loaded profile: ${p.toUpperCase()}`);
-  }
-  
-  if (profilePm) profilePm.addEventListener('click', () => setProfile('pm'));
-  if (profileEng) profileEng.addEventListener('click', () => setProfile('eng'));
-  if (profileDa) profileDa.addEventListener('click', () => setProfile('da'));
-
-  function addLog(text, className = '') {
-    const line = document.createElement('div');
-    line.className = 'sim-console-line ' + className;
-    line.textContent = text;
-    consoleEl.appendChild(line);
-    consoleEl.scrollTop = consoleEl.scrollHeight;
-  }
-
-  let isRunning = false;
-
-  function typeInput(el, value, callback) {
-    el.classList.add('active');
-    let index = 0;
-    el.value = '';
-    const interval = setInterval(() => {
-      el.value += value[index];
-      index++;
-      if (index >= value.length) {
-        clearInterval(interval);
-        el.classList.remove('active');
-        el.classList.add('filled');
-        callback();
-      }
-    }, 28);
-  }
-
-  if (runBtn) {
-    runBtn.addEventListener('click', () => {
-      if (isRunning) return;
-      isRunning = true;
-      runBtn.disabled = true;
-      overlayEl.classList.remove('hidden');
-      overlayEl.querySelector('.sim-overlay-title').textContent = "AUTOFILLING FORM FIELDS...";
-      
-      nameInput.value = '';
-      emailInput.value = '';
-      roleInput.value = '';
-      nameInput.classList.remove('filled');
-      emailInput.classList.remove('filled');
-      roleInput.classList.remove('filled');
-      progressEl.style.width = '0%';
-      resumeName.textContent = 'No_Resume_Selected.pdf';
-      resumeStatus.textContent = '[EMPTY]';
-      resumeStatus.style.color = 'var(--dim)';
-      
-      consoleEl.innerHTML = '';
-      addLog('[DEMO] Loading sample application form...');
-      
-      setTimeout(() => {
-        addLog('[SCAN] Scanning form input fields...');
-        setTimeout(() => {
-          addLog('[MATCH] Found matching career profile fields.');
-          overlayEl.classList.add('hidden');
-          
-          const data = PROFILES[selectedProfile];
-          progressEl.style.width = '20%';
-          
-          addLog(`[AUTOFILL] Typing name: "${data.name}"`, 'info');
-          typeInput(nameInput, data.name, () => {
-            progressEl.style.width = '40%';
-            
-            addLog(`[AUTOFILL] Typing email: "${data.email}"`, 'info');
-            typeInput(emailInput, data.email, () => {
-              progressEl.style.width = '65%';
-              
-              addLog(`[AUTOFILL] Typing role: "${data.role}"`, 'info');
-              typeInput(roleInput, data.role, () => {
-                progressEl.style.width = '85%';
-                
-                addLog('[AUTOFILL] Attaching resume PDF to upload input...', 'info');
-                setTimeout(() => {
-                  resumeName.textContent = data.resume.toUpperCase();
-                  resumeStatus.textContent = '[ATTACHED]';
-                  resumeStatus.style.color = 'var(--green)';
-                  progressEl.style.width = '100%';
-                  
-                  addLog('[SUCCESS] Autofill demo completed successfully.', 'success');
-                  addLog('[SUCCESS] Target system latency: 24ms.', 'success');
-                  isRunning = false;
-                  runBtn.disabled = false;
-                }, 800);
-              });
-            });
-          });
-        }, 800);
-      }, 800);
-    });
-  }
-})();
-
-
-/* ”€”€”€ 12. CTA SIGNAL PULSE on click ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-   Expanding orange rings radiate from the CTA button click.
-”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€ */
-(function () {
-  document.querySelectorAll('#hero-cta, #initiate .btn--primary').forEach(btn => {
-    btn.addEventListener('click', e => {
-      const pulse = document.createElement('span');
-      pulse.style.cssText = `
-        position:fixed;
-        left:${e.clientX}px; top:${e.clientY}px;
-        width:6px; height:6px;
-        border:1.5px solid #e84d1c;
-        border-radius:50%;
-        pointer-events:none;
-        z-index:99999;
-        transform:translate(-50%,-50%);
-        animation:pulse-ring .8s ease-out forwards;
-      `;
-      document.body.appendChild(pulse);
-      setTimeout(() => pulse.remove(), 800);
-
-      // Second ring
-      setTimeout(() => {
-        const p2 = pulse.cloneNode();
-        p2.style.animationDelay = '.15s';
-        document.body.appendChild(p2);
-        setTimeout(() => p2.remove(), 800);
-      }, 150);
-    });
-  });
-
-  // Add keyframe for pulse ring
-  const s = document.createElement('style');
-  s.textContent = `@keyframes pulse-ring {
-    from { width:6px; height:6px; opacity:1; }
-    to   { width:120px; height:120px; opacity:0; }
-  }`;
-  document.head.appendChild(s);
-})();
-
-
-
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    const id = a.getAttribute('href').slice(1);
-    const t  = document.getElementById(id);
-    if (!t) return;
-    e.preventDefault();
-    const off = 82;
-    window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
-  });
-});
-
-
-// 3D Interactive Globe - India SOI Boundary Edition
-window.addEventListener('load', () => {
-  const canvas = document.getElementById('globe-canvas');
-  if (!canvas) return;
-
-  const W = 440, H = 440, CX = 220, CY = 220, RADIUS = 200;
-  const context = canvas.getContext('2d');
-  const bannerStat = document.getElementById('globe-banner-stat');
-
-  // Cities [lon, lat]
-  const cities = [
-    { name: 'New Delhi',     coords: [77.2090, 28.6139], msg: 'Master profile synced from India HQ' },
-    { name: 'Bangalore',     coords: [77.5946, 12.9716], msg: 'Autofill engine active in Bangalore' },
-    { name: 'San Francisco', coords: [-122.4194, 37.7749], msg: 'Synced profile to SF nodes' },
-    { name: 'London',        coords: [-0.1278, 51.5074],  msg: 'Autofilled Workday gateway in London' },
-    { name: 'Tokyo',         coords: [139.6917, 35.6895], msg: 'ATS templates synchronized in Tokyo' },
-    { name: 'Sydney',        coords: [151.2093, -33.8688],msg: 'Zero-knowledge handshake: Sydney' }
-  ];
-
-  let rotation = [20, -20, 0];
-  let autoRotate = true;
-  let dragStart = null;
-  let dragRotation = null;
-  let isDragging = false;
-  let inactivityTimer = null;
-  let draw = () => {};
-  let INDIA_SOI = null;
-
-  canvas.addEventListener('mousedown', e => {
-    autoRotate = false;
-    isDragging = true;
-    if (inactivityTimer) clearTimeout(inactivityTimer);
-    dragStart = { x: e.clientX, y: e.clientY };
-    dragRotation = [...rotation];
-  });
-  window.addEventListener('mousemove', e => {
-    if (!isDragging || !dragStart) return;
-    rotation[0] = dragRotation[0] + (e.clientX - dragStart.x) * 0.4;
-    rotation[1] = Math.max(-80, Math.min(80, dragRotation[1] - (e.clientY - dragStart.y) * 0.4));
-    projection.rotate(rotation);
-    draw();
-  });
-  window.addEventListener('mouseup', () => {
-    if (!isDragging) return;
-    isDragging = false;
-    dragStart = null;
-    if (inactivityTimer) clearTimeout(inactivityTimer);
-    inactivityTimer = setTimeout(() => { autoRotate = true; }, 1500);
-  });
-
-  canvas.addEventListener('touchstart', e => {
-    autoRotate = false;
-    isDragging = true;
-    if (inactivityTimer) clearTimeout(inactivityTimer);
-    dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    dragRotation = [...rotation];
-    e.preventDefault();
-  }, { passive: false });
-  canvas.addEventListener('touchmove', e => {
-    if (!isDragging || !dragStart) return;
-    rotation[0] = dragRotation[0] + (e.touches[0].clientX - dragStart.x) * 0.4;
-    rotation[1] = Math.max(-80, Math.min(80, dragRotation[1] - (e.touches[0].clientY - dragStart.y) * 0.4));
-    projection.rotate(rotation);
-    draw();
-    e.preventDefault();
-  }, { passive: false });
-  canvas.addEventListener('touchend', () => {
-    isDragging = false;
-    dragStart = null;
-    if (inactivityTimer) clearTimeout(inactivityTimer);
-    inactivityTimer = setTimeout(() => { autoRotate = true; }, 1500);
-  });
-
-  const projection = d3.geoOrthographic()
-    .scale(RADIUS)
-    .translate([CX, CY])
-    .clipAngle(90);
-
-  const path = d3.geoPath(projection, context);
-  const graticule = d3.geoGraticule();
-
-  function startWithGeometries(worldLand, indiaGeo) {
-    INDIA_SOI = indiaGeo;
-    let landFiltered = null;
-    
-    if (worldLand) {
-      try {
-        const land = topojson.feature(worldLand, worldLand.objects.countries);
-        const INDIA_ID = 356;
-        landFiltered = {
-          ...land,
-          features: land.features
-            .filter(f => Number(f.id) !== INDIA_ID)          // drop world-atlas India
-            .map(f => {
-              const id = Number(f.id);
-              // Pakistan: trim disputed J&K/PoK region (lon>73, lat>33.5)
-              if (id === 586 && f.geometry && f.geometry.type === 'Polygon') {
-                return {
-                  ...f,
-                  geometry: {
-                    ...f.geometry,
-                    coordinates: [f.geometry.coordinates[0].filter(pt => !(pt[0] > 73.0 && pt[1] > 33.5))]
-                  }
-                };
-              }
-              return f;
-            })
-        };
-      } catch (e) {
-        console.error("Topojson parse error:", e);
-      }
-    }
-
-    draw = function() {
-      context.clearRect(0, 0, W, H);
-
-      // ”€”€ Globe ocean background ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-      context.beginPath();
-      context.arc(CX, CY, RADIUS, 0, 2 * Math.PI);
-      const grad = context.createRadialGradient(CX - 50, CY - 50, 20, CX, CY, RADIUS);
-      grad.addColorStop(0, 'rgba(12, 18, 44, 0.97)');
-      grad.addColorStop(1, 'rgba(4, 6, 16, 0.99)');
-      context.fillStyle = grad;
-      context.fill();
-      context.lineWidth = 1.5;
-      context.strokeStyle = 'rgba(91, 79, 232, 0.4)';
-      context.stroke();
-
-      // ”€”€ Graticule (lat/lon grid) ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-      context.beginPath();
-      path(graticule());
-      context.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-      context.lineWidth = 0.4;
-      context.stroke();
-
-      // ”€”€ World countries (India excluded from this layer) ”€”€”€”€
-      if (landFiltered) {
-        landFiltered.features.forEach(d => {
-          context.beginPath();
-          path(d);
-          context.fillStyle = 'rgba(91, 79, 232, 0.14)';
-          context.fill();
-          context.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-          context.lineWidth = 0.5;
-          context.stroke();
-        });
-      }
-
-      // ”€”€ INDIA - SOI Official Boundary overlay ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-      if (INDIA_SOI) {
-        context.beginPath();
-        path(INDIA_SOI);
-        context.fillStyle = 'rgba(47, 221, 196, 0.25)';
-        context.fill();
-        // Bright teal border
-        context.strokeStyle = 'rgba(47, 221, 196, 0.75)';
-        context.lineWidth = 1.4;
-        context.stroke();
-        // Inner glow pass
-        context.beginPath();
-        path(INDIA_SOI);
-        context.strokeStyle = 'rgba(47, 221, 196, 0.2)';
-        context.lineWidth = 4;
-        context.stroke();
-      }
-
-      // ”€”€ City markers & pulse rings ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-      const visibleCities = [];
-      cities.forEach(city => {
-        const center = projection.invert([CX, CY]);
-        const dist = d3.geoDistance(center, city.coords);
-        if (dist < Math.PI / 2) {
-          const xy = projection(city.coords);
-          if (!xy) return;
-          visibleCities.push({ ...city, xy });
-
-          const t = Date.now() / 500;
-          const pulseR = 5 + Math.abs(Math.sin(t + city.coords[0])) * 5;
-
-          context.beginPath();
-          context.arc(xy[0], xy[1], pulseR + 5, 0, 2 * Math.PI);
-          context.strokeStyle = 'rgba(47, 221, 196, 0.10)';
-          context.lineWidth = 1;
-          context.stroke();
-
-          context.beginPath();
-          context.arc(xy[0], xy[1], pulseR, 0, 2 * Math.PI);
-          context.strokeStyle = 'rgba(47, 221, 196, 0.30)';
-          context.lineWidth = 1;
-          context.stroke();
-
-          context.beginPath();
-          context.arc(xy[0], xy[1], 3.5, 0, 2 * Math.PI);
-          context.fillStyle = '#2fddc4';
-          context.shadowColor = '#2fddc4';
-          context.shadowBlur = 6;
-          context.fill();
-          context.shadowBlur = 0;
-        }
-      });
-
-      // ”€”€ City connection arcs & moving signals ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-      if (visibleCities.length > 1) {
-        for (let i = 0; i < visibleCities.length - 1; i++) {
-          // Draw connection line
-          context.beginPath();
-          path({ type: 'LineString', coordinates: [visibleCities[i].coords, visibleCities[i+1].coords] });
-          context.strokeStyle = 'rgba(91, 79, 232, 0.35)';
-          context.lineWidth = 0.8;
-          context.setLineDash([3, 5]);
-          context.stroke();
-          context.setLineDash([]);
-
-          // Moving signal packet with phase offset per line
-          const tSignal = ((Date.now() + i * 500) % 3000) / 3000;
-          const interpolator = d3.geoInterpolate(visibleCities[i].coords, visibleCities[i+1].coords);
-          const signalCoords = interpolator(tSignal);
-          
-          // Check if signal coords are on visible front hemisphere
-          const center = projection.invert([CX, CY]);
-          const dist = d3.geoDistance(center, signalCoords);
-          if (dist < Math.PI / 2) {
-            const xy = projection(signalCoords);
-            if (xy) {
-              // Glow core
-              context.beginPath();
-              context.arc(xy[0], xy[1], 4, 0, 2 * Math.PI);
-              context.fillStyle = '#2fddc4';
-              context.shadowColor = '#2fddc4';
-              context.shadowBlur = 12;
-              context.fill();
-              context.shadowBlur = 0; // reset shadow glow
-              
-              // Glow aura ring
-              context.beginPath();
-              context.arc(xy[0], xy[1], 8, 0, 2 * Math.PI);
-              context.fillStyle = 'rgba(47, 221, 196, 0.25)';
-              context.fill();
-            }
-          }
-        }
-      }
-
-      // ”€”€ Rim glow ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-      const rimGrad = context.createRadialGradient(CX, CY, RADIUS - 10, CX, CY, RADIUS + 6);
-      rimGrad.addColorStop(0, 'rgba(91, 79, 232, 0)');
-      rimGrad.addColorStop(1, 'rgba(91, 79, 232, 0.2)');
-      context.beginPath();
-      context.arc(CX, CY, RADIUS, 0, 2 * Math.PI);
-      context.strokeStyle = rimGrad;
-      context.lineWidth = 10;
-      context.stroke();
-    };
-
-    function animate() {
-      if (autoRotate) {
-        rotation[0] -= 0.10;
-        projection.rotate(rotation);
-      }
-      draw();
-      requestAnimationFrame(animate);
-    }
-
-    // ”€”€ Mouse drag ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-    canvas.addEventListener('mousedown', e => {
-      autoRotate = false;
-      if (inactivityTimer) clearTimeout(inactivityTimer);
-      dragStart = { x: e.clientX, y: e.clientY };
-      dragRotation = [...rotation];
-    });
-    window.addEventListener('mousemove', e => {
-      if (!dragStart) return;
-      rotation[0] = dragRotation[0] + (e.clientX - dragStart.x) * 0.4;
-      rotation[1] = Math.max(-80, Math.min(80, dragRotation[1] - (e.clientY - dragStart.y) * 0.4));
-      projection.rotate(rotation);
-      draw();
-    });
-    window.addEventListener('mouseup', () => {
-      if (!dragStart) return;
-      dragStart = null;
-      inactivityTimer = setTimeout(() => { autoRotate = true; }, 3000);
-    });
-
-    // ”€”€ Touch drag ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-    canvas.addEventListener('touchstart', e => {
-      autoRotate = false;
-      if (inactivityTimer) clearTimeout(inactivityTimer);
-      dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      dragRotation = [...rotation];
-      e.preventDefault();
-    }, { passive: false });
-    canvas.addEventListener('touchmove', e => {
-      if (!dragStart) return;
-      rotation[0] = dragRotation[0] + (e.touches[0].clientX - dragStart.x) * 0.4;
-      rotation[1] = Math.max(-80, Math.min(80, dragRotation[1] - (e.touches[0].clientY - dragStart.y) * 0.4));
-      projection.rotate(rotation);
-      draw();
-      e.preventDefault();
-    }, { passive: false });
-    canvas.addEventListener('touchend', () => {
-      dragStart = null;
-      inactivityTimer = setTimeout(() => { autoRotate = true; }, 3000);
-    });
-
-    // ”€”€ Start ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-    projection.rotate(rotation);
-    draw();
-    animate();
-  }
-
-  // ”€”€ Banner rotation ”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€”€
-  let msgIndex = 0;
-  function rotateBanner() {
-    if (bannerStat) {
-      const city = cities[msgIndex];
-      bannerStat.textContent = `${city.name} - ${city.msg}`;
-    }
-    msgIndex = (msgIndex + 1) % cities.length;
-  }
-  rotateBanner();
-  setInterval(rotateBanner, 3000);
-
-  // ”€”€ Safe boundaries fetch with offline fallback ”€”€”€”€”€”€”€”€”€
-  Promise.all([
-    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-      .then(r => r.ok ? r.json() : null)
-      .catch(() => null),
-    fetch('india-boundary.json')
-      .then(r => r.ok ? r.json() : null)
-      .catch(() => null)
-  ])
-  .then(([world, indiaBoundary]) => {
-    startWithGeometries(world, indiaBoundary);
-    if (!world || !indiaBoundary) {
-      if (bannerStat) {
-        rotateBanner(); // Reset banner rotation status
-      }
-    }
-  });
-});
-
-// Dynamic CMS content hydration
-(async function hydrateCms() {
-  try {
-    const apiHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-      ? 'http://localhost:3000' 
-      : 'https://jobxapply-backend.onrender.com';
-    const res = await fetch(`${apiHost}/api/cms`).catch(() => null);
-    if (!res || !res.ok) return;
-    const data = await res.json();
-    const cms = data.cms;
-    if (!cms) return;
-
-    if (cms.maintenance && cms.maintenance.active) {
-      const banner = document.createElement('div');
-      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#F55A23;color:#fff;text-align:center;padding:10px 16px;font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;';
-      banner.textContent = cms.maintenance.message || 'Platform undergoing scheduled maintenance.';
-      document.body.prepend(banner);
-    }
-
-    const h = cms.hero;
-    if (h) {
-      const tagEl = document.querySelector('.hero__tag');
-      if (tagEl && h.tag) tagEl.textContent = h.tag;
-
-      // Update main title if customized
-      const titleEl = document.querySelector('.hero__title');
-      if (titleEl && h.title) {
-        titleEl.textContent = h.title;
-      }
-
-      const subEl = document.querySelector('.hero__sub');
-      if (subEl && h.subtitle) subEl.textContent = h.subtitle;
-
-      const ctaEl = document.getElementById('hero-cta');
-      if (ctaEl && h.ctaText) ctaEl.innerHTML = '&rsaquo; ' + h.ctaText;
-
-      const stats = h.stats;
-      if (stats) {
-        const statEls = document.querySelectorAll('.hstat__val');
-        if (statEls[0] && stats.supportedPortals) {
-          statEls[0].textContent = stats.supportedPortals;
-          statEls[0].dataset.count = parseInt(stats.supportedPortals) || 50;
-        }
-        if (statEls[1] && stats.timeSavedPct) {
-          statEls[1].textContent = stats.timeSavedPct;
-          statEls[1].dataset.count = parseInt(stats.timeSavedPct) || 90;
-        }
-      }
-    }
-  } catch (e) {
-    // Non-blocking fallback to static HTML
-  }
-})();
-
-// Post-Logout History Boundary Trap: prevents browser Back button from traversing backwards into dead session pages
-(function setupLogoutHistoryBoundary() {
-  const params = new URLSearchParams(window.location.search);
-  const isLoggedOut = params.get('logged_out') === '1' || sessionStorage.getItem('jxa_logged_out') === '1';
-
-  if (isLoggedOut) {
-    if (params.get('logged_out') === '1') {
-      const toast = document.createElement('div');
-      toast.style.cssText = 'position:fixed;bottom:28px;right:28px;z-index:9999;background:rgba(47,221,196,0.15);border:1px solid #2FDDC4;color:#2FDDC4;padding:12px 20px;border-radius:10px;font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,0.4);transition:all .3s ease;';
-      toast.textContent = '✓ You have been logged out successfully.';
-      document.body.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 400);
-      }, 3500);
-      const cleanUrl = window.location.pathname + window.location.hash;
-      window.history.replaceState({ page: 'home_logged_out' }, document.title, cleanUrl);
-    }
-
-    // Intercept Back button so user stays firmly on Home page
-    try {
-      window.history.pushState({ page: 'home_locked' }, document.title, window.location.href);
-      window.addEventListener('popstate', function(e) {
-        window.history.pushState({ page: 'home_locked' }, document.title, window.location.href);
-      });
-    } catch(e) {}
-  }
+(function(){
+var $=function(s){return document.querySelector(s)},sleep=function(t){return new Promise(function(r){setTimeout(r,t)})},RM=matchMedia("(prefers-reduced-motion:reduce)").matches,B=".";
+addEventListener("scroll",function(){$("#hd").classList.toggle("s",scrollY>8)},{passive:true});
+/* mega nav */
+var M={product:[["Autofill extension","Fills any job form in one click","extension-landing.html"],["Resume builder","ATS-ready A4 resumes","resume-builder.html"],["ATS checker","Score against a job description","ats-checker.html"],["Cover letters","Role-targeted letters","cover-letter.html"],["Application tracker","Status and follow-ups","tracker.html"],["Portal coverage","Dedicated field maps","portals.html"]],
+tools:[["ATS resume checker","Free real-time score","ats-checker.html"],["Resume builder","Dual-pane editor","resume-builder.html"],["Cover letter generator","Tone and length","cover-letter.html"],["Salary calculator","Benchmark and negotiate","salary-calculator.html"],["Application tracker","Pipeline and timeline","tracker.html"],["Photo and sign resizer","For exam forms","gov-resizer.html"]],
+res:[["SSC CGL guide","Application walkthrough","gov-ssc-cgl.html"],["IBPS PO guide","Application walkthrough","gov-ibps-po.html"],["Software engineer path","Career roadmap","roadmap-software-engineer.html"],["Data science path","Career roadmap","roadmap-data-scientist.html"],["Resume formatting","Why it matters","resume-importance.html"],["Career blog","Knowledge and strategy","blog.html"]]};
+var FT={product:["See all products","features.html"],tools:["See all free tools","features.html"],res:["See all guides","blog.html"]};
+var mega=$("#mega"),bg=$("#mbg"),hd=$("#hd"),tm;
+Object.keys(M).forEach(function(k){var d=document.createElement("div");d.className="mp";d.id="p-"+k;d.innerHTML='<div class="mg">'+M[k].map(function(l){return '<a href="'+B+l[2]+'"><b>'+l[0]+'</b><span>'+l[1]+'</span></a>'}).join("")+'</div><a class="mf2" style="display:block" href="'+B+FT[k][1]+'">'+FT[k][0]+' &#8250;</a>';bg.appendChild(d)});
+var btns=[].slice.call(document.querySelectorAll("#lk button"));
+function openP(b){clearTimeout(tm);var pn=$("#p-"+b.dataset.p),w=Math.min(560,innerWidth-24);pn.style.width=w+"px";var h=pn.offsetHeight,r=b.getBoundingClientRect(),x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2));
+if(!mega.classList.contains("o")){bg.style.transition="opacity .2s";bg.style.transform="translateX("+x+"px)";bg.style.width=w+"px";bg.style.height=h+"px";void bg.offsetWidth;bg.style.transition=""}
+bg.style.width=w+"px";bg.style.height=h+"px";bg.style.transform="translateX("+x+"px)";[].forEach.call(bg.children,function(c){c.classList.toggle("on",c==pn)});btns.forEach(function(q){q.setAttribute("aria-expanded",q==b)});mega.classList.add("o")}
+function closeP(){tm=setTimeout(function(){mega.classList.remove("o");btns.forEach(function(q){q.setAttribute("aria-expanded","false")})},140)}
+btns.forEach(function(b){b.addEventListener("mouseenter",function(){openP(b)});b.addEventListener("focus",function(){openP(b)});b.addEventListener("click",function(){openP(b)})});
+hd.addEventListener("mouseleave",closeP);bg.addEventListener("mouseenter",function(){clearTimeout(tm)});addEventListener("keydown",function(e){if(e.key=="Escape"){clearTimeout(tm);mega.classList.remove("o")}});
+/* marquee */
+var PN=["LinkedIn","Naukri","Workday","Greenhouse","Lever","iCIMS","SmartRecruiters","Indeed","Glassdoor","Ashby","Rippling","BambooHR","Taleo","Monster","Wellfound"],mh=PN.map(function(p){return "<span>"+p+"</span>"}).join("");$("#mt").innerHTML=mh+mh;
+/* reveal states */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in2");io.unobserve(e.target)}})},{threshold:.45});[].forEach.call(document.querySelectorAll("[data-io]"),function(n){io.observe(n)});
+/* accordion */
+var pns=[].slice.call(document.querySelectorAll(".pn"));pns.forEach(function(p){function on(){pns.forEach(function(q){q.classList.toggle("on",q==p)})}p.addEventListener("click",on);p.addEventListener("mouseenter",function(){if(matchMedia("(hover:hover)").matches)on()})});
+/* carousel */
+var cr=$("#cr");$("#nx").onclick=function(){cr.scrollBy({left:340,behavior:"smooth"})};$("#pv").onclick=function(){cr.scrollBy({left:-340,behavior:"smooth"})};
+
+function mkCurves(svg,id,w,h,n,fx,fy){var s='<defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset=".55" stop-color="#F2467C"/><stop offset="1" stop-color="#7A3CFF"/></linearGradient></defs>',g="",i,y0,o,d;svg.setAttribute("viewBox","0 0 "+w+" "+h);
+for(i=0;i<n;i++){y0=h*(.04+.92*i/(n-1));o=i-(n-1)/2;d="M0 "+y0+"C"+w*.34+" "+y0+","+w*.56+" "+(fy+o*16)+","+fx+" "+(fy+o*3);
+s+='<path d="'+d+'" fill="none" stroke="url(#'+id+')" stroke-width="1.1" opacity="'+(.22+.3*(1-Math.abs(o)/(n/2))).toFixed(2)+'"/>';
+g+='<path class="gl" pathLength="1000" d="'+d+'" stroke="url(#'+id+')" style="--d:'+(5+(i%5)*.7)+'s;--dl:-'+((i*.83)%6).toFixed(2)+'s"/>'}
+svg.innerHTML=s+g}
+function mkCard(host,L){host.innerHTML='<div class="pcw"><div class="pcf"><div class="pc3"><div class="pcb"></div><div class="pcs"></div><i class="mk pcm"></i><i class="chp"></i><div class="pci"><b>Aarav Sharma</b><span>Career profile, sample data</span></div><em class="pcv">JobXApply</em></div></div><div class="pcl">'+L.map(function(l){return '<a class="pcc" href="'+l[1]+'"'+(l[1].charAt(0)=="#"?"":' target="_blank" rel="noopener"')+'>'+l[0]+'</a>'}).join("")+'</div></div>';
+if(RM)return;var c=host.querySelector(".pc3");host.addEventListener("pointermove",function(e){var r=host.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.setProperty("--rx",(-y*18).toFixed(1)+"deg");c.style.setProperty("--ry",(x*24).toFixed(1)+"deg");c.style.setProperty("--sx",x.toFixed(2));c.style.setProperty("--bx",(x*34).toFixed(0)+"px");c.style.setProperty("--by",(y*22).toFixed(0)+"px")});
+host.addEventListener("pointerleave",function(){["--rx","--ry","--sx","--bx","--by"].forEach(function(k){c.style.removeProperty(k)})})}
+mkCurves($("#hsv"),"hg1",1200,460,14,900,230);mkCard($("#hcube"),[["Autofill","how-it-works.html"],["ATS check","ats-checker.html"],["Tracker","tracker.html"],["Portals","portals.html"],["Templates","resume-builder.html"],["Resizer","gov-resizer.html"],["Pricing","pricing.html"]]);
+/* hero application flow */
+var F=[["Full name","Aarav Sharma",0],["Email","aarav.sharma@example.com",1],["Phone","+91 98765 43210",2],["Degree","B.Tech",3],["Resume","Resume.pdf",4,1],["Expected CTC","",-1]];
+var comp=$("#comp"),cw=$("#cw"),fl=$("#fl"),go=$("#go"),cur=$("#cur"),stt=$("#stt"),pb=$("#pb"),prs=[].slice.call(document.querySelectorAll(".pr")),run=0,paths=[],dots=[];
+fl.innerHTML=F.map(function(f){return '<div'+(f[3]?' class="w"':'')+'><label>'+f[0]+'</label><div class="in"></div></div>'}).join("");
+var ins=[].slice.call(fl.querySelectorAll(".in"));
+function pos(el){var x=0,y=0;while(el&&el!=comp){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}return{x:x,y:y}}
+function layout(){var s=Math.min(1,cw.clientWidth/760);comp.style.transform="scale("+s+")";cw.style.height=560*s+"px";[].forEach.call(comp.querySelectorAll(".pa,.dot"),function(n){n.remove()});paths=[];dots=[];
+var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","pa");svg.setAttribute("width",760);svg.setAttribute("height",560);comp.appendChild(svg);
+F.forEach(function(f,i){if(f[2]<0)return;var r=prs[f[2]],p=pos(r),q=pos(ins[i]),x1=p.x+r.offsetWidth,y1=p.y+r.offsetHeight/2,x2=q.x,y2=q.y+19,dx=Math.max(50,(x2-x1)*.55),d="M"+x1+" "+y1+"C"+(x1+dx)+" "+y1+","+(x2-dx)+" "+y2+","+x2+" "+y2;
+var pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("d",d);svg.appendChild(pa);var L=pa.getTotalLength();pa.style.strokeDasharray=L;pa.style.strokeDashoffset=L;paths[i]=pa;
+var dt=document.createElement("i");dt.className="dot";dt.style.offsetPath='path("'+d+'")';dt.style.opacity=0;comp.appendChild(dt);dots[i]=dt})}
+function reset(){ins.forEach(function(e){e.textContent="";e.className="in"});prs.forEach(function(r){r.classList.remove("hot")});paths.forEach(function(p){if(p)p.style.strokeDashoffset=p.getTotalLength()});pb.style.width="0";stt.textContent="Ready"}
+async function typeIn(el,t){if(RM){el.textContent=t;return}for(var i=1;i<=t.length;i++){el.textContent=t.slice(0,i);await sleep(13)}}
+async function fire(i,id){var f=F[i],e=ins[i];prs[f[2]].classList.add("hot");var p=paths[i],d=dots[i];
+if(!RM&&p&&d){p.animate([{strokeDashoffset:p.getTotalLength()},{strokeDashoffset:0}],{duration:650,easing:"cubic-bezier(.2,1,.2,1)",fill:"forwards"});d.style.opacity=1;var a=d.animate([{offsetDistance:"0%"},{offsetDistance:"100%"}],{duration:780,easing:"cubic-bezier(.45,.05,.25,1)",fill:"forwards"});try{await a.finished}catch(x){}d.style.opacity=0}
+if(id!=run)return;e.classList.add("f");await typeIn(e,f[1]);e.classList.remove("f");e.classList.add("d");prs[f[2]].classList.remove("hot");if(p)p.style.strokeDashoffset=0}
+async function play(){var id=++run;go.disabled=true;reset();var t=pos(go),tx=t.x+go.offsetWidth*.62,ty=t.y+go.offsetHeight*.55;
+if(!RM){cur.style.opacity=1;var a=cur.animate([{transform:"translate("+(tx-170)+"px,"+(ty+110)+"px)"},{transform:"translate("+tx+"px,"+ty+"px)"}],{duration:1000,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});try{await a.finished}catch(x){}go.classList.add("p2");await sleep(150);go.classList.remove("p2")}
+stt.textContent="Matching fields";await sleep(RM?0:450);if(id!=run)return;stt.textContent="Filling";var jobs=[];
+for(var i=0;i<F.length;i++){if(F[i][2]<0)continue;jobs.push(fire(i,id));pb.style.width=(i+1)/F.length*85+"%";await sleep(RM?0:360)}
+await Promise.all(jobs);if(id!=run)return;var rv=ins[5];rv.textContent="Needs your answer";rv.classList.add("r");pb.style.width="100%";stt.textContent="5 filled, 1 needs review";
+if(!RM)cur.animate([{opacity:1},{opacity:0}],{duration:400,delay:300,fill:"forwards"});go.textContent="Run again";go.disabled=false}
+go.addEventListener("click",play);addEventListener("resize",layout);layout();document.fonts&&document.fonts.ready.then(layout);
+var started=false;new IntersectionObserver(function(e,o){if(e[0].isIntersecting&&!started){started=true;setTimeout(play,1200);o.disconnect()}},{threshold:.3}).observe(comp);
+/* ribbon mesh */
+var cv=$("#gl"),gl=cv.getContext("webgl",{antialias:false,alpha:false});
+if(gl){try{
+var vs="attribute vec2 p;uniform float t,a;varying vec3 c;varying float s;varying vec2 fv;float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}"+
+"vec3 ramp(float x){vec3 c0=vec3(.99,.92,.84),c1=vec3(1.,.54,.24),c2=vec3(.95,.27,.49),c3=vec3(.48,.24,1.),c4=vec3(.39,.36,1.);x=clamp(x,0.,1.)*4.;if(x<1.)return mix(c0,c1,x);if(x<2.)return mix(c1,c2,x-1.);if(x<3.)return mix(c2,c3,x-2.);return mix(c3,c4,x-3.);}"+
+"void main(){vec2 u=p*.5+.5;vec2 q=vec2(u.x*a,u.y);float tt=t*.06;float n1=n(q*vec2(1.1,1.7)+vec2(tt,-tt*.7));vec2 w=q*vec2(2.3,3.1)+vec2(-tt*1.3,tt)+n1*2.;float n2=n(w);float e=n(w+vec2(.03,.0));float z=n1*.65+n2*.35;vec2 pos=p;pos.y+=(z-.5)*.55;pos.x+=(n2-.5)*.14;s=(e-n2)*16.;fv=vec2(u.x*a,u.y+(z-.5)*.9);c=ramp(u.x*.7+z*.5-.12);gl_Position=vec4(pos,0.,1.);}",
+fs="precision mediump float;varying vec3 c;varying float s;varying vec2 fv;float g(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){float r=fract(sin(floor(fv.y*260.)*12.9898)*43758.5453);vec3 col=c*(1.+clamp(s,-.5,.5)*.6)*(.9+.2*r);col+=(g(gl_FragCoord.xy)-.5)*.025;gl_FragColor=vec4(col,1.);}";
+function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw 0;return x}
+var pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pg);gl.useProgram(pg);
+var C=110,R=56,V=[],I=[];for(var y=0;y<=R;y++)for(var x=0;x<=C;x++)V.push(-1.35+2.7*x/C,-1.35+2.7*y/R);
+for(var y2=0;y2<R;y2++)for(var x2=0;x2<C;x2++){var i0=y2*(C+1)+x2;I.push(i0,i0+1,i0+C+1,i0+1,i0+C+2,i0+C+1)}
+var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);var pl=gl.getAttribLocation(pg,"p");gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
+var U=function(n){return gl.getUniformLocation(pg,n)},uT=U("t"),uA=U("a"),vis=true,last=0,low=(navigator.hardwareConcurrency||8)<=4||(navigator.connection&&navigator.connection.saveData);
+function rs(){var s=low?.4:.55;cv.width=Math.round(cv.clientWidth*s);cv.height=Math.round(cv.clientHeight*s);gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(uA,cv.clientWidth/cv.clientHeight)}
+function draw(t){gl.uniform1f(uT,t);gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0)}
+rs();addEventListener("resize",function(){rs();if(RM)draw(8)});
+if(RM)draw(8);else{new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe($("#rib"));(function fr(now){requestAnimationFrame(fr);if(!vis||document.hidden)return;if(low&&now-last<33)return;last=now;draw(now/1000+8)})(0)}
+}catch(e){cv.style.display="none"}}else cv.style.display="none";
 })();
 </script>
 </body>

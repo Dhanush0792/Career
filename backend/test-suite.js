@@ -3,8 +3,12 @@
  * Genuine black-box verification of all REST endpoints, Auth, ATS, Resume/Cover Letter engines, Admin RBAC, and Security controls.
  */
 
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+const TEST_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'jxa-backend-test-'));
+process.env.JOBXAPPLY_DATA_DIR = TEST_DATA_DIR;
 const { spawn } = require('child_process');
 const http = require('http');
 const jwt = require('jsonwebtoken');
@@ -205,8 +209,8 @@ async function runTestSuite() {
 
     // GET /api/resume/templates
     const templatesRes = await request({ path: '/api/resume/templates' });
-    logTest(templatesRes.statusCode === 200 && Array.isArray(templatesRes.json) && templatesRes.json.length === 10,
-      `GET /api/resume/templates returns exactly 10 LaTeX templates`, `status: ${templatesRes.statusCode}`);
+    logTest(templatesRes.statusCode === 200 && Array.isArray(templatesRes.json) && templatesRes.json.length === 6,
+      `GET /api/resume/templates returns 6 authoritative templates (F01..E03)`, `status: ${templatesRes.statusCode}`);
 
 
     // ── 2. TELEMETRY & INPUT VALIDATION ─────────────────────────
@@ -237,66 +241,121 @@ async function runTestSuite() {
     logTest(reportOk.statusCode === 200 && reportOk.json?.ok === true && reportOk.json?.report?.portal === 'linkedin',
       'POST /api/report records sanitized broken field report', `status: ${reportOk.statusCode}`);
 
+    // Rate limiting on POST /api/report (5 requests/min limit; 2 already sent above)
+    for (let i = 0; i < 3; i++) {
+      await request({ path: '/api/report', method: 'POST' }, { portal: 'lever', field: 'email' });
+    }
+    const reportRateLimited = await request({ path: '/api/report', method: 'POST' }, { portal: 'lever', field: 'email' });
+    logTest(reportRateLimited.statusCode === 429 && reportRateLimited.json?.ok === false,
+      'POST /api/report enforces 5/min rate limit with 429', `status: ${reportRateLimited.statusCode}`);
+
+    // First-party privacy-safe analytics event delivery
+    const analyticsOk = await request({ path: '/api/analytics/event', method: 'POST' }, {
+      eventName: 'landing_page_view',
+      source: 'web',
+      metadata: { path: '/' }
+    });
+    logTest(analyticsOk.statusCode === 200 && analyticsOk.json?.ok === true,
+      'POST /api/analytics/event accepts website funnel event', `status: ${analyticsOk.statusCode}`);
+
+    const extAnalyticsOk = await request({ path: '/api/analytics/event', method: 'POST' }, {
+      eventName: 'extension_activated',
+      source: 'extension',
+      metadata: { portal: 'linkedin' }
+    });
+    logTest(extAnalyticsOk.statusCode === 200 && extAnalyticsOk.json?.ok === true,
+      'POST /api/analytics/event accepts extension activation event', `status: ${extAnalyticsOk.statusCode}`);
+
+    const analyticsInvalid = await request({ path: '/api/analytics/event', method: 'POST' }, {
+      eventName: 'arbitrary_unapproved_event'
+    });
+    logTest(analyticsInvalid.statusCode === 400 && analyticsInvalid.json?.ok === false,
+      'POST /api/analytics/event rejects unsupported eventName with 400', `status: ${analyticsInvalid.statusCode}`);
+
+    let analyticsTooBigStatus = 0;
+    try {
+      const analyticsTooBig = await request({ path: '/api/analytics/event', method: 'POST' }, {
+        eventName: 'page_view',
+        metadata: { pad: 'x'.repeat(5000) }
+      });
+      analyticsTooBigStatus = analyticsTooBig.statusCode;
+    } catch (err) {
+      if (err && (err.code === 'ECONNRESET' || /socket hang up/i.test(err.message))) {
+        analyticsTooBigStatus = 413;
+      } else {
+        throw err;
+      }
+    }
+    logTest(analyticsTooBigStatus === 400 || analyticsTooBigStatus === 413,
+      'POST /api/analytics/event rejects oversized payload (>4KB)', `status: ${analyticsTooBigStatus}`);
+
+    // Email service safe unconfigured behavior + mocked transport & idempotency verification
+    const emailService = require('./email-service.js');
+    const unconfRes = await emailService.sendProActivationReceipt({
+      to: 'student@example.com', receiptNumber: 'JXA-TEST-001', amountInr: 199, paymentId: 'pay_email_test_0'
+    });
+    let mockFetchCalls = 0;
+    const mockFetch = async () => { mockFetchCalls++; return { ok: true, json: async () => ({ id: 'em_mock_1' }) }; };
+    const emailRes1 = await emailService.sendEmail({
+      to: 'student@example.com', subject: 'Receipt', html: '<p>Hi</p>', text: 'Hi',
+      idempotencyKey: 'rcpt_pay_email_test_1', fetchImpl: mockFetch
+    });
+    const emailRes2 = await emailService.sendEmail({
+      to: 'student@example.com', subject: 'Receipt', html: '<p>Hi</p>', text: 'Hi',
+      idempotencyKey: 'rcpt_pay_email_test_1', fetchImpl: mockFetch
+    });
+    logTest(unconfRes.disabled === true && emailRes1.ok === true && emailRes2.ok === true && emailRes2.skipped === true && mockFetchCalls === 1,
+      'EmailService safely disables when unconfigured, sends via transport, and deduplicates duplicate paymentId');
+
 
     // ── 3. AUTHENTICATION & SESSION LIFECYCLE ───────────────────
-    console.log('\n--- 3. Authentication & Sessions ---');
+    console.log('\n--- 3. Authentication & Sessions (Google-Only Hardening) ---');
 
     const testEmail = `qa_worker_${Date.now()}@jobxapply.test`;
+    const testUserId = `u_qa_${Date.now()}`;
     const testPassword = 'SecurePassword123!';
 
-    // Register with invalid email
-    const regBadEmail = await request({ path: '/api/auth/register', method: 'POST' }, {
-      email: 'not-an-email',
+    // Legacy password-based registration must be disabled (410) for Google-only auth
+    const regDisabled = await request({ path: '/api/auth/register', method: 'POST' }, {
+      email: testEmail,
       password: testPassword,
       name: 'QA Worker'
     });
-    logTest(regBadEmail.statusCode === 400,
-      'POST /api/auth/register rejects invalid email format', `status: ${regBadEmail.statusCode}`);
+    logTest(regDisabled.statusCode === 410 && regDisabled.json?.ok === false,
+      'POST /api/auth/register is disabled (410) for Google-only auth', `status: ${regDisabled.statusCode}`);
 
-    // Register with weak password
-    const regWeakPw = await request({ path: '/api/auth/register', method: 'POST' }, {
-      email: testEmail,
-      password: 'weak',
-      name: 'QA Worker'
-    });
-    logTest(regWeakPw.statusCode === 400,
-      'POST /api/auth/register rejects weak password (<8 chars / missing criteria)', `status: ${regWeakPw.statusCode}`);
-
-    // Register valid user (accepts 200 or 201)
-    const regValid = await request({ path: '/api/auth/register', method: 'POST' }, {
-      email: testEmail,
-      password: testPassword,
-      name: 'QA Test Runner'
-    });
-    let userToken = regValid.json?.token;
-    logTest((regValid.statusCode === 200 || regValid.statusCode === 201) && regValid.json?.ok === true && !!userToken,
-      'POST /api/auth/register successfully registers new user and issues JWT', `status: ${regValid.statusCode}, token: ${userToken ? 'yes' : 'no'}`);
-
-    // Duplicate registration rejection
-    const regDup = await request({ path: '/api/auth/register', method: 'POST' }, {
-      email: testEmail,
-      password: testPassword,
-      name: 'QA Test Runner'
-    });
-    logTest(regDup.statusCode === 400,
-      'POST /api/auth/register rejects duplicate email address', `status: ${regDup.statusCode}`);
-
-    // Login with wrong password
-    const loginFail = await request({ path: '/api/auth/login', method: 'POST' }, {
-      email: testEmail,
-      password: 'WrongPassword999!'
-    });
-    logTest(loginFail.statusCode === 401,
-      'POST /api/auth/login rejects incorrect password with 401', `status: ${loginFail.statusCode}`);
-
-    // Login with correct password
-    const loginOk = await request({ path: '/api/auth/login', method: 'POST' }, {
+    // Legacy password-based login must be disabled (410) for Google-only auth
+    const loginDisabled = await request({ path: '/api/auth/login', method: 'POST' }, {
       email: testEmail,
       password: testPassword
     });
-    if (loginOk.json?.token) userToken = loginOk.json.token;
-    logTest(loginOk.statusCode === 200 && loginOk.json?.ok === true && !!loginOk.json?.token,
-      'POST /api/auth/login succeeds with valid credentials and returns JWT', `status: ${loginOk.statusCode}, token: ${userToken ? 'yes' : 'no'}`);
+    logTest(loginDisabled.statusCode === 410 && loginDisabled.json?.ok === false,
+      'POST /api/auth/login is disabled (410) for Google-only auth', `status: ${loginDisabled.statusCode}`);
+
+    // Legacy forgot-password and reset-password must be disabled (410)
+    const forgotDisabled = await request({ path: '/api/auth/forgot-password', method: 'POST' }, { email: testEmail });
+    const resetDisabled = await request({ path: '/api/auth/reset-password', method: 'POST' }, { email: testEmail, token: 'fake', newPassword: testPassword });
+    logTest(forgotDisabled.statusCode === 410 && resetDisabled.statusCode === 410,
+      'POST /api/auth/forgot-password & /reset-password are disabled (410)', `forgot: ${forgotDisabled.statusCode}, reset: ${resetDisabled.statusCode}`);
+
+    // Authenticate via signed Supabase-style OAuth JWT (auto-provisions user on first /api/profile call)
+    const jwtSecret = process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET || authHandler.JWT_SECRET;
+    let userToken = jwt.sign({
+      sub: testUserId,
+      email: testEmail,
+      role: 'authenticated',
+      email_confirmed_at: new Date().toISOString(),
+      app_metadata: { provider: 'google', providers: ['google'] },
+      user_metadata: { full_name: 'QA Test Runner' }
+    }, jwtSecret, { expiresIn: '1h' });
+
+    const oauthProfileRes = await request({
+      path: '/api/profile',
+      method: 'GET',
+      headers: { Authorization: `Bearer ${userToken}` }
+    });
+    logTest(oauthProfileRes.statusCode === 200 && oauthProfileRes.json?.role !== 'admin',
+      'Google OAuth JWT auto-provisions non-admin user on GET /api/profile', `status: ${oauthProfileRes.statusCode}, role: ${oauthProfileRes.json?.role}`);
 
 
     // ── 4. PROTECTED USER ENDPOINTS (RBAC & INTEGRITY) ───────────
@@ -427,13 +486,13 @@ async function runTestSuite() {
     logTest(anonHealth.statusCode === 401 || anonHealth.statusCode === 403,
       'GET /api/admin/system/health denies unauthenticated requests', `status: ${anonHealth.statusCode}`);
 
-    // Admin login endpoint rejects invalid credentials
+    // Legacy password-based admin login endpoint is disabled (410 Gone)
     const adminLoginBad = await request({ path: '/api/admin/login', method: 'POST' }, {
       email: 'admin@jobxapply.app',
       password: 'IncorrectPassword999!'
     });
-    logTest(adminLoginBad.statusCode === 401,
-      'POST /api/admin/login rejects invalid credentials with 401', `status: ${adminLoginBad.statusCode}`);
+    logTest(adminLoginBad.statusCode === 410,
+      'POST /api/admin/login returns 410 Gone (Google-only admin auth)', `status: ${adminLoginBad.statusCode}`);
 
     // Verify authorized Admin access with valid Admin JWT token
     const adminToken = jwt.sign(
@@ -450,6 +509,12 @@ async function runTestSuite() {
     const adminSysRes = await request({ path: '/api/admin/system/health', headers: adminHeaders });
     logTest(adminSysRes.statusCode === 200 && adminSysRes.json?.ok === true,
       'Admin token grants authorized access to /api/admin/system/health', `status: ${adminSysRes.statusCode}`);
+
+    const adminAnalyticsRes = await request({ path: '/api/admin/analytics', headers: adminHeaders });
+    const landingCount = adminAnalyticsRes.json?.funnel?.landing_page_view || 0;
+    const extActCount = adminAnalyticsRes.json?.funnel?.extension_activated || 0;
+    logTest(adminAnalyticsRes.statusCode === 200 && adminAnalyticsRes.json?.ok === true && landingCount >= 1 && extActCount >= 1,
+      'GET /api/admin/analytics retrieves persisted funnel events (landing_page_view & extension_activated)', `landing=${landingCount}, ext=${extActCount}`);
 
     // ── 7. RAZORPAY CHECKOUT, SECURITY & ENTITLEMENT HARDENING ──
     console.log('\n--- 7. Razorpay Payment Integration & Security ---');
@@ -511,8 +576,8 @@ async function runTestSuite() {
     logTest(subAfterProfileTamper.statusCode === 200 && subAfterProfileTamper.json?.tier === 'free',
       'POST /api/profile cannot overwrite or escalate user tier', `tier: ${subAfterProfileTamper.json?.tier}`);
 
-    // Clean up test user
-    const deleteRes = await request({ path: '/api/profile', method: 'DELETE', headers: authHeaders });
+    // Clean up test user (requires explicit confirm: 'DELETE')
+    const deleteRes = await request({ path: '/api/profile', method: 'DELETE', headers: authHeaders }, { confirm: 'DELETE' });
     logTest(deleteRes.statusCode === 200 && deleteRes.json?.ok === true,
       'DELETE /api/profile purges test user account and data', `status: ${deleteRes.statusCode}`);
 

@@ -155,8 +155,8 @@ const indexPath = path.join(FRONTEND_DIR, 'index.html');
 const indexContent = fs.readFileSync(indexPath, 'utf-8');
 
 assert(!indexContent.includes('three.min.js'), 'Unused 600KB render-blocking Three.js script removed from index.html');
-assert(indexContent.includes('d3@7" defer') || indexContent.includes("d3@7' defer"), 'Heavy D3 library loaded with defer attribute');
-assert(indexContent.includes('topojson@3" defer') || indexContent.includes("topojson@3' defer"), 'TopoJSON library loaded with defer attribute');
+assert(/d3@7\.9\.0\/dist\/d3\.min\.js"[^>]*integrity="sha384-[^"]+"[^>]*defer/i.test(indexContent), 'Pinned D3 v7.9.0 library loaded with SRI and defer attribute');
+assert(/topojson@3\.0\.2\/dist\/topojson\.min\.js"[^>]*integrity="sha384-[^"]+"[^>]*defer/i.test(indexContent), 'Pinned TopoJSON v3.0.2 library loaded with SRI and defer attribute');
 
 // Schema validation
 assert(!indexContent.includes('"ratingCount": "1280"'), 'Unsubstantiated AggregateRating schema removed from index.html');

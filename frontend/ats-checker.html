@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="https://jobxapply.netlify.app/favicon.ico" sizes="any">
+<link rel="icon" href="https://jobxapply.netlify.app/favicon.ico?v=7" sizes="any">
 <link rel="icon" type="image/png" sizes="512x512" href="https://jobxapply.netlify.app/assets/app-logo.png">
 <link rel="apple-touch-icon" href="https://jobxapply.netlify.app/assets/app-logo.png">
 <title>Free ATS Resume Checker & Score Calculator (2026) - JobXApply</title>
@@ -17,13 +17,13 @@
 <meta property="og:url" content="https://jobxapply.netlify.app/ats-checker.html">
 <meta property="og:title" content="Free ATS Resume Checker & Score Calculator - JobXApply">
 <meta property="og:description" content="Instantly test your resume against any job description. Get real-time keyword match percentages, format compliance checks, and optimization tips.">
-<meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta property="og:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free ATS Resume Checker - JobXApply">
 <meta name="twitter:description" content="Score your resume against any job description in seconds. 100% free with real-time feedback.">
-<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
 <!-- Structured Data -->
 <script type="application/ld+json">
@@ -49,11 +49,17 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.8/mammoth.browser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
 <script src="shared-shell.js?v=2"></script>
+<script src="assets/js/parsing/skill-taxonomy.js"></script>
+<script src="assets/js/parsing/layout-normalizer.js"></script>
+<script src="assets/js/parsing/section-classifier.js"></script>
+<script src="assets/js/parsing/resume-parser.js"></script>
+<script src="assets/js/parsing/jd-parser.js"></script>
+<script src="assets/js/parsing/ats-matcher.js"></script>
 <style>
 body {
   padding-top: 60px;
@@ -89,10 +95,10 @@ body::after {
   flex-shrink: 0;
 }
 .page-label { 
-  font-family: var(--mono); 
+  font-family: var(--font-body); 
   font-size: 11px; 
   font-weight: 700;
-  color: #2FDDC4; 
+  color: #15803D; 
   letter-spacing: .12em; 
   text-transform: uppercase; 
   margin-bottom: 4px; 
@@ -109,7 +115,7 @@ body::after {
 }
 .page-title span.title-accent { 
   font-style: normal; 
-  background: linear-gradient(135deg, #5B4FE8 0%, #2FDDC4 100%);
+  background: linear-gradient(135deg, #5B4FE8 0%, #15803D 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -174,7 +180,7 @@ body::after {
   backdrop-filter: blur(16px);
 }
 .card__title {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10.5px;
   font-weight: 700;
   color: var(--primary);
@@ -189,7 +195,7 @@ body::after {
 .text-area {
   width: 100%;
   height: 130px;
-  background: rgba(7,10,24,.6);
+  background: #F8F9FB;
   border: 1px solid var(--glass-border);
   color: var(--white);
   font-family: var(--body);
@@ -201,7 +207,7 @@ body::after {
   line-height: 1.5;
   box-sizing: border-box;
 }
-.text-area:focus { border-color: var(--primary); background: rgba(7,10,24,.85); }
+.text-area:focus { border-color: var(--primary); background: #F8F9FB; }
 
 .select-input {
   width: 100%;
@@ -226,7 +232,7 @@ body::after {
   transition: border-color 0.2s, background-color 0.2s;
 }
 .select-input:focus { 
-  border-color: #2FDDC4; 
+  border-color: #15803D; 
   background-color: #101830;
   box-shadow: 0 0 0 2px rgba(47, 221, 196, 0.18);
 }
@@ -249,7 +255,7 @@ body::after {
 }
 .btn-secondary:hover {
   background: rgba(91, 79, 232, 0.22) !important;
-  color: #2FDDC4 !important;
+  color: #15803D !important;
   border-color: rgba(47, 221, 196, 0.6) !important;
   box-shadow: 0 4px 14px rgba(47, 221, 196, 0.2) !important;
   transform: translateY(-1px);
@@ -270,12 +276,12 @@ body::after {
   height: 48px;
   background: linear-gradient(135deg, #5B4FE8 0%, #4438CA 100%);
   color: var(--white);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
-  border: 1px solid rgba(255,255,255,0.2);
+  border:1px solid #E3E8EE;
   cursor: pointer;
   border-radius: 10px;
   transition: all .2s ease;
@@ -305,10 +311,10 @@ body::after {
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: rgba(255,255,255,0.02);
+  background: #FFFFFF;
   border: 1px solid var(--glass-border);
   border-radius: 8px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   color: var(--muted);
 }
@@ -357,10 +363,10 @@ body::after {
   justify-content: space-between;
   margin-top: 10px;
   padding: 8px 12px;
-  background: rgba(47, 221, 196, 0.08);
+  background: #DCFCE7;
   border: 1px solid rgba(47, 221, 196, 0.25);
   border-radius: 8px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--success);
 }
@@ -386,12 +392,12 @@ body::after {
   background: rgba(255,255,255,.04);
   border-radius: 12px;
 }
-.score-val { font-family: var(--display); font-size: 52px; font-weight: 900; line-height: 1; }
+.score-val { font-family: var(--font-heading); font-size: 52px; font-weight: 900; line-height: 1; }
 .score-desc { font-family: var(--body); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 .scanned-keywords { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .kw-box { border: 1px solid var(--glass-border); padding: 12px 14px; background: rgba(255,255,255,.025); border-radius: 10px; }
-.kw-title { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: .1em; margin-bottom: 8px; text-transform: uppercase; }
-.kw-tag { display: inline-block; font-family: var(--mono); font-size: 10px; padding: 3px 8px; margin: 2px; border: 1px solid; border-radius: 4px; }
+.kw-title { font-family: var(--font-body); font-size: 9.5px; font-weight: 700; letter-spacing: .1em; margin-bottom: 8px; text-transform: uppercase; }
+.kw-tag { display: inline-block; font-family: var(--font-body); font-size: 10px; padding: 3px 8px; margin: 2px; border: 1px solid; border-radius: 4px; }
 .kw-tag.match { color: var(--success); border-color: rgba(47,221,196,.3); background: rgba(47,221,196,.07); }
 .kw-tag.missing { color: var(--primary); border-color: rgba(91,79,232,.3); background: rgba(91,79,232,.06); }
 
@@ -405,7 +411,7 @@ body::after {
   width: 4px;
 }
 .suggestions-box::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.12);
+  background: #E3E8EE;
   border-radius: 2px;
 }
 
@@ -418,7 +424,7 @@ body::after {
   align-items: center;
   justify-content: center;
   z-index: 100;
-  background: rgba(11, 16, 32, 0.4);
+  background: #FFFFFF;
   border-radius: 12px;
 }
 
@@ -431,10 +437,10 @@ body::after {
   margin-bottom: 8px;
 }
 .view-tab-btn {
-  background: rgba(255,255,255,0.04);
+  background: #FFFFFF;
   border: 1px solid var(--glass-border);
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -446,7 +452,7 @@ body::after {
 }
 .view-tab-btn:hover {
   color: var(--white);
-  border-color: rgba(255,255,255,0.2);
+  border-color: #E3E6EB;
 }
 .view-tab-btn.active {
   background: rgba(91,79,232,0.18);
@@ -464,11 +470,11 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255,255,255,0.02);
+  background: #FFFFFF;
   border: 1px solid var(--glass-border);
   border-radius: 8px;
   padding: 10px 14px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
 }
 .visualizer-legend {
@@ -508,7 +514,7 @@ body::after {
   }
 }
 .visualizer-pane {
-  background: rgba(7, 10, 24, 0.7);
+  background: #F8F9FB;
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   display: flex;
@@ -517,12 +523,12 @@ body::after {
 }
 .pane-header {
   padding: 10px 14px;
-  background: rgba(255,255,255,0.03);
+  background: #FFFFFF;
   border-bottom: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -533,7 +539,7 @@ body::after {
   font-family: var(--body);
   font-size: 12.5px;
   line-height: 1.65;
-  color: rgba(255,255,255,0.85);
+  color:#475569;
   white-space: pre-wrap;
   word-break: break-word;
   flex: 1;
@@ -542,7 +548,7 @@ body::after {
   width: 5px;
 }
 .pane-body::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.12);
+  background: #E3E8EE;
   border-radius: 3px;
 }
 
@@ -568,11 +574,192 @@ mark.kw-miss {
   border-radius: 3px;
   font-weight: 600;
 }
+
+body.jxa-workspace .ats-container { max-width: 1560px; margin: 0 auto; padding: 24px 28px; }
+body.jxa-workspace .ats-card,
+body.jxa-workspace .dropzone,
+body.jxa-workspace .results-card { background: #FFFFFF !important; border-color: #E3E6EB !important; color: #17191F !important; box-shadow: 0 2px 8px rgba(23,25,31,0.04) !important; }
+body.jxa-workspace .page-label { color: #16865D !important; font-weight: 600 !important; }
+body.jxa-workspace .score-card { background: #F8F9FB !important; border: 1px solid #E3E6EB !important; }
+
+/* ── Mockup-Matched Light Editorial Studio Theme ── */
+body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body.jxa-workspace::before,
+body.jxa-workspace::after { display: none !important; }
+body.jxa-workspace .container,
+body.jxa-workspace .studio-container,
+body.jxa-workspace .builder-shell {
+  max-width: 1260px;
+  margin: 0 auto;
+}
+body.jxa-workspace .page-header {
+  border-bottom: none !important;
+  margin-bottom: 18px !important;
+}
+body.jxa-workspace .page-title,
+body.jxa-workspace h1,
+body.jxa-workspace h2,
+body.jxa-workspace h3 {
+  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
+  color: #0A2540 !important;
+}
+body.jxa-workspace .card,
+body.jxa-workspace .panel,
+body.jxa-workspace .intake-card,
+body.jxa-workspace .studio-card,
+body.jxa-workspace .config-panel,
+body.jxa-workspace .ats-card,
+body.jxa-workspace .result-card,
+body.jxa-workspace .cl-panel,
+body.jxa-workspace .accordion-item {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0A2540 !important;
+  backdrop-filter: none !important;
+}
+body.jxa-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.jxa-workspace select,
+body.jxa-workspace textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0A2540 !important;
+}
+body.jxa-workspace input:focus,
+body.jxa-workspace select:focus,
+body.jxa-workspace textarea:focus {
+  border-color: #635BFF !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+body.jxa-workspace label {
+  color: #0A2540 !important;
+  font-weight: 600 !important;
+}
+body.jxa-workspace .btn-primary,
+body.jxa-workspace .btn-generate,
+body.jxa-workspace button.primary {
+  background: #635BFF !important;
+  border-color: #635BFF !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+body.jxa-workspace .btn-primary:hover,
+body.jxa-workspace .btn-generate:hover {
+  background: #5249F0 !important;
+}
+body.jxa-workspace .btn-ghost,
+body.jxa-workspace .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0A2540 !important;
+  border-radius: 10px !important;
+}
+body.jxa-workspace .tab-btn.active,
+body.jxa-workspace .studio-tab.active,
+body.jxa-workspace .nav-pill.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+body.jxa-workspace .score-ring-card,
+body.jxa-workspace .breakdown-card,
+body.jxa-workspace .keywords-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+}
+body.jxa-workspace .kw-match,
+body.jxa-workspace .chip-match {
+  background: #DCFCE7 !important;
+  color: #15803D !important;
+  border: 1px solid #BBF7D0 !important;
+  border-radius: 999px !important;
+}
+body.jxa-workspace .kw-miss,
+body.jxa-workspace .chip-miss {
+  background: #FEE2E2 !important;
+  color: #B91C1C !important;
+  border: 1px solid #FECACA !important;
+  border-radius: 999px !important;
+}
+
+
+/* ATS Checker Full-Width Top Input + Results Below */
+body.jxa-workspace { background: #F6F9FC !important; }
+body.jxa-workspace .grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 22px !important;
+}
+body.jxa-workspace .left-col {
+  display: grid !important;
+  grid-template-columns: 1.15fr 1fr !important;
+  gap: 20px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+@media (max-width: 900px) {
+  body.jxa-workspace .left-col { grid-template-columns: 1fr !important; }
+}
+body.jxa-workspace .right-col { width: 100% !important; }
+body.jxa-workspace #results-placeholder { display: none !important; }
+body.jxa-workspace .results-panel { width: 100% !important; }
+
+
+/* Eliminate nested scrollbars in ATS Checker */
+body.jxa-workspace .left-col,
+body.jxa-workspace .right-col,
+body.jxa-workspace .card,
+body.jxa-workspace .results-panel {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* Claude Public Header & Footer (when logged out) */
+.hd{position:sticky;top:0;z-index:50;height:76px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #E3E8EE;font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+.hd .bar{max-width:1200px;margin:0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 32px}
+.hd .brand,.pub-ft .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.03em;margin-right:24px;color:#0A2540;text-decoration:none}
+.hd .mk,.pub-ft .mk{display:inline-block;width:22px;height:22px;border-radius:6px;background:#0A2540;position:relative;flex:none}
+.hd .mk::before,.hd .mk::after,.pub-ft .mk::before,.pub-ft .mk::after{content:"";position:absolute;left:5px;right:5px;height:2px;border-radius:2px;background:#fff}
+.hd .mk::before,.pub-ft .mk::before{top:7px}.hd .mk::after,.pub-ft .mk::after{top:12px;right:10px}
+.hd .lk{display:flex;gap:2px}.hd .lk a{font-size:15px;font-weight:500;padding:8px 13px;color:#0A2540;border-radius:99px;text-decoration:none}.hd .lk a:hover{background:rgba(10,37,64,.05)}
+.hd .cta{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hd .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 18px;border-radius:99px;background:#635BFF;color:#fff;font-weight:500;font-size:14px;border:0;cursor:pointer;text-decoration:none}.hd .btn:hover{background:#5249F0}
+.hd .btn.g{background:none;color:#0A2540}.hd .btn.g:hover{background:rgba(10,37,64,.05)}
+.pub-ft{background:#F6F9FC;padding:56px 0 40px;font-size:14px;border-top:1px solid #E3E8EE;margin-top:48px;font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+.pub-ft .c{max-width:1120px;margin:0 auto;padding:0 32px}
+.pub-ft .fg{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:32px}.pub-ft .fg b{display:block;font-weight:600;color:#0A2540;margin-bottom:10px}.pub-ft .fg a{display:block;color:#33465C;padding:4px 0;text-decoration:none}.pub-ft .fg a:hover{color:#0A2540}
+.pub-ft .fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid #E3E8EE;color:#33465C}
+@media(max-width:860px){.hd .lk,.hd .cta .g{display:none}.hd .bar,.pub-ft .c{padding:0 18px}.pub-ft .fg{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-<body>
+<body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
+<header class="hd" id="pub-hd" style="display:none;">
+  <div class="bar">
+    <a class="brand" href="index.html"><i class="mk"></i>JobXApply</a>
+    <nav class="lk" aria-label="Primary">
+      <a href="features.html">Features</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="portals.html">Portals</a>
+      <a href="ats-checker.html">ATS Checker</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="cta"><a class="btn g" href="auth.html">Sign in</a><a class="btn" href="auth.html">Get started</a></div>
+  </div>
+</header>
 
 <div class="container">
   <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
@@ -580,9 +767,9 @@ mark.kw-miss {
       <div class="page-label">ATS SCORE ANALYSIS &amp; KEYWORD GAP DETECTOR</div>
       <h1 class="page-title">Resume Compatibility <span class="title-accent">Testing</span></h1>
     </div>
-    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:rgba(47,221,196,0.08); border:1px solid rgba(47,221,196,0.3); border-radius:20px; padding:6px 14px;">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2FDDC4" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span id="signup-badge-text" style="font-family:var(--mono); font-size:11px; font-weight:700; color:#2FDDC4; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
+    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#DCFCE7; border:1px solid #86EFAC; border-radius:20px; padding:6px 14px;">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="signup-badge-text" style="font-family:var(--mono); font-size:11px; font-weight:700; color:#15803D; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
     </div>
   </header>
 
@@ -592,7 +779,7 @@ mark.kw-miss {
       <!-- Target Job details -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div class="card__title" style="margin:0;">01 // TARGET ROLE &amp; JOB DESCRIPTION</div>
+          <div class="card__title" style="margin:0;">TARGET ROLE &amp; JOB DESCRIPTION</div>
           <button type="button" class="btn btn-secondary" onclick="extractJdDetails()" style="font-size:9.5px; padding:4px 10px; border-radius:6px; cursor:pointer;" title="Extract role title and keywords from the job description">
             &darr; Extract JD Details
           </button>
@@ -648,7 +835,7 @@ mark.kw-miss {
         </div>
 
         <!-- Live JD Analysis Preview Box -->
-        <div id="jd-extracted-preview" style="display:none; background:rgba(0,0,0,0.3); border:1px solid rgba(47,221,196,0.3); border-radius:8px; padding:10px 12px; margin-top:10px;">
+        <div id="jd-extracted-preview" style="display:none; background:#FFFFFF; border:1px solid #86EFAC; border-radius:8px; padding:10px 12px; margin-top:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="font-family:var(--mono); font-size:10px; font-weight:700; color:var(--success); text-transform:uppercase;">Detected JD Specs:</span>
             <span id="jd-role-detected-badge" style="font-family:var(--mono); font-size:9.5px; color:var(--white); font-weight:700;"></span>
@@ -659,7 +846,7 @@ mark.kw-miss {
 
       <!-- Resume Uploader (Merged PDF/DOCX) -->
       <div class="card">
-        <div class="card__title">02 // YOUR RESUME (PDF / DOCX)</div>
+        <div class="card__title">YOUR RESUME (PDF / DOCX)</div>
         <div id="resume-dropzone" class="dropzone">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="margin-bottom:2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span style="font-family: var(--mono); font-size: 10.5px; color: var(--text); font-weight: 600; text-transform: uppercase;">Click to Browse or Drag & Drop</span>
@@ -744,7 +931,7 @@ mark.kw-miss {
                   <span>Parseability & Formatting (20%)</span>
                   <span id="score-parseability" style="color:var(--white);">0%</span>
                 </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
                   <div id="bar-parseability" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
                 </div>
               </div>
@@ -753,7 +940,7 @@ mark.kw-miss {
                   <span>Job Title Alignment (10%)</span>
                   <span id="score-title" style="color:var(--white);">0%</span>
                 </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
                   <div id="bar-title" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
                 </div>
               </div>
@@ -762,7 +949,7 @@ mark.kw-miss {
                   <span>Keyword & Skill Coverage (30%)</span>
                   <span id="score-keyword" style="color:var(--white);">0%</span>
                 </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
                   <div id="bar-keyword" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
                 </div>
               </div>
@@ -771,7 +958,7 @@ mark.kw-miss {
                   <span>Placement & Density (10%)</span>
                   <span id="score-density" style="color:var(--white);">0%</span>
                 </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
                   <div id="bar-density" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
                 </div>
               </div>
@@ -780,7 +967,7 @@ mark.kw-miss {
                   <span>Achievement Quality (15%)</span>
                   <span id="score-achievement" style="color:var(--white);">0%</span>
                 </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
                   <div id="bar-achievement" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
                 </div>
               </div>
@@ -789,24 +976,24 @@ mark.kw-miss {
                   <span>Completeness & Hygiene (15%)</span>
                   <span id="score-completeness" style="color:var(--white);">0%</span>
                 </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
                   <div id="bar-completeness" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.4s;"></div>
                 </div>
               </div>
             </div>
           <!-- 03: 4-Line Summary Diagnostic & Role Alignment Card -->
-          <div class="card" id="summary-diagnostic-card" style="border:1px solid rgba(0, 243, 255, 0.25); background: rgba(11, 16, 32, 0.65);">
+          <div class="card" id="summary-diagnostic-card" style="border:1px solid #E3E8EE; background: #F6F9FC;">
             <div class="card__title" style="display:flex; justify-content:space-between; align-items:center;">
-              <span>03 // 4-LINE SUMMARY & ROLE HOOK DIAGNOSIS</span>
+              <span>4-LINE SUMMARY & ROLE HOOK DIAGNOSIS</span>
               <span id="summary-quality-score" style="color:var(--primary); font-size:10px; font-weight:700;">Score: -</span>
             </div>
             
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px;">
-              <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px;">
+              <div style="background:#FFFFFF; border:1px solid #E3E8EE; border-radius:8px; padding:12px;">
                 <div style="font-family:var(--mono); font-size:10px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
                   Detected in Your Resume
                 </div>
-                <div id="detected-summary-text" style="font-size:12px; color:rgba(255,255,255,0.85); line-height:1.5; min-height:80px; font-style:italic;">
+                <div id="detected-summary-text" style="font-size:12px; color:#475569; line-height:1.5; min-height:80px; font-style:italic;">
                   No distinct summary detected.
                 </div>
                 <div id="summary-criteria-pills" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
@@ -837,7 +1024,7 @@ mark.kw-miss {
             </div>
 
             <div class="card" style="margin-bottom: 4px;">
-              <div class="card__title">04 // ATS DIAGNOSTIC RECOMMENDATIONS</div>
+              <div class="card__title">ATS DIAGNOSTIC RECOMMENDATIONS</div>
               <div class="suggestions-box">
                 <ul id="suggestions-list" style="margin-left: 20px; font-family: var(--body); font-size: 13px; color: var(--muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
                   <!-- Populated dynamically -->
@@ -916,18 +1103,22 @@ mark.kw-miss {
 
 <script>
 // Configure pdf.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-// 100% Free Public Access: Unify public header with public-nav.js when logged out
+// 100% Free Public Access: Show Claude public header when logged out, workspace sidebar when signed in
 (function initToolNav() {
   const navEl = document.getElementById('main-nav');
+  const pubHd = document.getElementById('pub-hd');
+  const pubFt = document.getElementById('pub-ft');
   if (localStorage.getItem('jxa_token')) {
+    if (pubHd) pubHd.style.display = 'none';
+    if (pubFt) pubFt.style.display = 'none';
     renderNav(navEl, 'ats-checker.html');
   } else {
+    document.body.classList.remove('jxa-workspace');
     if (navEl) navEl.style.display = 'none';
-    const s = document.createElement('script');
-    s.src = 'public-nav.js';
-    document.body.appendChild(s);
+    if (pubHd) pubHd.style.display = 'block';
+    if (pubFt) pubFt.style.display = 'block';
   }
 })();
 
@@ -998,8 +1189,11 @@ if (jdFileRemoveBtn) {
 async function handleJdFile(file) {
   if (!file) return;
   const name = file.name.toLowerCase();
-  if (!name.endsWith('.pdf') && !name.endsWith('.docx')) {
-    showToast('Please select a valid PDF or DOCX Job Description.', 'error');
+  const isPdf = name.endsWith('.pdf');
+  const isDocx = name.endsWith('.docx');
+  const isTxt = name.endsWith('.txt');
+  if (!isPdf && !isDocx && !isTxt) {
+    showToast('Please select a valid PDF, DOCX, or TXT Job Description.', 'error');
     return;
   }
 
@@ -1007,22 +1201,44 @@ async function handleJdFile(file) {
   reader.onload = async function(e) {
     const arrayBuffer = e.target.result;
     try {
+      if (window.JXA_LayoutNormalizer && typeof window.JXA_LayoutNormalizer.validateUploadedFileBytes === 'function') {
+        const val = window.JXA_LayoutNormalizer.validateFileBuffer(arrayBuffer, file.name);
+        if (!val.ok) {
+          showToast(val.error || 'Invalid Job Description file.', 'error');
+          return;
+        }
+      }
       let jdText = '';
-      if (name.endsWith('.pdf')) {
-        const doc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        const pageTexts = [];
+      if (isPdf) {
+        const doc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
+        const pageContents = [];
         for (let i = 1; i <= doc.numPages; i++) {
           const page = await doc.getPage(i);
           const content = await page.getTextContent({ normalizeWhitespace: true });
-          const pageStr = typeof reconstructPdfPageText === 'function' 
-            ? reconstructPdfPageText(content) 
-            : content.items.map(it => it.str).join(' ');
-          if (pageStr && pageStr.trim()) pageTexts.push(pageStr);
+          const viewport = page.getViewport({ scale: 1.0 });
+          if (window.JXA_LayoutNormalizer && typeof window.JXA_LayoutNormalizer.reconstructPdfPage === 'function') {
+            pageContents.push(window.JXA_LayoutNormalizer.reconstructPdfPage(content));
+          } else {
+            pageContents.push({ items: content.items, width: viewport.width });
+          }
         }
-        jdText = pageTexts.join('\n\n');
-      } else if (name.endsWith('.docx')) {
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        jdText = result.value || '';
+        if (window.JXA_LayoutNormalizer && typeof window.JXA_LayoutNormalizer.reconstructMultiPagePdf === 'function') {
+          const rec = window.JXA_LayoutNormalizer.reconstructMultiPagePdf(pageContents);
+          jdText = rec.text || '';
+        } else {
+          jdText = pageContents.map(p => typeof reconstructPdfPageText === 'function' ? reconstructPdfPageText(p) : p.items.map(it => it.str).join(' ')).join('\n\n');
+        }
+      } else if (isDocx) {
+        if (window.JXA_LayoutNormalizer && typeof mammoth.convertToHtml === 'function') {
+          const htmlRes = await mammoth.convertToHtml({ arrayBuffer });
+          const docxRes = window.JXA_LayoutNormalizer.extractStructuredTextFromDocxHtml(htmlRes.value || ''); jdText = (docxRes && docxRes.text) ? docxRes.text : '';
+        }
+        if (!jdText || jdText.trim().length < 20) {
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          jdText = result.value || '';
+        }
+      } else if (isTxt) {
+        jdText = new TextDecoder('utf-8').decode(new Uint8Array(arrayBuffer));
       }
 
       document.getElementById('jd-input').value = jdText;
@@ -1069,11 +1285,23 @@ function extractJdDetails(explicitText) {
   const compStr = parsedJd.company ? ` @ ${parsedJd.company}` : '';
 
   if (jdExtractedPreview && jdRoleDetectedBadge && jdSkillsPreviewTags) {
+    if (parsedJd.isValidJd === false) {
+      jdRoleDetectedBadge.textContent = 'Invalid / Non-Job Description';
+      jdRoleDetectedBadge.style.color = '#ff5c5c';
+      jdSkillsPreviewTags.innerHTML = '<span style="color:#ff8f8f; font-size:11px;">' + (parsedJd.invalidReason || 'Please paste a real job description.') + '</span>';
+      jdExtractedPreview.style.display = 'block';
+      return;
+    }
+    jdRoleDetectedBadge.style.color = '';
     jdRoleDetectedBadge.textContent = `${parsedJd.role}${compStr}${expStr}`;
-    const skillsToShow = parsedJd.skills && parsedJd.skills.length > 0 ? parsedJd.skills : ['Java', 'SQL', 'Git', 'REST APIs'];
-    jdSkillsPreviewTags.innerHTML = skillsToShow.slice(0, 12).map(s => 
-      `<span style="background:rgba(47,221,196,0.15); border:1px solid rgba(47,221,196,0.4); color:var(--success); font-family:var(--mono); font-size:9px; padding:2px 8px; border-radius:12px; text-transform:uppercase;">${s}</span>`
-    ).join('');
+    const skillsToShow = Array.isArray(parsedJd.skills) ? parsedJd.skills : [];
+    if (skillsToShow.length > 0) {
+      jdSkillsPreviewTags.innerHTML = skillsToShow.slice(0, 12).map(sk =>
+        '<span style="background:rgba(47,221,196,0.15); border:1px solid rgba(47,221,196,0.4); color:var(--success); font-family:var(--mono); font-size:9px; padding:2px 8px; border-radius:12px; text-transform:uppercase;">' + sk + '</span>'
+      ).join('');
+    } else {
+      jdSkillsPreviewTags.innerHTML = '<span style="color:var(--muted); font-size:11px;">No specific technical skills detected in this JD.</span>';
+    }
     jdExtractedPreview.style.display = 'block';
   }
 }
@@ -1161,7 +1389,7 @@ let activeProfileData = {};
 
 // Core extractors
 async function parsePdfTextAndLayout(arrayBuffer) {
-  const doc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  const doc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
   let textItemsCount = 0;
   let imageCount = 0;
   const pageTexts = [];
@@ -1280,6 +1508,15 @@ runBtn.addEventListener('click', async () => {
     showToast('Please paste a job description first.', 'error');
     updateStatus('Action needed: paste a job description', 'idle');
     return;
+  }
+  if (typeof validateJobDescription === 'function') {
+    const jdValidation = validateJobDescription(jdText);
+    if (!jdValidation.valid) {
+      showToast(jdValidation.reason || 'Input does not appear to be a valid Job Description.', 'error');
+      updateStatus('Invalid JD: please paste a real job description', 'error');
+      extractJdDetails(jdText);
+      return;
+    }
   }
 
   if (!uploadedFileData) {
@@ -1438,27 +1675,46 @@ runBtn.addEventListener('click', async () => {
 
       // Package full-fidelity payload for 1-click transfer to Resume Builder
       if (result.isValidResume !== false) {
-        const structuredResume = typeof parseResumeToStructuredData === "function" 
-          ? parseResumeToStructuredData(extractedText) 
-          : {};
+        const parsedFull = (window.JXA_ResumeParser && typeof window.JXA_ResumeParser.parseResume === "function")
+          ? window.JXA_ResumeParser.parseResume(extractedText)
+          : null;
+        const mappedDraft = (parsedFull && window.JXA_ProfileMapper && typeof window.JXA_ProfileMapper.mapParsedResumeToProfileDraft === "function")
+          ? window.JXA_ProfileMapper.mapParsedResumeToProfileDraft(parsedFull)
+          : null;
+        const structuredResume = (!mappedDraft && typeof parseResumeToStructuredData === "function")
+          ? parseResumeToStructuredData(extractedText)
+          : (mappedDraft || {});
 
         lastParsedResumePayload = {
           role: role,
           extractedText: extractedText,
-          detectedSummary: detectedSummary,
+          detectedSummary: detectedSummary || (mappedDraft ? mappedDraft.summary : ""),
           recommendedSummary: (summaryDiagnosis.idealSummary || []).join(" "),
           matchedKeywords: result.matchedKeywords,
           missingKeywords: result.missingKeywords,
           score: score,
           fullName: structuredResume.fullName || "",
+          headline: structuredResume.headline || "",
           email: structuredResume.email || "",
           phone: structuredResume.phone || "",
           location: structuredResume.location || "",
           linkedin: structuredResume.linkedin || "",
           github: structuredResume.github || "",
+          portfolio: structuredResume.portfolio || "",
+          summary: structuredResume.summary || detectedSummary || "",
           skills: structuredResume.skills || (result.matchedKeywords || []).join(", "),
+          skillsList: structuredResume.skillsList || [],
           experience: structuredResume.experience || [],
-          education: structuredResume.education || []
+          experienceList: structuredResume.experienceList || [],
+          education: structuredResume.education || [],
+          educationEntries: structuredResume.educationEntries || [],
+          projects: structuredResume.projects || "",
+          projectsList: structuredResume.projectsList || [],
+          certifications: structuredResume.certifications || "",
+          certificationsList: structuredResume.certificationsList || [],
+          languages: structuredResume.languages || "",
+          achievements: structuredResume.achievements || "",
+          _parsedResume: parsedFull || undefined
         };
       } else {
         lastParsedResumePayload = null;
@@ -1527,12 +1783,24 @@ function applyResumeToProfile() {
     try { state = rawState ? JSON.parse(rawState) : {}; } catch(e) {}
     if (!state) state = {};
     const existing = state.profile || {};
-    const merged = { ...existing, ...lastParsedResumePayload };
+    let merged = null;
+    if (window.JXA_ProfileMapper && typeof window.JXA_ProfileMapper.computeProfileMergePlan === "function") {
+      if (lastParsedResumePayload._parsedResume) {
+        const plan = window.JXA_ProfileMapper.computeProfileMergePlan(existing, lastParsedResumePayload._parsedResume);
+        const selected = new Set((plan.fieldProposals || []).filter(fp => fp.action === "add").map(fp => fp.field));
+        merged = window.JXA_ProfileMapper.applyConfirmedMerge(existing, plan, selected);
+      } else {
+        merged = { ...existing, ...lastParsedResumePayload };
+      }
+    } else {
+      merged = { ...existing, ...lastParsedResumePayload };
+    }
+    delete merged._parsedResume;
     localStorage.setItem("jxa_local_profile", JSON.stringify(merged));
     localStorage.setItem("jxa_profile_cache", JSON.stringify(merged));
     state.profile = merged;
     localStorage.setItem("jxa_local_state", JSON.stringify(state));
-    showToast("Profile auto-filled from resume! Redirecting...", "success");
+    showToast("Profile auto-filled from resume (existing fields preserved)! Redirecting...", "success");
     setTimeout(() => {
       window.location.href = "profile-setup.html";
     }, 400);
@@ -1639,7 +1907,7 @@ function showLimitModal() {
   modal.style.justifyContent = 'center';
   modal.style.zIndex = '99999';
   modal.innerHTML = `
-    <div style="background: rgba(11,16,32,0.95); border: 1px solid var(--glass-border); padding: 36px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); max-width: 440px; text-align: center; margin: 20px; backdrop-filter: blur(20px);">
+    <div style="background: #FFFFFF; border: 1px solid #E3E8EE; padding: 36px; border-radius: 20px; box-shadow: 0 20px 50px rgba(10,37,64,0.18); max-width: 440px; text-align: center; margin: 20px;">
       <div style="font-family: var(--display); font-size: 26px; font-weight: 900; color: var(--primary); text-transform: uppercase; margin-bottom: 12px;">
         Limit Reached (1/1)
       </div>
@@ -1665,5 +1933,11 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 </script>
+<footer class="pub-ft" id="pub-ft" style="display:none;"><div class="c"><div class="fg">
+  <div><a class="brand" href="index.html" style="margin:0 0 12px"><i class="mk"></i>JobXApply</a><span style="color:#33465C">Application infrastructure for students and freshers in India.</span></div>
+  <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker.html">Tracker</a><a href="portals.html">Portals</a></div>
+  <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
+  <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
+</div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 </body>
 </html>

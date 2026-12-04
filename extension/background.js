@@ -1,7 +1,11 @@
-import { getPortalRule, PORTAL_MAPS, generatePasscodeHash, decryptProfileData, encryptProfileData } from "./shared.js";
+import { getPortalRule, PORTAL_MAPS, generatePasscodeHash, decryptProfileData, encryptProfileData, isAuthorizedAppOriginUrl } from "./shared.js";
 import { MOCK_PROFILE_DATA } from "./mock-profile-data.js";
 
 const SYNC_API = "https://jobxapply-backend.onrender.com/api";
+
+if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+}
 
 const ENTITLEMENT_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h max offline grace
 
@@ -385,11 +389,101 @@ function settleAutofillRequest(endpoint, operationId) {
   });
 }
 
+function isExtensionPageSender(sender) {
+  if (!sender || sender.id !== chrome.runtime.id) return false;
+  if (sender.tab) return false;
+  const extOrigin = `chrome-extension://${chrome.runtime.id}/`;
+  return typeof sender.url === "string" && sender.url.startsWith(extOrigin);
+}
+
+const EXTENSION_PAGE_ONLY_TYPES = new Set([
+  "jobxapply:saveAuth",
+  "jobxapply:setProfile",
+  "jobxapply:setActiveProfile",
+  "jobxapply:loadMockProfile",
+  "jobxapply:syncToWebTab",
+  "jobxapply:refreshEntitlement",
+  "jobxapply:captureTab",
+  "jobxapply:logApplication",
+  "jobxapply:deleteCustomMap",
+  "jobxapply:reportMapIssue"
+]);
+
+function handleSaveAuth(token, email, sendResponse) {
+  chrome.storage.local.set({
+    jobxapplyToken: typeof token === "string" ? token : "",
+    jobxapplyEmail: typeof email === "string" ? email : "",
+    jobxapplyProfile: {},
+    jobxapplyProfiles: {},
+    jobxapplyState: null
+  }, () => {
+    fetchAuthoritativeEntitlement().catch(() => {});
+    syncProfileFromServer("").catch((err) => {
+      console.error("Auto-sync profile failed after saveAuth:", err);
+    });
+    sendResponse({ ok: true });
+  });
+}
+
+// External messaging channel from exact authorized web origin (externally_connectable)
+chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+  const senderUrl = sender?.origin || sender?.url || "";
+  if (!isAuthorizedAppOriginUrl(senderUrl)) {
+    console.warn("[JobXApply] Rejected external message from unauthorized origin:", senderUrl);
+    sendResponse({ ok: false, error: "Unauthorized origin" });
+    return false;
+  }
+  if (!message || typeof message.type !== "string") {
+    sendResponse({ ok: false, error: "Invalid message" });
+    return false;
+  }
+  if (message.type === "jobxapply:ping") {
+    sendResponse({ ok: true, active: true, version: chrome.runtime.getManifest()?.version || "1.0.0" });
+    return false;
+  }
+  if (message.type === "jobxapply:saveAuth") {
+    handleSaveAuth(message.token, message.email, sendResponse);
+    return true;
+  }
+  if (message.type === "jobxapply:refreshEntitlement") {
+    fetchAuthoritativeEntitlement().then((ent) => sendResponse({ ok: true, entitlement: ent }));
+    return true;
+  }
+  if (message.type === "jobxapply:requestExtensionProfile") {
+    chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile"], (res) => {
+      const profile = res.jobxapplyProfiles?.[res.jobxapplyActiveProfileId] || res.jobxapplyProfile || {};
+      sendResponse({ ok: true, profile });
+    });
+    return true;
+  }
+  if (message.type === "jobxapply:saveWebProfileToExtension") {
+    const incoming = message.profile;
+    if (!incoming || typeof incoming !== "object") {
+      sendResponse({ ok: false, error: "Invalid profile" });
+      return false;
+    }
+    chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyActiveProfileId"], (res) => {
+      const activeId = res.jobxapplyActiveProfileId || "default";
+      const profiles = { ...(res.jobxapplyProfiles || {}), [activeId]: incoming };
+      chrome.storage.local.set({ jobxapplyProfile: incoming, jobxapplyProfiles: profiles }, () => {
+        sendResponse({ ok: true });
+      });
+    });
+    return true;
+  }
+  sendResponse({ ok: false, error: "Unsupported external message type" });
+  return false;
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Security: reject messages from any context other than our own extension
-  // (content scripts, popup, options page all share the same extension ID)
-  if (sender.id && sender.id !== chrome.runtime.id) {
-    console.warn("[JobXApply] Rejected message from foreign extension:", sender.id);
+  if (!sender || sender.id !== chrome.runtime.id) {
+    console.warn("[JobXApply] Rejected message from foreign extension:", sender?.id);
+    return false;
+  }
+  if (EXTENSION_PAGE_ONLY_TYPES.has(message?.type) && !isExtensionPageSender(sender)) {
+    console.warn("[JobXApply] Rejected privileged message from content script:", message?.type, sender?.url);
+    sendResponse({ ok: false, error: "Forbidden from content script" });
     return false;
   }
   if (message?.type === "jobxapply:getPortalRule") {
@@ -398,21 +492,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (message?.type === "jobxapply:saveAuth") {
-    const { token, email } = message;
-    chrome.storage.local.set({
-      jobxapplyToken: token || "",
-      jobxapplyEmail: email || "",
-      jobxapplyProfile: {},
-      jobxapplyProfiles: {},
-      jobxapplyState: null
-    }, () => {
-      // Trigger authoritative entitlement & profile sync immediately
-      fetchAuthoritativeEntitlement().catch(() => {});
-      syncProfileFromServer("").catch((err) => {
-        console.error("Auto-sync profile failed after saveAuth:", err);
-      });
-      sendResponse({ ok: true });
-    });
+    handleSaveAuth(message.token, message.email, sendResponse);
     return true;
   }
   if (message?.type === "jobxapply:refreshEntitlement") {
@@ -432,6 +512,48 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true;
   }
+  if (message?.type === "jobxapply:authorizeUsage") {
+    chrome.storage.local.get(["jobxapplyToken"], async (res) => {
+      if (!res.jobxapplyToken) {
+        sendResponse({ ok: false, code: "AUTH_REQUIRED", error: "Please sign in to JobXApply first." });
+        return;
+      }
+      try {
+        const resp = await fetch(`${SYNC_API}/usage/authorize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${res.jobxapplyToken}` },
+          body: JSON.stringify({
+            metricKey: message.metricKey,
+            operationId: message.operationId || `ext_${message.metricKey}_${Date.now()}`,
+            metadata: message.metadata || {}
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        sendResponse(resp.ok ? data : { ok: false, ...data });
+      } catch (e) {
+        sendResponse({ ok: true, offlineFallback: true });
+      }
+    });
+    return true;
+  }
+
+  if (message?.type === "jobxapply:completeUsage" || message?.type === "jobxapply:releaseUsage") {
+    const endpoint = message.type === "jobxapply:completeUsage" ? "/usage/complete" : "/usage/release";
+    chrome.storage.local.get(["jobxapplyToken"], async (res) => {
+      if (!res.jobxapplyToken || !message.operationId) { sendResponse({ ok: false }); return; }
+      try {
+        const resp = await fetch(`${SYNC_API}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${res.jobxapplyToken}` },
+          body: JSON.stringify({ operationId: message.operationId })
+        });
+        const data = await resp.json().catch(() => ({}));
+        sendResponse(data);
+      } catch (e) { sendResponse({ ok: false }); }
+    });
+    return true;
+  }
+
   if (message?.type === "jobxapply:authorizeAutofill") {
     authorizeAutofillRequest({
       portal: message.portal,
@@ -523,53 +645,82 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true;
   }
+async function syncTrackerAppToBackend(appRecord) {
+  const result = await new Promise((r) => chrome.storage.local.get(["jobxapplyToken", "jobxapplyPasscode"], r));
+  let token = result.jobxapplyToken || "";
+  if (!token && result.jobxapplyPasscode) {
+    token = await generatePasscodeHash(result.jobxapplyPasscode);
+  }
+  if (!token) return { ok: false, error: "Not authenticated" };
+
+  const normalized = {
+    id: appRecord.id || ("app_" + Date.now().toString(36)),
+    company: appRecord.company || "Target Company",
+    role: appRecord.role || "Target Role",
+    portal: appRecord.portal || "Web Portal",
+    status: String(appRecord.status || "applied").toLowerCase(),
+    date: appRecord.date || appRecord.appliedDate || new Date().toISOString().split("T")[0],
+    dateApplied: appRecord.dateApplied || new Date().toLocaleDateString(),
+    appliedAt: appRecord.appliedAt || Date.now(),
+    url: appRecord.url || "",
+    notes: appRecord.notes || "",
+    salary: appRecord.salary || "",
+    location: appRecord.location || "",
+    snapshot: appRecord.snapshot || null
+  };
+
+  try {
+    const getRes = await fetch(`${SYNC_API}/tracker`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    let apps = [];
+    if (getRes.ok) {
+      const data = await getRes.json();
+      apps = Array.isArray(data.applications) ? data.applications : [];
+    }
+    const exists = apps.some(a =>
+      String(a.id) === String(normalized.id) ||
+      (normalized.url && a.url === normalized.url)
+    );
+    if (!exists) {
+      apps.unshift(normalized);
+      const postRes = await fetch(`${SYNC_API}/tracker`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ applications: apps })
+      });
+      if (!postRes.ok) {
+        const errData = await postRes.json().catch(() => ({}));
+        return { ok: false, error: errData.error || "Failed to sync to tracker" };
+      }
+    }
+    return { ok: true, app: normalized };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+  if (message?.type === "jobxapply:syncTrackerApp") {
+    syncTrackerAppToBackend(message.app || {}).then(sendResponse);
+    return true;
+  }
+
   if (message?.type === "jobxapply:logApplication") {
     const { company, role, portal, snapshot } = message;
-    chrome.storage.local.get(["jobxapplyPasscode"], async (result) => {
-      const passcode = result.jobxapplyPasscode || "";
-      const hash = passcode ? await generatePasscodeHash(passcode) : "";
-      if (!hash) {
-        sendResponse({ ok: false, error: "Not authenticated: No passcode hash found in extension storage" });
-        return;
-      }
-      try {
-        const getRes = await fetch(`${SYNC_API}/tracker`, {
-          headers: { "Authorization": `Bearer ${hash}` }
-        });
-        let apps = [];
-        if (getRes.ok) {
-          const data = await getRes.json();
-          apps = data.applications || [];
-        }
-        const newApp = {
-          id: Date.now(),
-          company: company || "Unknown Company",
-          role: role || "Software Engineer",
-          portal: portal || "Direct",
-          status: "applied",
-          dateApplied: new Date().toLocaleDateString(),
-          followUp: new Date(Date.now() + 7*24*60*60*1000).toLocaleDateString(),
-          snapshot: snapshot || null
-        };
-        apps.unshift(newApp);
-        const postRes = await fetch(`${SYNC_API}/tracker`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${hash}`
-          },
-          body: JSON.stringify({ applications: apps })
-        });
-        if (postRes.ok) {
-          sendResponse({ ok: true, app: newApp });
-        } else {
-          const errData = await postRes.json();
-          sendResponse({ ok: false, error: errData.error || "Failed to push application to server" });
-        }
-      } catch (e) {
-        sendResponse({ ok: false, error: e.message });
-      }
-    });
+    syncTrackerAppToBackend({
+      id: Date.now(),
+      company: company || "Unknown Company",
+      role: role || "Software Engineer",
+      portal: portal || "Direct",
+      status: "applied",
+      date: new Date().toISOString().split("T")[0],
+      dateApplied: new Date().toLocaleDateString(),
+      followUp: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+      snapshot: snapshot || null
+    }).then(sendResponse);
     return true;
   }
   if (message?.type === "jobxapply:getProfile") {
@@ -799,8 +950,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         let targetTab = null;
         for (const tab of tabs) {
           if (!tab.url) continue;
-          const u = tab.url.toLowerCase();
-          if (u.includes("profile-setup.html") || u.includes("jobxapply.netlify.app") || u.includes("localhost:") || u.includes("127.0.0.1:")) {
+          if (isAuthorizedAppOriginUrl(tab.url)) {
             targetTab = tab;
             break;
           }
@@ -903,18 +1053,20 @@ if (chrome.contextMenus && chrome.contextMenus.onClicked) {
         };
         chrome.storage.local.get(["jobxapplyApplications"], (appRes) => {
           const apps = appRes.jobxapplyApplications || [];
-          apps.unshift({
+          const newApp = {
             id: "app_" + Date.now().toString(36),
             company: meta.company || "Target Company",
             role: meta.title || "Target Role",
             portal: meta.host ? meta.host.replace("www.", "") : "Online Portal",
-            status: "Applied",
+            status: "applied",
             date: new Date().toISOString().split("T")[0],
             appliedAt: Date.now(),
             url: meta.url || tab.url,
             notes: "Logged via right-click context menu."
-          });
+          };
+          apps.unshift(newApp);
           chrome.storage.local.set({ jobxapplyApplications: apps });
+          syncTrackerAppToBackend(newApp).catch(() => {});
         });
       });
     } else if (info.menuItemId === "jxa_open_panel") {

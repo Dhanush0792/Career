@@ -82,9 +82,11 @@ body {
   gap: 8px;
 }
 .sp-logo {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: rgba(248, 250, 252, 0.94);
+  padding: 3px;
   object-fit: contain;
 }
 .sp-title {

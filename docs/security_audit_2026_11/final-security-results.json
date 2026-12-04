@@ -1,0 +1,26 @@
+{
+  "auditDate": "2026-11-26",
+  "scope": "local_remediation_and_verification",
+  "findingsTotal": 32,
+  "findingsClosed": 32,
+  "suites": {
+    "backend_test_suite": { "total": 56, "passed": 56, "failed": 0 },
+    "payment_test_suite": { "total": 41, "passed": 41, "failed": 0 },
+    "monetization_test_suite": { "total": 32, "passed": 32, "failed": 0 },
+    "feedback_test_suite": { "total": 11, "passed": 11, "failed": 0 },
+    "adversarial_security_suite": { "total": 17, "passed": 16, "failed": 0, "na": 1 },
+    "pg_integration_test": { "total": 11, "passed": 11, "failed": 0, "engine": "PostgreSQL 16 (isolated local)" },
+    "chromium_cdp_verify": { "total": 4, "passed": 4, "failed": 0, "binary": "chromium-1217" },
+    "secret_scan": { "unexpectedSecrets": 0 },
+    "npm_audit_backend": { "vulnerabilities": 0 }
+  },
+  "extensionArtifacts": {
+    "sha256": "b35866d2dca179c34473c929c3656d9d4cda0ac7d5358192e9d8a9d5062c5f45",
+    "files": [
+      "frontend/jobxapply-extension.zip",
+      "backend/jobxapply-extension.zip",
+      "backend/jobxapply-edge-extension.zip"
+    ]
+  },
+  "releaseGate": "PASS_LOCAL_READY_FOR_OWNER_DEPLOY"
+}

@@ -1,281 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobXApply // Sign In</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
+<title>Sign in — JobXApply</title>
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --black:   #0B1020;
-  --surface: rgba(255, 255, 255, 0.04);
-  --border:  rgba(255, 255, 255, 0.12);
-  --white:   #ffffff;
-  --text:    #f4f7ff;
-  --muted:   rgba(244, 247, 255, 0.65);
-  --dim:     rgba(244, 247, 255, 0.4);
-  --primary: #5B4FE8;
-  --teal:    #2FDDC4;
-  --mono:    'JetBrains Mono', monospace;
-  --display: 'Barlow Condensed', sans-serif;
-  --body:    'Inter', sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: var(--body);
-  background: var(--black);
-  color: var(--text);
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
-  background-image: 
-    radial-gradient(circle at 20% 20%, rgba(91, 79, 232, 0.18) 0%, transparent 45%),
-    radial-gradient(circle at 80% 80%, rgba(47, 221, 196, 0.10) 0%, transparent 45%);
-}
-body::after {
-  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.022;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-.auth-card {
-  width: 100%;
-  max-width: 420px;
-  border: 1px solid var(--border);
-  background: rgba(15, 23, 42, 0.75);
-  border-radius: 24px;
-  padding: 36px 28px;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6);
-  position: relative;
-  z-index: 10;
-  text-align: center;
-}
-.logo-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.brand-mark {
-  font-family: var(--display);
-  font-size: 34px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--white);
-  line-height: 1;
-}
-.brand-mark span {
-  background: linear-gradient(135deg, #5B4FE8 0%, #2FDDC4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.auth-sub {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.5;
-  margin-bottom: 28px;
-  font-family: var(--body);
-}
-
-.notice-box {
-  display: none;
-  margin-bottom: 20px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: left;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.03);
-}
-
-.google-btn {
-  width: 100%;
-  height: 52px;
-  background: #ffffff;
-  color: #111827;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-.google-btn:hover {
-  background: #f9fafb;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-}
-.google-btn:active {
-  transform: translateY(0);
-}
-.google-btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-  transform: none;
-}
-.google-icon {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.status-badge {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 18px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--teal);
-}
-.spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(47, 221, 196, 0.2);
-  border-top-color: var(--teal);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.footer-links {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.footer-link {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--dim);
-  text-decoration: none;
-  transition: color 0.2s;
-  letter-spacing: 0.04em;
-}
-.footer-link:hover {
-  color: var(--text);
-}
-
-.auth-header {
-  position: fixed;
-  top: 24px;
-  left: 24px;
-  z-index: 100;
-}
-.nav-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  background: rgba(15, 23, 42, 0.75);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text);
-  font-family: var(--body);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: all 0.2s ease;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-}
-.nav-back-link svg {
-  transition: transform 0.2s ease;
-}
-.nav-back-link:hover {
-  background: rgba(91, 79, 232, 0.2);
-  border-color: rgba(91, 79, 232, 0.5);
-  color: #ffffff;
-  transform: translateX(-3px);
-  box-shadow: 0 8px 22px rgba(91, 79, 232, 0.25);
-}
-.nav-back-link:hover svg {
-  transform: translateX(-2px);
-}
-@media (max-width: 640px) {
-  .auth-header {
-    top: 14px;
-    left: 14px;
-  }
-  .nav-back-link {
-    padding: 6px 14px;
-    font-size: 12px;
-  }
-}
+:root{--ink:#0A2540;--mut:#33465C;--cream:#FFF8EF;--hair:#EADFCF;--acc:#F2672A;--ok:#15BE53;--f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--out:cubic-bezier(.2,1,.2,1);box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100svh;background:#EEF1F6;color:var(--ink);font:400 17px/1.6 var(--f);display:grid;place-items:center;padding:clamp(12px,3vw,40px)}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:10px}
+.card{width:min(1180px,100%);min-height:min(720px,calc(100svh - 24px));display:grid;grid-template-columns:1fr 1.1fr;border-radius:32px;overflow:hidden;background:var(--cream);box-shadow:0 60px 120px -40px rgba(60,40,20,.35),0 20px 40px -20px rgba(10,37,64,.2)}
+.lp{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px clamp(24px,5vw,64px);text-align:center}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:20px;letter-spacing:-.03em;text-decoration:none;margin-bottom:46px}
+.mk{display:inline-block;width:24px;height:24px;border-radius:7px;background:var(--ink);position:relative}.mk::before,.mk::after{content:"";position:absolute;left:6px;right:6px;height:2px;border-radius:2px;background:#fff}.mk::before{top:8px}.mk::after{top:13px;right:11px}
+h1{margin:0 0 12px;font-weight:400;font-size:clamp(34px,3.8vw,48px);letter-spacing:-.04em;line-height:1.08}h1 em{font-style:normal;color:var(--acc)}
+.lead{margin:0 0 30px;color:var(--mut);font-size:17.5px;max-width:34ch}
+.notice-box{display:none;width:100%;max-width:380px;text-align:left;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--hair);color:var(--ink);font-size:13.5px;margin-bottom:16px}
+.gbtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:380px;height:58px;border-radius:16px;background:#fff;border:1px solid var(--hair);font-weight:500;font-size:16.5px;color:#1F1F1F;cursor:pointer;transition:box-shadow .35s var(--out),transform .35s var(--out)}
+.gbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,178,120,.25) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s var(--out)}
+.gbtn:hover{box-shadow:0 16px 34px -16px rgba(242,103,42,.55);transform:translateY(-2px)}.gbtn:hover::after{transform:translateX(120%)}
+.gbtn svg{width:22px;height:22px;position:relative}.gbtn span{position:relative}.gbtn:disabled{opacity:.7;cursor:progress}
+.status-badge{display:none;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--hair);color:var(--ink);font-size:13.5px;font-weight:500;max-width:380px;width:100%}
+.spinner{width:16px;height:16px;border:2px solid rgba(242,103,42,.25);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pts{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:10px;font-size:15px;color:var(--mut);text-align:left}.pts li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:12px}
+.legal{margin:22px 0 0;font-size:13px;color:var(--mut);max-width:38ch}.legal a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+/* art */
+.art{position:relative;overflow:hidden;margin:12px;border-radius:24px;background:radial-gradient(70% 70% at 50% 46%,#FFE2BE 0%,#FFB278 30%,#F78B51 60%,#E8563F 86%,#C93A52 100%)}
+.art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.art::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(120,20,40,.35) 100%)}
+.cap{text-shadow:0 2px 14px rgba(90,20,30,.55);position:absolute;left:34px;bottom:32px;z-index:2;color:#FFF8EF}.cap b{display:block;font-weight:400;font-size:clamp(28px,3vw,40px);letter-spacing:-.04em;line-height:1.08}.cap span{font-size:13.5px;opacity:.85}
+.pill{position:absolute;right:22px;top:22px;z-index:2;color:#FFF8EF;font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:99px;background:rgba(255,248,239,.18);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,248,239,.35)}
+@media(max-width:900px){body{padding:0;display:block}.card{grid-template-columns:1fr;border-radius:0;min-height:100svh}.art{order:-1;height:210px;margin:12px 12px 0;border-radius:22px}.cap{left:20px;bottom:18px}.cap b{font-size:24px}.cap span,.pill{display:none}.lp{padding:30px 24px 36px}.logo{margin-bottom:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<main class="card">
+  <section class="lp">
+    <a class="logo" href="index.html" onclick="window.location.replace('index.html'); return false;"><i class="mk"></i>JobXApply</a>
+    <h1>Welcome to <em>JobXApply</em></h1>
+    <p class="lead">One profile for every application. Sign in or create your account with Google.</p>
 
-<header class="auth-header">
-  <a href="index.html" onclick="window.location.replace('index.html'); return false;" class="nav-back-link" title="Return to JobXApply Home">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M19 12H5M12 19l-7-7 7-7"/>
-    </svg>
-    <span>Back to Home</span>
-  </a>
-</header>
-
-<div class="auth-card">
-  <div class="logo-wrap" style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:16px;">
-    <div style="width:48px;height:48px;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.5);">
-      <img src="assets/app-logo.png?v=6" alt="JobXApply Logo" style="width:100%;height:100%;object-fit:cover;">
+    <div id="session-notice" class="notice-box">
+      <div id="notice-title" style="font-weight:600;margin-bottom:2px;"></div>
+      <div id="notice-desc"></div>
     </div>
-    <div class="brand-mark" style="font-family:var(--body);font-size:26px;font-weight:800;letter-spacing:-0.02em;">Job<span>X</span>Apply</div>
-  </div>
-  <p class="auth-sub">Sign in with your Google account to access your AI Career Operating System.</p>
 
-  <div id="session-notice" class="notice-box">
-    <div id="notice-title" style="font-weight: 700; margin-bottom: 2px;"></div>
-    <div id="notice-desc" style="color: var(--muted);"></div>
-  </div>
+    <button class="gbtn" id="btn-google" type="button" onclick="handleGoogleLogin()">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span id="btn-text">Continue with Google</span>
+    </button>
 
-  <button type="button" class="google-btn" id="btn-google" onclick="handleGoogleLogin()">
-    <svg class="google-icon" viewBox="0 0 24 24">
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-    </svg>
-    <span id="btn-text">Continue with Google</span>
-  </button>
+    <div id="status-badge" class="status-badge">
+      <div class="spinner"></div>
+      <span id="status-msg">Opening Google Account Chooser...</span>
+    </div>
 
-  <div id="status-badge" class="status-badge">
-    <div class="spinner"></div>
-    <span id="status-msg">Opening Google Account Chooser...</span>
-  </div>
+    <ul class="pts">
+      <li>Unlimited autofill and application tracking on Free.</li>
+      <li>Optional client-side AES-GCM vault passcode encryption.</li>
+      <li>First-time sign-in confirms 18+ eligibility and Terms.</li>
+    </ul>
 
-  <div class="footer-links">
-    <a href="index.html" onclick="window.location.replace('index.html'); return false;" class="footer-link">&lsaquo; Back to Home</a>
-    <a href="privacy-terms.html" target="_blank" class="footer-link">Privacy &amp; Terms</a>
-  </div>
-</div>
+    <p class="legal">By continuing, you agree to the <a href="privacy-terms.html#tab-terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy-terms.html#tab-privacy" target="_blank" rel="noopener">Privacy Policy</a> &bull; <a href="contact.html" target="_blank" rel="noopener">Support</a>.</p>
+  </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8/dist/umd/supabase.js"></script>
+  <section class="art" id="art" aria-hidden="true">
+    <canvas id="cv"></canvas>
+    <div class="pill">Free to start. No credit card.</div>
+    <div class="cap"><b>Every form,<br>one profile.</b><span>Move your cursor to steer</span></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8/dist/umd/supabase.js" integrity="sha384-b4JKVkST7Jkb2qRVyZEamH2WA+trxThEkVN6z3JXWfUDFNZd14MnE/qRvt/zy2J5" crossorigin="anonymous"></script>
+<script src="assets/js/attribution.js"></script>
 <script>
-// If user already has an active, valid session and was not explicitly sent here via a logout reason,
-// redirect them forward immediately to their workspace or dashboard instead of showing the login card.
+// Redirect already-authenticated users cleanly
 (function() {
   const params = new URLSearchParams(window.location.search);
   const reason = params.get('reason');
@@ -285,27 +99,28 @@ body::after {
     try {
       const now = Date.now();
       const lastActive = Number(localStorage.getItem('jxa_last_active') || 0);
-      const INACTIVITY_MS = 5 * 24 * 60 * 60 * 1000; // 5 days
-      
-      // If within 5-day active window
+      const INACTIVITY_MS = 5 * 24 * 60 * 60 * 1000;
       if (!lastActive || (now - lastActive < INACTIVITY_MS)) {
         let isUsable = false;
         if (token) {
           const base64Url = token.split('.')[1];
           if (base64Url) {
             const payload = JSON.parse(decodeURIComponent(atob(base64Url.replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-            if (!payload.exp || payload.exp * 1000 > now) {
-              isUsable = true;
-            }
+            if (!payload.exp || payload.exp * 1000 > now) isUsable = true;
           }
         }
-        
-        // If token valid or refresh token exists within 5-day window, auto-redirect
         if (isUsable || refreshToken) {
           const redir = params.get('redirect');
-          const safeRedir = redir && !redir.startsWith('http') && !redir.startsWith('//') ? redir : null;
-          const target = safeRedir || (localStorage.getItem('jxa_role') === 'admin' ? 'admin/index.html' : 'dashboard.html');
-          window.location.replace(target);
+          let safeRedir = null;
+          if (redir && !redir.trim().startsWith('//') && !redir.includes('\\')) {
+            try {
+              const parsed = new URL(redir, window.location.origin);
+              if (parsed.origin === window.location.origin && (parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
+                safeRedir = parsed.pathname + parsed.search + parsed.hash;
+              }
+            } catch (_) {}
+          }
+          window.location.replace(safeRedir || 'dashboard.html');
           return;
         }
       }
@@ -328,7 +143,6 @@ function showStatus(msg) {
   }
 }
 
-// Initialize Supabase Client
 try {
   if (typeof supabase !== 'undefined') {
     supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -339,34 +153,29 @@ try {
   console.error('Supabase init error:', e);
 }
 
-// Trigger Google OAuth with Account Chooser Prompt
 function handleGoogleLogin() {
   if (!supabaseClient) {
     alert('Google authentication service is initializing. Please try again in 2 seconds.');
     return;
   }
-  
   btnGoogle.disabled = true;
   showStatus('Opening Google Account Chooser...');
-  
+
   const currentParams = new URLSearchParams(window.location.search);
   const source = currentParams.get('source') || currentParams.get('origin') || '';
   const nextTarget = currentParams.get('next') || '';
-  if (nextTarget) {
-    sessionStorage.setItem('jxa_auth_next', nextTarget);
-  }
+  if (nextTarget) sessionStorage.setItem('jxa_auth_next', nextTarget);
+
   let queryPairs = [];
   if (source) queryPairs.push(`source=${encodeURIComponent(source)}`);
   if (nextTarget) queryPairs.push(`next=${encodeURIComponent(nextTarget)}`);
   const callbackUrl = window.location.origin + '/auth-callback.html' + (queryPairs.length ? `?${queryPairs.join('&')}` : '');
-  
+
   supabaseClient.auth.signInWithOAuth({
     provider: 'google',
     options: {
       redirectTo: callbackUrl,
-      queryParams: {
-        prompt: 'select_account'
-      }
+      queryParams: { prompt: 'select_account' }
     }
   }).then(({ data, error }) => {
     if (error) {
@@ -375,9 +184,7 @@ function handleGoogleLogin() {
       alert('Sign-In Error: ' + error.message);
       return;
     }
-    if (data?.url) {
-      window.location.assign(data.url);
-    }
+    if (data?.url) window.location.assign(data.url);
   }).catch((err) => {
     btnGoogle.disabled = false;
     if (statusBadge) statusBadge.style.display = 'none';
@@ -385,45 +192,67 @@ function handleGoogleLogin() {
   });
 }
 
-// Handle session notice banners if redirected from app
 const urlParams = new URLSearchParams(window.location.search);
 const logoutReason = urlParams.get('reason');
-
 if (logoutReason && logoutReason !== 'unauthenticated') {
   const box = document.getElementById('session-notice');
   const title = document.getElementById('notice-title');
   const desc = document.getElementById('notice-desc');
-
   if (logoutReason === 'inactivity') {
-    box.style.borderColor = 'rgba(245, 166, 35, 0.4)';
-    box.style.background = 'rgba(245, 166, 35, 0.08)';
-    title.style.color = '#F5A623';
-    title.textContent = 'Session Inactive';
+    box.style.borderColor = '#FCD34D'; box.style.background = '#FFFBEB';
+    title.style.color = '#B45309'; title.textContent = 'Session Inactive';
     desc.textContent = 'You were signed out after 5 days of inactivity. Please sign in again to continue.';
     box.style.display = 'block';
   } else if (logoutReason === 'expired') {
-    box.style.borderColor = 'rgba(245, 90, 35, 0.4)';
-    box.style.background = 'rgba(245, 90, 35, 0.08)';
-    title.style.color = '#F55A23';
-    title.textContent = 'Session Expired';
+    box.style.borderColor = '#FCA5A5'; box.style.background = '#FEF2F2';
+    title.style.color = '#B91C1C'; title.textContent = 'Session Expired';
     desc.textContent = 'Your session has expired. Please sign in again to continue.';
     box.style.display = 'block';
   } else if (logoutReason === 'logged_out') {
-    box.style.borderColor = 'rgba(47, 221, 196, 0.4)';
-    box.style.background = 'rgba(47, 221, 196, 0.08)';
-    title.style.color = '#2FDDC4';
-    title.textContent = 'Signed Out';
+    box.style.borderColor = '#86EFAC'; box.style.background = '#F0FDF4';
+    title.style.color = '#15803D'; title.textContent = 'Signed Out';
     desc.textContent = 'You have successfully signed out.';
     box.style.display = 'block';
   } else if (logoutReason === 'ats_fix') {
-    box.style.borderColor = 'rgba(0, 243, 255, 0.4)';
-    box.style.background = 'rgba(0, 243, 255, 0.08)';
-    title.style.color = '#00f3ff';
-    title.textContent = 'ATS Resume Ready for Optimization';
-    desc.textContent = 'Sign up free to auto-populate your parsed resume in our live ATS Builder and download your verified PDF.';
+    box.style.borderColor = '#C7D2FE'; box.style.background = '#EEF2FF';
+    title.style.color = '#4338CA'; title.textContent = 'ATS Resume Ready for Optimization';
+    desc.textContent = 'Sign in free to auto-populate your parsed resume in Resume Studio and download your PDF.';
     box.style.display = 'block';
   }
 }
+
+// Claude Canvas Tunnel Artwork
+(function(){
+  var $=function(s){return document.querySelector(s)},RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var art=$("#art"),cv=$("#cv");
+  if(!art||!cv) return;
+  var x=cv.getContext("2d"),W=0,H=0,vx=0,vy=0,px=.5,py=.5,hp=false,vis=true,last=performance.now(),N=26,SPEED=.065,roll=0,L=[];
+  function seed(d){return{d:d,ox:(Math.random()-.5)*110,oy:(Math.random()-.5)*80,rot:(Math.random()-.5)*.55,f:[Math.random()<.85,Math.random()<.65,Math.random()<.5,Math.random()<.35],w:[.5+Math.random()*.4,.4+Math.random()*.5,.5+Math.random()*.4,.3+Math.random()*.5]}}
+  for(var i=0;i<N;i++)L.push(seed(i/N));
+  function rs(){var dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);vx=W/2;vy=H*.46;if(RM)draw(0)}
+  function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+  function draw(t){x.clearRect(0,0,W,H);
+    var g=x.createRadialGradient(vx,vy,0,vx,vy,H*.55);g.addColorStop(0,"rgba(255,250,240,.75)");g.addColorStop(.35,"rgba(255,226,190,.28)");g.addColorStop(1,"rgba(255,226,190,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var p=(t%3.4)/3.4;x.strokeStyle="rgba(255,250,242,"+((1-p)*.4).toFixed(3)+")";x.lineWidth=1.2;x.beginPath();x.arc(vx,vy,p*H*.34+6,0,6.2832);x.stroke();
+    L.slice().sort(function(a,b){return b.d-a.d}).forEach(function(l){var s=1/(l.d*3.2+.22),a=Math.min(1,(1-l.d)*3.2)*Math.min(1,l.d/.12);if(a<=.01)return;
+      var w=300,h=380,lw=Math.min(2.2,Math.max(.8,1.4*Math.sqrt(s)))/s;
+      x.save();x.translate(vx+l.ox*s*.25,vy+l.oy*s*.25);x.rotate((l.rot+roll)*(1-l.d));x.scale(s,s);x.lineWidth=lw;
+      x.strokeStyle="rgba(255,250,242,"+(a*.85).toFixed(3)+")";x.fillStyle="rgba(255,255,255,"+(a*.07).toFixed(3)+")";rr(-w/2,-h/2,w,h,16);x.fill();x.stroke();
+      x.fillStyle="rgba(255,250,242,"+(a*.5).toFixed(3)+")";rr(-w/2+22,-h/2+24,w*.4,10,5);x.fill();
+      for(var k=0;k<4;k++){var y=-h/2+64+k*72;x.fillStyle="rgba(255,250,242,"+(a*.35).toFixed(3)+")";rr(-w/2+22,y,w*.22,7,3.5);x.fill();
+        x.strokeStyle="rgba(255,250,242,"+(a*.75).toFixed(3)+")";rr(-w/2+22,y+16,w-44,34,9);x.stroke();
+        if(l.f[k]){x.fillStyle="rgba(255,250,242,"+(a*.6).toFixed(3)+")";rr(-w/2+34,y+29,(w-100)*l.w[k],8,4);x.fill();
+          if(l.d<.55){x.fillStyle="rgba(255,255,255,"+(a*.95).toFixed(3)+")";x.beginPath();x.arc(w/2-38,y+33,8,0,6.2832);x.fill();x.strokeStyle="rgba(242,103,42,"+a.toFixed(3)+")";x.lineWidth=1.8/s;x.beginPath();x.moveTo(w/2-42,y+33);x.lineTo(w/2-39,y+36);x.lineTo(w/2-33,y+30);x.stroke();x.lineWidth=lw}}}
+      x.restore()});
+    var c=x.createRadialGradient(vx,vy,0,vx,vy,34);c.addColorStop(0,"rgba(255,255,255,.95)");c.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=c;x.beginPath();x.arc(vx,vy,34,0,6.2832);x.fill()}
+  function frame(now){requestAnimationFrame(frame);if(!vis||document.hidden){last=now;return}var dt=Math.min(.05,(now-last)/1000);last=now;var t=now/1000;
+    var tx=hp?px:.5+Math.sin(t*.25)*.1,ty=hp?py:.5+Math.cos(t*.2)*.08;vx+=(W/2+(tx-.5)*W*.3-vx)*.06;vy+=(H*.46+(ty-.5)*H*.22-vy)*.06;roll+=((tx-.5)*.6-roll)*.05;
+    L.forEach(function(l){l.d-=SPEED*dt;if(l.d<=.015){var n=seed(1);Object.assign(l,n)}});draw(t)}
+  rs();addEventListener("resize",rs);
+  art.addEventListener("pointermove",function(e){var r=art.getBoundingClientRect();px=(e.clientX-r.left)/r.width;py=(e.clientY-r.top)/r.height;hp=true});art.addEventListener("pointerleave",function(){hp=false});
+  new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(art);
+  if(RM)draw(0);else requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>

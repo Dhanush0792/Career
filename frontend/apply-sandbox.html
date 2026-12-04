@@ -7,24 +7,24 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
 <script src="shared-shell.js?v=2"></script>
 <style>
 :root {
-  --base: #0B1020;
-  --primary: #5B4FE8;
-  --success: #2FDDC4;
-  --alert: #F5A623;
-  --white: #ffffff;
-  --text: #f4f7ff;
-  --muted: rgba(244,247,255,0.65);
-  --dim: rgba(244,247,255,0.4);
-  --glass-bg: rgba(255,255,255,0.06);
-  --glass-border: rgba(255,255,255,0.15);
-  --mono: 'JetBrains Mono', monospace;
-  --display: 'Barlow Condensed', sans-serif;
-  --body: 'Inter', sans-serif;
+  --base: #F6F9FC;
+  --primary: #635BFF;
+  --success: #15BE53;
+  --alert: #D97706;
+  --white: #0A2540;
+  --text: #0A2540;
+  --muted: #33465C;
+  --dim: #64748B;
+  --glass-bg: #FFFFFF;
+  --glass-border: #E3E8EE;
+  --mono: "Geist Mono", monospace;
+  --display: "Geist", sans-serif;
+  --body: "Geist", system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
 body {
@@ -32,19 +32,12 @@ body {
   font-family: var(--body);
   color: var(--text);
   background-color: var(--base);
-  background-image: radial-gradient(circle at 15% 20%, rgba(91,79,232,0.12) 0%, transparent 45%), radial-gradient(circle at 85% 75%, rgba(47,221,196,0.07) 0%, transparent 45%);
   min-height: 100vh;
-  padding-top: 80px;
-}
-body::after {
-  content:''; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.022;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
 }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; position: relative; z-index: 10; }
 
 .page-header { width: 100%; margin-bottom: 30px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-.page-title { font-family: var(--display); font-size: 32px; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.05em; }
+.page-title { font-family: var(--font-heading); font-size: 32px; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.05em; }
 
 .sandbox-layout {
   display: grid;
@@ -67,7 +60,7 @@ body::after {
 }
 
 .pane-title {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   text-transform: uppercase;
   color: var(--primary);
@@ -83,13 +76,13 @@ body::after {
   gap: 8px;
 }
 .form-group label {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   text-transform: uppercase;
   color: var(--muted);
 }
 .form-input {
-  background: rgba(7, 10, 24, 0.5);
+  background: #F8F9FB;
   border: 1px solid var(--glass-border);
   border-radius: 8px;
   padding: 12px 16px;
@@ -108,13 +101,13 @@ body::after {
   align-items: flex-start;
 }
 .job-company {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 13px;
   color: var(--success);
   text-transform: uppercase;
 }
 .job-title-display {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 28px;
   color: var(--white);
   margin: 6px 0;
@@ -127,8 +120,8 @@ body::after {
 }
 
 .match-card {
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: #FFFFFF;
+  border:1px solid #E6E8F0;
   border-radius: 12px;
   padding: 16px;
 }
@@ -139,7 +132,7 @@ body::after {
   margin-bottom: 12px;
 }
 .match-score-val {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 24px;
   color: var(--success);
 }
@@ -149,12 +142,12 @@ body::after {
   gap: 8px;
 }
 .skill-tag {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   padding: 4px 8px;
   border-radius: 4px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: #FFFFFF;
+  border:1px solid #E6E8F0;
 }
 .skill-tag.match {
   background: rgba(47,221,196,0.12);
@@ -168,11 +161,11 @@ body::after {
 }
 
 .resume-pane {
-  background: rgba(0, 0, 0, 0.2);
+  background:#FFFFFF;
   border: 1px dashed var(--glass-border);
   border-radius: 12px;
   padding: 20px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   color: var(--muted);
   white-space: pre-wrap;
@@ -187,7 +180,7 @@ body::after {
   border: none;
   border-radius: 8px;
   padding: 14px 28px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-weight: 700;
   font-size: 12px;
   text-transform: uppercase;
@@ -199,18 +192,76 @@ body::after {
 
 .console-log {
   background: #000;
-  border: 1px solid rgba(255,255,255,0.1);
+  border:1px solid #E6E8F0;
   border-radius: 8px;
   padding: 12px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: #a19af7;
   max-height: 120px;
   overflow-y: auto;
 }
+
+body.jxa-workspace .sandbox-container { max-width: 960px; margin: 0 auto; padding: 24px 28px; }
+
+
+/* ── Mockup-Matched Light Editorial SaaS Theme ── */
+body, body.jxa-workspace {
+  background: #F7F8FC !important;
+  color: #0F172A !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body::before, body::after { display: none !important; }
+h1, h2, h3, h4, .page-title {
+  font-family: "Geist", "Inter", sans-serif !important;
+  color: #0F172A !important;
+}
+.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
+.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E6E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0F172A !important;
+  backdrop-filter: none !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0F172A !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+.btn-primary, button.primary, .cta-btn {
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.btn-primary:hover, button.primary:hover { background: #4338CA !important; }
+.btn-ghost, .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0F172A !important;
+  border-radius: 10px !important;
+}
+.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+
 </style>
 </head>
-<body>
+<body class="jxa-workspace">
 <nav class="nav" id="main-nav"></nav>
 
 <div class="container">
@@ -222,7 +273,7 @@ body::after {
   <div class="sandbox-layout">
     <!-- Left Column: Job Spec and Adapted Resume -->
     <div class="pane">
-      <div class="pane-title">01 // TARGET JOB REQUIREMENTS</div>
+      <div class="pane-title">TARGET JOB REQUIREMENTS</div>
       <div class="job-header">
         <div>
           <span class="job-company" id="job-company">—</span>
@@ -242,13 +293,13 @@ body::after {
         <div class="skills-tags" id="skills-container"></div>
       </div>
 
-      <div class="pane-title">02 // ADAPTIVE RESUME SUMMARY</div>
+      <div class="pane-title">ADAPTIVE RESUME SUMMARY</div>
       <div class="resume-pane" id="adapted-resume-preview">Generating tailored resume summary...</div>
     </div>
 
     <!-- Right Column: Auto-apply form -->
     <div class="pane">
-      <div class="pane-title">03 // SIMULATED FORM AUTOFILLED</div>
+      <div class="pane-title">SIMULATED FORM AUTOFILLED</div>
       <form id="apply-form" onsubmit="event.preventDefault(); submitForm();">
         <div style="display:grid; grid-template-columns: 1fr; gap:16px;">
           <div class="form-group">

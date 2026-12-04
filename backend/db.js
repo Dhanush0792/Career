@@ -1,12 +1,16 @@
 const fs = require("fs");
 const path = require("path");
 const { Pool } = require("pg");
+const acquisition = require("./acquisition");
 
-const USERS_DIR = path.join(__dirname, "..", "database", "users");
-const REPORTS_FILE = path.join(__dirname, "..", "database", "map-reports.json");
-const USER_INDEX_FILE = path.join(__dirname, "..", "database", "user-registry.json");
-const TELEMETRY_FILE = path.join(__dirname, "..", "database", "telemetry.json");
-const FEEDBACKS_FILE = path.join(__dirname, "..", "database", "feedbacks.json");
+const DATA_ROOT = process.env.JOBXAPPLY_DATA_DIR
+  ? path.resolve(process.env.JOBXAPPLY_DATA_DIR)
+  : path.join(__dirname, "..", "database");
+const USERS_DIR = path.join(DATA_ROOT, "users");
+const REPORTS_FILE = path.join(DATA_ROOT, "map-reports.json");
+const USER_INDEX_FILE = path.join(DATA_ROOT, "user-registry.json");
+const TELEMETRY_FILE = path.join(DATA_ROOT, "telemetry.json");
+const FEEDBACKS_FILE = path.join(DATA_ROOT, "feedbacks.json");
 
 // Ensure directories exist
 if (!fs.existsSync(USERS_DIR)) {
@@ -87,11 +91,15 @@ async function initializeDatabase(p) {
       duration_days INT NOT NULL,
       environment VARCHAR(16) NOT NULL,
       status VARCHAR(32) NOT NULL DEFAULT 'created',
+      checkout_terms_version VARCHAR(64),
+      checkout_accepted_at BIGINT,
       created_at BIGINT NOT NULL,
       updated_at BIGINT NOT NULL,
       UNIQUE (environment, razorpay_order_id)
     )
   `);
+  await p.query(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS checkout_terms_version VARCHAR(64)`);
+  await p.query(`ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS checkout_accepted_at BIGINT`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON payment_orders (user_id, created_at DESC)`);
 
   await p.query(`
@@ -310,6 +318,176 @@ async function initializeDatabase(p) {
   await p.query(`CREATE INDEX IF NOT EXISTS idx_feedbacks_created ON feedbacks (created_at DESC)`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_feedbacks_cat_status ON feedbacks (category, status, created_at DESC)`);
 
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS user_legal_acceptances (
+      id VARCHAR(128) PRIMARY KEY,
+      user_id VARCHAR(255) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      terms_version VARCHAR(64) NOT NULL,
+      privacy_version VARCHAR(64) NOT NULL,
+      acceptance_type VARCHAR(64) NOT NULL DEFAULT 'onboarding',
+      age_confirmed_18_plus BOOLEAN NOT NULL DEFAULT FALSE,
+      analytics_opt_in BOOLEAN NOT NULL DEFAULT FALSE,
+      acceptance_source VARCHAR(64) NOT NULL DEFAULT 'web',
+      accepted_at BIGINT NOT NULL,
+      withdrawn_at BIGINT,
+      updated_at BIGINT NOT NULL,
+      UNIQUE (user_id, terms_version, privacy_version)
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_legal_accept_user ON user_legal_acceptances (user_id, accepted_at DESC)`);
+
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS deleted_user_tombstones (
+      user_id VARCHAR(255) PRIMARY KEY,
+      deleted_at BIGINT NOT NULL
+    )
+  `);
+
+  // Safe non-destructive user operational metadata columns
+  for (const colSql of [
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_notes TEXT DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_active_at BIGINT`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_method VARCHAR(32) DEFAULT 'google'`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS extension_version VARCHAR(32)`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS extension_browser VARCHAR(32)`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS extension_connected_at BIGINT`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS session_revoked_at BIGINT`
+  ]) {
+    try { await p.query(colSql); } catch (e) {}
+  }
+
+  // Persistent platform configuration & revision history
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS platform_config (
+      key VARCHAR(64) PRIMARY KEY,
+      value JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_by VARCHAR(255),
+      updated_at BIGINT NOT NULL
+    )
+  `);
+
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS platform_config_revisions (
+      id VARCHAR(64) PRIMARY KEY,
+      config_key VARCHAR(64) NOT NULL,
+      value JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_by VARCHAR(255),
+      reason TEXT,
+      created_at BIGINT NOT NULL
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_platform_cfg_rev ON platform_config_revisions (config_key, created_at DESC)`);
+
+  // Declarative portal selector registry & revision history
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS portal_configs (
+      portal_key VARCHAR(64) PRIMARY KEY,
+      name VARCHAR(128) NOT NULL,
+      domain VARCHAR(255) NOT NULL,
+      url_pattern VARCHAR(512) NOT NULL,
+      tier INT NOT NULL DEFAULT 2,
+      enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      draft_fields JSONB,
+      published_fields JSONB NOT NULL DEFAULT '{}'::jsonb,
+      version INT NOT NULL DEFAULT 1,
+      compatibility_status VARCHAR(32) NOT NULL DEFAULT 'unverified',
+      last_verified_at BIGINT,
+      failure_count INT NOT NULL DEFAULT 0,
+      updated_by VARCHAR(255),
+      updated_at BIGINT NOT NULL
+    )
+  `);
+
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS portal_config_revisions (
+      id VARCHAR(64) PRIMARY KEY,
+      portal_key VARCHAR(64) NOT NULL,
+      version INT NOT NULL,
+      fields JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_by VARCHAR(255),
+      note TEXT,
+      created_at BIGINT NOT NULL
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_portal_cfg_rev ON portal_config_revisions (portal_key, version DESC)`);
+
+  // Bounded operational security events (separate from marketing analytics)
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS security_events (
+      id VARCHAR(64) PRIMARY KEY,
+      event_type VARCHAR(64) NOT NULL,
+      severity VARCHAR(16) NOT NULL DEFAULT 'info',
+      actor_id VARCHAR(255),
+      target_id VARCHAR(255),
+      ip_hash VARCHAR(64),
+      summary TEXT NOT NULL,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at BIGINT NOT NULL
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_security_events_time ON security_events (event_type, created_at DESC)`);
+
+  // Transactional email attempt log (no secrets/PII bodies)
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS email_attempts (
+      id VARCHAR(64) PRIMARY KEY,
+      recipient_masked VARCHAR(255),
+      template VARCHAR(64) NOT NULL,
+      status VARCHAR(32) NOT NULL,
+      provider VARCHAR(32) NOT NULL,
+      idempotency_key VARCHAR(128),
+      error_message TEXT,
+      created_at BIGINT NOT NULL
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_email_attempts_time ON email_attempts (created_at DESC)`);
+
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS user_acquisition (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      reported_source VARCHAR(64),
+      reported_source_details TEXT,
+      response_status VARCHAR(24) NOT NULL DEFAULT 'unanswered',
+      observed_source VARCHAR(64),
+      utm_source VARCHAR(80),
+      utm_medium VARCHAR(80),
+      utm_campaign VARCHAR(120),
+      utm_content VARCHAR(120),
+      referrer_domain VARCHAR(255),
+      recorded_at BIGINT NOT NULL,
+      updated_at BIGINT NOT NULL,
+      attribution_schema_version INTEGER NOT NULL DEFAULT 1
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_user_acq_reported ON user_acquisition (reported_source)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_user_acq_observed ON user_acquisition (observed_source)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_user_acq_status ON user_acquisition (response_status)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_user_acq_recorded ON user_acquisition (recorded_at DESC)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_user_acq_utm ON user_acquisition (utm_source, utm_campaign)`);
+
+  // Safe non-destructive FK migration: preserve statutory payment/refund/receipt records on user deletion
+  try {
+    for (const tbl of ["payment_orders", "payments", "refunds", "payment_receipts"]) {
+      await p.query(`ALTER TABLE ${tbl} ALTER COLUMN user_id DROP NOT NULL`);
+      await p.query(`
+        DO $$
+        DECLARE fk_name TEXT;
+        BEGIN
+          SELECT c.conname INTO fk_name
+            FROM pg_constraint c
+            JOIN pg_class t ON c.conrelid = t.oid
+           WHERE t.relname = '${tbl}' AND c.contype = 'f'
+             AND pg_get_constraintdef(c.oid) LIKE '%REFERENCES users(id)%'
+           LIMIT 1;
+          IF fk_name IS NOT NULL THEN
+            EXECUTE format('ALTER TABLE ${tbl} DROP CONSTRAINT %I', fk_name);
+            EXECUTE 'ALTER TABLE ${tbl} ADD CONSTRAINT ${tbl}_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL';
+          END IF;
+        END $$;
+      `);
+    }
+  } catch (e) {}
+
   // Enable Row Level Security (RLS) on all tables (SEC-RLS)
   try {
     await p.query(`
@@ -328,10 +506,34 @@ async function initializeDatabase(p) {
       ALTER TABLE admin_audit_logs ENABLE ROW LEVEL SECURITY;
       ALTER TABLE analytics_events ENABLE ROW LEVEL SECURITY;
       ALTER TABLE feedbacks ENABLE ROW LEVEL SECURITY;
-      REVOKE ALL ON payment_orders, payments, webhook_events, subscription_entitlements, refunds, usage_counters, usage_operations, payment_receipts, admin_audit_logs, analytics_events, feedbacks FROM anon, authenticated;
+      ALTER TABLE user_legal_acceptances ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE deleted_user_tombstones ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE platform_config ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE platform_config_revisions ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE portal_configs ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE portal_config_revisions ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE security_events ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE email_attempts ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE user_acquisition ENABLE ROW LEVEL SECURITY;
     `);
   } catch (e) {
     // Non-fatal if DB role lacks superuser/owner privileges in dev
+  }
+  try {
+    await p.query(`
+      REVOKE ALL ON TABLE
+        users, userdata, reports, telemetry,
+        payment_orders, payments, webhook_events, subscription_entitlements,
+        refunds, usage_counters, usage_operations, payment_receipts,
+        admin_audit_logs, analytics_events, feedbacks,
+        user_legal_acceptances, deleted_user_tombstones,
+        platform_config, platform_config_revisions,
+        portal_configs, portal_config_revisions,
+        security_events, email_attempts, user_acquisition
+      FROM anon, authenticated, PUBLIC;
+    `);
+  } catch (e) {
+    // Non-fatal on standard PostgreSQL where Supabase anon/authenticated roles do not exist
   }
 
   // Ensure default users exist only when explicitly enabled (e.g. initial setup / development)
@@ -363,15 +565,42 @@ async function initializeDatabase(p) {
   }
 }
 
+function resolvePgSslOption(connStr) {
+  if (!connStr) return false;
+  const isLocal = /@(localhost|127\.0\.0\.1)(:|\/|$)/i.test(connStr) || /sslmode=disable/i.test(connStr);
+  if (isLocal && process.env.DB_SSL_REJECT_UNAUTHORIZED !== "true") {
+    return false;
+  }
+  const caPem = process.env.DB_SSL_CA_CERT
+    ? process.env.DB_SSL_CA_CERT.replace(/\\n/g, "\n")
+    : (process.env.PGSSLROOTCERT && fs.existsSync(process.env.PGSSLROOTCERT)
+        ? fs.readFileSync(process.env.PGSSLROOTCERT, "utf8")
+        : undefined);
+  if (process.env.NODE_ENV === "production") {
+    const rejectUnauth = process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false";
+    return caPem ? { rejectUnauthorized: rejectUnauth, ca: caPem } : { rejectUnauthorized: rejectUnauth };
+  }
+  const rejectUnauth = process.env.DB_SSL_REJECT_UNAUTHORIZED === "true";
+  return caPem ? { rejectUnauthorized: rejectUnauth, ca: caPem } : { rejectUnauthorized: rejectUnauth };
+}
+
 const DATABASE_URL = process.env.DATABASE_URL;
 if (DATABASE_URL) {
   try {
     // Default rejectUnauthorized to false to allow Supabase / cloud PostgreSQL cert chains without SELF_SIGNED_CERT_IN_CHAIN errors
     pool = new Pool({
       connectionString: DATABASE_URL,
-      ssl: process.env.DB_SSL_REJECT_UNAUTHORIZED === "true"
-        ? { rejectUnauthorized: true }
-        : { rejectUnauthorized: false }
+      ssl: resolvePgSslOption(DATABASE_URL),
+      max: 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000
+    });
+    pool.on("error", (err) => {
+      console.error("[DB] Unexpected PostgreSQL pool error:", err.message);
+      if (process.env.NODE_ENV === "production") {
+        usePg = false;
+        pgInitError = err.message || "Pool error";
+      }
     });
     pool.query("SELECT NOW()")
       .then(async () => {
@@ -410,7 +639,11 @@ const _writeQueues = new Map();
 function safeWriteFile(filePath, data) {
   const json = JSON.stringify(data, null, 2);
   const prev = _writeQueues.get(filePath) || Promise.resolve();
-  const next = prev.then(() => fs.promises.writeFile(filePath, json, "utf8")).catch(e => {
+  const next = prev.then(async () => {
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+    await fs.promises.writeFile(tmpPath, json, "utf8");
+    await fs.promises.rename(tmpPath, filePath);
+  }).catch(e => {
     console.error(`[DB] Write failed for ${filePath}:`, e);
   });
   _writeQueues.set(filePath, next);
@@ -420,7 +653,8 @@ function safeWriteFile(filePath, data) {
 function loadRegistry() {
   try {
     if (fs.existsSync(USER_INDEX_FILE)) {
-      return JSON.parse(fs.readFileSync(USER_INDEX_FILE, "utf8"));
+      const content = fs.readFileSync(USER_INDEX_FILE, "utf8").trim();
+      if (content) return JSON.parse(content);
     }
   } catch (e) {
     console.error("Error loading user registry:", e);
@@ -429,7 +663,7 @@ function loadRegistry() {
 }
 
 function saveRegistry(registry) {
-  safeWriteFile(USER_INDEX_FILE, registry);
+  return safeWriteFile(USER_INDEX_FILE, registry);
 }
 
 function loadReports() {
@@ -518,11 +752,11 @@ module.exports = {
       const existing = await pool.query("SELECT id FROM users WHERE LOWER(email) = $1", [emailLower]);
       if (existing.rows.length > 0) return;
       await pool.query(
-        "INSERT INTO users (id, email, name, role, tier, created_at, last_sync) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        "INSERT INTO users (id, email, name, role, tier, created_at, last_sync) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING",
         [id, emailLower, name || "", role, tier, Date.now(), Date.now()]
       );
       await pool.query(
-        "INSERT INTO userdata (user_id, profile, applications) VALUES ($1, $2, $3)",
+        "INSERT INTO userdata (user_id, profile, applications) VALUES ($1, $2, $3) ON CONFLICT (user_id) DO NOTHING",
         [id, null, JSON.stringify([])]
       );
       return;
@@ -539,7 +773,7 @@ module.exports = {
       lastSync: Date.now()
     };
     registry.push(newUser);
-    saveRegistry(registry);
+    await saveRegistry(registry);
   },
 
   async createUser({ email, name, passwordHash, role = "user" }) {
@@ -603,9 +837,17 @@ module.exports = {
         passwordHash: u.password_hash,
         role: u.role,
         tier: u.tier,
+        status: u.status || "active",
         createdAt: Number(u.created_at),
         lastSync: Number(u.last_sync),
-        passcodeHash: u.passcode_hash
+        passcodeHash: u.passcode_hash,
+        sessionRevokedAt: Number(u.session_revoked_at || 0),
+        adminNotes: u.admin_notes || "",
+        lastActiveAt: Number(u.last_active_at || u.last_sync || u.created_at || 0),
+        authMethod: u.auth_method || "google",
+        extensionVersion: u.extension_version || "",
+        extensionBrowser: u.extension_browser || "",
+        extensionConnectedAt: Number(u.extension_connected_at || 0)
       };
     }
 
@@ -625,9 +867,17 @@ module.exports = {
         passwordHash: u.password_hash,
         role: u.role,
         tier: u.tier,
+        status: u.status || "active",
         createdAt: Number(u.created_at),
         lastSync: Number(u.last_sync),
-        passcodeHash: u.passcode_hash
+        passcodeHash: u.passcode_hash,
+        sessionRevokedAt: Number(u.session_revoked_at || 0),
+        adminNotes: u.admin_notes || "",
+        lastActiveAt: Number(u.last_active_at || u.last_sync || u.created_at || 0),
+        authMethod: u.auth_method || "google",
+        extensionVersion: u.extension_version || "",
+        extensionBrowser: u.extension_browser || "",
+        extensionConnectedAt: Number(u.extension_connected_at || 0)
       };
     }
 
@@ -648,9 +898,17 @@ module.exports = {
         passwordHash: u.password_hash,
         role: u.role,
         tier: u.tier,
+        status: u.status || "active",
         createdAt: Number(u.created_at),
         lastSync: Number(u.last_sync),
-        passcodeHash: u.passcode_hash
+        passcodeHash: u.passcode_hash,
+        sessionRevokedAt: Number(u.session_revoked_at || 0),
+        adminNotes: u.admin_notes || "",
+        lastActiveAt: Number(u.last_active_at || u.last_sync || u.created_at || 0),
+        authMethod: u.auth_method || "google",
+        extensionVersion: u.extension_version || "",
+        extensionBrowser: u.extension_browser || "",
+        extensionConnectedAt: Number(u.extension_connected_at || 0)
       };
     }
 
@@ -730,6 +988,7 @@ module.exports = {
         passwordHash: u.password_hash,
         role: u.role,
         tier: u.tier,
+        status: u.status || "active",
         createdAt: Number(u.created_at),
         lastSync: Number(u.last_sync),
         resetTokenHash: u.reset_token_hash,
@@ -849,10 +1108,61 @@ module.exports = {
   },
 
   async deleteUser(userId) {
-    if (usePg) {
-      await pool.query("DELETE FROM users WHERE id = $1", [userId]);
+    const now = Date.now();
+    if (usePg && pool) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        // Preserve financial/accounting records while anonymizing receipt PII
+        await client.query(
+          `UPDATE payment_receipts
+           SET customer_name = NULL,
+               customer_email = NULL,
+               snapshot = COALESCE(snapshot, '{}'::jsonb) - 'customerName' - 'customerEmail' - 'userEmail' - 'email' - 'name' - 'phone' - 'contact' - 'customer'
+           WHERE user_id = $1`,
+          [userId]
+        );
+        // Remove user feedback PII & screenshots
+        await client.query("DELETE FROM feedbacks WHERE user_id = $1", [userId]);
+        await client.query(
+          "INSERT INTO deleted_user_tombstones (user_id, deleted_at) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET deleted_at = $2",
+          [userId, now]
+        );
+        await client.query("DELETE FROM users WHERE id = $1", [userId]);
+        await client.query("COMMIT");
+      } catch (err) {
+        try { await client.query("ROLLBACK"); } catch (e) {}
+        throw err;
+      } finally {
+        client.release();
+      }
       return;
     }
+
+    // Non-PG cleanup: preserve payment/refund/receipt rows (nullifying userId & PII), purge user & profile
+    memPaymentStore.deletedUserTombstones.set(userId, now);
+    for (const [k, o] of memPaymentStore.orders.entries()) {
+      if (o.userId === userId) memPaymentStore.orders.set(k, { ...o, userId: null });
+    }
+    for (const [k, p] of memPaymentStore.payments.entries()) {
+      if (p.userId === userId) memPaymentStore.payments.set(k, { ...p, userId: null });
+    }
+    for (const [k, r] of memPaymentStore.refunds.entries()) {
+      if (r.userId === userId) memPaymentStore.refunds.set(k, { ...r, userId: null });
+    }
+    for (const [k, rc] of memPaymentStore.receipts.entries()) {
+      if (rc.userId === userId) {
+        const cleanSnap = rc.snapshot && typeof rc.snapshot === "object" ? { ...rc.snapshot } : {};
+        ["customerName", "customerEmail", "userEmail", "email", "name", "phone", "contact", "customer"].forEach(f => delete cleanSnap[f]);
+        memPaymentStore.receipts.set(k, { ...rc, userId: null, customerName: null, customerEmail: null, snapshot: cleanSnap });
+      }
+    }
+    for (const [k] of memPaymentStore.legalAcceptances.entries()) {
+      if (k.startsWith(`${userId}:`)) memPaymentStore.legalAcceptances.delete(k);
+    }
+    memPaymentStore.userAcquisition.delete(userId);
+    const fbList = loadFeedbacksFile().filter(f => f.userId !== userId);
+    await saveFeedbacksFile(fbList);
 
     let registry = loadRegistry();
     registry = registry.filter(u => u.id !== userId);
@@ -861,6 +1171,110 @@ module.exports = {
     if (fs.existsSync(file)) {
       fs.unlinkSync(file);
     }
+  },
+
+  async isUserDeleted(userId) {
+    if (!userId) return false;
+    if (usePg && pool) {
+      const res = await pool.query("SELECT deleted_at FROM deleted_user_tombstones WHERE user_id = $1", [userId]);
+      return res.rows.length > 0;
+    }
+    return memPaymentStore.deletedUserTombstones.has(userId);
+  },
+
+  async clearUserDeletedTombstone(userId) {
+    if (!userId) return;
+    if (usePg && pool) {
+      await pool.query("DELETE FROM deleted_user_tombstones WHERE user_id = $1", [userId]);
+      return;
+    }
+    memPaymentStore.deletedUserTombstones.delete(userId);
+  },
+
+  async recordLegalAcceptance({ userId, termsVersion, privacyVersion, acceptanceType = "onboarding", ageConfirmed18Plus = true, analyticsOptIn = false, acceptanceSource = "web" }) {
+    const now = Date.now();
+    const id = `lgl_${now}_${Math.random().toString(36).slice(2, 8)}`;
+    const row = {
+      id,
+      userId,
+      termsVersion,
+      privacyVersion,
+      acceptanceType,
+      ageConfirmed18Plus: Boolean(ageConfirmed18Plus),
+      analyticsOptIn: Boolean(analyticsOptIn),
+      acceptanceSource,
+      acceptedAt: now,
+      withdrawnAt: null,
+      updatedAt: now
+    };
+    if (usePg && pool) {
+      await pool.query(
+        `INSERT INTO user_legal_acceptances (id, user_id, terms_version, privacy_version, acceptance_type, age_confirmed_18_plus, analytics_opt_in, acceptance_source, accepted_at, withdrawn_at, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+         ON CONFLICT (user_id, terms_version, privacy_version) DO UPDATE SET
+           age_confirmed_18_plus = EXCLUDED.age_confirmed_18_plus,
+           analytics_opt_in = EXCLUDED.analytics_opt_in,
+           withdrawn_at = NULL,
+           updated_at = EXCLUDED.updated_at`,
+        [row.id, row.userId, row.termsVersion, row.privacyVersion, row.acceptanceType, row.ageConfirmed18Plus, row.analyticsOptIn, row.acceptanceSource, row.acceptedAt, null, row.updatedAt]
+      );
+      return row;
+    }
+    memPaymentStore.legalAcceptances.set(`${userId}:${termsVersion}:${privacyVersion}`, row);
+    return row;
+  },
+
+  async getLegalAcceptance(userId, termsVersion = null, privacyVersion = null) {
+    if (usePg && pool) {
+      const q = (termsVersion && privacyVersion)
+        ? "SELECT * FROM user_legal_acceptances WHERE user_id = $1 AND terms_version = $2 AND privacy_version = $3 LIMIT 1"
+        : "SELECT * FROM user_legal_acceptances WHERE user_id = $1 ORDER BY accepted_at DESC LIMIT 1";
+      const res = await pool.query(q, (termsVersion && privacyVersion) ? [userId, termsVersion, privacyVersion] : [userId]);
+      if (!res.rows.length) return null;
+      const r = res.rows[0];
+      return {
+        id: r.id,
+        userId: r.user_id,
+        termsVersion: r.terms_version,
+        privacyVersion: r.privacy_version,
+        acceptanceType: r.acceptance_type,
+        ageConfirmed18Plus: Boolean(r.age_confirmed_18_plus),
+        analyticsOptIn: Boolean(r.analytics_opt_in),
+        acceptanceSource: r.acceptance_source,
+        acceptedAt: Number(r.accepted_at),
+        withdrawnAt: r.withdrawn_at ? Number(r.withdrawn_at) : null,
+        updatedAt: Number(r.updated_at)
+      };
+    }
+    if (termsVersion && privacyVersion) {
+      return memPaymentStore.legalAcceptances.get(`${userId}:${termsVersion}:${privacyVersion}`) || null;
+    }
+    const all = Array.from(memPaymentStore.legalAcceptances.values())
+      .filter(a => a.userId === userId)
+      .sort((a, b) => b.acceptedAt - a.acceptedAt);
+    return all[0] || null;
+  },
+
+  async updateAnalyticsConsent(userId, analyticsOptIn) {
+    const now = Date.now();
+    if (usePg && pool) {
+      await pool.query(
+        "UPDATE user_legal_acceptances SET analytics_opt_in = $1, withdrawn_at = CASE WHEN $1 = FALSE THEN $2::bigint ELSE NULL::bigint END, updated_at = $2::bigint WHERE user_id = $3",
+        [Boolean(analyticsOptIn), now, userId]
+      );
+      return await this.getLegalAcceptance(userId);
+    }
+    for (const [k, v] of memPaymentStore.legalAcceptances.entries()) {
+      if (v.userId === userId) {
+        memPaymentStore.legalAcceptances.set(k, {
+          ...v,
+          analyticsOptIn: Boolean(analyticsOptIn),
+          withdrawnAt: analyticsOptIn ? null : now,
+          updatedAt: now
+        });
+      }
+    }
+    return await this.getLegalAcceptance(userId);
   },
 
   // Profiles
@@ -1071,7 +1485,7 @@ module.exports = {
     const user = registry.find(u => u.id === userId);
     if (user) {
       user.tier = tier;
-      saveRegistry(registry);
+      await saveRegistry(registry);
       return true;
     }
     return false;
@@ -1087,7 +1501,7 @@ module.exports = {
     const user = registry.find(u => u.id === userId);
     if (user) {
       user.status = status;
-      saveRegistry(registry);
+      await saveRegistry(registry);
       return true;
     }
     return false;
@@ -1103,7 +1517,7 @@ module.exports = {
     const user = registry.find(u => u.id === userId);
     if (user) {
       user.role = role;
-      saveRegistry(registry);
+      await saveRegistry(registry);
       return true;
     }
     return false;
@@ -1557,14 +1971,18 @@ module.exports = {
       try {
         await client.query("BEGIN");
         const res = await client.query(
-          "SELECT * FROM usage_operations WHERE operation_id = $1 AND user_id = $2 FOR UPDATE",
-          [operationId, userId]
+          "SELECT * FROM usage_operations WHERE operation_id = $1 FOR UPDATE",
+          [operationId]
         );
         if (!res.rows.length) {
           await client.query("COMMIT");
           return { ok: false, error: "Operation not found" };
         }
         const op = res.rows[0];
+        if (op.user_id !== userId) {
+          await client.query("COMMIT");
+          return { ok: false, forbidden: true, statusCode: 403, error: "Forbidden: operation belongs to another user" };
+        }
         if (op.status === "finalized") {
           await client.query("COMMIT");
           return { ok: true, idempotent: true, status: "finalized" };
@@ -1604,7 +2022,8 @@ module.exports = {
     }
 
     const op = memPaymentStore.usageOperations.get(operationId);
-    if (!op || op.userId !== userId) return { ok: false, error: "Operation not found" };
+    if (!op) return { ok: false, error: "Operation not found" };
+    if (op.userId !== userId) return { ok: false, forbidden: true, statusCode: 403, error: "Forbidden: operation belongs to another user" };
     if (op.status === "finalized") return { ok: true, idempotent: true, status: "finalized" };
     if (op.status === "released") return { ok: false, error: "Operation already released" };
     const ctr = memPaymentStore.usageCounters.get(`${op.userId}:${op.periodKey}:${op.environment || "live"}:${op.metricKey}`);
@@ -1625,14 +2044,18 @@ module.exports = {
       try {
         await client.query("BEGIN");
         const res = await client.query(
-          "SELECT * FROM usage_operations WHERE operation_id = $1 AND user_id = $2 FOR UPDATE",
-          [operationId, userId]
+          "SELECT * FROM usage_operations WHERE operation_id = $1 FOR UPDATE",
+          [operationId]
         );
         if (!res.rows.length) {
           await client.query("COMMIT");
           return { ok: false, error: "Operation not found" };
         }
         const op = res.rows[0];
+        if (op.user_id !== userId) {
+          await client.query("COMMIT");
+          return { ok: false, forbidden: true, statusCode: 403, error: "Forbidden: operation belongs to another user" };
+        }
         if (op.status === "released") {
           await client.query("COMMIT");
           return { ok: true, idempotent: true, status: "released" };
@@ -1663,7 +2086,8 @@ module.exports = {
     }
 
     const op = memPaymentStore.usageOperations.get(operationId);
-    if (!op || op.userId !== userId) return { ok: false, error: "Operation not found" };
+    if (!op) return { ok: false, error: "Operation not found" };
+    if (op.userId !== userId) return { ok: false, forbidden: true, statusCode: 403, error: "Forbidden: operation belongs to another user" };
     if (op.status === "released") return { ok: true, idempotent: true, status: "released" };
     if (op.status === "finalized") return { ok: false, error: "Operation already finalized" };
     const ctr = memPaymentStore.usageCounters.get(`${op.userId}:${op.periodKey}:${op.environment || "live"}:${op.metricKey}`);
@@ -1949,6 +2373,1304 @@ module.exports = {
     list[idx] = { ...cur, status: nextStatus, adminNotes: nextNotes, resolvedAt, updatedAt: now };
     await saveFeedbacksFile(list);
     return list[idx];
+  },
+
+  // ── Admin Console Persistent Configuration, Portals, Security, Email & BI ──
+  getPoolStats() {
+    if (usePg && pool) {
+      return {
+        pgActive: true,
+        totalCount: pool.totalCount,
+        idleCount: pool.idleCount,
+        waitingCount: pool.waitingCount
+      };
+    }
+    return { pgActive: false, totalCount: 0, idleCount: 0, waitingCount: 0 };
+  },
+
+  async getPlatformConfig(key) {
+    if (usePg && pool) {
+      const res = await pool.query("SELECT value, updated_by, updated_at FROM platform_config WHERE key = $1", [key]);
+      if (!res.rows.length) return null;
+      return { value: res.rows[0].value, updatedBy: res.rows[0].updated_by || null, updatedAt: Number(res.rows[0].updated_at) };
+    }
+    if (!memPaymentStore.platformConfigs) memPaymentStore.platformConfigs = new Map();
+    return memPaymentStore.platformConfigs.get(key) || null;
+  },
+
+  async savePlatformConfig(key, value, adminUserId = "system", reason = "") {
+    const now = Date.now();
+    const revId = `cfg_${now}_${Math.random().toString(36).slice(2, 7)}`;
+    if (usePg && pool) {
+      await pool.query(
+        `INSERT INTO platform_config (key, value, updated_by, updated_at)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at`,
+        [key, JSON.stringify(value), adminUserId, now]
+      );
+      await pool.query(
+        `INSERT INTO platform_config_revisions (id, config_key, value, updated_by, reason, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [revId, key, JSON.stringify(value), adminUserId, String(reason || "").slice(0, 500), now]
+      );
+      return { key, value, updatedBy: adminUserId, updatedAt: now };
+    }
+    if (!memPaymentStore.platformConfigs) memPaymentStore.platformConfigs = new Map();
+    if (!memPaymentStore.platformConfigRevisions) memPaymentStore.platformConfigRevisions = [];
+    const entry = { value, updatedBy: adminUserId, updatedAt: now };
+    memPaymentStore.platformConfigs.set(key, entry);
+    memPaymentStore.platformConfigRevisions.unshift({ id: revId, configKey: key, value, updatedBy: adminUserId, reason, createdAt: now });
+    if (memPaymentStore.platformConfigRevisions.length > 200) memPaymentStore.platformConfigRevisions.length = 200;
+    return { key, ...entry };
+  },
+
+  async getPlatformConfigRevisions(key, limit = 20) {
+    if (usePg && pool) {
+      const res = await pool.query(
+        "SELECT * FROM platform_config_revisions WHERE config_key = $1 ORDER BY created_at DESC LIMIT $2",
+        [key, limit]
+      );
+      return res.rows.map(r => ({
+        id: r.id,
+        configKey: r.config_key,
+        value: r.value,
+        updatedBy: r.updated_by,
+        reason: r.reason || "",
+        createdAt: Number(r.created_at)
+      }));
+    }
+    const list = memPaymentStore.platformConfigRevisions || [];
+    return list.filter(r => r.configKey === key).slice(0, limit);
+  },
+
+  async getPortalConfigs() {
+    if (usePg && pool) {
+      const res = await pool.query("SELECT * FROM portal_configs ORDER BY tier ASC, name ASC");
+      return res.rows.map(r => ({
+        portalKey: r.portal_key,
+        name: r.name,
+        domain: r.domain,
+        urlPattern: r.url_pattern,
+        tier: Number(r.tier || 2),
+        enabled: Boolean(r.enabled),
+        draftFields: r.draft_fields || null,
+        publishedFields: r.published_fields || {},
+        version: Number(r.version || 1),
+        compatibilityStatus: r.compatibility_status || "unverified",
+        lastVerifiedAt: r.last_verified_at ? Number(r.last_verified_at) : null,
+        failureCount: Number(r.failure_count || 0),
+        updatedBy: r.updated_by || null,
+        updatedAt: Number(r.updated_at)
+      }));
+    }
+    if (!memPaymentStore.portalConfigs) memPaymentStore.portalConfigs = new Map();
+    return Array.from(memPaymentStore.portalConfigs.values());
+  },
+
+  async savePortalConfigDraft(portalKey, data, adminUserId = "admin") {
+    const now = Date.now();
+    if (usePg && pool) {
+      const existing = await pool.query("SELECT * FROM portal_configs WHERE portal_key = $1", [portalKey]);
+      if (!existing.rows.length) {
+        await pool.query(
+          `INSERT INTO portal_configs (portal_key, name, domain, url_pattern, tier, enabled, draft_fields, published_fields, version, compatibility_status, updated_by, updated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, $9, $10, $11)`,
+          [
+            portalKey, data.name, data.domain, data.urlPattern, Number(data.tier || 2),
+            data.enabled !== false, JSON.stringify(data.fields || {}), JSON.stringify(data.publishedFields || data.fields || {}),
+            data.compatibilityStatus || "draft", adminUserId, now
+          ]
+        );
+      } else {
+        await pool.query(
+          `UPDATE portal_configs
+           SET name = COALESCE($2, name),
+               domain = COALESCE($3, domain),
+               url_pattern = COALESCE($4, url_pattern),
+               tier = COALESCE($5, tier),
+               enabled = COALESCE($6, enabled),
+               draft_fields = $7,
+               compatibility_status = COALESCE($8, compatibility_status),
+               updated_by = $9,
+               updated_at = $10
+           WHERE portal_key = $1`,
+          [
+            portalKey, data.name || null, data.domain || null, data.urlPattern || null,
+            data.tier ? Number(data.tier) : null, typeof data.enabled === "boolean" ? data.enabled : null,
+            JSON.stringify(data.fields || {}), data.compatibilityStatus || null, adminUserId, now
+          ]
+        );
+      }
+      const out = await pool.query("SELECT * FROM portal_configs WHERE portal_key = $1", [portalKey]);
+      const r = out.rows[0];
+      return {
+        portalKey: r.portal_key, name: r.name, domain: r.domain, urlPattern: r.url_pattern,
+        tier: Number(r.tier), enabled: Boolean(r.enabled), draftFields: r.draft_fields,
+        publishedFields: r.published_fields, version: Number(r.version),
+        compatibilityStatus: r.compatibility_status, lastVerifiedAt: r.last_verified_at ? Number(r.last_verified_at) : null,
+        failureCount: Number(r.failure_count || 0), updatedBy: r.updated_by, updatedAt: Number(r.updated_at)
+      };
+    }
+    if (!memPaymentStore.portalConfigs) memPaymentStore.portalConfigs = new Map();
+    const cur = memPaymentStore.portalConfigs.get(portalKey) || { version: 1, failureCount: 0, publishedFields: {} };
+    const next = {
+      ...cur,
+      portalKey,
+      name: data.name || cur.name || portalKey,
+      domain: data.domain || cur.domain || "",
+      urlPattern: data.urlPattern || cur.urlPattern || "",
+      tier: Number(data.tier || cur.tier || 2),
+      enabled: typeof data.enabled === "boolean" ? data.enabled : (cur.enabled !== false),
+      draftFields: data.fields || cur.draftFields || {},
+      publishedFields: cur.publishedFields || data.publishedFields || {},
+      compatibilityStatus: data.compatibilityStatus || cur.compatibilityStatus || "draft",
+      updatedBy: adminUserId,
+      updatedAt: now
+    };
+    memPaymentStore.portalConfigs.set(portalKey, next);
+    return next;
+  },
+
+  async publishPortalConfig(portalKey, adminUserId = "admin", note = "") {
+    const now = Date.now();
+    const revId = `prev_${now}_${Math.random().toString(36).slice(2, 7)}`;
+    if (usePg && pool) {
+      const existing = await pool.query("SELECT * FROM portal_configs WHERE portal_key = $1", [portalKey]);
+      if (!existing.rows.length) return null;
+      const cur = existing.rows[0];
+      const fieldsToPublish = cur.draft_fields || cur.published_fields || {};
+      const nextVersion = Number(cur.version || 0) + 1;
+      await pool.query(
+        `UPDATE portal_configs
+         SET published_fields = $2, draft_fields = NULL, version = $3, compatibility_status = 'verified', last_verified_at = $4, updated_by = $5, updated_at = $4
+         WHERE portal_key = $1`,
+        [portalKey, JSON.stringify(fieldsToPublish), nextVersion, now, adminUserId]
+      );
+      await pool.query(
+        `INSERT INTO portal_config_revisions (id, portal_key, version, fields, updated_by, note, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [revId, portalKey, nextVersion, JSON.stringify(fieldsToPublish), adminUserId, String(note || "Published").slice(0, 300), now]
+      );
+      const out = await pool.query("SELECT * FROM portal_configs WHERE portal_key = $1", [portalKey]);
+      const r = out.rows[0];
+      return {
+        portalKey: r.portal_key, name: r.name, domain: r.domain, urlPattern: r.url_pattern,
+        tier: Number(r.tier), enabled: Boolean(r.enabled), draftFields: r.draft_fields,
+        publishedFields: r.published_fields, version: Number(r.version),
+        compatibilityStatus: r.compatibility_status, lastVerifiedAt: Number(r.last_verified_at),
+        failureCount: Number(r.failure_count || 0), updatedBy: r.updated_by, updatedAt: Number(r.updated_at)
+      };
+    }
+    if (!memPaymentStore.portalConfigs) memPaymentStore.portalConfigs = new Map();
+    if (!memPaymentStore.portalConfigRevisions) memPaymentStore.portalConfigRevisions = [];
+    const cur = memPaymentStore.portalConfigs.get(portalKey);
+    if (!cur) return null;
+    const fieldsToPublish = cur.draftFields || cur.publishedFields || {};
+    const nextVersion = Number(cur.version || 0) + 1;
+    const next = {
+      ...cur,
+      publishedFields: fieldsToPublish,
+      draftFields: null,
+      version: nextVersion,
+      compatibilityStatus: "verified",
+      lastVerifiedAt: now,
+      updatedBy: adminUserId,
+      updatedAt: now
+    };
+    memPaymentStore.portalConfigs.set(portalKey, next);
+    memPaymentStore.portalConfigRevisions.unshift({ id: revId, portalKey, version: nextVersion, fields: fieldsToPublish, updatedBy: adminUserId, note, createdAt: now });
+    return next;
+  },
+
+  async rollbackPortalConfig(portalKey, targetVersion, adminUserId = "admin") {
+    const now = Date.now();
+    if (usePg && pool) {
+      const revRes = await pool.query(
+        "SELECT * FROM portal_config_revisions WHERE portal_key = $1 AND version = $2",
+        [portalKey, Number(targetVersion)]
+      );
+      if (!revRes.rows.length) return null;
+      const rev = revRes.rows[0];
+      const curRes = await pool.query("SELECT version FROM portal_configs WHERE portal_key = $1", [portalKey]);
+      const nextVer = (curRes.rows.length ? Number(curRes.rows[0].version) : Number(targetVersion)) + 1;
+      await pool.query(
+        `UPDATE portal_configs SET published_fields = $2, draft_fields = NULL, version = $3, updated_by = $4, updated_at = $5 WHERE portal_key = $1`,
+        [portalKey, JSON.stringify(rev.fields), nextVer, adminUserId, now]
+      );
+      const revId = `prev_${now}_${Math.random().toString(36).slice(2, 7)}`;
+      await pool.query(
+        `INSERT INTO portal_config_revisions (id, portal_key, version, fields, updated_by, note, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [revId, portalKey, nextVer, JSON.stringify(rev.fields), adminUserId, `Rollback to v${targetVersion}`, now]
+      );
+      return { portalKey, version: nextVer, fields: rev.fields };
+    }
+    const revs = memPaymentStore.portalConfigRevisions || [];
+    const rev = revs.find(r => r.portalKey === portalKey && Number(r.version) === Number(targetVersion));
+    if (!rev) return null;
+    const cur = memPaymentStore.portalConfigs?.get(portalKey);
+    if (!cur) return null;
+    const nextVer = Number(cur.version || 1) + 1;
+    cur.publishedFields = rev.fields;
+    cur.draftFields = null;
+    cur.version = nextVer;
+    cur.updatedBy = adminUserId;
+    cur.updatedAt = now;
+    return { portalKey, version: nextVer, fields: rev.fields };
+  },
+
+  async getPortalConfigRevisions(portalKey, limit = 20) {
+    if (usePg && pool) {
+      const res = await pool.query(
+        "SELECT * FROM portal_config_revisions WHERE portal_key = $1 ORDER BY version DESC LIMIT $2",
+        [portalKey, limit]
+      );
+      return res.rows.map(r => ({
+        id: r.id, portalKey: r.portal_key, version: Number(r.version), fields: r.fields,
+        updatedBy: r.updated_by, note: r.note || "", createdAt: Number(r.created_at)
+      }));
+    }
+    return (memPaymentStore.portalConfigRevisions || []).filter(r => r.portalKey === portalKey).slice(0, limit);
+  },
+
+  async recordSecurityEvent(evt) {
+    const now = Date.now();
+    const id = `sec_${now}_${Math.random().toString(36).slice(2, 7)}`;
+    const row = {
+      id,
+      eventType: String(evt.eventType || "security_event").slice(0, 64),
+      severity: ["info", "warning", "high", "critical"].includes(evt.severity) ? evt.severity : "info",
+      actorId: evt.actorId ? String(evt.actorId).slice(0, 128) : null,
+      targetId: evt.targetId ? String(evt.targetId).slice(0, 128) : null,
+      ipHash: evt.ipHash ? String(evt.ipHash).slice(0, 64) : null,
+      summary: String(evt.summary || "").slice(0, 500),
+      metadata: evt.metadata || {},
+      createdAt: now
+    };
+    if (usePg && pool) {
+      await pool.query(
+        `INSERT INTO security_events (id, event_type, severity, actor_id, target_id, ip_hash, summary, metadata, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [row.id, row.eventType, row.severity, row.actorId, row.targetId, row.ipHash, row.summary, JSON.stringify(row.metadata), row.createdAt]
+      ).catch(() => {});
+      return row;
+    }
+    if (!memPaymentStore.securityEvents) memPaymentStore.securityEvents = [];
+    memPaymentStore.securityEvents.unshift(row);
+    if (memPaymentStore.securityEvents.length > 500) memPaymentStore.securityEvents.length = 500;
+    return row;
+  },
+
+  async getSecurityEvents({ eventType = null, limit = 100 } = {}) {
+    if (usePg && pool) {
+      const q = eventType
+        ? "SELECT * FROM security_events WHERE event_type = $1 ORDER BY created_at DESC LIMIT $2"
+        : "SELECT * FROM security_events ORDER BY created_at DESC LIMIT $1";
+      const res = await pool.query(q, eventType ? [eventType, limit] : [limit]);
+      return res.rows.map(r => ({
+        id: r.id, eventType: r.event_type, severity: r.severity, actorId: r.actor_id,
+        targetId: r.target_id, ipHash: r.ip_hash, summary: r.summary, metadata: r.metadata || {}, createdAt: Number(r.created_at)
+      }));
+    }
+    const list = memPaymentStore.securityEvents || [];
+    return (eventType ? list.filter(e => e.eventType === eventType) : list).slice(0, limit);
+  },
+
+  async recordEmailAttempt(rec) {
+    const now = rec.createdAt || Date.now();
+    const id = rec.id || `eml_${now}_${Math.random().toString(36).slice(2, 7)}`;
+    if (usePg && pool) {
+      await pool.query(
+        `INSERT INTO email_attempts (id, recipient_masked, template, status, provider, idempotency_key, error_message, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [id, rec.recipientMasked || "", rec.template || "generic", rec.status || "unknown", rec.provider || "disabled", rec.idempotencyKey || null, rec.errorMessage || null, now]
+      ).catch(() => {});
+    }
+    return { id, ...rec, createdAt: now };
+  },
+
+  async getEmailAttempts(limit = 50) {
+    if (usePg && pool) {
+      const res = await pool.query("SELECT * FROM email_attempts ORDER BY created_at DESC LIMIT $1", [limit]);
+      return res.rows.map(r => ({
+        id: r.id, recipientMasked: r.recipient_masked, template: r.template, status: r.status,
+        provider: r.provider, idempotencyKey: r.idempotency_key, errorMessage: r.error_message, createdAt: Number(r.created_at)
+      }));
+    }
+    return [];
+  },
+
+  async revokeUserSessions(userId, disconnectExtension = false) {
+    const now = Date.now();
+    if (usePg && pool) {
+      const sql = disconnectExtension
+        ? "UPDATE users SET session_revoked_at = $1, passcode_hash = NULL, extension_connected_at = NULL WHERE id = $2"
+        : "UPDATE users SET session_revoked_at = $1 WHERE id = $2";
+      const res = await pool.query(sql, [now, userId]);
+      return res.rowCount > 0;
+    }
+    const registry = loadRegistry();
+    const user = registry.find(u => u.id === userId);
+    if (!user) return false;
+    user.sessionRevokedAt = now;
+    if (disconnectExtension) {
+      user.passcodeHash = null;
+      user.extensionConnectedAt = null;
+    }
+    saveRegistry(registry);
+    return true;
+  },
+
+  async updateUserAdminNotes(userId, notes) {
+    const clean = String(notes || "").slice(0, 2000);
+    if (usePg && pool) {
+      const res = await pool.query("UPDATE users SET admin_notes = $1 WHERE id = $2", [clean, userId]);
+      return res.rowCount > 0;
+    }
+    const registry = loadRegistry();
+    const user = registry.find(u => u.id === userId);
+    if (!user) return false;
+    user.adminNotes = clean;
+    saveRegistry(registry);
+    return true;
+  },
+
+  async touchUserActivity(userId, { authMethod = null, extensionVersion = null, extensionBrowser = null } = {}) {
+    if (!userId) return;
+    const now = Date.now();
+    if (usePg && pool) {
+      await pool.query(
+        `UPDATE users
+         SET last_active_at = $1,
+             auth_method = COALESCE($2, auth_method),
+             extension_version = COALESCE($3, extension_version),
+             extension_browser = COALESCE($4, extension_browser),
+             extension_connected_at = CASE WHEN $3 IS NOT NULL THEN $1 ELSE extension_connected_at END
+         WHERE id = $5`,
+        [now, authMethod, extensionVersion, extensionBrowser, userId]
+      ).catch(() => {});
+      return;
+    }
+    const registry = loadRegistry();
+    const u = registry.find(x => x.id === userId);
+    if (u) {
+      u.lastActiveAt = now;
+      if (authMethod) u.authMethod = authMethod;
+      if (extensionVersion) {
+        u.extensionVersion = extensionVersion;
+        u.extensionConnectedAt = now;
+      }
+      if (extensionBrowser) u.extensionBrowser = extensionBrowser;
+      saveRegistry(registry);
+    }
+  },
+
+  async getUsersPaginated({ q = "", status = "all", tier = "all", role = "all", sortBy = "createdAt", sortDir = "desc", page = 1, pageSize = 25, environment = "live" } = {}) {
+    const maskEmailOp = (em) => {
+      if (!em || typeof em !== "string" || !em.includes("@")) return "";
+      const [u, d] = em.split("@");
+      return (u.length > 2 ? u[0] + "***" + u[u.length - 1] : u[0] + "***") + "@" + d;
+    };
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeSize = Math.min(100, Math.max(1, Number(pageSize) || 25));
+    let rows = [];
+
+    if (usePg && pool) {
+      const res = await pool.query(`
+        SELECT u.id, u.email, u.name, u.role, u.tier, u.status, u.created_at, u.last_sync,
+               u.last_active_at, u.auth_method, u.extension_version, u.extension_browser, u.extension_connected_at,
+               u.admin_notes, u.session_revoked_at,
+               se.status AS ent_status, se.expires_at AS ent_expires_at, se.source_payment_id AS ent_source,
+               la.terms_version AS legal_terms_ver, la.analytics_opt_in AS consent_analytics,
+               (SELECT COALESCE(SUM(used_count), 0)::int FROM usage_counters uc WHERE uc.user_id = u.id AND uc.environment = $1) AS total_quota_used
+        FROM users u
+        LEFT JOIN subscription_entitlements se ON se.user_id = u.id AND se.environment = $1
+        LEFT JOIN LATERAL (
+          SELECT terms_version, analytics_opt_in FROM user_legal_acceptances WHERE user_id = u.id ORDER BY accepted_at DESC LIMIT 1
+        ) la ON TRUE
+      `, [environment]);
+      rows = res.rows.map(r => {
+        const now = Date.now();
+        const entActive = r.ent_status === "active" && (!r.ent_expires_at || Number(r.ent_expires_at) > now);
+        const effectiveTier = entActive ? "pro" : "free";
+        return {
+          id: r.id,
+          emailMasked: maskEmailOp(r.email),
+          nameMasked: r.name ? String(r.name).slice(0, 1) + "***" : "",
+          role: r.role || "user",
+          tier: effectiveTier,
+          entitlementStatus: r.ent_status || "inactive",
+          entitlementExpiresAt: r.ent_expires_at ? Number(r.ent_expires_at) : null,
+          entitlementSource: r.ent_source ? (String(r.ent_source).startsWith("admin_grant_") ? "admin_grant" : "razorpay") : "none",
+          status: r.status || "active",
+          createdAt: Number(r.created_at || 0),
+          lastActiveAt: Number(r.last_active_at || r.last_sync || r.created_at || 0),
+          authMethod: r.auth_method || "google",
+          extensionVersion: r.extension_version || "",
+          extensionBrowser: r.extension_browser || "",
+          extensionConnectedAt: Number(r.extension_connected_at || 0),
+          legalTermsVersion: r.legal_terms_ver || null,
+          analyticsOptIn: Boolean(r.consent_analytics),
+          quotaUsed: Number(r.total_quota_used || 0),
+          adminNotes: r.admin_notes || ""
+        };
+      });
+    } else {
+      const registry = loadRegistry();
+      rows = registry.map(u => ({
+        id: u.id,
+        emailMasked: maskEmailOp(u.email),
+        nameMasked: u.name ? String(u.name).slice(0, 1) + "***" : "",
+        role: u.role || "user",
+        tier: u.tier === "pro" || u.tier === "paid" ? "pro" : "free",
+        entitlementStatus: u.tier === "pro" || u.tier === "paid" ? "active" : "inactive",
+        entitlementExpiresAt: null,
+        entitlementSource: "none",
+        status: u.status || "active",
+        createdAt: Number(u.createdAt || 0),
+        lastActiveAt: Number(u.lastActiveAt || u.lastSync || u.createdAt || 0),
+        authMethod: u.authMethod || "google",
+        extensionVersion: u.extensionVersion || "",
+        extensionBrowser: u.extensionBrowser || "",
+        extensionConnectedAt: Number(u.extensionConnectedAt || 0),
+        legalTermsVersion: null,
+        analyticsOptIn: false,
+        quotaUsed: 0,
+        adminNotes: u.adminNotes || ""
+      }));
+    }
+
+    const qLower = String(q || "").trim().toLowerCase();
+    const filtered = rows.filter(r => {
+      if (status !== "all" && r.status !== status) return false;
+      if (tier !== "all" && r.tier !== tier) return false;
+      if (role !== "all" && r.role !== role) return false;
+      if (qLower) {
+        const hay = `${r.id} ${r.emailMasked} ${r.adminNotes}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+
+    const dir = sortDir === "asc" ? 1 : -1;
+    filtered.sort((a, b) => {
+      const av = sortBy === "lastActiveAt" ? a.lastActiveAt : (sortBy === "quotaUsed" ? a.quotaUsed : a.createdAt);
+      const bv = sortBy === "lastActiveAt" ? b.lastActiveAt : (sortBy === "quotaUsed" ? b.quotaUsed : b.createdAt);
+      return (av - bv) * dir;
+    });
+
+    const total = filtered.length;
+    const start = (safePage - 1) * safeSize;
+    return {
+      total,
+      page: safePage,
+      pageSize: safeSize,
+      totalPages: Math.max(1, Math.ceil(total / safeSize)),
+      users: filtered.slice(start, start + safeSize)
+    };
+  },
+
+  async getExecutiveMetrics({ fromMs = null, toMs = null, environment = "live" } = {}) {
+    const now = Date.now();
+    const dayStart = now - 24 * 60 * 60 * 1000;
+    const weekStart = now - 7 * 24 * 60 * 60 * 1000;
+    const monthStart = now - 30 * 24 * 60 * 60 * 1000;
+    if (usePg && pool) {
+      const uRes = await pool.query("SELECT id, status, created_at, last_active_at, last_sync, extension_connected_at FROM users");
+      const entRes = await pool.query("SELECT user_id, status, expires_at, source_payment_id FROM subscription_entitlements WHERE environment = $1", [environment]);
+      const delRes = await pool.query("SELECT COUNT(*)::int AS cnt FROM deleted_user_tombstones");
+      const fbRes = await pool.query("SELECT COUNT(*)::int AS cnt FROM feedbacks WHERE status IN ('new', 'in_review')");
+      const repRes = await pool.query("SELECT COUNT(*)::int AS cnt FROM reports WHERE status = 'pending'");
+      const entMap = new Map(entRes.rows.map(e => [e.user_id, e]));
+
+      let activeProUsers = 0, expiredProUsers = 0, complimentaryProUsers = 0;
+      for (const e of entRes.rows) {
+        const notExpired = !e.expires_at || Number(e.expires_at) > now;
+        if (e.status === "active" && notExpired) {
+          activeProUsers++;
+          if (String(e.source_payment_id || "").startsWith("admin_grant_")) complimentaryProUsers++;
+        } else if (e.status === "expired" || (e.status === "active" && !notExpired)) {
+          expiredProUsers++;
+        }
+      }
+      const users = uRes.rows;
+      const inRange = (ts) => (!fromMs || ts >= fromMs) && (!toMs || ts <= toMs);
+      return {
+        totalUsers: users.length,
+        newUsersInRange: users.filter(u => inRange(Number(u.created_at || 0))).length,
+        newUsersToday: users.filter(u => Number(u.created_at || 0) >= dayStart).length,
+        newUsersWeek: users.filter(u => Number(u.created_at || 0) >= weekStart).length,
+        newUsersMonth: users.filter(u => Number(u.created_at || 0) >= monthStart).length,
+        dau: users.filter(u => Number(u.last_active_at || u.last_sync || 0) >= dayStart).length,
+        wau: users.filter(u => Number(u.last_active_at || u.last_sync || 0) >= weekStart).length,
+        mau: users.filter(u => Number(u.last_active_at || u.last_sync || 0) >= monthStart).length,
+        activeProUsers,
+        expiredProUsers,
+        complimentaryProUsers,
+        freeUsers: Math.max(0, users.length - activeProUsers),
+        suspendedUsers: users.filter(u => u.status === "suspended").length,
+        deletedUsersCount: Number(delRes.rows[0]?.cnt || 0),
+        activeExtensionsCount: users.filter(u => Number(u.extension_connected_at || 0) >= monthStart).length,
+        openFeedbackCount: Number(fbRes.rows[0]?.cnt || 0),
+        pendingReportsCount: Number(repRes.rows[0]?.cnt || 0)
+      };
+    }
+    const registry = loadRegistry();
+    const reports = loadReports();
+    const feedbacks = loadFeedbacksFile();
+    return {
+      totalUsers: registry.length,
+      newUsersInRange: registry.length,
+      newUsersToday: registry.filter(u => Number(u.createdAt || 0) >= dayStart).length,
+      newUsersWeek: registry.filter(u => Number(u.createdAt || 0) >= weekStart).length,
+      newUsersMonth: registry.filter(u => Number(u.createdAt || 0) >= monthStart).length,
+      dau: registry.filter(u => Number(u.lastActiveAt || u.lastSync || 0) >= dayStart).length,
+      wau: registry.filter(u => Number(u.lastActiveAt || u.lastSync || 0) >= weekStart).length,
+      mau: registry.filter(u => Number(u.lastActiveAt || u.lastSync || 0) >= monthStart).length,
+      activeProUsers: registry.filter(u => u.tier === "pro" || u.tier === "paid").length,
+      expiredProUsers: 0,
+      complimentaryProUsers: 0,
+      freeUsers: registry.filter(u => u.tier !== "pro" && u.tier !== "paid").length,
+      suspendedUsers: registry.filter(u => u.status === "suspended").length,
+      deletedUsersCount: 0,
+      activeExtensionsCount: registry.filter(u => Number(u.extensionConnectedAt || 0) >= monthStart).length,
+      openFeedbackCount: feedbacks.filter(f => f.status === "new" || f.status === "in_review").length,
+      pendingReportsCount: reports.filter(r => r.status === "pending").length
+    };
+  },
+
+  async getAdminAuditLogsFiltered({ action = null, adminEmail = null, targetUserId = null, fromMs = null, toMs = null, q = "", limit = 100 } = {}) {
+    const rows = await this.getAdminAuditLogs(500);
+    const ql = String(q || "").trim().toLowerCase();
+    return rows.filter(r => {
+      if (action && action !== "all" && r.action !== action) return false;
+      if (adminEmail && !String(r.adminEmail || "").toLowerCase().includes(String(adminEmail).toLowerCase())) return false;
+      if (targetUserId && r.targetUserId !== targetUserId) return false;
+      if (fromMs !== null && Number.isFinite(fromMs) && r.createdAt < fromMs) return false;
+      if (toMs !== null && Number.isFinite(toMs) && r.createdAt > toMs) return false;
+      if (ql) {
+        const hay = `${r.action} ${r.adminEmail || ""} ${r.targetUserId || ""} ${r.reason || ""}`.toLowerCase();
+        if (!hay.includes(ql)) return false;
+      }
+      return true;
+    }).slice(0, limit);
+  },
+
+  async getLegalOverview(currentTermsVer, currentPrivacyVer) {
+    if (usePg && pool) {
+      const uCnt = await pool.query("SELECT COUNT(*)::int AS cnt FROM users");
+      const curAcc = await pool.query(
+        "SELECT COUNT(DISTINCT user_id)::int AS cnt FROM user_legal_acceptances WHERE terms_version = $1 AND privacy_version = $2 AND withdrawn_at IS NULL",
+        [currentTermsVer, currentPrivacyVer]
+      );
+      const optIn = await pool.query(
+        "SELECT COUNT(DISTINCT user_id)::int AS cnt FROM user_legal_acceptances WHERE analytics_opt_in = TRUE AND withdrawn_at IS NULL"
+      );
+      const delCnt = await pool.query("SELECT COUNT(*)::int AS cnt FROM deleted_user_tombstones");
+      const totalUsers = Number(uCnt.rows[0]?.cnt || 0);
+      const currentAccepted = Number(curAcc.rows[0]?.cnt || 0);
+      return {
+        totalUsers,
+        currentAcceptedUsers: currentAccepted,
+        usersNeedingReacceptance: Math.max(0, totalUsers - currentAccepted),
+        analyticsOptInUsers: Number(optIn.rows[0]?.cnt || 0),
+        deletedTombstones: Number(delCnt.rows[0]?.cnt || 0)
+      };
+    }
+    const registry = loadRegistry();
+    return {
+      totalUsers: registry.length,
+      currentAcceptedUsers: 0,
+      usersNeedingReacceptance: registry.length,
+      analyticsOptInUsers: 0,
+      deletedTombstones: 0
+    };
+  },
+
+  async getExtensionOverview() {
+    const now = Date.now();
+    const activeWindow = now - 30 * 24 * 60 * 60 * 1000;
+    if (usePg && pool) {
+      const res = await pool.query("SELECT extension_version, extension_browser, extension_connected_at FROM users WHERE extension_connected_at IS NOT NULL");
+      const versionDist = {};
+      const browserDist = {};
+      let activeCount = 0;
+      for (const r of res.rows) {
+        const v = r.extension_version || "unknown";
+        const b = r.extension_browser || "unknown";
+        versionDist[v] = (versionDist[v] || 0) + 1;
+        browserDist[b] = (browserDist[b] || 0) + 1;
+        if (Number(r.extension_connected_at || 0) >= activeWindow) activeCount++;
+      }
+      return { connectedAccounts: res.rows.length, activeAccounts30d: activeCount, versionDistribution: versionDist, browserDistribution: browserDist };
+    }
+    return { connectedAccounts: 0, activeAccounts30d: 0, versionDistribution: {}, browserDistribution: {} };
+  },
+
+  async getUserAcquisition(userId) {
+    if (!userId) return null;
+    if (usePg && pool) {
+      const res = await pool.query("SELECT * FROM user_acquisition WHERE user_id = $1 LIMIT 1", [userId]);
+      if (!res.rows.length) return null;
+      const r = res.rows[0];
+      return {
+        userId: r.user_id,
+        reportedSource: r.reported_source || null,
+        reportedSourceDetails: r.reported_source_details || null,
+        responseStatus: r.response_status || "unanswered",
+        observedSource: r.observed_source || null,
+        utmSource: r.utm_source || null,
+        utmMedium: r.utm_medium || null,
+        utmCampaign: r.utm_campaign || null,
+        utmContent: r.utm_content || null,
+        referrerDomain: r.referrer_domain || null,
+        recordedAt: Number(r.recorded_at || 0),
+        updatedAt: Number(r.updated_at || 0),
+        attributionSchemaVersion: Number(r.attribution_schema_version || 1)
+      };
+    }
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("PostgreSQL is required in production for user acquisition records.");
+    }
+    return memPaymentStore.userAcquisition.get(userId) || null;
+  },
+
+  async recordUserAcquisition({
+    userId,
+    reportedSource = null,
+    reportedSourceDetails = null,
+    responseStatus = null,
+    observedAttribution = null,
+    allowObserved = false
+  }) {
+    if (!userId) throw new Error("userId is required");
+    const now = Date.now();
+    const obs = (allowObserved && observedAttribution && typeof observedAttribution === "object")
+      ? acquisition.classifyObservedAttribution(observedAttribution)
+      : { observedSource: null, utmSource: null, utmMedium: null, utmCampaign: null, utmContent: null, referrerDomain: null };
+
+    let cleanReported = null;
+    let cleanDetails = null;
+    let cleanStatus = null;
+
+    if (responseStatus === "answered") {
+      if (!reportedSource || !acquisition.ALLOWED_SOURCES.has(reportedSource)) {
+        throw new Error("Invalid reportedSource identifier");
+      }
+      cleanReported = reportedSource;
+      cleanDetails = reportedSource === "other" ? acquisition.sanitizeSourceDetails(reportedSourceDetails) : null;
+      cleanStatus = "answered";
+    } else if (responseStatus === "skipped") {
+      cleanReported = null;
+      cleanDetails = null;
+      cleanStatus = "skipped";
+    } else if (responseStatus === "unanswered") {
+      cleanStatus = "unanswered";
+    }
+
+    if (usePg && pool) {
+      const existing = await this.getUserAcquisition(userId);
+      const nextStatus = cleanStatus || (existing ? existing.responseStatus : "unanswered");
+      const nextReported = cleanStatus === "answered"
+        ? cleanReported
+        : (cleanStatus === "skipped" ? null : (existing ? existing.reportedSource : null));
+      const nextDetails = cleanStatus === "answered"
+        ? cleanDetails
+        : (cleanStatus === "skipped" ? null : (existing ? existing.reportedSourceDetails : null));
+
+      // First-touch preservation: never overwrite existing observed attribution on subsequent logins
+      const hasExistingObserved = Boolean(
+        existing && (existing.observedSource || existing.utmSource || existing.referrerDomain)
+      );
+      const nextObsSource = hasExistingObserved ? existing.observedSource : obs.observedSource;
+      const nextUtmSource = hasExistingObserved ? existing.utmSource : obs.utmSource;
+      const nextUtmMedium = hasExistingObserved ? existing.utmMedium : obs.utmMedium;
+      const nextUtmCampaign = hasExistingObserved ? existing.utmCampaign : obs.utmCampaign;
+      const nextUtmContent = hasExistingObserved ? existing.utmContent : obs.utmContent;
+      const nextRefDomain = hasExistingObserved ? existing.referrerDomain : obs.referrerDomain;
+
+      const res = await pool.query(
+        `INSERT INTO user_acquisition (
+           user_id, reported_source, reported_source_details, response_status,
+           observed_source, utm_source, utm_medium, utm_campaign, utm_content, referrer_domain,
+           recorded_at, updated_at, attribution_schema_version
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+         ON CONFLICT (user_id) DO UPDATE SET
+           reported_source = CASE
+             WHEN $4 IN ('answered','skipped') THEN EXCLUDED.reported_source
+             ELSE user_acquisition.reported_source
+           END,
+           reported_source_details = CASE
+             WHEN $4 IN ('answered','skipped') THEN EXCLUDED.reported_source_details
+             ELSE user_acquisition.reported_source_details
+           END,
+           response_status = CASE
+             WHEN $4 IN ('answered','skipped') THEN EXCLUDED.response_status
+             ELSE user_acquisition.response_status
+           END,
+           observed_source = COALESCE(user_acquisition.observed_source, EXCLUDED.observed_source),
+           utm_source = COALESCE(user_acquisition.utm_source, EXCLUDED.utm_source),
+           utm_medium = COALESCE(user_acquisition.utm_medium, EXCLUDED.utm_medium),
+           utm_campaign = COALESCE(user_acquisition.utm_campaign, EXCLUDED.utm_campaign),
+           utm_content = COALESCE(user_acquisition.utm_content, EXCLUDED.utm_content),
+           referrer_domain = COALESCE(user_acquisition.referrer_domain, EXCLUDED.referrer_domain),
+           updated_at = EXCLUDED.updated_at
+         RETURNING *`,
+        [
+          userId, nextReported, nextDetails, nextStatus,
+          nextObsSource, nextUtmSource, nextUtmMedium, nextUtmCampaign, nextUtmContent, nextRefDomain,
+          existing ? existing.recordedAt : now, now, acquisition.ATTRIBUTION_SCHEMA_VERSION
+        ]
+      );
+      const r = res.rows[0];
+      return {
+        userId: r.user_id,
+        reportedSource: r.reported_source || null,
+        reportedSourceDetails: r.reported_source_details || null,
+        responseStatus: r.response_status,
+        observedSource: r.observed_source || null,
+        utmSource: r.utm_source || null,
+        utmMedium: r.utm_medium || null,
+        utmCampaign: r.utm_campaign || null,
+        utmContent: r.utm_content || null,
+        referrerDomain: r.referrer_domain || null,
+        recordedAt: Number(r.recorded_at || 0),
+        updatedAt: Number(r.updated_at || 0),
+        attributionSchemaVersion: Number(r.attribution_schema_version || 1)
+      };
+    }
+
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("PostgreSQL is required in production for user acquisition records.");
+    }
+
+    const existing = memPaymentStore.userAcquisition.get(userId) || null;
+    const hasExistingObserved = Boolean(
+      existing && (existing.observedSource || existing.utmSource || existing.referrerDomain)
+    );
+    const nextRow = {
+      userId,
+      reportedSource: cleanStatus === "answered"
+        ? cleanReported
+        : (cleanStatus === "skipped" ? null : (existing ? existing.reportedSource : null)),
+      reportedSourceDetails: cleanStatus === "answered"
+        ? cleanDetails
+        : (cleanStatus === "skipped" ? null : (existing ? existing.reportedSourceDetails : null)),
+      responseStatus: cleanStatus || (existing ? existing.responseStatus : "unanswered"),
+      observedSource: hasExistingObserved ? existing.observedSource : obs.observedSource,
+      utmSource: hasExistingObserved ? existing.utmSource : obs.utmSource,
+      utmMedium: hasExistingObserved ? existing.utmMedium : obs.utmMedium,
+      utmCampaign: hasExistingObserved ? existing.utmCampaign : obs.utmCampaign,
+      utmContent: hasExistingObserved ? existing.utmContent : obs.utmContent,
+      referrerDomain: hasExistingObserved ? existing.referrerDomain : obs.referrerDomain,
+      recordedAt: existing ? existing.recordedAt : now,
+      updatedAt: now,
+      attributionSchemaVersion: acquisition.ATTRIBUTION_SCHEMA_VERSION
+    };
+    memPaymentStore.userAcquisition.set(userId, nextRow);
+    return { ...nextRow };
+  },
+
+  async getAdminAcquisitionAnalytics(filters = {}) {
+    if (process.env.NODE_ENV === "production" && !(usePg && pool)) {
+      throw new Error("PostgreSQL is required in production for acquisition analytics.");
+    }
+    const now = Date.now();
+    const environment = filters.environment === "live" ? "live" : "test";
+    const range = String(filters.range || "all");
+    const attributionMode = ["self_reported", "observed", "combined"].includes(filters.attributionMode)
+      ? filters.attributionMode
+      : "self_reported";
+    const sourceFilter = filters.source && filters.source !== "all" ? String(filters.source) : "all";
+    const categoryFilter = filters.category && filters.category !== "all" ? String(filters.category) : "all";
+    const subscriptionFilter = ["free", "pro"].includes(filters.subscription) ? filters.subscription : "all";
+    const activityFilter = ["active", "inactive"].includes(filters.activity) ? filters.activity : "all";
+    const profileFilter = ["completed", "incomplete"].includes(filters.profileStatus) ? filters.profileStatus : "all";
+    const extensionFilter = ["connected", "not_connected"].includes(filters.extensionStatus) ? filters.extensionStatus : "all";
+    const utmSourceFilter = filters.utmSource ? String(filters.utmSource).trim().toLowerCase() : "";
+    const utmCampaignFilter = filters.utmCampaign ? String(filters.utmCampaign).trim().toLowerCase() : "";
+    const sortBy = ["registrations", "activeUsers", "conversionRate", "grossRevenue", "netRevenue"].includes(filters.sortBy)
+      ? filters.sortBy
+      : "registrations";
+    const sortDir = filters.sortDir === "asc" ? "asc" : "desc";
+    const page = Math.max(1, Number(filters.page || 1));
+    const pageSize = Math.min(100, Math.max(5, Number(filters.pageSize || 25)));
+
+    // Compute UTC date range
+    let fromMs = null;
+    let toMs = null;
+    const utcNow = new Date(now);
+    const startOfTodayUtc = Date.UTC(utcNow.getUTCFullYear(), utcNow.getUTCMonth(), utcNow.getUTCDate());
+    if (range === "today") {
+      fromMs = startOfTodayUtc;
+      toMs = now;
+    } else if (range === "yesterday") {
+      fromMs = startOfTodayUtc - 86400000;
+      toMs = startOfTodayUtc - 1;
+    } else if (range === "7d") {
+      fromMs = now - 7 * 86400000;
+      toMs = now;
+    } else if (range === "30d") {
+      fromMs = now - 30 * 86400000;
+      toMs = now;
+    } else if (range === "90d") {
+      fromMs = now - 90 * 86400000;
+      toMs = now;
+    } else if (range === "custom") {
+      if (filters.from) {
+        const parsedFrom = Date.parse(String(filters.from) + "T00:00:00.000Z");
+        if (!Number.isNaN(parsedFrom)) fromMs = parsedFrom;
+      }
+      if (filters.to) {
+        const parsedTo = Date.parse(String(filters.to) + "T23:59:59.999Z");
+        if (!Number.isNaN(parsedTo)) toMs = parsedTo;
+      }
+    }
+
+    const activeCutoff = now - 30 * 86400000;
+    const ACTIVATION_EVENTS = new Set([
+      "resume_builder_used",
+      "cover_letter_tool_used",
+      "ats_checker_used",
+      "first_autofill_succeeded",
+      "autofill_succeeded"
+    ]);
+
+    let rawUsers = [];
+    const acqMap = new Map();
+    const profileCompletedSet = new Set();
+    const proEntitlementSet = new Set();
+    const paidByUser = new Map(); // userId -> { count, grossPaise }
+    const refundByUser = new Map(); // userId -> refundPaise
+    const activatedUserSet = new Set();
+    const activeEventUserSet = new Set();
+
+    if (usePg && pool) {
+      const uRes = await pool.query(
+        "SELECT id, role, tier, created_at, last_active_at, last_sync, extension_connected_at FROM users WHERE role != 'admin'"
+      );
+      rawUsers = uRes.rows.map(r => ({
+        id: r.id,
+        tier: r.tier || "free",
+        createdAt: Number(r.created_at || 0),
+        lastActiveAt: Number(r.last_active_at || r.last_sync || 0),
+        extensionConnected: Boolean(r.extension_connected_at)
+      }));
+
+      const aRes = await pool.query("SELECT * FROM user_acquisition");
+      for (const r of aRes.rows) {
+        acqMap.set(r.user_id, {
+          reportedSource: r.reported_source || null,
+          reportedSourceDetails: r.reported_source_details || null,
+          responseStatus: r.response_status || "unanswered",
+          observedSource: r.observed_source || null,
+          utmSource: r.utm_source || null,
+          utmMedium: r.utm_medium || null,
+          utmCampaign: r.utm_campaign || null,
+          utmContent: r.utm_content || null,
+          referrerDomain: r.referrer_domain || null
+        });
+      }
+
+      const pRes = await pool.query("SELECT user_id, profile FROM userdata");
+      for (const r of pRes.rows) {
+        const p = r.profile || {};
+        const hasName = Boolean(p.fullName && String(p.fullName).trim());
+        const hasEmail = Boolean(p.email && String(p.email).trim());
+        const hasBody = (Array.isArray(p.skills) && p.skills.length > 0) ||
+          (Array.isArray(p.experience) && p.experience.length > 0) ||
+          (Array.isArray(p.education) && p.education.length > 0);
+        if (hasName && hasEmail && hasBody) profileCompletedSet.add(r.user_id);
+      }
+
+      const entRes = await pool.query(
+        "SELECT user_id, status, expires_at FROM subscription_entitlements WHERE environment = $1",
+        [environment]
+      );
+      for (const e of entRes.rows) {
+        if (e.status === "active" && (!e.expires_at || Number(e.expires_at) > now)) {
+          proEntitlementSet.add(e.user_id);
+        }
+      }
+
+      const payRes = await pool.query(
+        "SELECT user_id, amount FROM payments WHERE environment = $1 AND payment_status = 'captured' AND user_id IS NOT NULL",
+        [environment]
+      );
+      for (const p of payRes.rows) {
+        const prev = paidByUser.get(p.user_id) || { count: 0, grossPaise: 0 };
+        prev.count += 1;
+        prev.grossPaise += Number(p.amount || 0);
+        paidByUser.set(p.user_id, prev);
+      }
+
+      const refRes = await pool.query(
+        "SELECT user_id, amount FROM refunds WHERE environment = $1 AND refund_status IN ('processed','confirmed') AND user_id IS NOT NULL",
+        [environment]
+      );
+      for (const rf of refRes.rows) {
+        refundByUser.set(rf.user_id, (refundByUser.get(rf.user_id) || 0) + Number(rf.amount || 0));
+      }
+
+      const evRes = await pool.query(
+        "SELECT user_id, event_name, created_at FROM analytics_events WHERE user_id IS NOT NULL"
+      );
+      for (const ev of evRes.rows) {
+        if (ACTIVATION_EVENTS.has(ev.event_name)) activatedUserSet.add(ev.user_id);
+        if (Number(ev.created_at || 0) >= activeCutoff) activeEventUserSet.add(ev.user_id);
+      }
+
+      const ucRes = await pool.query(
+        "SELECT user_id, used_count FROM usage_counters WHERE environment = $1 AND used_count > 0",
+        [environment]
+      );
+      for (const uc of ucRes.rows) {
+        activatedUserSet.add(uc.user_id);
+      }
+    } else {
+      const reg = loadRegistry().filter(u => u.role !== "admin");
+      rawUsers = reg.map(u => {
+        let st = null;
+        try {
+          const uf = getUserFilePath(u.id);
+          if (fs.existsSync(uf)) st = JSON.parse(fs.readFileSync(uf, "utf8"));
+        } catch (_) {}
+        const p = (st && st.profile) || {};
+        const hasName = Boolean(p.fullName && String(p.fullName).trim());
+        const hasEmail = Boolean(p.email && String(p.email).trim());
+        const hasBody = (Array.isArray(p.skills) && p.skills.length > 0) ||
+          (Array.isArray(p.experience) && p.experience.length > 0) ||
+          (Array.isArray(p.education) && p.education.length > 0);
+        if (hasName && hasEmail && hasBody) profileCompletedSet.add(u.id);
+        return {
+          id: u.id,
+          tier: u.tier || "free",
+          createdAt: Number(u.createdAt || 0),
+          lastActiveAt: Number(u.lastActiveAt || u.lastSync || 0),
+          extensionConnected: Boolean(u.extensionConnectedAt)
+        };
+      });
+      for (const [uid, acq] of memPaymentStore.userAcquisition.entries()) {
+        acqMap.set(uid, acq);
+      }
+      for (const e of memPaymentStore.entitlements.values()) {
+        if (e.environment === environment && e.status === "active" && (!e.expiresAt || Number(e.expiresAt) > now)) {
+          proEntitlementSet.add(e.userId);
+        }
+      }
+      for (const p of memPaymentStore.payments.values()) {
+        if (p.environment === environment && p.status === "captured" && p.userId) {
+          const prev = paidByUser.get(p.userId) || { count: 0, grossPaise: 0 };
+          prev.count += 1;
+          prev.grossPaise += Number(p.amount || 0);
+          paidByUser.set(p.userId, prev);
+        }
+      }
+      for (const rf of memPaymentStore.refunds.values()) {
+        if (rf.environment === environment && (rf.status === "processed" || rf.status === "confirmed") && rf.userId) {
+          refundByUser.set(rf.userId, (refundByUser.get(rf.userId) || 0) + Number(rf.amount || 0));
+        }
+      }
+      for (const ev of memPaymentStore.analyticsEvents) {
+        if (ev.userId && ACTIVATION_EVENTS.has(ev.eventName)) activatedUserSet.add(ev.userId);
+        if (ev.userId && Number(ev.createdAt || 0) >= activeCutoff) activeEventUserSet.add(ev.userId);
+      }
+      for (const uc of memPaymentStore.usageCounters.values()) {
+        if (uc.environment === environment && Number(uc.usedCount || 0) > 0 && uc.userId) {
+          activatedUserSet.add(uc.userId);
+        }
+      }
+    }
+
+    // Build enriched cohort records
+    const cohort = [];
+    for (const u of rawUsers) {
+      if (fromMs !== null && u.createdAt < fromMs) continue;
+      if (toMs !== null && u.createdAt > toMs) continue;
+
+      const acq = acqMap.get(u.id) || null;
+      const responseStatus = acq ? acq.responseStatus : "unanswered";
+      const reportedSrc = (acq && acq.responseStatus === "answered" && acq.reportedSource) ? acq.reportedSource : "unknown";
+      const observedSrc = (acq && acq.observedSource) ? acq.observedSource : "unknown";
+
+      let effectiveSource = "unknown";
+      if (attributionMode === "self_reported") {
+        effectiveSource = reportedSrc;
+      } else if (attributionMode === "observed") {
+        effectiveSource = observedSrc;
+      } else {
+        effectiveSource = reportedSrc !== "unknown" ? reportedSrc : observedSrc;
+      }
+
+      const meta = acquisition.getSourceMeta(effectiveSource);
+      const isPro = proEntitlementSet.has(u.id) || u.tier === "pro";
+      const isActive = u.lastActiveAt >= activeCutoff || activeEventUserSet.has(u.id);
+      const isProfileDone = profileCompletedSet.has(u.id);
+      const payInfo = paidByUser.get(u.id) || { count: 0, grossPaise: 0 };
+      const refundPaise = refundByUser.get(u.id) || 0;
+      const isPaying = payInfo.count > 0;
+      const isActivated = activatedUserSet.has(u.id);
+
+      if (sourceFilter !== "all" && effectiveSource !== sourceFilter) continue;
+      if (categoryFilter !== "all" && meta.category !== categoryFilter) continue;
+      if (subscriptionFilter === "pro" && !isPro) continue;
+      if (subscriptionFilter === "free" && isPro) continue;
+      if (activityFilter === "active" && !isActive) continue;
+      if (activityFilter === "inactive" && isActive) continue;
+      if (profileFilter === "completed" && !isProfileDone) continue;
+      if (profileFilter === "incomplete" && isProfileDone) continue;
+      if (extensionFilter === "connected" && !u.extensionConnected) continue;
+      if (extensionFilter === "not_connected" && u.extensionConnected) continue;
+      if (utmSourceFilter && String(acq?.utmSource || "").toLowerCase() !== utmSourceFilter) continue;
+      if (utmCampaignFilter && String(acq?.utmCampaign || "").toLowerCase() !== utmCampaignFilter) continue;
+
+      cohort.push({
+        userId: u.id,
+        createdAt: u.createdAt,
+        effectiveSource,
+        effectiveLabel: meta.label,
+        category: meta.category,
+        reportedSource: reportedSrc,
+        observedSource: observedSrc,
+        responseStatus,
+        utmSource: acq?.utmSource || null,
+        utmCampaign: acq?.utmCampaign || null,
+        isPro,
+        isActive,
+        isProfileDone,
+        isActivated,
+        extensionConnected: u.extensionConnected,
+        isPaying,
+        grossPaise: payInfo.grossPaise,
+        refundPaise
+      });
+    }
+
+    const totalRegistrations = cohort.length;
+    let answeredCount = 0;
+    let skippedCount = 0;
+    let unknownOrHistoricalCount = 0;
+    let aiCount = 0;
+    let organicCount = 0;
+    let socialCount = 0;
+    let activatedTotal = 0;
+    let payingTotal = 0;
+    let totalGrossPaise = 0;
+    let totalRefundPaise = 0;
+
+    const bySource = new Map();
+    const byCategory = new Map();
+    const aiBreakdown = { chatgpt: 0, claude: 0, gemini: 0, perplexity: 0 };
+    const comparisonMatrix = new Map(); // "reported|observed" -> count
+    const campaignMap = new Map(); // "utmSource|utmCampaign" -> { ... }
+
+    const dailyMap = new Map();
+    const weeklyMap = new Map();
+    const monthlyMap = new Map();
+
+    for (const c of cohort) {
+      if (c.responseStatus === "answered") answeredCount++;
+      else if (c.responseStatus === "skipped") skippedCount++;
+
+      if (c.effectiveSource === "unknown") unknownOrHistoricalCount++;
+      if (c.category === "ai_platform") aiCount++;
+      if (c.category === "organic_search") organicCount++;
+      if (c.category === "social") socialCount++;
+      if (c.isActivated) activatedTotal++;
+      if (c.isPaying) payingTotal++;
+      totalGrossPaise += c.grossPaise;
+      totalRefundPaise += c.refundPaise;
+
+      if (!bySource.has(c.effectiveSource)) {
+        bySource.set(c.effectiveSource, {
+          source: c.effectiveSource,
+          label: c.effectiveLabel,
+          category: c.category,
+          registrations: 0,
+          completedProfiles: 0,
+          activatedUsers: 0,
+          activeUsers: 0,
+          connectedExtensions: 0,
+          freeUsers: 0,
+          proUsers: 0,
+          payingUsers: 0,
+          grossPaise: 0,
+          refundPaise: 0
+        });
+      }
+      const sRow = bySource.get(c.effectiveSource);
+      sRow.registrations += 1;
+      if (c.isProfileDone) sRow.completedProfiles += 1;
+      if (c.isActivated) sRow.activatedUsers += 1;
+      if (c.isActive) sRow.activeUsers += 1;
+      if (c.extensionConnected) sRow.connectedExtensions += 1;
+      if (c.isPro) sRow.proUsers += 1;
+      else sRow.freeUsers += 1;
+      if (c.isPaying) sRow.payingUsers += 1;
+      sRow.grossPaise += c.grossPaise;
+      sRow.refundPaise += c.refundPaise;
+
+      byCategory.set(c.category, (byCategory.get(c.category) || 0) + 1);
+      if (Object.prototype.hasOwnProperty.call(aiBreakdown, c.effectiveSource)) {
+        aiBreakdown[c.effectiveSource] += 1;
+      }
+
+      const pairKey = `${c.reportedSource}|${c.observedSource}`;
+      comparisonMatrix.set(pairKey, (comparisonMatrix.get(pairKey) || 0) + 1);
+
+      if (c.utmSource || c.utmCampaign) {
+        const ck = `${c.utmSource || "(none)"}|${c.utmCampaign || "(none)"}`;
+        if (!campaignMap.has(ck)) {
+          campaignMap.set(ck, {
+            utmSource: c.utmSource || "(none)",
+            utmCampaign: c.utmCampaign || "(none)",
+            registrations: 0,
+            payingUsers: 0,
+            grossPaise: 0
+          });
+        }
+        const crow = campaignMap.get(ck);
+        crow.registrations += 1;
+        if (c.isPaying) crow.payingUsers += 1;
+        crow.grossPaise += c.grossPaise;
+      }
+
+      if (c.createdAt > 0) {
+        const d = new Date(c.createdAt);
+        const dayKey = d.toISOString().slice(0, 10);
+        const monthKey = d.toISOString().slice(0, 7);
+        // ISO week start (Monday UTC)
+        const wd = (d.getUTCDay() + 6) % 7;
+        const weekStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd));
+        const weekKey = weekStart.toISOString().slice(0, 10);
+
+        dailyMap.set(dayKey, (dailyMap.get(dayKey) || 0) + 1);
+        weeklyMap.set(weekKey, (weeklyMap.get(weekKey) || 0) + 1);
+        monthlyMap.set(monthKey, (monthlyMap.get(monthKey) || 0) + 1);
+      }
+    }
+
+    const sourceRowsAll = Array.from(bySource.values()).map(r => {
+      const netPaise = Math.max(0, r.grossPaise - r.refundPaise);
+      const sharePct = totalRegistrations > 0 ? Number(((r.registrations / totalRegistrations) * 100).toFixed(2)) : 0;
+      const conversionRate = r.registrations > 0 ? Number(((r.payingUsers / r.registrations) * 100).toFixed(2)) : 0;
+      return {
+        source: r.source,
+        label: r.label,
+        category: r.category,
+        categoryLabel: acquisition.CATEGORY_LABELS[r.category] || r.category,
+        registrations: r.registrations,
+        sharePct,
+        completedProfiles: r.completedProfiles,
+        activatedUsers: r.activatedUsers,
+        activeUsers: r.activeUsers,
+        connectedExtensions: r.connectedExtensions,
+        freeUsers: r.freeUsers,
+        proUsers: r.proUsers,
+        payingUsers: r.payingUsers,
+        conversionRate,
+        grossRevenueInr: Number((r.grossPaise / 100).toFixed(2)),
+        refundsInr: Number((r.refundPaise / 100).toFixed(2)),
+        netRevenueInr: Number((netPaise / 100).toFixed(2)),
+        grossPaise: r.grossPaise,
+        refundPaise: r.refundPaise,
+        netPaise
+      };
+    });
+
+    const sortFieldMap = {
+      registrations: "registrations",
+      activeUsers: "activeUsers",
+      conversionRate: "conversionRate",
+      grossRevenue: "grossPaise",
+      netRevenue: "netPaise"
+    };
+    const sf = sortFieldMap[sortBy] || "registrations";
+    sourceRowsAll.sort((a, b) => sortDir === "asc" ? (a[sf] - b[sf]) : (b[sf] - a[sf]));
+
+    // Determine top source (excluding unknown if any known source exists)
+    const knownSources = sourceRowsAll.filter(r => r.source !== "unknown");
+    const topSourceObj = knownSources.length ? knownSources[0] : (sourceRowsAll[0] || null);
+
+    const totalSourcesCount = sourceRowsAll.length;
+    const totalPages = Math.max(1, Math.ceil(totalSourcesCount / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const pagedSources = sourceRowsAll.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+    const pct = (num, den) => den > 0 ? Number(((num / den) * 100).toFixed(2)) : 0;
+    const netTotalPaise = Math.max(0, totalGrossPaise - totalRefundPaise);
+
+    return {
+      environment,
+      attributionMode,
+      timezone: "UTC",
+      dateRange: { range, fromMs, toMs },
+      definitions: {
+        cohort: "Non-admin user accounts created within the selected UTC date range and matching active filters.",
+        surveyResponseRate: "answeredCount / totalRegistrations",
+        activation: "Users with >= 1 meaningful product action (resume_builder_used, cover_letter_tool_used, ats_checker_used, first_autofill_succeeded, autofill_succeeded, or usage_counters > 0); simple login is NOT counted.",
+        paidConversion: "Unique users with >= 1 verified captured payment / totalRegistrations in that source. Complimentary Pro grants are excluded from payingUsers and revenue.",
+        currentProVsPaid: "proUsers reflects active Pro entitlements (including grants); payingUsers reflects verified captured Razorpay payments."
+      },
+      summary: {
+        totalRegistrations,
+        answeredCount,
+        skippedCount,
+        unknownOrHistoricalCount,
+        surveyResponseRatePct: pct(answeredCount, totalRegistrations),
+        topSource: topSourceObj ? { source: topSourceObj.source, label: topSourceObj.label, registrations: topSourceObj.registrations } : null,
+        aiSharePct: pct(aiCount, totalRegistrations),
+        organicSharePct: pct(organicCount, totalRegistrations),
+        socialSharePct: pct(socialCount, totalRegistrations),
+        activatedUsers: activatedTotal,
+        payingUsers: payingTotal,
+        paidConversionPct: pct(payingTotal, totalRegistrations),
+        grossRevenueInr: Number((totalGrossPaise / 100).toFixed(2)),
+        refundsInr: Number((totalRefundPaise / 100).toFixed(2)),
+        netRevenueInr: Number((netTotalPaise / 100).toFixed(2))
+      },
+      categories: Array.from(byCategory.entries()).map(([cat, count]) => ({
+        category: cat,
+        label: acquisition.CATEGORY_LABELS[cat] || cat,
+        count,
+        sharePct: pct(count, totalRegistrations)
+      })).sort((a, b) => b.count - a.count),
+      aiBreakdown: [
+        { source: "chatgpt", label: "ChatGPT", count: aiBreakdown.chatgpt },
+        { source: "claude", label: "Claude", count: aiBreakdown.claude },
+        { source: "gemini", label: "Gemini", count: aiBreakdown.gemini },
+        { source: "perplexity", label: "Perplexity", count: aiBreakdown.perplexity }
+      ],
+      trends: {
+        daily: Array.from(dailyMap.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-60).map(([date, count]) => ({ period: date, count })),
+        weekly: Array.from(weeklyMap.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-26).map(([week, count]) => ({ period: week, count })),
+        monthly: Array.from(monthlyMap.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-24).map(([month, count]) => ({ period: month, count }))
+      },
+      funnel: [
+        { stage: "Registered", count: totalRegistrations, pctOfReg: 100 },
+        { stage: "Profile Completed", count: cohort.filter(c => c.isProfileDone).length, pctOfReg: pct(cohort.filter(c => c.isProfileDone).length, totalRegistrations) },
+        { stage: "Activated (Product Action)", count: activatedTotal, pctOfReg: pct(activatedTotal, totalRegistrations) },
+        { stage: "Extension Connected", count: cohort.filter(c => c.extensionConnected).length, pctOfReg: pct(cohort.filter(c => c.extensionConnected).length, totalRegistrations) },
+        { stage: "Paid Conversion", count: payingTotal, pctOfReg: pct(payingTotal, totalRegistrations) }
+      ],
+      comparison: Array.from(comparisonMatrix.entries()).map(([k, count]) => {
+        const [reportedSource, observedSource] = k.split("|");
+        return {
+          reportedSource,
+          reportedLabel: acquisition.getSourceMeta(reportedSource).label,
+          observedSource,
+          observedLabel: acquisition.getSourceMeta(observedSource).label,
+          count
+        };
+      }).sort((a, b) => b.count - a.count).slice(0, 30),
+      campaigns: Array.from(campaignMap.values()).map(cm => ({
+        ...cm,
+        grossRevenueInr: Number((cm.grossPaise / 100).toFixed(2))
+      })).sort((a, b) => b.registrations - a.registrations).slice(0, 50),
+      sources: pagedSources,
+      allSourcesForExport: sourceRowsAll,
+      pagination: { page: safePage, pageSize, totalItems: totalSourcesCount, totalPages }
+    };
   }
 };
 
@@ -1999,6 +3721,8 @@ function mapPgOrder(r) {
     durationDays: Number(r.duration_days),
     environment: r.environment,
     status: r.status,
+    checkoutTermsVersion: r.checkout_terms_version || null,
+    checkoutAcceptedAt: r.checkout_accepted_at ? Number(r.checkout_accepted_at) : null,
     createdAt: Number(r.created_at),
     updatedAt: Number(r.updated_at)
   };
@@ -2071,9 +3795,9 @@ function createPgPaymentTx(client) {
   return {
     async insertOrder(o) {
       await client.query(
-        `INSERT INTO payment_orders (internal_order_id, user_id, razorpay_order_id, plan_id, expected_amount, currency, duration_days, environment, status, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-        [o.internalOrderId, o.userId, o.razorpayOrderId, o.planId, o.expectedAmount, o.currency, o.durationDays, o.environment, o.status, o.createdAt, o.updatedAt]
+        `INSERT INTO payment_orders (internal_order_id, user_id, razorpay_order_id, plan_id, expected_amount, currency, duration_days, environment, status, checkout_terms_version, checkout_accepted_at, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+        [o.internalOrderId, o.userId, o.razorpayOrderId, o.planId, o.expectedAmount, o.currency, o.durationDays, o.environment, o.status, o.checkoutTermsVersion || null, o.checkoutAcceptedAt || null, o.createdAt, o.updatedAt]
       );
       return o;
     },
@@ -2241,7 +3965,10 @@ const memPaymentStore = {
   usageOperations: new Map(),
   receipts: new Map(),
   adminAuditLogs: [],
-  analyticsEvents: []
+  analyticsEvents: [],
+  legalAcceptances: new Map(),
+  deletedUserTombstones: new Map(),
+  userAcquisition: new Map()
 };
 
 let memTxQueue = Promise.resolve();

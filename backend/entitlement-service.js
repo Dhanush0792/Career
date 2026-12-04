@@ -77,12 +77,16 @@ async function getUserCapabilities(userId, userRow = null) {
     autoRenew: false,
     limits,
     capabilities: {
-      unlimitedAutofill: tier === "pro",
-      unlimitedTracker: tier === "pro",
+      unlimitedAutofill: limits.autofillsPerMonth === null,
+      unlimitedTracker: limits.trackerMaxApplications === null,
       fullAtsBreakdown: tier === "pro",
-      unlimitedResumeExports: tier === "pro",
-      unlimitedCoverLetterExports: tier === "pro",
-      allCoverLetterTemplates: tier === "pro"
+      unlimitedAtsMatches: limits.atsMatchesPerMonth === null,
+      unlimitedResumeExports: limits.resumeExportsPerMonth === null,
+      unlimitedCoverLetterExports: limits.coverLetterExportsPerMonth === null,
+      allResumeTemplates: tier === "pro",
+      allCoverLetterTemplates: tier === "pro",
+      latexExport: Boolean(limits.latexExport),
+      advancedAnalytics: Boolean(limits.advancedAnalytics)
     }
   };
 }
@@ -101,8 +105,11 @@ async function getUsageStatus(userId, userRow = null, nowMs = Date.now()) {
     resetsAt,
     tier: cap.tier,
     autofills: formatMetricQuota(counters.autofill, cap.limits.autofillsPerMonth),
+    atsMatches: formatMetricQuota(counters.ats_match, cap.limits.atsMatchesPerMonth),
     resumeExports: formatMetricQuota(counters.resume_export, cap.limits.resumeExportsPerMonth),
+    tailoredResumeExports: formatMetricQuota(counters.resume_tailored_export, cap.limits.tailoredResumeExportsPerMonth),
     coverLetterExports: formatMetricQuota(counters.cover_letter_export, cap.limits.coverLetterExportsPerMonth),
+    tailoredCoverLetterExports: formatMetricQuota(counters.cover_letter_tailored_export, cap.limits.tailoredCoverLetterExportsPerMonth),
     tracker: {
       used: trackerCount,
       limit: trackerLimit,
@@ -117,6 +124,15 @@ async function canAccessFeature(userId, userRow, featureKey, context = {}) {
   if (featureKey === "cover_letter_template") {
     const tpl = String(context.templateId || "01");
     const allowed = cap.limits.coverLetterTemplates.includes(tpl);
+    return { allowed, cap, code: allowed ? null : ERROR_CODES.FEATURE_REQUIRES_PRO };
+  }
+  if (featureKey === "resume_template") {
+    const tpl = String(context.templateId || "F01");
+    const allowed = cap.limits.resumeTemplates.includes(tpl);
+    return { allowed, cap, code: allowed ? null : ERROR_CODES.FEATURE_REQUIRES_PRO };
+  }
+  if (featureKey === "latex_export") {
+    const allowed = Boolean(cap.limits.latexExport);
     return { allowed, cap, code: allowed ? null : ERROR_CODES.FEATURE_REQUIRES_PRO };
   }
   if (featureKey === "ats_full_breakdown") {
@@ -139,12 +155,57 @@ async function reserveUsage({ user, metricKey, operationId, metadata = {} }) {
   const periodKey = getCurrentPeriodKey();
   const resetsAt = getNextResetAtIso();
 
+  const NESTED_PARENT_MAP = {
+    resume_tailored_export: "resume_export",
+    cover_letter_tailored_export: "cover_letter_export"
+  };
+
   let limit = null;
   if (metricKey === "autofill") limit = cap.limits.autofillsPerMonth;
+  else if (metricKey === "ats_match") limit = cap.limits.atsMatchesPerMonth;
   else if (metricKey === "resume_export") limit = cap.limits.resumeExportsPerMonth;
+  else if (metricKey === "resume_tailored_export") limit = cap.limits.tailoredResumeExportsPerMonth;
   else if (metricKey === "cover_letter_export") limit = cap.limits.coverLetterExportsPerMonth;
+  else if (metricKey === "cover_letter_tailored_export") limit = cap.limits.tailoredCoverLetterExportsPerMonth;
 
   const opId = operationId || `op_${metricKey}_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
+  const parentMetric = NESTED_PARENT_MAP[metricKey];
+
+  // Atomic nested reservation: if tailored operation, reserve parent total allowance first;
+  // if tailored sub-allowance fails, immediately release parent reservation.
+  if (parentMetric) {
+    const parentLimit = parentMetric === "resume_export"
+      ? cap.limits.resumeExportsPerMonth
+      : cap.limits.coverLetterExportsPerMonth;
+    const parentRes = await db.reserveUsageOperation({
+      operationId: `${opId}__total`,
+      userId: user.id,
+      periodKey,
+      metricKey: parentMetric,
+      environment: cap.environment,
+      limit: parentLimit,
+      metadata: { ...metadata, nestedFrom: metricKey }
+    });
+    if (!parentRes.ok) {
+      if (parentRes.reason === "CROSS_ACCOUNT_OPERATION") {
+        return { ok: false, statusCode: 403, code: "INVALID_OPERATION", error: "Operation ID belongs to a different account." };
+      }
+      return {
+        ok: false,
+        statusCode: 403,
+        code: cap.status === "expired" ? ERROR_CODES.SUBSCRIPTION_EXPIRED : ERROR_CODES.QUOTA_EXCEEDED,
+        upgradeRequired: true,
+        metricKey: parentMetric,
+        used: parentRes.used,
+        reserved: parentRes.reserved,
+        limit: parentRes.limit,
+        resetsAt,
+        tier: cap.tier,
+        error: `Monthly ${parentMetric.replace(/_/g, " ")} quota reached (${parentRes.limit}/${parentRes.limit}). Upgrade to Pro for unlimited access.`
+      };
+    }
+  }
+
   const res = await db.reserveUsageOperation({
     operationId: opId,
     userId: user.id,
@@ -156,6 +217,9 @@ async function reserveUsage({ user, metricKey, operationId, metadata = {} }) {
   });
 
   if (!res.ok) {
+    if (parentMetric) {
+      await db.releaseUsageOperation(`${opId}__total`, user.id).catch(() => {});
+    }
     if (res.reason === "CROSS_ACCOUNT_OPERATION") {
       return {
         ok: false,
@@ -201,8 +265,10 @@ async function finalizeUsage({ user, operationId }) {
   }
   const res = await db.finalizeUsageOperation(operationId, user.id);
   if (!res.ok) {
-    return { ok: false, statusCode: 400, code: "INVALID_OPERATION", error: res.error || "Unable to finalize usage operation" };
+    const isForbidden = Boolean(res.forbidden || res.statusCode === 403 || res.reason === "CROSS_ACCOUNT_OPERATION");
+    return { ok: false, statusCode: isForbidden ? 403 : 400, code: isForbidden ? "FORBIDDEN" : "INVALID_OPERATION", error: res.error || "Unable to finalize usage operation" };
   }
+  await db.finalizeUsageOperation(`${operationId}__total`, user.id).catch(() => {});
   const usage = await getUsageStatus(user.id, user);
   return { ok: true, status: res.status, idempotent: Boolean(res.idempotent), usage };
 }
@@ -216,8 +282,10 @@ async function releaseUsage({ user, operationId }) {
   }
   const res = await db.releaseUsageOperation(operationId, user.id);
   if (!res.ok) {
-    return { ok: false, statusCode: 400, code: "INVALID_OPERATION", error: res.error || "Unable to release usage operation" };
+    const isForbidden = Boolean(res.forbidden || res.statusCode === 403 || res.reason === "CROSS_ACCOUNT_OPERATION");
+    return { ok: false, statusCode: isForbidden ? 403 : 400, code: isForbidden ? "FORBIDDEN" : "INVALID_OPERATION", error: res.error || "Unable to release usage operation" };
   }
+  await db.releaseUsageOperation(`${operationId}__total`, user.id).catch(() => {});
   const usage = await getUsageStatus(user.id, user);
   return { ok: true, status: res.status, idempotent: Boolean(res.idempotent), usage };
 }

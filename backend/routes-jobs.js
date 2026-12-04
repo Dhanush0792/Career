@@ -48,7 +48,7 @@ function fetchAdzunaJobs(appId, appKey, what, where) {
                 : "Salary details undisclosed",
               description: job.description || "No description provided.",
               portal: "Adzuna",
-              url: job.redirect_url || "http://localhost:3000/frontend/portals.html",
+              url: job.redirect_url || "https://jobxapply.netlify.app/portals.html",
               postedAt: job.created ? new Date(job.created).toLocaleDateString() : "Recently"
             }));
             resolve(results);
@@ -83,7 +83,18 @@ module.exports = async function handleJobsSearch(req, res, urlObj) {
     }
   }
 
-  // Fallback / Default: Search local mock database
+  // In production, never serve mock fixture jobs when live job search is unconfigured or unavailable (F-31)
+  if (process.env.NODE_ENV === "production") {
+    return sendJson(res, 200, {
+      ok: true,
+      jobs: [],
+      unavailable: true,
+      source: "unavailable",
+      message: "Live job feed is currently unavailable. Use the curated job portals directory."
+    });
+  }
+
+  // Fallback / Default (dev/test only): Search local mock database
   const localJobs = loadLocalJobs();
   const filtered = localJobs.filter(job => {
     const qMatch = !q || 

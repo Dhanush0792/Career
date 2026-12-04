@@ -16,7 +16,7 @@ const PUBLIC_ROUTES = [
     changefreq: 'daily',
     priority: '1.0',
     image: {
-      loc: `${DOMAIN}/assets/app-logo.png`,
+      loc: `${DOMAIN}/assets/og-banner.png`,
       title: 'JobXApply - Autonomous Career Automation & AI Job Application Assistant'
     }
   },
@@ -40,6 +40,9 @@ const PUBLIC_ROUTES = [
   { path: '/features.html', changefreq: 'weekly', priority: '0.80' },
   { path: '/pricing.html', changefreq: 'weekly', priority: '0.80' },
   { path: '/blog.html', changefreq: 'weekly', priority: '0.75' },
+  { path: '/blog-ats-friendly-resume.html', changefreq: 'monthly', priority: '0.75' },
+  { path: '/blog-reduce-repetitive-applications.html', changefreq: 'monthly', priority: '0.75' },
+  { path: '/blog-safe-autofill-review.html', changefreq: 'monthly', priority: '0.75' },
   { path: '/about.html', changefreq: 'monthly', priority: '0.75' },
   { path: '/contact.html', changefreq: 'monthly', priority: '0.60' },
   { path: '/privacy-terms.html', changefreq: 'monthly', priority: '0.50' }

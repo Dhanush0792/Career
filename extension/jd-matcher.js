@@ -195,6 +195,7 @@
 
     return {
       mustHave,
+      highPriority: mustHave,
       niceToHave,
       all
     };
@@ -219,9 +220,10 @@
       }
     }
 
-    // Stem or partial match check
-    if (cleanText.includes(kwLow) || (kwLow.length > 4 && cleanText.includes(kwLow.substring(0, kwLow.length - 2)))) {
-      return 0.5; // 50% credit
+    // Exact non-alphanumeric boundary match (handles C++, C#, Node.js without substring false positives like react->reactive)
+    const boundaryRegex = new RegExp('(?:^|[^a-z0-9])' + escaped + '(?![a-z0-9])', 'i');
+    if (boundaryRegex.test(cleanText)) {
+      return 0.85;
     }
 
     return 0.0;

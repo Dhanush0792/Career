@@ -286,13 +286,20 @@ function renderSnippets(profile = {}) {
   items.forEach((item) => {
     const row = document.createElement("div");
     row.className = "snippet-item";
-    row.innerHTML = `
-      <div class="snippet-header">
-        <span class="snippet-title">${item.title}</span>
-        <span class="snippet-action">Copy & Paste</span>
-      </div>
-      <div class="snippet-val">${item.val}</div>
-    `;
+    row.textContent = "";
+    const headerDiv = document.createElement("div");
+    headerDiv.className = "snippet-header";
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "snippet-title";
+    titleSpan.textContent = item.title || "";
+    const actionSpan = document.createElement("span");
+    actionSpan.className = "snippet-action";
+    actionSpan.textContent = "Copy & Paste";
+    headerDiv.append(titleSpan, actionSpan);
+    const valDiv = document.createElement("div");
+    valDiv.className = "snippet-val";
+    valDiv.textContent = item.val || "";
+    row.append(headerDiv, valDiv);
 
     row.addEventListener("click", async () => {
       try {
@@ -355,7 +362,8 @@ async function logApplication(companyName = "", jobTitle = "", appStatus = "Appl
     role: title,
     portal: rule.portal || "Web Portal",
     url: tab?.url || "",
-    status: appStatus,
+    status: String(appStatus || "applied").toLowerCase(),
+    date: new Date().toISOString().split("T")[0],
     appliedDate: new Date().toISOString().split("T")[0],
     notes: "Logged via JobXApply extension"
   };
@@ -365,20 +373,16 @@ async function logApplication(companyName = "", jobTitle = "", appStatus = "Appl
   apps.unshift(newApp);
   await new Promise((r) => chrome.storage.local.set({ jobxapplyApplications: apps }, r));
 
-  // Sync to server if token available
-  const auth = await new Promise((r) => chrome.storage.local.get(["jobxapplyToken"], r));
-  if (auth.jobxapplyToken) {
-    fetch("https://jobxapply-backend.onrender.com/api/applications", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${auth.jobxapplyToken}`
-      },
-      body: JSON.stringify(newApp)
-    }).catch(() => {});
-  }
+  // Sync to backend tracker via background worker
+  const syncRes = await new Promise((r) => {
+    chrome.runtime.sendMessage({ type: "jobxapply:syncTrackerApp", app: newApp }, (resp) => r(resp));
+  });
 
-  setStatus(`Logged application for ${company}`, "success");
+  if (syncRes?.ok) {
+    setStatus(`Tracked ${company} & synced to website!`, "success");
+  } else {
+    setStatus(`Saved ${company} locally (sign in to sync to website)`, "warn");
+  }
 }
 
 // ── Direct Login with Sync Key or Pairing Code ─────────────────────────────
@@ -582,6 +586,18 @@ function getBaseDomain(hostname) {
 }
 
 // ── Autofill ────────────────────────────────────────────────────────────────
+function setPopupAutofillAnimation(active, stageText = "", pct = 0) {
+  const box = document.getElementById("popupAutofillProgress");
+  const txt = document.getElementById("popupAutofillStageText");
+  const bar = document.getElementById("popupAutofillBar");
+  const pctEl = document.getElementById("popupAutofillPct");
+  if (!box) return;
+  box.style.display = active ? "flex" : "none";
+  if (txt && stageText) txt.textContent = stageText;
+  if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+}
+
 async function doAutofill() {
   const { tab, rule } = await loadPortalInfo();
   if (!tab?.id) { setStatus("No active tab found", "error"); return; }
@@ -599,17 +615,20 @@ async function doAutofill() {
     return;
   }
 
+  setPopupAutofillAnimation(true, "Checking profile & quota...", 25);
   setStatus("Checking quota & running autofill…");
   const authRes = await new Promise((r) =>
     chrome.runtime.sendMessage({ type: "jobxapply:authorizeAutofill", portal: rule.portal, portalHost: tab.url ? new URL(tab.url).hostname : "" }, r)
   );
   if (!authRes?.ok) {
+    setPopupAutofillAnimation(false);
     setStatus(authRes?.error || "Autofill quota reached — upgrade to Pro.", "error");
     if (authRes?.upgradeRequired && authRes?.upgradeUrl) {
       chrome.runtime.sendMessage({ type: "jobxapply:openUpgrade", url: authRes.upgradeUrl });
     }
     return;
   }
+  setPopupAutofillAnimation(true, "Mapping fields & documents...", 58);
   const payload = buildAutofillPayload(profile, Object.keys(profile).filter(k => profile[k]));
 
   const mapData = await new Promise((r) => chrome.storage.local.get(["jobxapplyMaps", "jobxapplyCustomMaps"], r));
@@ -632,18 +651,23 @@ async function doAutofill() {
     }
   } catch (e) {}
 
+  setPopupAutofillAnimation(true, "Filling form & attaching files...", 82);
   chrome.tabs.sendMessage(tab.id, { type: "jobxapply:applyAutofill", profile: payload, portalMap: map }, (res) => {
     if (chrome.runtime.lastError) {
+      setPopupAutofillAnimation(false);
       chrome.runtime.sendMessage({ type: "jobxapply:releaseAutofill", operationId: authRes.operationId });
       setStatus("Error: " + chrome.runtime.lastError.message, "error");
       return;
     }
     if (res?.filled > 0) {
+      setPopupAutofillAnimation(true, `Completed! ${res.filled} fields filled`, 100);
+      setTimeout(() => setPopupAutofillAnimation(false), 2600);
       chrome.runtime.sendMessage({ type: "jobxapply:completeAutofill", operationId: authRes.operationId }, () => {
         refreshPopupEntitlement(true);
       });
       setStatus(`Filled ${res.filled} field(s)`, "success");
     } else {
+      setPopupAutofillAnimation(false);
       chrome.runtime.sendMessage({ type: "jobxapply:releaseAutofill", operationId: authRes.operationId });
       setStatus("No matching fields found on this page", "warn");
     }
@@ -763,14 +787,24 @@ async function loadPopupActiveJobAi() {
       }
 
       if (pillsEl) {
-        pillsEl.innerHTML = "";
-        const matchedPills = (matchResult.matched || []).slice(0, 4).map(kw =>
-          `<span style="background:rgba(47,221,196,0.15); color:#2fddc4; padding:1px 5px; border-radius:3px; font-weight:600;">✓ ${kw}</span>`
-        ).join("");
-        const missingPills = (matchResult.missing || []).slice(0, 3).map(kw =>
-          `<span style="background:rgba(245,166,35,0.15); color:#f5a623; padding:1px 5px; border-radius:3px; font-weight:600;">+ ${kw}</span>`
-        ).join("");
-        pillsEl.innerHTML = (matchedPills || missingPills) ? (matchedPills + missingPills) : '<span style="color:rgba(244,247,255,0.4);">Keywords analyzed.</span>';
+        pillsEl.textContent = "";
+        const appendPill = (text, styleStr) => {
+          const sp = document.createElement("span");
+          sp.style.cssText = styleStr;
+          sp.textContent = text;
+          pillsEl.appendChild(sp);
+        };
+        const matched = (matchResult.matched || []).slice(0, 4);
+        const missing = (matchResult.missing || []).slice(0, 3);
+        matched.forEach(kw =>
+          appendPill(`✓ ${kw}`, "background:rgba(47,221,196,0.15); color:#2fddc4; padding:1px 5px; border-radius:3px; font-weight:600;")
+        );
+        missing.forEach(kw =>
+          appendPill(`+ ${kw}`, "background:rgba(245,166,35,0.15); color:#f5a623; padding:1px 5px; border-radius:3px; font-weight:600;")
+        );
+        if (!matched.length && !missing.length) {
+          appendPill("Keywords analyzed.", "color:rgba(244,247,255,0.4);");
+        }
       }
     });
   } catch (e) {
@@ -784,27 +818,34 @@ function getPopupTailoredProfile() {
   const extracted = JDMatcher.extractKeywordsFromJD(jdText);
   const highPriority = (extracted?.highPriority || []).slice(0, 5);
 
-  let existingSkills = Array.isArray(p.skills) ? [...p.skills] : (typeof p.skills === "string" ? p.skills.split(",").map(s => s.trim()) : []);
-  const lowerExisting = new Set(existingSkills.map(s => s.toLowerCase()));
-  highPriority.forEach(hp => {
-    if (!lowerExisting.has(hp.toLowerCase())) {
-      existingSkills.push(hp);
-    }
-  });
-  p.skills = existingSkills;
+  // Anti-fabrication: ONLY reorder verified user skills so JD-matched skills appear first; never inject missing skills
+  let existingSkills = Array.isArray(p.skills) ? [...p.skills] : (typeof p.skills === "string" ? p.skills.split(",").map(s => s.trim()).filter(Boolean) : []);
+  const prioritySet = new Set(highPriority.map(hp => hp.toLowerCase()));
+  const matchedFirst = existingSkills.filter(s => prioritySet.has(s.toLowerCase()));
+  const remaining = existingSkills.filter(s => !prioritySet.has(s.toLowerCase()));
+  p.skills = [...matchedFirst, ...remaining];
   if (popupActiveJob.title && popupActiveJob.title !== "Target Role") {
     p.targetRole = popupActiveJob.title;
   }
   return p;
 }
 
-function handlePopupDownloadResume() {
+async function handlePopupDownloadResume() {
+  const opId = `ext_res_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const gate = await new Promise((r) =>
+    chrome.runtime.sendMessage({ type: "jobxapply:authorizeUsage", metricKey: "resume_tailored_export", operationId: opId }, r)
+  );
+  if (gate && !gate.ok && gate.code === "QUOTA_EXCEEDED") {
+    setStatus("Tailored resume allowance reached — Quick Autofill & existing docs remain unlimited.", "warn");
+    return;
+  }
   const tailored = getPopupTailoredProfile();
   const safeName = (tailored.fullName || tailored.name || "Resume").replace(/[^a-zA-Z0-9_-]/g, "_");
   const jobSuffix = (popupActiveJob.company || "Job").replace(/[^a-zA-Z0-9_-]/g, "_");
   const filename = `${safeName}_${jobSuffix}_Resume.pdf`;
 
   downloadResumePdf(tailored, filename);
+  chrome.runtime.sendMessage({ type: "jobxapply:completeUsage", operationId: opId }, () => {});
   setStatus("Downloaded tailored resume PDF!", "success");
 }
 
@@ -855,7 +896,15 @@ async function handlePopupAttachResume() {
   }
 }
 
-function handlePopupGenerateCoverLetter() {
+async function handlePopupGenerateCoverLetter() {
+  const opId = `ext_cl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const gate = await new Promise((r) =>
+    chrome.runtime.sendMessage({ type: "jobxapply:authorizeUsage", metricKey: "cover_letter_tailored_export", operationId: opId }, r)
+  );
+  if (gate && !gate.ok && gate.code === "QUOTA_EXCEEDED") {
+    setStatus("Tailored cover letter allowance reached — Quick Autofill remains unlimited.", "warn");
+    return;
+  }
   const outputEl = document.getElementById("popupAiCoverOutput");
   const tailored = getPopupTailoredProfile();
   const jdText = popupActiveJob.description || (popupActiveJob.title + " " + popupActiveJob.company);
@@ -868,6 +917,7 @@ function handlePopupGenerateCoverLetter() {
   });
 
   if (outputEl) outputEl.value = letterText;
+  chrome.runtime.sendMessage({ type: "jobxapply:completeUsage", operationId: opId }, () => {});
   setStatus("Generated cover letter!", "success");
 }
 
@@ -954,6 +1004,21 @@ function handlePopupDownloadCoverLetter() {
 
     document.getElementById("openSidePanelBtn")?.addEventListener("click", triggerSidePanel);
     document.getElementById("openWorkspaceBtn")?.addEventListener("click", triggerSidePanel);
+    document.getElementById("closePopupBtn")?.addEventListener("click", () => window.close());
+    document.getElementById("popupScanJdBtn")?.addEventListener("click", scanPopupJob);
+    document.getElementById("popupDownloadResumeBtn")?.addEventListener("click", handlePopupDownloadResume);
+    document.getElementById("popupAttachResumeBtn")?.addEventListener("click", handlePopupAttachResume);
+    document.getElementById("popupGenCoverBtn")?.addEventListener("click", handlePopupGenerateCoverLetter);
+    document.getElementById("popupCopyCoverBtn")?.addEventListener("click", async () => {
+      const text = document.getElementById("popupAiCoverOutput")?.value || "";
+      if (!text) return setStatus("Generate a cover letter first.", "warn");
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("Copied cover letter!", "success");
+      } catch (e) {
+        setStatus("Could not copy cover letter", "error");
+      }
+    });
 
     document.getElementById("editProfile")?.addEventListener("click", () => {
       chrome.runtime.openOptionsPage
@@ -982,10 +1047,8 @@ function handlePopupDownloadCoverLetter() {
         if (sub) {
           if (ent.tier === "pro" && ent.daysRemaining) {
             sub.textContent = `Pro · ${ent.daysRemaining}d left`;
-          } else if (ent.usage && ent.usage.autofills && ent.usage.autofills.limit !== null) {
-            sub.textContent = `Free · ${ent.usage.autofills.remaining}/${ent.usage.autofills.limit} autofills left`;
           } else {
-            sub.textContent = "Free · 10/mo";
+            sub.textContent = "Free · Unlimited Autofill";
           }
         }
       });

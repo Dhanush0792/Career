@@ -14,13 +14,13 @@
   <meta property="og:url" content="https://jobxapply.netlify.app/resume-builder.html">
   <meta property="og:title" content="Free ATS Resume Builder with Live Preview - JobXApply">
   <meta property="og:description" content="Build ATS-compliant resumes with real-time A4 live rendering. Free PDF export, zero formatting hassle.">
-  <meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+  <meta property="og:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Free ATS Resume Builder - JobXApply">
   <meta name="twitter:description" content="Design your ATS-friendly resume side-by-side with real-time live preview. Free vector PDF export.">
-  <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+  <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -44,8 +44,8 @@
     ]
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style-glass.css">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace-design.css?v=2">
   <style>
     :root {
       --primary: #00f3ff;
@@ -59,7 +59,7 @@
       --white: #ffffff;
       --dim: #94a3b8;
       --glass-border: rgba(0, 243, 255, 0.2);
-      --mono: 'JetBrains Mono', monospace;
+      --mono: "Geist Mono", monospace;
     }
 
     * {
@@ -78,9 +78,7 @@
       flex-direction: column;
       padding-top: 56px; /* Nav bar height */
       box-sizing: border-box;
-      background-image: 
-        radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.05) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.03) 0%, transparent 45%);
+      
       background-attachment: fixed;
     }
 
@@ -88,7 +86,7 @@
     .nav {
       position: fixed; top: 0; left: 0; right: 0;
       height: 56px;
-      background: rgba(11, 16, 32, 0.85);
+      background: #FFFFFF;
       border-bottom: 1px solid var(--glass-border);
       backdrop-filter: blur(16px);
       z-index: 1000;
@@ -142,7 +140,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      background: rgba(0,0,0,0.3);
+      background:#FFFFFF;
       border: 1px solid var(--border-color);
       border-radius: 6px;
       padding: 2px 6px;
@@ -151,7 +149,7 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -161,7 +159,7 @@
     }
     .zoom-btn:hover { color: var(--primary); background: rgba(0,243,255,0.1); }
     .zoom-val {
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 10px;
       color: var(--white);
       min-width: 38px;
@@ -173,7 +171,7 @@
       display: block;
       padding: 9px 14px;
       color: var(--text-main);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       font-size: 11px;
       text-decoration: none;
       text-transform: uppercase;
@@ -217,7 +215,7 @@
     }
     .accordion-header:hover { background: rgba(0,243,255,0.07); }
     .accordion-title {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
@@ -241,7 +239,7 @@
     .cf-full { grid-column: span 2; }
     .fg { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
     .fg label {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
@@ -267,7 +265,7 @@
 
     /* Accordion add/remove buttons */
     .acc-add-btn {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
@@ -282,7 +280,7 @@
     }
     .acc-add-btn:hover { background: rgba(0,243,255,0.12); }
     .acc-remove-btn {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       font-size: 10px;
       background: rgba(239,68,68,0.1);
       border: 1px solid rgba(239,68,68,0.25);
@@ -299,7 +297,7 @@
       border-radius: 6px;
       padding: 8px 10px;
       margin-bottom: 8px;
-      background: rgba(0,0,0,0.2);
+      background:#FFFFFF;
     }
 
     /* Preview Right Panel - full height, no overflow */
@@ -326,7 +324,7 @@
 
     /* Editor Tabs Layout */
     .tabs-header { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 15px; }
-    .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 16px; font-family: var(--mono); font-size: 11px; cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent; }
+    .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 16px; font-family: var(--font-body); font-size: 11px; cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent; }
     .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
     .editor-section {
@@ -368,7 +366,7 @@
     }
 
     .card-title {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       color: var(--primary);
       font-size: 0.95rem;
       text-transform: uppercase;
@@ -392,7 +390,7 @@
     }
 
     label {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       font-size: 0.75rem;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -421,7 +419,7 @@
     }
 
     .btn {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       text-transform: uppercase;
       font-weight: 600;
       padding: 10px 20px;
@@ -652,7 +650,7 @@
     .sync-loading-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(11, 16, 32, 0.85);
+      background: #FFFFFF;
       backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
@@ -660,7 +658,7 @@
       z-index: 10000;
     }
     .sync-loading-card {
-      background: #0B1020;
+      background: #F5F6F8;
       border: 1px solid rgba(0, 243, 255, 0.2);
       border-radius: 16px;
       padding: 30px;
@@ -679,7 +677,7 @@
       animation: sync-spin 1s linear infinite;
     }
     .sync-loading-text {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "Geist Mono", monospace;
       font-size: 12px;
       color: var(--text-main);
       text-transform: uppercase;
@@ -716,7 +714,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 11px;
       font-weight: 700;
       color: var(--primary);
@@ -729,7 +727,7 @@
       margin-bottom: 12px;
     }
     .intake-title {
-      font-family: 'Barlow Condensed', sans-serif;
+      font-family: "Geist", sans-serif;
       font-size: 32px;
       font-weight: 800;
       letter-spacing: 0.04em;
@@ -774,7 +772,7 @@
       grid-column: 1 / -1;
     }
     .intake-field label {
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
@@ -817,7 +815,7 @@
       flex-wrap: wrap;
     }
     .intake-btn-primary {
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -840,14 +838,14 @@
       transform: translateY(-1px);
     }
     .intake-btn-ghost {
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border:1px solid #E3E8EE;
       border-radius: 8px;
       padding: 12px 20px;
       cursor: pointer;
@@ -855,8 +853,8 @@
     }
     .intake-btn-ghost:hover {
       color: var(--white);
-      border-color: rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.04);
+      border-color: #E3E6EB;
+      background: #FFFFFF;
     }
 
     /* Guided Generation Loading Modal */
@@ -879,7 +877,7 @@
       pointer-events: auto;
     }
     .gen-modal-card {
-      background: #0B1020;
+      background: #F5F6F8;
       border: 1px solid rgba(0, 243, 255, 0.3);
       border-radius: 18px;
       padding: 36px 32px 32px;
@@ -924,7 +922,7 @@
       animation: sync-spin 1s cubic-bezier(0.55, 0.085, 0.68, 0.53) infinite;
     }
     .gen-loader-step-tag {
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 11px;
       font-weight: 700;
       color: var(--primary);
@@ -933,7 +931,7 @@
       margin-bottom: 8px;
     }
     .gen-loader-headline {
-      font-family: 'Barlow Condensed', sans-serif;
+      font-family: "Geist", sans-serif;
       font-size: 22px;
       font-weight: 800;
       letter-spacing: 0.04em;
@@ -944,7 +942,7 @@
     .gen-progress-track {
       width: 100%;
       height: 6px;
-      background: rgba(255, 255, 255, 0.06);
+      background: #FFFFFF;
       border-radius: 10px;
       overflow: hidden;
       margin-bottom: 18px;
@@ -959,16 +957,16 @@
       box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
     }
     .gen-status-log {
-      font-family: var(--mono);
+      font-family: var(--font-body);
       font-size: 11px;
       color: var(--text-muted);
       min-height: 20px;
       line-height: 1.4;
       text-align: left;
-      background: rgba(0, 0, 0, 0.4);
+      background:#FFFFFF;
       padding: 10px 14px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border:1px solid #E3E8EE;
     }
     .gen-status-log span.time {
       color: var(--primary);
@@ -1018,9 +1016,129 @@
         margin: 20mm;
       }
     }
-  </style>
+  
+body.jxa-workspace .intake-card,
+body.jxa-workspace .editor-sidebar,
+body.jxa-workspace .accordion-section { background: #FFFFFF !important; border-color: #E3E6EB !important; color: #17191F !important; }
+body.jxa-workspace .intake-header h1,
+body.jxa-workspace .accordion-title,
+body.jxa-workspace #generated-resumes-section h2 { color: #17191F !important; font-family: "Geist", system-ui, -apple-system, sans-serif !important; }
+body.jxa-workspace .intake-header p,
+body.jxa-workspace .intake-field label { color: #555D6B !important; }
+body.jxa-workspace .intake-btn-primary { background: #20232B !important; color: #FFFFFF !important; border-radius: 10px !important; }
+body.jxa-workspace .intake-btn-ghost { background: #FFFFFF !important; color: #17191F !important; border: 1px solid #CBD1DA !important; border-radius: 10px !important; }
+body.jxa-workspace .preview-container,
+body.jxa-workspace .preview-pane { background: #ECEEF2 !important; }
+body.jxa-workspace .preview-toolbar { background: #FFFFFF !important; border-bottom: 1px solid #E3E6EB !important; color: #17191F !important; }
+
+/* ── Mockup-Matched Light Editorial Studio Theme ── */
+body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body.jxa-workspace::before,
+body.jxa-workspace::after { display: none !important; }
+body.jxa-workspace .container,
+body.jxa-workspace .studio-container,
+body.jxa-workspace .builder-shell {
+  max-width: 1260px;
+  margin: 0 auto;
+}
+body.jxa-workspace .page-header {
+  border-bottom: none !important;
+  margin-bottom: 18px !important;
+}
+body.jxa-workspace .page-title,
+body.jxa-workspace h1,
+body.jxa-workspace h2,
+body.jxa-workspace h3 {
+  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
+  color: #0A2540 !important;
+}
+body.jxa-workspace .card,
+body.jxa-workspace .panel,
+body.jxa-workspace .intake-card,
+body.jxa-workspace .studio-card,
+body.jxa-workspace .config-panel,
+body.jxa-workspace .ats-card,
+body.jxa-workspace .result-card,
+body.jxa-workspace .cl-panel,
+body.jxa-workspace .accordion-item {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0A2540 !important;
+  backdrop-filter: none !important;
+}
+body.jxa-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.jxa-workspace select,
+body.jxa-workspace textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0A2540 !important;
+}
+body.jxa-workspace input:focus,
+body.jxa-workspace select:focus,
+body.jxa-workspace textarea:focus {
+  border-color: #635BFF !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+body.jxa-workspace label {
+  color: #0A2540 !important;
+  font-weight: 600 !important;
+}
+body.jxa-workspace .btn-primary,
+body.jxa-workspace .btn-generate,
+body.jxa-workspace button.primary {
+  background: #635BFF !important;
+  border-color: #635BFF !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+body.jxa-workspace .btn-primary:hover,
+body.jxa-workspace .btn-generate:hover {
+  background: #5249F0 !important;
+}
+body.jxa-workspace .btn-ghost,
+body.jxa-workspace .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0A2540 !important;
+  border-radius: 10px !important;
+}
+body.jxa-workspace .tab-btn.active,
+body.jxa-workspace .studio-tab.active,
+body.jxa-workspace .nav-pill.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+body.jxa-workspace .rb-sidebar,
+body.jxa-workspace .rb-section-item {
+  background: #FFFFFF !important;
+  border-color: #E3E8EE !important;
+  color: #0A2540 !important;
+}
+body.jxa-workspace .rb-section-item.active {
+  background: #EDE9FE !important;
+  color: #635BFF !important;
+}
+body.jxa-workspace .preview-stage,
+body.jxa-workspace .preview-viewport {
+  background: #EEF1F7 !important;
+  border-radius: 16px !important;
+}
+
+</style>
 </head>
-<body>
+<body class="jxa-workspace">
   <nav class="nav" id="main-nav"></nav>
   <div id="app-container">
     <!-- Main Content -->
@@ -1032,67 +1150,85 @@
         <div class="intake-header">
           <div class="intake-badge">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>ATS Resume Generator</span>
+            <span>LaTeX-Faithful ATS Resume Builder</span>
           </div>
           <h1 class="intake-title">Target Your <em>ATS Resume</em></h1>
-          <p class="intake-subtitle">Configure your target trajectory below. Our engine synchronizes your career profile, optimizes skill taxonomy, and formats a recruiter-ready single-column ATS resume.</p>
+          <p class="intake-subtitle">Synchronized directly with your master career profile. Choose your career level, target role, and one of our six authoritative LaTeX-derived templates.</p>
         </div>
 
         <div class="intake-card">
           <div class="intake-grid">
             <div class="intake-field">
-              <label for="intake-role">Target Role / Discipline <span class="hint">ATS Taxonomy</span></label>
-              <select id="intake-role" onchange="syncIntakeToEditor()">
-                <option value="SDE">SDE (Software Dev)</option>
-                <option value="Junior Developer">Junior Developer</option>
-                <option value="Java/Python/C/C++ Developer">Java/Python/C++ Dev</option>
-                <option value="Content Manager">Content Manager</option>
-                <option value="Video Editor">Video Editor</option>
-                <option value="Senior Developer">Senior Developer</option>
-                <option value="Marketing Specialist">Marketing Specialist</option>
-                <option value="Customer Care Executive">Customer Care</option>
-                <option value="Business Executive">Business Executive</option>
+              <label for="intake-experience">Career Level <span class="hint" id="intake-level-rec">Auto-detected</span></label>
+              <select id="intake-experience" onchange="onIntakeCareerChange()">
+                <option value="student">Student (Academic / Intern)</option>
+                <option value="fresher" selected>Fresher (0-1 yrs)</option>
+                <option value="recent_graduate">Recent Graduate</option>
+                <option value="early_career">Early-Career Professional (1-2 yrs)</option>
+                <option value="experienced">Experienced Professional (2+ yrs)</option>
+                <option value="career_switcher">Career Switcher</option>
+                <option value="returning">Returning Professional</option>
               </select>
             </div>
 
             <div class="intake-field">
-              <label for="intake-experience">Seniority / Career Level <span class="hint">Experience Tier</span></label>
-              <select id="intake-experience" onchange="syncIntakeToEditor()">
-                <option value="Student">Student (Academic / Intern)</option>
-                <option value="Fresher" selected>Fresher (0-1 yrs)</option>
-                <option value="Experienced">Experienced (2+ yrs)</option>
-              </select>
-            </div>
-
-            <div class="intake-field">
-              <label for="intake-template">Format Archetype <span class="hint">Single-Column Strict</span></label>
-              <select id="intake-template">
-                <option value="classic">Standard Corporate ATS (Helvetica / Clean Single Column)</option>
-                <option value="technical">Technical Focus (Monospace Meta / Skill Clustered)</option>
-                <option value="compact">Compact Dense (Maximum Content Density)</option>
-              </select>
+              <label for="intake-role">Target Role <span class="hint">Tech &amp; Non-Tech</span></label>
+              <input type="text" id="intake-role" list="jxa-role-suggestions" placeholder="e.g. Software Developer, Business Analyst, HR, Accountant" value="">
+              <datalist id="jxa-role-suggestions">
+                <option value="Software Developer"></option>
+                <option value="AI/ML Engineer"></option>
+                <option value="Data Analyst"></option>
+                <option value="Electronics Engineer"></option>
+                <option value="Business Analyst"></option>
+                <option value="Operations Executive"></option>
+                <option value="Human Resources Professional"></option>
+                <option value="Sales Executive"></option>
+                <option value="Accountant"></option>
+                <option value="Customer Support Professional"></option>
+                <option value="Marketing Professional"></option>
+                <option value="Administrative Assistant"></option>
+              </datalist>
             </div>
 
             <div class="intake-field">
               <label for="intake-company">Target Company <span class="hint">Optional</span></label>
-              <input type="text" id="intake-company" placeholder="e.g. Google, Microsoft, Stripe" maxlength="100">
+              <input type="text" id="intake-company" placeholder="e.g. Example Systems, Stripe" maxlength="100">
             </div>
 
             <div class="intake-field full">
-              <label for="intake-jd">Target Job Description Keywords <span class="hint">Optional ATS Matcher</span></label>
-              <textarea id="intake-jd" rows="3" placeholder="Paste job description snippets or required skills here to automatically prioritize matched keywords in your live resume..."></textarea>
+              <label>Choose Template (<span id="intake-tpl-selected-label">F01 — Classic Professional (Fresher)</span>)</label>
+              <div id="intake-template-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:4px;"></div>
+              <input type="hidden" id="intake-template" value="F01">
+            </div>
+
+            <div class="intake-field full">
+              <div style="padding:10px 14px; border-radius:10px; background:#DCFCE7; border:1px solid rgba(47,221,196,0.28); color:#475569; font-size:0.86rem; line-height:1.5;">
+                Want to tailor your resume to a specific job description? Open the <strong style="color:#15803D;">JobXApply browser extension</strong> on a job listing to match and prepare your application.
+              </div>
             </div>
           </div>
 
           <div class="intake-actions">
             <button type="button" class="intake-btn-ghost" onclick="showEditorWorkspace(false)">
-              Skip to Editor ->
+              Open Editor Workspace &rarr;
             </button>
             <button type="button" class="intake-btn-primary" onclick="triggerResumeGeneration()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>Generate ATS Resume</span>
+              <span>Build &amp; Preview Resume</span>
             </button>
           </div>
+        </div>
+
+        <!-- Generated Resumes History (Below Builder) -->
+        <div class="intake-card" id="generated-resumes-section" style="margin-top: 24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid #E3E8EE; padding-bottom:12px;">
+            <div>
+              <h2 style="margin:0; font-size:1.15rem; font-weight:700; color:#f8fafc;">Your Generated Resumes</h2>
+              <p style="margin:4px 0 0; font-size:0.85rem; color:#94a3b8;">Edit any resume you generated earlier or create a fresh tailored version above.</p>
+            </div>
+            <button type="button" class="intake-btn-ghost" onclick="createNewResumeDraft()" style="padding:8px 14px; font-size:0.85rem;">+ Create New Resume</button>
+          </div>
+          <div id="generated-resumes-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;"></div>
         </div>
       </div>
 
@@ -1103,77 +1239,136 @@
             <div class="gen-loader-circle"></div>
             <div class="gen-loader-sweep"></div>
           </div>
-          <div class="gen-loader-step-tag" id="gen-step-tag">Step 1 of 4</div>
-          <div class="gen-loader-headline" id="gen-step-headline">Synthesizing Profile Data</div>
-          
-          <div class="gen-progress-track">
-            <div class="gen-progress-fill" id="gen-progress-fill"></div>
-          </div>
-
-          <div class="gen-status-log" id="gen-status-log">
-            <span class="time">[SYS]</span> Initializing ATS resume compiler...
-          </div>
+          <div class="gen-loader-step-tag" id="gen-step-tag">Step 1 of 3</div>
+          <div class="gen-loader-headline" id="gen-step-headline">Normalizing Profile Data</div>
+          <div class="gen-progress-track"><div class="gen-progress-fill" id="gen-progress-fill"></div></div>
+          <div class="gen-status-log" id="gen-status-log"><span class="time">[SYS]</span> Loading authoritative profile...</div>
         </div>
       </div>
 
       <div id="resume-builder-app" class="builder-grid" style="display:none;">
         <!-- Left: Compact Accordion Editor -->
         <div class="editor-col">
+          <!-- Sync & Draft Control Bar -->
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(0,243,255,0.2);">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="sync-status-badge" style="font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);">Synced with Profile</span>
+              <span id="career-rec-badge" style="font-family:var(--mono);font-size:10px;color:#94a3b8;"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" onclick="refreshFromProfile()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:6px;cursor:pointer;" title="Pull latest profile updates while preserving manual edits">Refresh from Profile</button>
+              <button type="button" onclick="saveResumeDraft(true)" style="background:rgba(0,243,255,0.12);border:1px solid rgba(0,243,255,0.35);color:#38bdf8;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;cursor:pointer;">Save Draft</button>
+            </div>
+          </div>
 
-          <!-- 01 Basics -->
+          <div id="resume-warnings-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fcd34d;font-size:11.5px;line-height:1.45;"></div>
+
+          <!-- Multi-Draft & History Bar -->
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid #E3E8EE;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <select id="draft-selector" onchange="onSwitchDraft(this.value)" aria-label="Select Resume Draft" style="background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:5px;padding:3px 7px;font-size:11px;font-family:var(--mono);"></select>
+              <button type="button" onclick="createNewDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">+ New</button>
+              <button type="button" onclick="duplicateCurrentDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Duplicate</button>
+              <button type="button" onclick="renameCurrentDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Rename</button>
+              <button type="button" onclick="deleteCurrentDraft()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.28);color:#fca5a5;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Delete</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <button type="button" onclick="studioUndo()" title="Undo" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Undo</button>
+              <button type="button" onclick="studioRedo()" title="Redo" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Redo</button>
+              <button type="button" onclick="saveSelectedToMasterProfile()" style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;cursor:pointer;">Save to Profile</button>
+            </div>
+          </div>
+
+          <!-- 3 Editing Mode Tabs -->
+          <div role="tablist" aria-label="Editor Modes" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:4px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(0,243,255,0.18);">
+            <div style="display:flex;gap:4px;">
+              <button type="button" role="tab" id="tab-mode-fields" aria-selected="true" onclick="switchEditorMode('fields')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:rgba(0,243,255,0.18);color:#00f3ff;">Fields</button>
+              <button type="button" role="tab" id="tab-mode-visual" aria-selected="false" onclick="switchEditorMode('visual')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#94a3b8;">Visual</button>
+              <button type="button" role="tab" id="tab-mode-latex" aria-selected="false" onclick="switchEditorMode('latex')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#94a3b8;">LaTeX</button>
+            </div>
+            <span id="preview-density-pill" style="font-family:var(--mono);font-size:10px;color:#94a3b8;padding-right:6px;">Balanced</span>
+          </div>
+
+          <!-- Fresher Completeness Assistant -->
+          <div id="completeness-assistant-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:rgba(0,243,255,0.08);border:1px solid rgba(0,243,255,0.28);color:#bae6fd;font-size:11.5px;line-height:1.45;"></div>
+
+          <div id="mode-fields-pane">
+
+          <!-- 01 Basics & Template -->
           <div class="accordion-section open" id="acc-basics">
             <div class="accordion-header" onclick="toggleAccordion('acc-basics')">
-              <span class="accordion-title">01 // Basics</span>
+              <span class="accordion-title">Basics, Template &amp; Contact</span>
               <span class="accordion-chevron">[ - ]</span>
             </div>
             <div class="accordion-body">
               <div class="cf">
+                <div class="fg" style="grid-column:1 / -1;">
+                  <label>Template</label>
+                  <select id="res-template-id" onchange="onEditorTemplateChange()">
+                    <option value="F01">F01 — Classic Professional (Fresher)</option>
+                    <option value="E01">E01 — Classic Professional (Experienced)</option>
+                    <option value="F02">F02 — Modern Minimal (Fresher)</option>
+                    <option value="E02">E02 — Modern Minimal (Experienced)</option>
+                    <option value="F03">F03 — Technical Professional (Fresher)</option>
+                    <option value="E03">E03 — Technical Professional (Experienced)</option>
+                  </select>
+                  <div id="editor-template-gallery" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;"></div>
+                </div>
+                <div class="fg" style="grid-column:1 / -1;">
+                  <label>Career Level Override</label>
+                  <select id="res-experience-level" onchange="onEditorCareerChange()">
+                    <option value="">Auto (Recommended)</option>
+                    <option value="student">Student</option>
+                    <option value="fresher">Fresher</option>
+                    <option value="recent_graduate">Recent Graduate</option>
+                    <option value="early_career">Early-Career Professional</option>
+                    <option value="experienced">Experienced Professional</option>
+                    <option value="career_switcher">Career Switcher</option>
+                    <option value="returning">Returning Professional</option>
+                  </select>
+                </div>
                 <div class="fg">
-                  <label>Name *</label>
-                  <input type="text" id="res-name" placeholder="Rahul Sharma">
+                  <label>Full Name *</label>
+                  <input type="text" id="res-name" placeholder="Your Full Name">
+                </div>
+                <div class="fg">
+                  <label>Headline (F03/E03 Subtitle)</label>
+                  <input type="text" id="res-headline" placeholder="e.g. Computer Science Graduate / Backend Developer">
                 </div>
                 <div class="fg">
                   <label>Target Role</label>
-                  <select id="res-title" onchange="handleRoleSelection()">
-                    <option value="">Select Role</option>
-                    <option value="SDE">SDE (Software Dev)</option>
-                    <option value="Junior Developer">Junior Developer</option>
-                    <option value="Java/Python/C/C++ Developer">Java/Python/C++ Dev</option>
-                    <option value="Content Manager">Content Manager</option>
-                    <option value="Video Editor">Video Editor</option>
-                    <option value="Senior Developer">Senior Developer</option>
-                    <option value="Marketing Specialist">Marketing Specialist</option>
-                    <option value="Customer Care Executive">Customer Care</option>
-                    <option value="Business Executive">Business Executive</option>
-                  </select>
+                  <input type="text" id="res-title" list="jxa-role-suggestions" placeholder="e.g. Software Developer, Business Analyst">
                 </div>
                 <div class="fg">
-                  <label>Experience Level</label>
-                  <select id="res-experience-level" onchange="handleRoleSelection()">
-                    <option value="Student">Student (Academic / Intern)</option>
-                    <option value="Fresher" selected>Fresher (0-1 yrs)</option>
-                    <option value="Experienced">Experienced (2+ yrs)</option>
-                  </select>
-                </div>
-                <div class="fg">
-                  <label>Email</label>
-                  <input type="email" id="res-email" placeholder="you@email.com">
+                  <label>Email *</label>
+                  <input type="email" id="res-email" placeholder="you@example.com">
                 </div>
                 <div class="fg">
                   <label>Phone</label>
-                  <input type="text" id="res-phone" placeholder="+91 98765 43210">
+                  <input type="text" id="res-phone" placeholder="+91-98765-43210">
                 </div>
                 <div class="fg">
-                  <label>Location</label>
-                  <input type="text" id="res-location" placeholder="City, Country">
+                  <label>Location (City, Country)</label>
+                  <input type="text" id="res-location" placeholder="Hyderabad, India">
+                </div>
+                <div class="fg">
+                  <label>LinkedIn URL</label>
+                  <input type="url" id="res-linkedin" placeholder="https://linkedin.com/in/your-handle">
+                </div>
+                <div class="fg">
+                  <label>GitHub URL</label>
+                  <input type="url" id="res-github" placeholder="https://github.com/your-handle">
                 </div>
                 <div class="fg cf-full">
-                  <label>Website / Portfolio</label>
-                  <input type="text" id="res-website" placeholder="github.com/you">
+                  <label>Portfolio / Personal Website URL</label>
+                  <input type="url" id="res-portfolio" placeholder="https://yourportfolio.com">
                 </div>
                 <div class="fg cf-full">
-                  <label>Professional Summary</label>
-                  <textarea id="res-summary" placeholder="Brief summary..."></textarea>
+                  <label style="display:flex;justify-content:space-between;align-items:center;">
+                    <span>Professional Summary</span>
+                    <button type="button" onclick="resetSectionToProfile('summary')" style="background:none;border:none;color:#38bdf8;font-size:10px;cursor:pointer;text-decoration:underline;">Reset to Profile</button>
+                  </label>
+                  <textarea id="res-summary" rows="3" placeholder="Concise summary grounded in your verified profile..."></textarea>
                 </div>
               </div>
             </div>
@@ -1182,13 +1377,16 @@
           <!-- 02 Skills -->
           <div class="accordion-section" id="acc-skills">
             <div class="accordion-header" onclick="toggleAccordion('acc-skills')">
-              <span class="accordion-title">02 // Skills</span>
+              <span class="accordion-title">Skills (Categorized)</span>
               <span class="accordion-chevron">[ + ]</span>
             </div>
             <div class="accordion-body">
               <div class="fg">
-                <label>Skills (comma separated)</label>
-                <input type="text" id="res-skills" placeholder="JavaScript, Python, React...">
+                <label style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>Skills (comma-separated, or <code>Category: skill1, skill2</code> per line)</span>
+                  <button type="button" onclick="resetSectionToProfile('skills')" style="background:none;border:none;color:#38bdf8;font-size:10px;cursor:pointer;text-decoration:underline;">Reset</button>
+                </label>
+                <textarea id="res-skills" rows="3" placeholder="Java, Python, SQL, PostgreSQL, Docker, Git"></textarea>
               </div>
             </div>
           </div>
@@ -1196,121 +1394,223 @@
           <!-- 03 Experience -->
           <div class="accordion-section" id="acc-experience">
             <div class="accordion-header" onclick="toggleAccordion('acc-experience')">
-              <span class="accordion-title">03 // Experience</span>
+              <span class="accordion-title">Experience &amp; Internships</span>
               <span class="accordion-chevron">[ + ]</span>
             </div>
             <div class="accordion-body">
               <div id="experience-list"></div>
-              <button class="acc-add-btn" onclick="addExperienceRow()">+ Add Position</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="acc-add-btn" onclick="addExperienceRow()">+ Add Experience</button>
+                <button type="button" class="acc-add-btn" onclick="resetSectionToProfile('experience')" style="opacity:0.8;">Reset to Profile</button>
+              </div>
             </div>
           </div>
 
           <!-- 04 Education -->
           <div class="accordion-section" id="acc-education">
             <div class="accordion-header" onclick="toggleAccordion('acc-education')">
-              <span class="accordion-title">04 // Education</span>
+              <span class="accordion-title">Education (UG, PG, Class 12, Class 10)</span>
               <span class="accordion-chevron">[ + ]</span>
             </div>
             <div class="accordion-body">
               <div id="education-list"></div>
-              <button class="acc-add-btn" onclick="addEducationRow()">+ Add Education</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="acc-add-btn" onclick="addEducationRow()">+ Add Education</button>
+                <button type="button" class="acc-add-btn" onclick="resetSectionToProfile('education')" style="opacity:0.8;">Reset to Profile</button>
+              </div>
             </div>
           </div>
 
           <!-- 05 Projects -->
           <div class="accordion-section" id="acc-projects">
             <div class="accordion-header" onclick="toggleAccordion('acc-projects')">
-              <span class="accordion-title">05 // Projects</span>
+              <span class="accordion-title">Projects</span>
               <span class="accordion-chevron">[ + ]</span>
             </div>
             <div class="accordion-body">
               <div id="projects-list"></div>
-              <button class="acc-add-btn" onclick="addProjectRow()">+ Add Project</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="acc-add-btn" onclick="addProjectRow()">+ Add Project</button>
+                <button type="button" class="acc-add-btn" onclick="resetSectionToProfile('projects')" style="opacity:0.8;">Reset to Profile</button>
+              </div>
             </div>
           </div>
 
           <!-- 06 Certifications -->
           <div class="accordion-section" id="acc-certs">
             <div class="accordion-header" onclick="toggleAccordion('acc-certs')">
-              <span class="accordion-title">06 // Certifications</span>
+              <span class="accordion-title">Certifications</span>
               <span class="accordion-chevron">[ + ]</span>
             </div>
             <div class="accordion-body">
-              <div class="fg">
-                <label>Certifications (one per line or comma separated)</label>
-                <textarea id="res-certs" placeholder="AWS Certified Solutions Architect&#10;Meta Frontend Developer Certificate"></textarea>
+              <div id="certifications-list"></div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="acc-add-btn" onclick="addCertificationRow()">+ Add Certification</button>
+                <button type="button" class="acc-add-btn" onclick="resetSectionToProfile('certifications')" style="opacity:0.8;">Reset to Profile</button>
               </div>
             </div>
           </div>
 
-          <!-- 07 Additional Information -->
+          <!-- 07 Languages, Additional & Section Visibility -->
           <div class="accordion-section" id="acc-additional">
             <div class="accordion-header" onclick="toggleAccordion('acc-additional')">
-              <span class="accordion-title">07 // Additional Information</span>
+              <span class="accordion-title">Languages, Additional &amp; Sections</span>
               <span class="accordion-chevron">[ + ]</span>
             </div>
             <div class="accordion-body">
               <div class="cf">
-                <div class="fg">
-                  <label>Languages Known</label>
-                  <input type="text" id="res-languages" placeholder="English (Fluent), Hindi, German">
-                </div>
-                <div class="fg">
-                  <label>Relocation / Availability</label>
-                  <input type="text" id="res-relocation" placeholder="Open to Relocate, Immediate Joiner">
+                <div class="fg cf-full">
+                  <label>Languages &amp; Proficiency (e.g. <code>English (C1), Hindi (B2)</code>)</label>
+                  <input type="text" id="res-languages" placeholder="English (C1), Hindi (B2)">
                 </div>
                 <div class="fg cf-full">
-                  <label>Honors, Awards or Interests</label>
-                  <input type="text" id="res-interests" placeholder="Hackathon Winner 2024, Open Source Contributor">
+                  <label>Achievements / Honors (one per line)</label>
+                  <textarea id="res-achievements" rows="2" placeholder="Optional verified achievements..."></textarea>
+                </div>
+                <div class="fg cf-full">
+                  <label>Additional Information (one per line, e.g. Open to relocation.)</label>
+                  <textarea id="res-additional" rows="2" placeholder="Open to relocation."></textarea>
+                </div>
+                <div class="fg cf-full">
+                  <label>Section Visibility</label>
+                  <div id="section-visibility-controls" style="display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;margin-top:4px;"></div>
                 </div>
               </div>
             </div>
           </div>
 
+          <!-- Custom Sections -->
+          <div id="custom-sections-container"></div>
+          <div style="display:flex;gap:8px;align-items:center;margin:8px 0 12px;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px dashed rgba(0,243,255,0.28);">
+            <select id="custom-section-preset" aria-label="Custom Section Type" style="flex:1;background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:5px;padding:5px 8px;font-size:11.5px;">
+              <option value="Achievements">Achievements</option>
+              <option value="Awards">Awards</option>
+              <option value="Internships">Internships</option>
+              <option value="Relevant Coursework">Relevant Coursework</option>
+              <option value="Academic Projects">Academic Projects</option>
+              <option value="Research">Research</option>
+              <option value="Publications">Publications</option>
+              <option value="Workshops">Workshops</option>
+              <option value="Volunteer Experience">Volunteer Experience</option>
+              <option value="Leadership">Leadership</option>
+              <option value="Professional Memberships">Professional Memberships</option>
+              <option value="Languages">Languages</option>
+              <option value="Interests">Interests</option>
+              <option value="Custom Section">Custom Section...</option>
+            </select>
+            <button type="button" onclick="addCustomSectionFromPreset()" class="acc-add-btn" style="white-space:nowrap;">+ Add Section</button>
+          </div>
+
+          <!-- Collapsible Adaptive Layout Settings -->
+          <div class="accordion-section" id="acc-layout-settings">
+            <div class="accordion-header" onclick="toggleAccordion('acc-layout-settings')">
+              <span class="accordion-title">Adaptive Layout &amp; Typography</span>
+              <span class="accordion-chevron">[ + ]</span>
+            </div>
+            <div class="accordion-body">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                <button type="button" onclick="applyAutoFitLayout()" style="background:rgba(0,243,255,0.14);border:1px solid rgba(0,243,255,0.35);color:#00f3ff;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 9px;border-radius:5px;cursor:pointer;">Auto Fit</button>
+                <button type="button" onclick="resetLayoutSettings()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:5px;cursor:pointer;">Reset Layout</button>
+                <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;margin-left:auto;"><input type="checkbox" id="lay-manual" onchange="onLayoutSettingChange()"> Manual Override</label>
+              </div>
+              <div class="cf">
+                <div class="fg"><label>Density Preset</label><select id="lay-density" onchange="onLayoutSettingChange()"><option value="balanced">Balanced (Default)</option><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></div>
+                <div class="fg"><label>Font Family</label><select id="lay-font" onchange="onLayoutSettingChange()"><option value="">Template Default</option><option value="serif">Serif (Classic)</option><option value="sans">Sans-Serif (Modern)</option></select></div>
+                <div class="fg"><label>Page Size</label><select id="lay-pagesize" onchange="onLayoutSettingChange()"><option value="A4">A4 (Default)</option><option value="LETTER">US Letter</option></select></div>
+                <div class="fg"><label>Header Alignment</label><select id="lay-align" onchange="onLayoutSettingChange()"><option value="">Template Default</option><option value="center">Centered</option><option value="left">Left Aligned</option></select></div>
+                <div class="fg"><label>Name Size (pt)</label><input type="number" id="lay-namesize" min="18" max="24" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label>Body Size (pt)</label><input type="number" id="lay-bodysize" min="9.5" max="11.5" step="0.2" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label>Heading Size (pt)</label><input type="number" id="lay-headsize" min="11" max="13" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label>Line Spacing</label><input type="number" id="lay-lineheight" min="1.10" max="1.40" step="0.02" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label>Margins (in)</label><input type="number" id="lay-margin" min="0.50" max="0.85" step="0.05" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label>Section Gap (pt)</label><input type="number" id="lay-secgap" min="6" max="14" step="1" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label>Entry Gap (pt)</label><input type="number" id="lay-entgap" min="3" max="8" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label>Bullet Style</label><select id="lay-bullet" onchange="onLayoutSettingChange(true)"><option value="disc">Round Disc (•)</option><option value="circle">Circle (◦)</option><option value="square">Square (▪)</option><option value="none">None</option></select></div>
+                <div class="fg"><label>Accent Color</label><select id="lay-accent" onchange="onLayoutSettingChange(true)"><option value="">Template Default</option><option value="#000000">Classic Black</option><option value="#243B53">Technical Slate</option><option value="#0F4C81">Classic Navy</option><option value="#065F46">Forest Green</option><option value="#374151">Charcoal</option></select></div>
+                <div class="fg"><label>Section Rules</label><select id="lay-rule" onchange="onLayoutSettingChange(true)"><option value="">Template Default</option><option value="true">Show Rule</option><option value="false">No Rule</option></select></div>
+              </div>
+            </div>
+          </div>
+          </div><!-- /#mode-fields-pane -->
+
+          <!-- Visual Editing Mode -->
+          <div id="mode-visual-pane" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;margin-bottom:8px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid #E3E8EE;">
+              <button type="button" onclick="execVisualCmd('bold')" style="padding:3px 8px;font-weight:700;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">B</button>
+              <button type="button" onclick="execVisualCmd('italic')" style="padding:3px 8px;font-style:italic;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">I</button>
+              <button type="button" onclick="execVisualCmd('underline')" style="padding:3px 8px;text-decoration:underline;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">U</button>
+              <button type="button" onclick="execVisualCmd('insertUnorderedList')" style="padding:3px 8px;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">• List</button>
+              <button type="button" onclick="execVisualCmd('insertOrderedList')" style="padding:3px 8px;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">1. List</button>
+              <button type="button" onclick="insertVisualLink()" style="padding:3px 8px;font-size:11px;background:#F8FAFC;color:#fff;border:none;border-radius:4px;cursor:pointer;">Link</button>
+              <button type="button" onclick="syncVisualToFields(true)" style="margin-left:auto;padding:3px 9px;font-size:10px;font-family:var(--mono);font-weight:700;background:rgba(0,243,255,0.15);color:#00f3ff;border:1px solid rgba(0,243,255,0.35);border-radius:4px;cursor:pointer;">Sync to Fields</button>
+            </div>
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Direct structured editing (sanitized). Edits to name, headline, summary, and custom sections sync with Fields mode.</div>
+            <div id="visual-editor-surface" style="background:#ffffff;color:#0A2540;padding:18px;border-radius:8px;min-height:420px;box-shadow:0 4px 20px rgba(0,0,0,0.35);font-family:Georgia,serif;"></div>
+          </div>
+
+          <!-- Advanced LaTeX Source Mode -->
+          <div id="mode-latex-pane" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;margin-bottom:8px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid #E3E8EE;">
+              <span id="latex-mod-badge" style="font-family:var(--mono);font-size:10px;color:#34d399;font-weight:700;">Synced with Structured Draft</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" onclick="copyLatexFromWorkspace()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:#F8FAFC;color:#334155;border:none;border-radius:4px;cursor:pointer;">Copy .tex</button>
+                <button type="button" onclick="downloadLatexFromWorkspace()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:rgba(0,243,255,0.14);color:#00f3ff;border:1px solid rgba(0,243,255,0.35);border-radius:4px;cursor:pointer;">Download .tex</button>
+                <button type="button" onclick="resetLatexToGenerated()" style="padding:3px 8px;font-size:10px;font-family:var(--mono);background:rgba(245,158,11,0.15);color:#fcd34d;border:none;border-radius:4px;cursor:pointer;">Reset to Generated</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;margin-bottom:8px;">
+              <input type="text" id="latex-find-input" placeholder="Find..." style="flex:1;background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);">
+              <input type="text" id="latex-replace-input" placeholder="Replace..." style="flex:1;background:#0A2540;color:#334155;border:1px solid #E3E8EE;border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);">
+              <button type="button" onclick="latexFindAndReplace()" style="padding:4px 9px;font-size:10px;font-family:var(--mono);background:#F8FAFC;color:#334155;border:none;border-radius:4px;cursor:pointer;">Replace All</button>
+            </div>
+            <div style="padding:7px 10px;margin-bottom:8px;border-radius:6px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);color:#fde68a;font-size:11px;line-height:1.4;">
+              Arbitrary LaTeX source compilation is unavailable in this zero-budget serverless environment. Edit &amp; download <code>.tex</code> for Overleaf or local TeX Live; structured preview/PDF export reflects Fields/Visual modes.
+            </div>
+            <div style="display:flex;border:1px solid #E3E8EE;border-radius:8px;overflow:hidden;background:#090d16;">
+              <pre id="latex-line-numbers" style="margin:0;padding:10px 8px;background:#0A2540;color:#64748b;font-family:var(--mono);font-size:11.5px;line-height:1.5;text-align:right;user-select:none;min-width:34px;overflow:hidden;">1</pre>
+              <textarea id="latex-source-editor" spellcheck="false" oninput="onLatexSourceInput()" onscroll="document.getElementById('latex-line-numbers').scrollTop=this.scrollTop" style="flex:1;min-height:400px;background:transparent;color:#334155;border:none;outline:none;padding:10px;font-family:var(--mono);font-size:11.5px;line-height:1.5;resize:vertical;"></textarea>
+            </div>
+          </div>
         </div>
 
         <!-- Right: Full-height A4 Preview -->
         <div class="preview-col">
           <div class="sticky-preview">
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px 8px; flex-shrink:0; border-bottom:1px solid var(--border-color); margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px 8px; flex-shrink:0; border-bottom:1px solid var(--border-color); margin-bottom:6px; flex-wrap:wrap; gap:8px;">
               <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.08em;text-transform:uppercase;">Live Resume Preview</span>
-                <button type="button" onclick="showIntakeScreen()" style="background:rgba(0,243,255,0.06);border:1px solid rgba(0,243,255,0.25);color:var(--primary);font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;letter-spacing:0.06em;transition:all .15s;" title="Switch to Target Configurator">
+                <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.08em;text-transform:uppercase;">Live A4 Preview (<span id="preview-tpl-pill">F01</span>)</span>
+                <button type="button" onclick="showIntakeScreen()" style="background:rgba(0,243,255,0.06);border:1px solid rgba(0,243,255,0.25);color:var(--primary);font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;letter-spacing:0.06em;">
                   RECONFIGURE
                 </button>
               </div>
-              
+
               <div style="display:flex; align-items:center; gap:8px;">
-                <!-- Zoom Controls -->
                 <div class="zoom-controls">
-                  <button class="zoom-btn" onclick="changeZoom(-0.05)" title="Zoom Out">-</button>
+                  <button type="button" class="zoom-btn" onclick="changeZoom(-0.05)" title="Zoom Out">-</button>
                   <span class="zoom-val" id="zoom-display">100%</span>
-                  <button class="zoom-btn" onclick="changeZoom(0.05)" title="Zoom In">+</button>
-                  <button class="zoom-btn" onclick="resetZoomToFit()" title="Fit to Screen" style="border-left:1px solid var(--border-color); margin-left:2px; padding-left:6px;">Fit</button>
+                  <button type="button" class="zoom-btn" onclick="changeZoom(0.05)" title="Zoom In">+</button>
+                  <button type="button" class="zoom-btn" onclick="resetZoomToFit()" title="Fit to Screen" style="border-left:1px solid var(--border-color); margin-left:2px; padding-left:6px;">Fit</button>
                 </div>
 
                 <div style="position:relative; display:flex; align-items:center; gap:6px;">
-                  <!-- One-Click Export PDF Button -->
-                  <button type="button" class="btn btn-primary" onclick="exportPDF()" style="padding: 4px 12px; font-size: 11px; font-family: var(--mono); font-weight: 700; height: 28px; display: inline-flex; align-items: center; gap: 6px;" title="Print or Save as Vector PDF">
+                  <button type="button" id="btn-export-pdf" class="btn btn-primary" onclick="exportPDF()" style="padding: 4px 12px; font-size: 11px; font-family: var(--mono); font-weight: 700; height: 28px; display: inline-flex; align-items: center; gap: 6px;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span>EXPORT PDF</span>
                   </button>
-
-                  <!-- 3-Dots More Options Menu -->
-                  <button type="button" onclick="toggleMenuDropdown(event)" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; padding: 2px 9px; border-radius: 6px; height: 28px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s;" title="More Export Formats & Options">
+                  <button type="button" onclick="toggleMenuDropdown(event)" style="background:#F8FAFC; border: 1px solid var(--border-color); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; padding: 2px 9px; border-radius: 6px; height: 28px; display: inline-flex; align-items: center; justify-content: center;" title="More Export Formats">
                     &#8942;
                   </button>
-                  <div id="dropdown-content" style="display:none;position:absolute;right:0;top:34px;background:#0f172a;border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);z-index:100;min-width:160px;padding:4px 0;overflow:hidden;">
-                    <a href="#" class="dropdown-item" onclick="exportPDF();return false;">Export PDF (Print)</a>
-                    <a href="#" class="dropdown-item" onclick="copyLatexCode();return false;" style="border-top:1px solid rgba(255,255,255,0.05);">Copy LaTeX</a>
-                    <a href="#" class="dropdown-item" onclick="downloadLatexFile();return false;" style="border-top:1px solid rgba(255,255,255,0.05);">Download .tex</a>
-                    <a href="#" class="dropdown-item" onclick="exportJSON();return false;" style="border-top:1px solid rgba(255,255,255,0.05);">Export JSON</a>
+                  <div id="dropdown-content" style="display:none;position:absolute;right:0;top:34px;background:#0A2540;border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);z-index:100;min-width:170px;padding:4px 0;overflow:hidden;">
+                    <a href="#" class="dropdown-item" onclick="exportPDF();return false;">Download Vector PDF</a>
+                    <a href="#" class="dropdown-item" onclick="copyLatexCode();return false;" style="border-top:1px solid #F6F9FC;">Copy LaTeX (.tex)</a>
+                    <a href="#" class="dropdown-item" onclick="downloadLatexFile();return false;" style="border-top:1px solid #F6F9FC;">Download .tex</a>
+                    <a href="#" class="dropdown-item" onclick="exportJSON();return false;" style="border-top:1px solid #F6F9FC;">Export Normalized JSON</a>
                   </div>
                 </div>
               </div>
             </div>
             <div class="preview-container">
-              <div id="live-preview-sheet" class="preview-sheet">
+              <div id="live-preview-sheet" class="preview-sheet" style="padding:0;background:#ffffff;width:210mm;min-height:297mm;">
                 <!-- Live Preview rendered here -->
               </div>
             </div>
@@ -1322,1181 +1622,1194 @@
 
 
   <script src="shared-shell.js?v=2"></script>
+  <script src="assets/js/resume-engine.js?v=1"></script>
+  <script src="assets/js/resume-studio.js?v=1"></script>
   <script>
     if (typeof requireAuth === "function") {
       requireAuth();
     }
 
-    window.switchEditorTab = function(tabId, btn) {
-      document.querySelectorAll(".editor-section").forEach(sec => sec.classList.remove("active"));
-      const target = document.getElementById(tabId);
-      if (target) target.classList.add("active");
-      
-      document.querySelectorAll(".tabs-header .tab-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    };
-
-    document.addEventListener("DOMContentLoaded", async () => {
-      // Render navigation
-      const mainNav = document.getElementById('main-nav');
-      if (mainNav && typeof renderNav === "function") {
-        renderNav(mainNav, 'resume-builder.html');
-      }
-      
-      const container = document.getElementById("resume-builder-app");
-      if (!container) return;
-      
-      // Load profile data (centralized sync with local storage fallback)
-      try {
-        let state = await window.CareerBridgeSync.loadProfile();
-        if (!state?.profile || (!state.profile.fullName && !state.profile.email)) {
-          const rawLocal = localStorage.getItem('jxa_local_profile');
-          if (rawLocal) {
-            state = { profile: JSON.parse(rawLocal) };
-          }
-        }
-        populateFromProfile(state);
-      } catch (e) {
-        console.warn("Sync load error, reading localStorage:", e);
-        try {
-          const rawLocal = localStorage.getItem('jxa_local_profile');
-          if (rawLocal) {
-            populateFromProfile({ profile: JSON.parse(rawLocal) });
-          }
-        } catch (err) {}
-      }
-
-      // Check URL parameters for mode or existing resume state
-      const urlParams = new URLSearchParams(window.location.search);
-      const mode = urlParams.get('mode');
-      const hasSavedResume = activeUserProfile && (activeUserProfile.resume || activeUserProfile.summary || activeUserProfile.targetRole);
-
-      // Check if arriving from ATS Checker 1-click import transfer
-      const stagedImport = sessionStorage.getItem("jxa_import_draft");
-      if (stagedImport) {
-        try {
-          const importData = JSON.parse(stagedImport);
-          
-          if (importData.fullName && document.getElementById("res-name")) {
-            document.getElementById("res-name").value = importData.fullName;
-          }
-          if (importData.email && document.getElementById("res-email")) {
-            document.getElementById("res-email").value = importData.email;
-          }
-          if (importData.phone && document.getElementById("res-phone")) {
-            document.getElementById("res-phone").value = importData.phone;
-          }
-          if (importData.location && document.getElementById("res-location")) {
-            document.getElementById("res-location").value = importData.location;
-          }
-          if (importData.linkedin && document.getElementById("res-website")) {
-            document.getElementById("res-website").value = importData.linkedin;
-          }
-          if (importData.recommendedSummary && document.getElementById("res-summary")) {
-            document.getElementById("res-summary").value = importData.recommendedSummary;
-          } else if (importData.detectedSummary && document.getElementById("res-summary")) {
-            document.getElementById("res-summary").value = importData.detectedSummary;
-          }
-          
-          if (importData.role && document.getElementById("res-title")) {
-            const titleEl = document.getElementById("res-title");
-            let exists = false;
-            for (const opt of titleEl.options) {
-              if (opt.value === importData.role) exists = true;
-            }
-            if (!exists && importData.role.trim()) {
-              titleEl.add(new Option(importData.role, importData.role, true, true));
-            }
-            titleEl.value = importData.role;
-          }
-          
-          if (document.getElementById("res-skills")) {
-            const parsedSkills = importData.skills || "";
-            const missing = (importData.missingKeywords || []).slice(0, 6).join(", ");
-            let combined = parsedSkills;
-            if (missing) {
-              combined = combined ? `${combined}, ${missing}` : missing;
-            }
-            document.getElementById("res-skills").value = combined;
-          }
-
-          // Populate Experience
-          if (Array.isArray(importData.experience) && importData.experience.length > 0) {
-            const expContainer = document.getElementById("experience-list");
-            if (expContainer) {
-              expContainer.innerHTML = "";
-              importData.experience.forEach(exp => {
-                addExperienceRow({
-                  company: exp.company || "",
-                  position: exp.role || exp.position || "Software Engineer",
-                  startDate: exp.dates || exp.startDate || "",
-                  endDate: exp.endDate || "",
-                  summary: exp.summary || ""
-                });
-              });
-            }
-          }
-
-          // Populate Education
-          if (Array.isArray(importData.education) && importData.education.length > 0) {
-            const eduContainer = document.getElementById("education-list");
-            if (eduContainer) {
-              eduContainer.innerHTML = "";
-              importData.education.forEach(edu => {
-                addEducationRow({
-                  institution: edu.school || edu.institution || "",
-                  area: edu.degree || edu.area || "Bachelor's Degree",
-                  year: edu.year || ""
-                });
-              });
-            }
-          }
-
-          sessionStorage.removeItem("jxa_import_draft");
-          updatePreview();
-          showToast("Imported extracted resume details into your live editor!", "success");
-        } catch(e) {
-          console.error("Failed to parse import draft:", e);
-        }
-      }
-
-      if (mode === 'edit' || mode === 'import' || (hasSavedResume && mode !== 'new')) {
-        showEditorWorkspace(false);
-      } else {
-        showIntakeScreen();
-      }
-
-      // Add input event listener to all editor inputs to update preview dynamically
-      document.addEventListener("input", updatePreview);
-    });
-
-    // ── Screen Mode Controllers & Multi-Stage Generation Pipeline ──────
-    function showIntakeScreen() {
-      const intake = document.getElementById("resume-intake-screen");
-      const app = document.getElementById("resume-builder-app");
-      if (intake) intake.style.display = "flex";
-      if (app) app.style.display = "none";
-      
-      // Sync editor fields to intake card
-      const resTitle = document.getElementById("res-title")?.value;
-      const resExp = document.getElementById("res-experience-level")?.value;
-      if (resTitle && document.getElementById("intake-role")) {
-        document.getElementById("intake-role").value = resTitle;
-      }
-      if (resExp && document.getElementById("intake-experience")) {
-        document.getElementById("intake-experience").value = resExp;
-      }
-
-      try {
-        window.history.replaceState({}, '', '?mode=new');
-      } catch(e) {}
-    }
-
-    function showEditorWorkspace(shouldFit = true) {
-      const intake = document.getElementById("resume-intake-screen");
-      const app = document.getElementById("resume-builder-app");
-      if (intake) intake.style.display = "none";
-      if (app) app.style.display = "grid";
-
-      if (shouldFit) {
-        setTimeout(fitPreview, 60);
-      }
-
-      try {
-        window.history.replaceState({}, '', '?mode=edit');
-      } catch(e) {}
-    }
-
-    function syncIntakeToEditor() {
-      const role = document.getElementById("intake-role")?.value;
-      const exp = document.getElementById("intake-experience")?.value;
-
-      if (role && document.getElementById("res-title")) {
-        const titleEl = document.getElementById("res-title");
-        let exists = false;
-        for (const opt of titleEl.options) {
-          if (opt.value === role) exists = true;
-        }
-        if (!exists && role.trim()) {
-          titleEl.add(new Option(role, role, true, true));
-        }
-        titleEl.value = role;
-      }
-
-      if (exp && document.getElementById("res-experience-level")) {
-        document.getElementById("res-experience-level").value = exp;
-      }
-
-      // If user has not yet entered their own custom summary, align with target role summary
-      const currentSum = document.getElementById("res-summary")?.value || "";
-      if (!currentSum.trim() || Object.values(ROLE_SUMMARIES).some(obj => Object.values(obj).includes(currentSum))) {
-        handleRoleSelection();
-      }
-    }
-
-    async function triggerResumeGeneration() {
-      syncIntakeToEditor();
-
-      const modal = document.getElementById("gen-loading-modal");
-      const stepTag = document.getElementById("gen-step-tag");
-      const stepHeadline = document.getElementById("gen-step-headline");
-      const fill = document.getElementById("gen-progress-fill");
-      const statusLog = document.getElementById("gen-status-log");
-
-      if (!modal) {
-        showEditorWorkspace(true);
-        return;
-      }
-
-      modal.classList.add("active");
-
-      const stages = [
-        {
-          pct: 25,
-          tag: "Step 1 of 4",
-          headline: "Extracting Profile History",
-          log: "[VAULT] Synchronizing career records, education, and project assets..."
-        },
-        {
-          pct: 55,
-          tag: "Step 2 of 4",
-          headline: "Synthesizing ATS Taxonomy",
-          log: `[ATS_OPTIMIZER] Aligning skill taxonomy and impact verbs for target role...`
-        },
-        {
-          pct: 82,
-          tag: "Step 3 of 4",
-          headline: "Compiling High-Fidelity Typesetting",
-          log: "[LATEX_ENGINE] Building vector geometry and single-column ATS structure..."
-        },
-        {
-          pct: 100,
-          tag: "Step 4 of 4",
-          headline: "Finalizing Live Preview",
-          log: "[RENDER] Synchronizing draft to JobXApply Vault..."
-        }
-      ];
-
-      for (let i = 0; i < stages.length; i++) {
-        const s = stages[i];
-        if (stepTag) stepTag.textContent = s.tag;
-        if (stepHeadline) stepHeadline.textContent = s.headline;
-        if (fill) fill.style.width = s.pct + "%";
-        if (statusLog) statusLog.innerHTML = `<span class="time">[SYS]</span> ${s.log}`;
-        await new Promise(r => setTimeout(r, 420));
-      }
-
-      // Re-trigger live preview render
-      updatePreview();
-
-      // Brief moment on 100% completion then show workspace
-      await new Promise(r => setTimeout(r, 260));
-      modal.classList.remove("active");
-      showEditorWorkspace(true);
-    }
-
+    const Engine = window.JobXApplyResumeEngine;
     let activeUserProfile = {};
+    let activeProfileRevision = 0;
+    let currentNormalized = null;
+    let userZoomScale = null;
+    let syncState = "synced";
+    let sectionVisibilityState = {};
+    let previewDebounceTimer = null;
 
-    const ROLE_SUMMARIES = {
-      "SDE": {
-        "Student": "Proactive Computer Science student with strong fundamentals in data structures, algorithms, and full-stack software development. Proficient in designing responsive web applications and writing clean, scalable, object-oriented code. Seeking an entry-level Software Development Engineer role to build high-performance systems.",
-        "Fresher": "Goal-driven Computer Science graduate equipped with robust programming capabilities in modern frameworks and backend API design. Demonstrated competence through academic capstone projects, clean architecture practices, and unit testing. Seeking an entry-level SDE role to engineer resilient software solutions.",
-        "Experienced": "Results-oriented Software Development Engineer with extensive experience architecting distributed systems, scalable microservices, and high-throughput APIs. Proven track record of optimizing database performance, improving latency by 35%, and leading Agile engineering sprints to deliver mission-critical software."
-      },
-      "Junior Developer": {
-        "Student": "Enthusiastic developer student skilled in modern web technologies including JavaScript, HTML5, CSS3, and Git version control. Experienced in collaborating on team coding projects, translating wireframes into functional interfaces, and debugging fullstack code. Eager to contribute to rapid development cycles.",
-        "Fresher": "Adaptable Junior Developer with foundational expertise in frontend and backend software development and relational databases. Quick learner adept at code reviews, continuous integration pipelines, and component-driven development. Dedicated to delivering clean, maintainable code within engineering teams.",
-        "Experienced": "Dynamic Junior Developer with demonstrated hands-on experience building production features, resolving critical bugs, and integrating third-party RESTful APIs. Adept at cross-functional teamwork, Agile development, and implementing responsive UI components with high test coverage."
-      },
-      "Java/Python/C/C++ Developer": {
-        "Student": "Analytical engineering student focused on low-level systems programming, object-oriented software engineering, and multithreaded design. Highly proficient in Java, Python, and C/C++ with experience creating high-efficiency algorithms and data pipelines. Seeking a core software developer opportunity.",
-        "Fresher": "Motivated software engineering graduate with specialized proficiency in Java, Python, and C++ application design. Solid understanding of memory management, database connectivity, and backend system optimization. Eager to engineer high-reliability, enterprise-grade software products.",
-        "Experienced": "Senior backend developer specializing in core Java, Python microservices, and high-concurrency C/C++ systems engineering. Proven success in reducing memory footprints, architecting fault-tolerant backend infrastructure, and integrating cloud computing pipelines for enterprise scale."
-      },
-      "Content Manager": {
-        "Student": "Creative communications and marketing student skilled in content strategy, digital copy writing, and multi-channel publication. Experienced in leveraging analytics to refine brand voice, optimize user engagement, and produce compelling multimedia assets across social platforms.",
-        "Fresher": "Resourceful Content Manager graduate with strong expertise in editorial planning, SEO content optimization, and digital campaign execution. Proven ability to produce data-backed narratives, improve organic search reach, and maintain unified brand messaging across digital touchpoints.",
-        "Experienced": "Strategic Content Manager with extensive background orchestrating comprehensive editorial calendars, enterprise CMS workflows, and high-converting marketing campaigns. Track record of growing organic search traffic by 40% and aligning content outputs with company revenue targets."
-      },
-      "Video Editor": {
-        "Student": "Visual storytelling student proficient in Adobe Premiere Pro, After Effects, DaVinci Resolve, and audio mastering. Skilled in creating dynamic short-form videos, pacing narratives, and applying color grading to maximize digital viewer retention across modern platforms.",
-        "Fresher": "Creative Video Editor and motion designer skilled in end-to-end post-production, sound design, and promotional video creation. Highly proficient in pacing, visual effects, and exporting multi-platform assets that drive high viewer engagement metrics.",
-        "Experienced": "Accomplished Video Editor with extensive experience delivering commercial-grade video campaigns, high-retention social content, and advanced motion graphics. Proven ability to lead post-production pipelines, manage visual asset libraries, and enhance brand identity through compelling visual media."
-      },
-      "Senior Developer": {
-        "Student": "Advanced graduate researcher in computer systems and software architecture, skilled in distributed cloud computing and scalable algorithms. Experienced in leading open-source projects, mentoring junior developers, and designing fault-tolerant prototypes for complex engineering domains.",
-        "Fresher": "High-achieving computer science master's graduate with in-depth knowledge of distributed computing, cloud microservices, and system reliability engineering. Eager to take ownership of end-to-end feature delivery, architectural reviews, and high-impact technology implementations.",
-        "Experienced": "Strategic Senior Developer and Technical Architect with proven history of leading engineering squads, spearheading cloud migrations, and establishing scalable engineering standards. Expert in reducing cloud infrastructure costs, designing decoupled microservices, and mentoring engineering teams."
-      },
-      "Marketing Specialist": {
-        "Student": "Data-informed business marketing student skilled in digital advertising, social media analytics, and campaign funnel optimization. Experienced in conducting customer market research, A/B testing ad creatives, and crafting targeted email marketing sequences to boost conversion rates.",
-        "Fresher": "Proactive Marketing graduate with strong analytical skills in Google Analytics, paid search, SEO strategy, and inbound lead generation. Adept at building customer acquisition funnels, managing campaign budgets, and translating performance data into actionable growth strategies.",
-        "Experienced": "Performance Marketing Specialist with proven background driving multi-channel growth, customer acquisition, and ROI optimization. Track record of scaling digital marketing budgets, increasing customer lifetime value by 25%, and launching viral brand awareness campaigns."
-      },
-      "Customer Care Executive": {
-        "Student": "Empathetic student communicator with exceptional interpersonal skills, active listening capabilities, and conflict resolution techniques. Passionate about delivering memorable customer experiences, managing ticketing workflows, and solving user queries with high accuracy and speed.",
-        "Fresher": "Customer-first graduate equipped with strong verbal and written communication skills and CRM software proficiency. Skilled in handling complex customer inquiries, providing proactive troubleshooting, and maintaining top-tier customer satisfaction ratings.",
-        "Experienced": "Dedicated Customer Care Specialist and Team Lead with deep experience managing support operations, reducing ticket resolution time by 30%, and coaching support agents. Expert in escalation management, CRM workflows, and driving long-term customer retention."
-      },
-      "Business Executive": {
-        "Student": "Strategic management student focused on corporate finance, sales pipeline development, and market penetration models. Skilled in analyzing competitive landscapes, drafting client pitch decks, and identifying operational cost-saving opportunities.",
-        "Fresher": "Ambitious Business graduate with strong competencies in business analytics, B2B client communications, and strategic planning. Eager to drive revenue growth, cultivate strategic client relationships, and optimize daily operational execution.",
-        "Experienced": "Results-driven Business Operations Executive with background leading revenue strategy, corporate partnerships, and operational scaling. Proven track record of closing high-value client contracts, streamlining internal processes, and exceeding annual growth targets."
-      }
-    };
-
-    function handleRoleSelection() {
-      const role = document.getElementById("res-title").value;
-      if (!role) return;
-      
-      const expLevelEl = document.getElementById("res-experience-level");
-      const status = expLevelEl ? expLevelEl.value : (activeUserProfile.employmentStatus || "Fresher");
-      const summaries = ROLE_SUMMARIES[role];
-      if (summaries) {
-        const summary = summaries[status] || summaries["Fresher"];
-        document.getElementById("res-summary").value = summary;
-        updatePreview();
-      }
+    function getDraftStorageKey() {
+      const uid = localStorage.getItem("jxa_user_id") || localStorage.getItem("jxa_user_email") || "anon";
+      return `jxa_resume_draft_v2_${uid}`;
     }
 
-    // Populate form with profile data
-    function populateFromProfile(state) {
-      if (!state) return;
-      activeUserProfile = state.profile || {};
-      const profile = activeUserProfile;
-      
-      // Populate Basics (with fallback chain: fullName -> name -> candidateName -> localStorage)
-      const resolvedName = profile.fullName || profile.name || profile.candidateName || localStorage.getItem('jxa_user_name') || "";
-      if (document.getElementById("res-name")) {
-        document.getElementById("res-name").value = resolvedName;
-      }
-      const titleVal = profile.headline || profile.targetRole || (profile.targetRoles ? profile.targetRoles.split(',')[0].trim() : "");
-      const titleEl = document.getElementById("res-title");
-      if (titleEl && titleVal) {
-        let exists = false;
-        for (const opt of titleEl.options) {
-          if (opt.value === titleVal) exists = true;
-        }
-        if (!exists && titleVal.trim()) {
-          const newOpt = new Option(titleVal, titleVal, true, true);
-          titleEl.add(newOpt);
-        }
-        titleEl.value = titleVal;
-      }
-      if (document.getElementById("res-email")) {
-        document.getElementById("res-email").value = profile.email || "";
-      }
-      if (document.getElementById("res-phone")) {
-        document.getElementById("res-phone").value = profile.phone || "";
-      }
-      if (document.getElementById("res-location")) {
-        document.getElementById("res-location").value = (profile.city && profile.country) ? `${profile.city}, ${profile.country}` : (profile.city || profile.country || "");
-      }
-      if (document.getElementById("res-website")) {
-        document.getElementById("res-website").value = profile.portfolio || profile.github || profile.linkedin || "";
-      }
-      if (document.getElementById("res-summary")) {
-        document.getElementById("res-summary").value = profile.summary || "";
-      }
-      
-      // Populate Skills
-      const skills = profile.skills || "";
-      if (document.getElementById("res-skills")) {
-        document.getElementById("res-skills").value = typeof skills === "string" ? skills : (Array.isArray(skills) ? skills.join(", ") : "");
-      }
-      
-      // Smart parsing of Experience & Projects (handles structured arrays or freeform blocks)
-      const rawExp = profile.experience || profile.resumeDraft || "";
-      const rawProj = profile.projects || profile.projectsList || "";
-      const parsedExpProj = parseExperienceAndProjectText(typeof rawExp === 'string' ? rawExp : '');
-
-      const expContainer = document.getElementById("experience-list");
-      if (expContainer) {
-        expContainer.innerHTML = "";
-        if (Array.isArray(profile.experience) && profile.experience.length > 0) {
-          profile.experience.forEach(exp => {
-            const isProj = !exp.dates && (/^(technologies|built|developed|project|platform|app)\b/i.test(exp.summary || '') || /^\d+[\.\)]/i.test(exp.company || ''));
-            if (isProj) {
-              parsedExpProj.projects.push({
-                name: (exp.company || exp.role || 'Project').replace(/^\d+[\.\)]\s*/, ''),
-                tech: exp.tech || '',
-                summary: exp.summary || ''
-              });
-            } else {
-              addExperienceRow({
-                company: exp.company || '',
-                position: exp.position || exp.role || '',
-                startDate: exp.startDate || exp.dates || '',
-                endDate: exp.endDate || (/present|current|now/i.test(exp.dates || '') ? 'Present' : ''),
-                summary: exp.summary || ''
-              });
-            }
-          });
-        } else if (parsedExpProj.experiences.length > 0) {
-          parsedExpProj.experiences.forEach(e => addExperienceRow(e));
-        } else if (typeof rawExp === "string" && rawExp.trim() && parsedExpProj.projects.length === 0) {
-          addExperienceRow({ summary: rawExp });
-        }
-      }
-      
-      // Populate Education (handles education array or individual eduGrad / eduPG / edu12 fields)
-      const eduContainer = document.getElementById("education-list");
-      if (eduContainer) {
-        eduContainer.innerHTML = "";
-        if (Array.isArray(profile.education) && profile.education.length > 0) {
-          profile.education.forEach(edu => addEducationRow(edu));
-        } else {
-          // Check master profile education schema
-          if (profile.eduGrad_college || profile.eduGrad_degree) {
-            addEducationRow({
-              institution: profile.eduGrad_college || "",
-              area: (profile.eduGrad_degree || "Bachelor's") + (profile.eduGrad_stream ? ` in ${profile.eduGrad_stream}` : ""),
-              year: profile.eduGrad_year || ""
-            });
-          }
-          if (profile.eduPG_college || profile.eduPG_degree || profile.eduMasters_college || profile.eduMasters_degree) {
-            addEducationRow({
-              institution: profile.eduPG_college || profile.eduMasters_college || "",
-              area: (profile.eduPG_degree || profile.eduMasters_degree || "Master's") + (profile.eduPG_stream ? ` in ${profile.eduPG_stream}` : ""),
-              year: profile.eduPG_year || profile.eduMasters_year || ""
-            });
-          }
-          if (profile.eduPhD_college || profile.eduPhD_degree) {
-            addEducationRow({
-              institution: profile.eduPhD_college || "",
-              area: (profile.eduPhD_degree || "Doctor of Philosophy") + (profile.eduPhD_stream ? ` in ${profile.eduPhD_stream}` : ""),
-              year: profile.eduPhD_year || ""
-            });
-          }
-          if (profile.edu12_school || profile.edu12_board) {
-            addEducationRow({
-              institution: profile.edu12_school || "",
-              area: `High School / 12th Grade (${profile.edu12_board || 'Secondary'})`,
-              year: profile.edu12_year || ""
-            });
-          }
-        }
-      }
-
-      // Populate Projects (includes direct profile projects & projects classified from resume)
-      const projContainer = document.getElementById("projects-list");
-      if (projContainer) {
-        projContainer.innerHTML = "";
-        const allProjects = [];
-        if (Array.isArray(rawProj)) {
-          allProjects.push(...rawProj);
-        } else if (typeof rawProj === "string" && rawProj.trim()) {
-          const parsedDirect = parseExperienceAndProjectText(rawProj);
-          if (parsedDirect.projects.length > 0) {
-            allProjects.push(...parsedDirect.projects);
-          } else {
-            allProjects.push({ name: "Project", summary: rawProj });
-          }
-        }
-        // Include any projects extracted from experience text
-        parsedExpProj.projects.forEach(p => {
-          if (!allProjects.some(exist => exist.name && exist.name.toLowerCase() === p.name.toLowerCase())) {
-            allProjects.push(p);
-          }
-        });
-
-        if (allProjects.length > 0) {
-          allProjects.slice(0, 5).forEach(p => addProjectRow(p));
-        }
-      }
-
-      // Populate Certifications & Additional
-      if (document.getElementById("res-certs")) {
-        document.getElementById("res-certs").value = profile.otherDocuments || profile.certifications || "";
-      }
-      if (document.getElementById("res-languages")) {
-        document.getElementById("res-languages").value = profile.languages || "English (Fluent)";
-      }
-      if (document.getElementById("res-relocation")) {
-        document.getElementById("res-relocation").value = profile.willingToRelocate ? (profile.willingToRelocate === 'Yes' ? 'Open to Relocate, Immediate Joiner' : 'Local / Remote Only') : (profile.relocation || "Open to Relocate, Immediate Joiner");
-      }
-
-      // Initial preview render
-      updatePreview();
-    }
-
-    // Interactive functions for adding rows
-    function escHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-    const esc = escHtml;
-    function parseExperienceAndProjectText(rawText) {
-      if (!rawText || typeof rawText !== 'string') return { experiences: [], projects: [] };
-      
-      const experiences = [];
-      const projects = [];
-
-      let rawBlocks = [];
-      if (/(?:^|\n)\s*\d+[\.\)]\s+/.test(rawText)) {
-        rawBlocks = rawText.split(/(?:^|\n)\s*(?=\d+[\.\)]\s+)/).map(p => p.trim()).filter(Boolean);
-      } else {
-        rawBlocks = rawText.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-      }
-
-      rawBlocks.forEach(block => {
-        if (!block || block.length < 10) return;
-        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
-        const firstLine = lines[0] || '';
-
-        const hasTechLine = lines.some(l => /^(technologies|tech|stack|tools)\s*:\s*/i.test(l));
-        const isNumbered = /^\d+[\.\)]\s+/.test(firstLine);
-        const mentionsProject = /\b(project|platform|app|application|system|clone|portal|dashboard|tool)\b/i.test(firstLine);
-        const hasCompanyAt = /@\s*[A-Za-z0-9]/.test(firstLine);
-
-        if ((hasTechLine || mentionsProject || (isNumbered && !hasCompanyAt)) && !hasCompanyAt) {
-          let pName = firstLine.replace(/^\d+[\.\)]\s*/, '').trim();
-          let pTech = '';
-          const summaryLines = [];
-
-          for (let j = 1; j < lines.length; j++) {
-            const line = lines[j];
-            if (/^(technologies|tech|stack|tools)\s*:\s*/i.test(line)) {
-              pTech = line.replace(/^(technologies|tech|stack|tools)\s*:\s*/i, '').trim();
-            } else {
-              summaryLines.push(line.replace(/^[•\-*]\s*/, ''));
-            }
-          }
-
-          if (pName.includes('—') || pName.includes('–') || pName.includes('|')) {
-            const segs = pName.split(/—|–|\|/);
-            pName = segs[0].trim();
-            if (!pTech && segs[1]) {
-              pTech = segs.slice(1).join(' - ').trim();
-            }
-          }
-
-          projects.push({
-            name: pName,
-            tech: pTech,
-            summary: summaryLines.join('\n')
-          });
-        } else {
-          let pos = firstLine;
-          let comp = '';
-          let dates = '';
-          let startDate = '';
-          let endDate = '';
-
-          if (firstLine.includes('@')) {
-            const parts = firstLine.split('@');
-            pos = parts[0].trim();
-            comp = parts[1].replace(/\(.*\)/, '').trim();
-            const dMatch = firstLine.match(/\((.*?)\)/);
-            if (dMatch) dates = dMatch[1].trim();
-          }
-
-          if (dates) {
-            if (/present|current|now/i.test(dates)) {
-              endDate = 'Present';
-              startDate = dates.replace(/[-–—to\s]*(present|current|now)/i, '').trim();
-            } else if (dates.includes('-') || dates.includes('–') || dates.includes('to')) {
-              const dParts = dates.split(/[-–—]|to/);
-              startDate = dParts[0].trim();
-              endDate = (dParts[1] || '').trim();
-            } else {
-              startDate = dates;
-            }
-          }
-
-          const descLines = lines.slice(1).map(l => l.replace(/^[•\-*]\s*/, '')).join('\n');
-          experiences.push({
-            company: comp,
-            position: pos,
-            startDate: startDate,
-            endDate: endDate,
-            summary: descLines
-          });
-        }
-      });
-
-      return { experiences, projects };
-    }
-
-    function addExperienceRow(data = {}) {
-      const list = document.getElementById("experience-list");
-      if (!list) return;
-      
-      const row = document.createElement("div");
-      row.className = "experience-item";
-      row.innerHTML = `
-        <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 12px;">
-          <input type="text" placeholder="Company Name" value="${esc(data.company || '')}" style="width: 50%;" class="glass-input">
-          <input type="text" placeholder="Job Title" value="${esc(data.position || '')}" style="width: 50%;" class="glass-input">
-        </div>
-        <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 12px;">
-          <input type="text" placeholder="Start Date (e.g., Jun 2022)" value="${esc(data.startDate || '')}" style="width: 50%;" class="glass-input">
-          <input type="text" placeholder="End Date (e.g., Present)" value="${esc(data.endDate || '')}" style="width: 50%;" class="glass-input">
-        </div>
-        <textarea placeholder="Key accomplishments and duties..." rows="3" style="width: 100%; margin-bottom: 10px;" class="glass-input">${esc(data.summary || '')}</textarea>
-        <button class="btn btn-secondary delete-btn btn-sm" onclick="this.parentElement.remove(); updatePreview();" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">Remove</button>
-      `;
-      list.appendChild(row);
-      updatePreview();
-    }
-
-    // Dynamic row addition for education
-    function addEducationRow(data = {}) {
-      const list = document.getElementById("education-list");
-      if (!list) return;
-      
-      const row = document.createElement("div");
-      row.className = "education-item";
-      row.innerHTML = `
-        <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 12px;">
-          <input type="text" placeholder="Institution" value="${esc(data.institution || '')}" style="width: 50%;" class="glass-input">
-          <input type="text" placeholder="Degree / Area of Study" value="${esc(data.area || '')}" style="width: 50%;" class="glass-input">
-        </div>
-        <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 12px;">
-          <input type="text" placeholder="Graduation Year" value="${esc(data.year || '')}" style="width: 50%;" class="glass-input">
-        </div>
-        <button class="btn btn-secondary delete-btn btn-sm" onclick="this.parentElement.remove(); updatePreview();" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">Remove</button>
-      `;
-      list.appendChild(row);
-      updatePreview();
-    }
-
-    // Dynamic row addition for projects
-    function addProjectRow(data = {}) {
-      const list = document.getElementById("projects-list");
-      if (!list) return;
-
-      const row = document.createElement("div");
-      row.className = "project-item";
-      row.innerHTML = `
-        <div style="display: flex; justify-content: space-between; gap: 15px; margin-bottom: 12px;">
-          <input type="text" placeholder="Project Name" value="${esc(data.name || '')}" style="width: 50%;" class="glass-input">
-          <input type="text" placeholder="Technologies (e.g. React, Node, AWS)" value="${esc(data.tech || '')}" style="width: 50%;" class="glass-input">
-        </div>
-        <textarea placeholder="Key features, metrics, or GitHub link..." rows="2" style="width: 100%; margin-bottom: 10px;" class="glass-input">${esc(data.summary || '')}</textarea>
-        <button class="btn btn-secondary delete-btn btn-sm" onclick="this.parentElement.remove(); updatePreview();" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">Remove</button>
-      `;
-      list.appendChild(row);
-      updatePreview();
-    }
-
-    // Update the live preview sheet in FAANG-preferred order:
-    // 1. Header -> 2. Summary -> 3. Education -> 4. Experience -> 5. Skills -> 6. Projects -> 7. Certifications -> 8. Additional
-    function updatePreview() {
-      const name = document.getElementById("res-name")?.value.trim() || activeUserProfile.fullName || activeUserProfile.name || localStorage.getItem('jxa_user_name') || "";
-      const title = document.getElementById("res-title")?.value || "Target Job Title";
-      const email = document.getElementById("res-email")?.value || "";
-      const phone = document.getElementById("res-phone")?.value || "";
-      const location = document.getElementById("res-location")?.value || "";
-      const website = document.getElementById("res-website")?.value || "";
-      const summary = document.getElementById("res-summary")?.value || "";
-      
-      const skillsInput = document.getElementById("res-skills")?.value || "";
-      const skills = skillsInput.split(",").map(s => s.trim()).filter(Boolean);
-
-      let eduHtml = "";
-      document.querySelectorAll(".education-item").forEach(item => {
-        const inputs = item.querySelectorAll("input");
-        const inst = inputs[0]?.value || "";
-        const area = inputs[1]?.value.trim() || "";
-        const year = inputs[2]?.value.trim() || "";
-        if (inst || area) {
-          eduHtml += `
-            <div style="margin-bottom: 8px;">
-              <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; color: #000000 !important;">
-                <span style="color: #000000 !important; font-weight: 700;">${esc(area)}</span>
-                ${year ? `<span style="font-weight: 400; color: #334155 !important; font-size: 0.82rem;">${esc(year)}</span>` : ''}
-              </div>
-              ${inst ? `<div style="font-size: 0.85rem; color: #334155 !important;">${esc(inst)}</div>` : ''}
-            </div>
-          `;
-        }
-      });
-
-      let expHtml = "";
-      document.querySelectorAll(".experience-item").forEach(item => {
-        const inputs = item.querySelectorAll("input, textarea");
-        const company = inputs[0]?.value.trim() || "";
-        const position = inputs[1]?.value.trim() || "";
-        const startDate = inputs[2]?.value.trim() || "";
-        const endDate = inputs[3]?.value.trim() || "";
-        const expSummary = inputs[4]?.value.trim() || "";
-        if (company || position) {
-          const titleLine = [position, company].filter(Boolean).join(" @ ");
-          const dateRange = [startDate, endDate].filter(Boolean).join(" - ");
-          expHtml += `
-            <div style="margin-bottom: 12px;">
-              <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; color: #000000 !important;">
-                <span style="color: #000000 !important; font-weight: 700;">${esc(titleLine)}</span>
-                ${dateRange ? `<span style="font-weight: 400; color: #334155 !important; font-size: 0.82rem;">${esc(dateRange)}</span>` : ''}
-              </div>
-              ${expSummary ? `<p style="font-size: 0.85rem; color: #000000 !important; margin-top: 4px; line-height: 1.4; white-space: pre-line;">${esc(expSummary)}</p>` : ''}
-            </div>
-          `;
-        }
-      });
-
-      let projHtml = "";
-      document.querySelectorAll(".project-item").forEach(item => {
-        const inputs = item.querySelectorAll("input, textarea");
-        const pName = inputs[0]?.value.trim() || "";
-        const pTech = inputs[1]?.value.trim() || "";
-        const pSum = inputs[2]?.value.trim() || "";
-        if (pName) {
-          projHtml += `
-            <div style="margin-bottom: 10px;">
-              <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; color: #000000 !important;">
-                <span style="color: #000000 !important; font-weight: 700;">${esc(pName)}</span>
-                ${pTech ? `<span style="font-weight: 400; color: #334155 !important; font-size: 0.82rem; font-style: italic;">${esc(pTech)}</span>` : ''}
-              </div>
-              ${pSum ? `<p style="font-size: 0.85rem; color: #000000 !important; margin-top: 3px; line-height: 1.4; white-space: pre-line;">${esc(pSum)}</p>` : ''}
-            </div>
-          `;
-        }
-      });
-
-      const certsVal = document.getElementById("res-certs")?.value.trim() || "";
-      const certs = certsVal.split("\n").map(c => c.trim()).filter(Boolean);
-
-      const langVal = document.getElementById("res-languages")?.value.trim() || "";
-      const relocVal = document.getElementById("res-relocation")?.value.trim() || "";
-      const interestVal = document.getElementById("res-interests")?.value.trim() || "";
-
-      let addItems = [];
-      if (langVal) addItems.push(`<strong style="color:#000000 !important;">Languages:</strong> ${esc(langVal)}`);
-      if (relocVal) addItems.push(`<strong style="color:#000000 !important;">Availability:</strong> ${esc(relocVal)}`);
-      if (interestVal) addItems.push(`<strong style="color:#000000 !important;">Key Highlights:</strong> ${esc(interestVal)}`);
-
-      const sheet = document.getElementById("live-preview-sheet");
-      if (!sheet) return;
-
-      const levelVal = document.getElementById("res-level")?.value || "";
-      const isFresher = levelVal.toLowerCase().includes("fresher") || !expHtml;
-
-      const summaryBlock = summary ? `
-        <div class="preview-section">
-          <h3 class="preview-section-title" style="color: #000000 !important; font-family: 'Times New Roman', serif !important;">Summary</h3>
-          <p style="font-size: 0.85rem; color: #000000 !important; line-height: 1.4; white-space: pre-line;">${esc(summary)}</p>
-        </div>
-      ` : "";
-
-      const eduBlock = eduHtml ? `
-        <div class="preview-section">
-          <h3 class="preview-section-title" style="color: #000000 !important; font-family: 'Times New Roman', serif !important;">Education</h3>
-          ${eduHtml}
-        </div>
-      ` : "";
-
-      const expBlock = expHtml ? `
-        <div class="preview-section">
-          <h3 class="preview-section-title" style="color: #000000 !important; font-family: 'Times New Roman', serif !important;">Experience</h3>
-          ${expHtml}
-        </div>
-      ` : "";
-
-      const skillsBlock = skills.length > 0 ? `
-        <div class="preview-section">
-          <h3 class="preview-section-title" style="color: #000000 !important; font-family: 'Times New Roman', serif !important;">Skills</h3>
-          <p class="preview-skills" style="color: #000000 !important;">${skills.map(esc).join(" • ")}</p>
-        </div>
-      ` : "";
-
-      const projBlock = projHtml ? `
-        <div class="preview-section">
-          <h3 class="preview-section-title" style="color: #000000 !important; font-family: 'Times New Roman', serif !important;">Projects</h3>
-          ${projHtml}
-        </div>
-      ` : "";
-
-      const certsBlock = certs.length > 0 ? `
-        <div class="preview-section">
-          <h3 class="preview-section-title" style="color: #000000 !important; font-family: 'Times New Roman', serif !important;">Certifications</h3>
-          <p class="preview-skills" style="color: #000000 !important;">${certs.map(esc).join(" • ")}</p>
-        </div>
-      ` : "";
-
-      const addBlock = addItems.length > 0 ? `
-        <div class="preview-section">
-          <h3 class="preview-section-title" style="color: #000000 !important; font-family: 'Times New Roman', serif !important;">Additional Information</h3>
-          <p style="font-size: 0.85rem; color: #000000 !important; line-height: 1.5;">${addItems.join("<br>")}</p>
-        </div>
-      ` : "";
-
-      const dynamicSections = isFresher
-        ? `${summaryBlock}${eduBlock}${skillsBlock}${projBlock}${expBlock}${certsBlock}${addBlock}`
-        : `${summaryBlock}${expBlock}${skillsBlock}${projBlock}${eduBlock}${certsBlock}${addBlock}`;
-
-      sheet.innerHTML = `
-        <div class="preview-header" style="border-bottom: 1.5px solid #000000; padding-bottom: 8px; margin-bottom: 14px; text-align: center;">
-          <h1 class="preview-name" style="margin: 0 0 6px 0; font-size: 1.7rem; color: #000000 !important; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; font-family: 'Times New Roman', serif !important;">${esc(name || 'Your Name')}</h1>
-          <div class="preview-contact" style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: 0.85rem; color: #000000 !important;">
-            ${email ? `<span style="color: #000000 !important;">${esc(email)}</span>` : ""}
-            ${phone ? `<span style="color: #000000 !important;">${esc(phone)}</span>` : ""}
-            ${location ? `<span style="color: #000000 !important;">${esc(location)}</span>` : ""}
-            ${website ? `<span style="color: #000000 !important;">${esc(website)}</span>` : ""}
-          </div>
-        </div>
-        ${dynamicSections}
-      `;
-      fitPreview();
-    }
-
-    // Accordion toggle
-    window.toggleAccordion = function(id) {
-      const sec = document.getElementById(id);
-      if (sec) sec.classList.toggle('open');
-      setTimeout(fitPreview, 50);
-    };
-
-    // Actions & Export Dropdown Toggle
-    window.toggleMenuDropdown = function(e) {
-      if (e) e.stopPropagation();
-      const dd = document.getElementById('dropdown-content');
-      if (dd) {
-        dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
-      }
-    };
-
-    window.addEventListener('click', (e) => {
-      const dd = document.getElementById('dropdown-content');
-      if (dd && !e.target.closest('#dropdown-content')) {
-        dd.style.display = 'none';
-      }
-    });
-
-    let userZoomScale = 1.0; // Default to 100% natural document view
-
-    function changeZoom(delta) {
-      const container = document.querySelector('.preview-container');
-      const sheet = document.getElementById('live-preview-sheet');
-      if (!container || !sheet) return;
-
-      let current = userZoomScale !== null ? userZoomScale : 1.0;
-      current = Math.max(0.4, Math.min(1.8, Math.round((current + delta) * 20) / 20));
-      userZoomScale = current;
-
-      applyZoom(userZoomScale, container, sheet);
-    }
-
-    function resetZoomToFit() {
-      const container = document.querySelector('.preview-container');
-      const sheet = document.getElementById('live-preview-sheet');
-      if (!container || !sheet) return;
-
-      const availW = container.clientWidth - 32;
-      const fitScale = Math.min(1.1, Math.max(0.5, availW / 794));
-      userZoomScale = Math.round(fitScale * 100) / 100;
-      applyZoom(userZoomScale, container, sheet);
-    }
-
-    function applyZoom(scale, container, sheet) {
-      sheet.style.transformOrigin = 'top center';
-      sheet.style.transform = `scale(${scale})`;
-      sheet.style.margin = '0 auto';
-      // Adjust bottom spacing for scaled overflow
-      const scaledExtra = (1123 * (scale - 1));
-      sheet.style.marginBottom = scaledExtra > 0 ? `${scaledExtra + 30}px` : '20px';
-
-      const zoomDisplay = document.getElementById('zoom-display');
-      if (zoomDisplay) {
-        zoomDisplay.textContent = `${Math.round(scale * 100)}%`;
-      }
-    }
-
-    function fitPreview() {
-      const container = document.querySelector('.preview-container');
-      const sheet = document.getElementById('live-preview-sheet');
-      if (!container || !sheet) return;
-      applyZoom(userZoomScale || 1.0, container, sheet);
-    }
-
-    // Observe container resize smoothly
-    const previewContainerEl = document.querySelector('.preview-container');
-    if (previewContainerEl && window.ResizeObserver) {
-      new ResizeObserver(() => {
-        fitPreview();
-      }).observe(previewContainerEl);
-    }
-
-    window.addEventListener('resize', fitPreview);
-    document.addEventListener('input', (e) => {
-      if (e.target.matches('input, select, textarea')) {
-        updatePreview();
-      }
-    });
-    document.addEventListener('change', (e) => {
-      if (e.target.matches('input, select, textarea')) {
-        updatePreview();
-      }
-    });
-
-    // Export PDF or JSON functions
-    function exportPDF() {
-      // Record telemetry in background
-      try {
-        const syncUrl = window.CareerBridgeSync?.SYNC_API || "https://jobxapply-backend.onrender.com/api";
-        fetch(`${syncUrl}/telemetry/hit`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ metric: "resumeBuilds" })
-        }).catch(() => {});
-      } catch(e) {}
-      // Print preview sheet
-      window.print();
-    }
-
-    // JSON export
-    function exportJSON() {
-      const data = {
-        basics: {
-          name: document.getElementById("res-name")?.value || "",
-          title: document.getElementById("res-title")?.value || "",
-          email: document.getElementById("res-email")?.value || "",
-          phone: document.getElementById("res-phone")?.value || "",
-          location: document.getElementById("res-location")?.value || "",
-          website: document.getElementById("res-website")?.value || "",
-          summary: document.getElementById("res-summary")?.value || "",
-        },
-        skills: (document.getElementById("res-skills")?.value || "").split(",").map(s => s.trim()).filter(Boolean),
-        experience: Array.from(document.querySelectorAll(".experience-item")).map(item => {
-          const inputs = item.querySelectorAll("input, textarea");
-          return {
-            company: inputs[0]?.value || "",
-            position: inputs[1]?.value || "",
-            startDate: inputs[2]?.value || "",
-            endDate: inputs[3]?.value || "",
-            summary: inputs[4]?.value || ""
-          };
-        }),
-        education: Array.from(document.querySelectorAll(".education-item")).map(item => {
-          const inputs = item.querySelectorAll("input");
-          return {
-            institution: inputs[0]?.value || "",
-            area: inputs[1]?.value || "",
-            year: inputs[2]?.value || ""
-          };
-        })
+    function setSyncBadge(state, label) {
+      syncState = state;
+      const el = document.getElementById("sync-status-badge");
+      if (!el) return;
+      const styles = {
+        synced: { bg: "rgba(16,185,129,0.15)", fg: "#34d399", bd: "rgba(16,185,129,0.3)", text: label || "Synced with Profile" },
+        unsaved: { bg: "rgba(245,158,11,0.15)", fg: "#fbbf24", bd: "rgba(245,158,11,0.35)", text: label || "Unsaved Resume Changes" },
+        profile_updated: { bg: "rgba(56,189,248,0.15)", fg: "#38bdf8", bd: "rgba(56,189,248,0.35)", text: label || "Profile Updated" },
+        error: { bg: "rgba(239,68,68,0.15)", fg: "#f87171", bd: "rgba(239,68,68,0.35)", text: label || "Sync Failed" },
+        offline: { bg: "rgba(148,163,184,0.15)", fg: "#cbd5e1", bd: "rgba(148,163,184,0.3)", text: label || "Offline / Last Draft" }
       };
-      
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const st = styles[state] || styles.synced;
+      el.style.background = st.bg;
+      el.style.color = st.fg;
+      el.style.borderColor = st.bd;
+      el.textContent = st.text;
+    }
+
+    window.toggleAccordion = function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("open");
+      const ch = el.querySelector(".accordion-chevron");
+      if (ch) ch.textContent = el.classList.contains("open") ? "[ - ]" : "[ + ]";
+    };
+
+    
+    let currentEditorMode = "fields";
+    let customSectionsState = [];
+    let sectionOrderState = [];
+    let manualPageBreaksState = {};
+    let layoutSettingsState = {};
+    let customLatexSourceState = "";
+    let customLatexModifiedState = false;
+    let previewRevisionCounter = 0;
+    const undoStack = [];
+    const redoStack = [];
+    let lastSnapshotJson = "";
+
+    function pushUndoSnapshot() {
+      const snap = JSON.stringify(collectEditorDraft());
+      if (snap === lastSnapshotJson) return;
+      if (lastSnapshotJson) undoStack.push(lastSnapshotJson);
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack.length = 0;
+      lastSnapshotJson = snap;
+    }
+
+    function studioUndo() {
+      if (!undoStack.length) return;
+      const cur = JSON.stringify(collectEditorDraft());
+      redoStack.push(cur);
+      const prev = JSON.parse(undoStack.pop());
+      lastSnapshotJson = JSON.stringify(prev);
+      const norm = Engine.normalizeProfileToResume(activeUserProfile, prev, { templateId: prev.templateId });
+      applyNormalizedToEditor(norm);
+      updatePreview(true);
+    }
+
+    function studioRedo() {
+      if (!redoStack.length) return;
+      const cur = JSON.stringify(collectEditorDraft());
+      undoStack.push(cur);
+      const next = JSON.parse(redoStack.pop());
+      lastSnapshotJson = JSON.stringify(next);
+      const norm = Engine.normalizeProfileToResume(activeUserProfile, next, { templateId: next.templateId });
+      applyNormalizedToEditor(norm);
+      updatePreview(true);
+    }
+
+    function switchEditorMode(mode) {
+      if (currentEditorMode === "visual" && mode !== "visual") {
+        syncVisualToFields(false);
+      }
+      if (currentEditorMode === "latex" && mode !== "latex" && customLatexModifiedState) {
+        if (!confirm("You have unsaved custom LaTeX source edits. Keep your custom LaTeX revision in the background and switch modes?")) {
+          return;
+        }
+      }
+      currentEditorMode = mode;
+      ["fields", "visual", "latex"].forEach(m => {
+        const pane = document.getElementById("mode-" + m + "-pane");
+        const tab = document.getElementById("tab-mode-" + m);
+        if (pane) pane.style.display = (m === mode) ? "block" : "none";
+        if (tab) {
+          tab.setAttribute("aria-selected", String(m === mode));
+          tab.style.background = (m === mode) ? "rgba(0,243,255,0.18)" : "transparent";
+          tab.style.color = (m === mode) ? "#00f3ff" : "#94a3b8";
+        }
+      });
+      if (mode === "visual" && window.JobXApplyResumeStudio) {
+        if (!currentNormalized) updatePreview(true);
+        const surf = document.getElementById("visual-editor-surface");
+        if (surf) surf.innerHTML = window.JobXApplyResumeStudio.renderVisualEditableHtml(currentNormalized, Engine.escHtml);
+      }
+      if (mode === "latex") {
+        if (!currentNormalized) updatePreview(true);
+        const ta = document.getElementById("latex-source-editor");
+        const ln = document.getElementById("latex-line-numbers");
+        const badge = document.getElementById("latex-mod-badge");
+        const tex = customLatexModifiedState && customLatexSourceState
+          ? customLatexSourceState
+          : Engine.renderResumeLatex(currentNormalized, currentNormalized.templateId);
+        if (ta) ta.value = tex;
+        if (ln && window.JobXApplyResumeStudio) ln.textContent = window.JobXApplyResumeStudio.formatLineNumbers(tex);
+        if (badge) {
+          badge.textContent = customLatexModifiedState ? "Custom LaTeX Modified" : "Synced with Structured Draft";
+          badge.style.color = customLatexModifiedState ? "#fcd34d" : "#34d399";
+        }
+      }
+    }
+
+    function execVisualCmd(cmd) {
+      document.execCommand(cmd, false, null);
+      syncVisualToFields(false);
+    }
+
+    function insertVisualLink() {
+      const url = prompt("Enter URL (https:// or mailto:):", "https://");
+      if (url && /^(https?:\/\/|mailto:)/i.test(url.trim())) {
+        document.execCommand("createLink", false, url.trim());
+        syncVisualToFields(false);
+      }
+    }
+
+    function syncVisualToFields(showMsg) {
+      const surf = document.getElementById("visual-editor-surface");
+      if (!surf || !window.JobXApplyResumeStudio) return;
+      surf.innerHTML = window.JobXApplyResumeStudio.sanitizeVisualHtml(surf.innerHTML);
+      const patch = window.JobXApplyResumeStudio.extractDraftUpdatesFromVisual(surf);
+      if (patch.fullName !== undefined && document.getElementById("res-name")) document.getElementById("res-name").value = patch.fullName;
+      if (patch.headline !== undefined && document.getElementById("res-headline")) document.getElementById("res-headline").value = patch.headline;
+      if (patch.summary !== undefined && document.getElementById("res-summary")) document.getElementById("res-summary").value = patch.summary;
+      if (Array.isArray(patch.customSectionsPatch)) {
+        patch.customSectionsPatch.forEach(cp => {
+          const found = customSectionsState.find(c => c.id === cp.id);
+          if (found) { found.title = cp.title; found.paragraphs = cp.paragraphs; found.items = cp.items; }
+        });
+        renderCustomSections();
+      }
+      markUnsavedAndUpdate();
+      if (showMsg && typeof showToast === "function") showToast("Visual edits synced to Fields!", "success");
+    }
+
+    function onLatexSourceInput() {
+      const ta = document.getElementById("latex-source-editor");
+      const ln = document.getElementById("latex-line-numbers");
+      const badge = document.getElementById("latex-mod-badge");
+      if (!ta) return;
+      customLatexSourceState = ta.value;
+      customLatexModifiedState = true;
+      if (ln && window.JobXApplyResumeStudio) ln.textContent = window.JobXApplyResumeStudio.formatLineNumbers(ta.value);
+      if (badge) { badge.textContent = "Custom LaTeX Modified"; badge.style.color = "#fcd34d"; }
+    }
+
+    function copyLatexFromWorkspace() {
+      const ta = document.getElementById("latex-source-editor");
+      const tex = ta ? ta.value : "";
+      navigator.clipboard.writeText(tex).then(() => { if (typeof showToast === "function") showToast("LaTeX copied!", "success"); });
+    }
+
+    function downloadLatexFromWorkspace() {
+      const ta = document.getElementById("latex-source-editor");
+      const tex = ta ? ta.value : "";
+      const blob = new Blob([tex], { type: "text/plain" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "resume.json";
+      a.download = "resume_" + (currentNormalized?.templateId || "F01") + (customLatexModifiedState ? "_custom.tex" : ".tex");
       a.click();
+      URL.revokeObjectURL(url);
     }
 
-    // Generate High ATS FAANG-Standard LaTeX Code
-    // Format Order: 1. Header -> 2. Summary -> 3. Education -> 4. Experience -> 5. Skills -> 6. Projects -> 7. Certifications -> 8. Additional Information
-    function generateLatexCode() {
-      const name = document.getElementById("res-name")?.value.trim() || "Candidate Name";
-      const title = document.getElementById("res-title")?.value.trim() || "";
-      const email = document.getElementById("res-email")?.value.trim() || "";
-      const phone = document.getElementById("res-phone")?.value.trim() || "";
-      const location = document.getElementById("res-location")?.value.trim() || "";
-      const website = document.getElementById("res-website")?.value.trim() || "";
-      const summary = document.getElementById("res-summary")?.value.trim() || "";
-      const skills = (document.getElementById("res-skills")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
+    function resetLatexToGenerated() {
+      customLatexModifiedState = false;
+      customLatexSourceState = "";
+      switchEditorMode("latex");
+      if (typeof showToast === "function") showToast("LaTeX reset to generated structured source.", "success");
+    }
 
-      const escapeLatex = (str) => {
-        if (!str) return "";
-        return String(str)
-          .replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, "")
-          .replace(/\\/g, "\\textbackslash{}")
-          .replace(/([&%$#_{}])/g, "\\$1")
-          .replace(/\^/g, "\\textasciicircum{}")
-          .replace(/~/g, "\\textasciitilde{}")
-          .replace(/</g, "\\textless{}")
-          .replace(/>/g, "\\textgreater{}")
-          .replace(/\n/g, " ");
+    function latexFindAndReplace() {
+      const ta = document.getElementById("latex-source-editor");
+      const f = document.getElementById("latex-find-input")?.value || "";
+      const r = document.getElementById("latex-replace-input")?.value || "";
+      if (!ta || !f) return;
+      ta.value = ta.value.split(f).join(r);
+      onLatexSourceInput();
+    }
+
+    function addCustomSectionFromPreset() {
+      const sel = document.getElementById("custom-section-preset");
+      let title = sel ? sel.value : "Custom Section";
+      if (title === "Custom Section") {
+        const entered = prompt("Enter custom section title:", "Publications & Talks");
+        if (!entered || !entered.trim()) return;
+        title = entered.trim();
+      }
+      const id = "custom_" + Date.now();
+      customSectionsState.push({ id, title, paragraphs: "", items: [], selected: true });
+      if (!sectionOrderState.includes(id)) sectionOrderState.push(id);
+      renderCustomSections();
+      renderSectionVisibilityControls(sectionOrderState, sectionVisibilityState);
+      markUnsavedAndUpdate();
+    }
+
+    function renderCustomSections() {
+      const wrap = document.getElementById("custom-sections-container");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      customSectionsState.forEach((cs, idx) => {
+        const box = document.createElement("div");
+        box.className = "accordion-section open";
+        box.innerHTML = '<div class="accordion-header"><span class="accordion-title">CUSTOM // ' + Engine.escHtml(cs.title) + '</span><span class="accordion-chevron">[ - ]</span></div>' +
+          '<div class="accordion-body"><div class="cf">' +
+          '<div class="fg"><label>Section Title</label><input type="text" data-cs="title"></div>' +
+          '<div class="fg"><label style="display:flex;align-items:center;gap:6px;margin-top:18px;"><input type="checkbox" data-cs="selected"> Include in resume</label></div>' +
+          '<div class="fg cf-full"><label>Paragraph Text (optional)</label><textarea data-cs="paragraphs" rows="2"></textarea></div>' +
+          '<div class="fg cf-full"><label>Bullet Items (one per line)</label><textarea data-cs="items" rows="3"></textarea></div>' +
+          '</div><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px;"><button type="button" data-cs="remove" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#f87171;font-size:10px;padding:3px 8px;border-radius:5px;cursor:pointer;">Remove Section</button></div></div>';
+        box.querySelector('[data-cs="title"]').value = cs.title || "";
+        box.querySelector('[data-cs="selected"]').checked = cs.selected !== false;
+        box.querySelector('[data-cs="paragraphs"]').value = cs.paragraphs || "";
+        box.querySelector('[data-cs="items"]').value = Array.isArray(cs.items) ? cs.items.join("\n") : "";
+        box.querySelector('[data-cs="title"]').oninput = (e) => { cs.title = e.target.value; box.querySelector('.accordion-title').textContent = 'CUSTOM // ' + cs.title; markUnsavedAndUpdate(); };
+        box.querySelector('[data-cs="selected"]').onchange = (e) => { cs.selected = e.target.checked; markUnsavedAndUpdate(); };
+        box.querySelector('[data-cs="paragraphs"]').oninput = (e) => { cs.paragraphs = e.target.value; markUnsavedAndUpdate(); };
+        box.querySelector('[data-cs="items"]').oninput = (e) => { cs.items = e.target.value.split("\n").map(x => x.trim()).filter(Boolean); markUnsavedAndUpdate(); };
+        box.querySelector('[data-cs="remove"]').onclick = () => {
+          customSectionsState.splice(idx, 1);
+          sectionOrderState = sectionOrderState.filter(k => k !== cs.id);
+          renderCustomSections();
+          renderSectionVisibilityControls(sectionOrderState, sectionVisibilityState);
+          markUnsavedAndUpdate();
+        };
+        wrap.appendChild(box);
+      });
+    }
+
+    function readLayoutInputs() {
+      const numOrUndef = (id) => { const v = document.getElementById(id)?.value; return v !== "" && v !== undefined ? Number(v) : undefined; };
+      const ruleVal = document.getElementById("lay-rule")?.value;
+      return {
+        density: document.getElementById("lay-density")?.value || "balanced",
+        fontFamily: document.getElementById("lay-font")?.value || undefined,
+        pageSize: document.getElementById("lay-pagesize")?.value || "A4",
+        headerAlign: document.getElementById("lay-align")?.value || undefined,
+        nameSizePt: numOrUndef("lay-namesize"),
+        bodySizePt: numOrUndef("lay-bodysize"),
+        headingSizePt: numOrUndef("lay-headsize"),
+        lineHeight: numOrUndef("lay-lineheight"),
+        marginIn: numOrUndef("lay-margin"),
+        sectionSpacingPt: numOrUndef("lay-secgap"),
+        entrySpacingPt: numOrUndef("lay-entgap"),
+        bulletStyle: document.getElementById("lay-bullet")?.value || "disc",
+        accentColor: document.getElementById("lay-accent")?.value || undefined,
+        sectionRule: ruleVal === "true" ? true : (ruleVal === "false" ? false : undefined),
+        manualLayout: Boolean(document.getElementById("lay-manual")?.checked)
       };
+    }
 
-      let contactItems = [];
-      if (email) contactItems.push(`\\href{mailto:${email}}{${escapeLatex(email)}}`);
-      if (phone) contactItems.push(escapeLatex(phone));
-      if (location) contactItems.push(escapeLatex(location));
-      if (website) contactItems.push(`\\href{https://${website.replace(/^https?:\/\//, '')}}{${escapeLatex(website)}}`);
-
-      // 2. Education
-      let eduTex = "";
-      document.querySelectorAll(".education-item").forEach(item => {
-        const inputs = item.querySelectorAll("input");
-        const inst = inputs[0]?.value.trim() || "";
-        const area = inputs[1]?.value.trim() || "";
-        const year = inputs[2]?.value.trim() || "";
-
-        if (inst || area) {
-          eduTex += `\\noindent\\textbf{${escapeLatex(area)}} \\hfill ${escapeLatex(year)}\\\\\n`;
-          eduTex += `\\textit{${escapeLatex(inst)}}\\\\[4pt]\n\n`;
-        }
-      });
-
-      // 3. Experience
-      let expTex = "";
-      document.querySelectorAll(".experience-item").forEach(item => {
-        const inputs = item.querySelectorAll("input, textarea");
-        const company = inputs[0]?.value.trim() || "";
-        const position = inputs[1]?.value.trim() || "";
-        const startDate = inputs[2]?.value.trim() || "";
-        const endDate = inputs[3]?.value.trim() || "";
-        const expSummary = inputs[4]?.value.trim() || "";
-
-        if (company || position) {
-          expTex += `\\noindent\\textbf{${escapeLatex(position)}} \\hfill ${escapeLatex(startDate)} -- ${escapeLatex(endDate)}\\\\\n`;
-          expTex += `\\textit{${escapeLatex(company)}}\n`;
-          if (expSummary) {
-            const bullets = expSummary.split('\n').map(b => b.trim()).filter(Boolean);
-            if (bullets.length > 0) {
-              expTex += `\\begin{itemize}[leftmargin=0.18in, topsep=2pt, itemsep=2pt]\n`;
-              bullets.forEach(b => {
-                const cleanB = b.replace(/^[-*•]\s*/, '');
-                expTex += `  \\item ${escapeLatex(cleanB)}\n`;
-              });
-              expTex += `\\end{itemize}\n`;
-            }
-          }
-          expTex += `\\vspace{4pt}\n\n`;
-        }
-      });
-
-      // 4. Skills
-      let skillsTex = "";
-      if (skills.length > 0) {
-        skillsTex = `\\begin{itemize}[leftmargin=0.18in, topsep=2pt, itemsep=2pt]\n  \\item \\textbf{Core Competencies:} ${escapeLatex(skills.join(', '))}\n\\end{itemize}\n\\vspace{4pt}\n`;
+    function onLayoutSettingChange(markManual) {
+      if (markManual && document.getElementById("lay-manual")) {
+        document.getElementById("lay-manual").checked = true;
       }
+      layoutSettingsState = readLayoutInputs();
+      markUnsavedAndUpdate();
+    }
 
-      // 5. Projects
-      let projTex = "";
-      document.querySelectorAll(".project-item").forEach(item => {
-        const inputs = item.querySelectorAll("input, textarea");
-        const pName = inputs[0]?.value.trim() || "";
-        const pTech = inputs[1]?.value.trim() || "";
-        const pSum = inputs[2]?.value.trim() || "";
-
-        if (pName) {
-          projTex += `\\noindent\\textbf{${escapeLatex(pName)}} ${pTech ? `\\textit{| ${escapeLatex(pTech)}}` : ''}\\\\\n`;
-          if (pSum) {
-            const bullets = pSum.split('\n').map(b => b.trim()).filter(Boolean);
-            if (bullets.length > 0) {
-              projTex += `\\begin{itemize}[leftmargin=0.18in, topsep=2pt, itemsep=2pt]\n`;
-              bullets.forEach(b => {
-                const cleanB = b.replace(/^[-*•]\s*/, '');
-                projTex += `  \\item ${escapeLatex(cleanB)}\n`;
-              });
-              projTex += `\\end{itemize}\n`;
-            }
-          }
-          projTex += `\\vspace{4pt}\n\n`;
-        }
+    function applyAutoFitLayout() {
+      if (document.getElementById("lay-manual")) document.getElementById("lay-manual").checked = false;
+      ["lay-namesize","lay-bodysize","lay-headsize","lay-lineheight","lay-margin","lay-secgap","lay-entgap"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
       });
+      layoutSettingsState = { ...readLayoutInputs(), autoFit: true, manualLayout: false };
+      markUnsavedAndUpdate();
+      if (typeof showToast === "function") showToast("Auto Fit applied within safe typography bounds.", "success");
+    }
 
-      // 6. Certifications
-      const certsVal = document.getElementById("res-certs")?.value.trim() || "";
-      let certsTex = "";
-      if (certsVal) {
-        const certList = certsVal.split('\n').map(c => c.trim()).filter(Boolean);
-        if (certList.length > 0) {
-          certsTex += `\\begin{itemize}[leftmargin=0.18in, topsep=2pt, itemsep=2pt]\n`;
-          certList.forEach(c => {
-            certsTex += `  \\item ${escapeLatex(c.replace(/^[-*•]\s*/, ''))}\n`;
-          });
-          certsTex += `\\end{itemize}\n\\vspace{4pt}\n`;
-        }
-      }
+    function resetLayoutSettings() {
+      layoutSettingsState = {};
+      ["lay-font","lay-align","lay-namesize","lay-bodysize","lay-headsize","lay-lineheight","lay-margin","lay-secgap","lay-entgap","lay-accent","lay-rule"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
+      });
+      if (document.getElementById("lay-density")) document.getElementById("lay-density").value = "balanced";
+      if (document.getElementById("lay-pagesize")) document.getElementById("lay-pagesize").value = "A4";
+      if (document.getElementById("lay-bullet")) document.getElementById("lay-bullet").value = "disc";
+      if (document.getElementById("lay-manual")) document.getElementById("lay-manual").checked = false;
+      markUnsavedAndUpdate();
+    }
 
-      // 7. Additional Information
-      const langVal = document.getElementById("res-languages")?.value.trim() || "";
-      const relocVal = document.getElementById("res-relocation")?.value.trim() || "";
-      const interestVal = document.getElementById("res-interests")?.value.trim() || "";
-      let addTex = "";
-      let addItems = [];
-      if (langVal) addItems.push(`\\textbf{Languages:} ${escapeLatex(langVal)}`);
-      if (relocVal) addItems.push(`\\textbf{Availability \\& Location Preference:} ${escapeLatex(relocVal)}`);
-      if (interestVal) addItems.push(`\\textbf{Key Highlights:} ${escapeLatex(interestVal)}`);
+    function attachRowControls(row, list) {
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex;gap:4px;align-items:center;";
+      const mk = (lbl, fn, col) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = lbl;
+        b.style.cssText = "background:#F8FAFC;border:1px solid #E3E8EE;color:" + (col || "#cbd5e1") + ";font-size:10px;padding:2px 6px;border-radius:4px;cursor:pointer;";
+        b.onclick = () => { fn(); markUnsavedAndUpdate(); };
+        return b;
+      };
+      bar.appendChild(mk("Up", () => { if (row.previousElementSibling) list.insertBefore(row, row.previousElementSibling); }));
+      bar.appendChild(mk("Down", () => { if (row.nextElementSibling) list.insertBefore(row.nextElementSibling, row); }));
+      bar.appendChild(mk("Remove", () => row.remove(), "#f87171"));
+      row.lastElementChild.appendChild(bar);
+    }
 
-      if (addItems.length > 0) {
-        addTex = `\\begin{itemize}[leftmargin=0.18in, topsep=2pt, itemsep=2pt]\n`;
-        addItems.forEach(ai => {
-          addTex += `  \\item ${ai}\n`;
+    function saveSelectedToMasterProfile() {
+      const draft = collectEditorDraft();
+      if (!confirm("Save selected contact, summary, skills, experience, education, and projects back to your Master Profile?")) return;
+      const merged = {
+        ...activeUserProfile,
+        fullName: draft.fullName || activeUserProfile.fullName,
+        headline: draft.headline || activeUserProfile.headline,
+        email: draft.email || activeUserProfile.email,
+        phone: draft.phone || activeUserProfile.phone,
+        summary: draft.summary || activeUserProfile.summary,
+        skillsList: Array.isArray(draft.skillGroups) ? draft.skillGroups.flatMap(g => g.items) : (typeof draft.skills === "string" ? draft.skills.split(",").map(x => x.trim()).filter(Boolean) : activeUserProfile.skillsList),
+        experienceList: draft.experience,
+        projectsList: draft.projects,
+        certificationsList: draft.certifications
+      };
+      if (window.CareerBridgeSync && typeof window.CareerBridgeSync.saveProfile === "function") {
+        window.CareerBridgeSync.saveProfile(merged).then(() => {
+          activeUserProfile = merged;
+          if (typeof showToast === "function") showToast("Selected changes saved to Master Profile!", "success");
+        }).catch(() => {
+          if (typeof showToast === "function") showToast("Saved locally; server sync pending.", "warning");
         });
-        addTex += `\\end{itemize}\n\\vspace{4pt}\n`;
+      }
+    }
+
+    function getActiveUserId() {
+      try { return JSON.parse(localStorage.getItem("jxa_user") || "{}").id || "anon"; } catch (_) { return "anon"; }
+    }
+
+    let currentDraftId = "draft_default";
+    function refreshDraftSelector() {
+      const sel = document.getElementById("draft-selector");
+      if (!sel || !window.JobXApplyResumeStudio) return;
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      if (!store.drafts.length) {
+        store.drafts.push({ id: "draft_default", title: "Primary Resume", updatedAt: Date.now(), draft: collectEditorDraft() });
+        store.activeDraftId = "draft_default";
+        window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
+      }
+      currentDraftId = store.activeDraftId || store.drafts[0].id;
+      sel.innerHTML = "";
+      store.drafts.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.title || d.id;
+        if (d.id === currentDraftId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+    function onSwitchDraft(id) {
+      if (!window.JobXApplyResumeStudio) return;
+      saveResumeDraft(false);
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      const target = store.drafts.find(d => d.id === id);
+      if (!target) return;
+      store.activeDraftId = id;
+      currentDraftId = id;
+      window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
+      const norm = Engine.normalizeProfileToResume(activeUserProfile, target.draft || {}, { templateId: target.draft?.templateId });
+      applyNormalizedToEditor(norm);
+      updatePreview(true);
+    }
+    function createNewDraft() {
+      if (!window.JobXApplyResumeStudio) return;
+      const title = prompt("New resume draft title:", "Targeted Resume");
+      if (!title || !title.trim()) return;
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      const id = "draft_" + Date.now();
+      store.drafts.push({ id, title: title.trim(), updatedAt: Date.now(), draft: collectEditorDraft() });
+      store.activeDraftId = id;
+      window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
+      refreshDraftSelector();
+    }
+    function duplicateCurrentDraft() {
+      if (!window.JobXApplyResumeStudio) return;
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      const id = "draft_" + Date.now();
+      const cur = store.drafts.find(d => d.id === currentDraftId);
+      store.drafts.push({ id, title: ((cur && cur.title) || "Resume") + " (Copy)", updatedAt: Date.now(), draft: collectEditorDraft() });
+      store.activeDraftId = id;
+      window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
+      refreshDraftSelector();
+    }
+    function renameCurrentDraft() {
+      if (!window.JobXApplyResumeStudio) return;
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      const cur = store.drafts.find(d => d.id === currentDraftId);
+      if (!cur) return;
+      const next = prompt("Rename draft:", cur.title);
+      if (next && next.trim()) {
+        cur.title = next.trim();
+        window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
+        refreshDraftSelector();
+      }
+    }
+    function deleteCurrentDraft() {
+      if (!window.JobXApplyResumeStudio) return;
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      if (store.drafts.length <= 1) { alert("Cannot delete the only remaining draft."); return; }
+      if (!confirm("Delete this resume draft?")) return;
+      store.drafts = store.drafts.filter(d => d.id !== currentDraftId);
+      store.activeDraftId = store.drafts[0].id;
+      window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
+      refreshDraftSelector();
+      onSwitchDraft(store.activeDraftId);
+    }
+
+    function createRowDeleteBtn(onClickFn) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Remove";
+      btn.style.cssText = "background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#f87171;font-size:10px;padding:3px 8px;border-radius:5px;cursor:pointer;";
+      btn.onclick = () => { onClickFn(); markUnsavedAndUpdate(); };
+      return btn;
+    }
+
+    function addExperienceRow(exp = {}) {
+      const list = document.getElementById("experience-list");
+      if (!list) return;
+      const row = document.createElement("div");
+      row.className = "experience-item";
+      row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
+      row.innerHTML = `
+        <div class="cf">
+          <div class="fg"><label>Job Title / Role</label><input type="text" data-f="role" placeholder="e.g. Listing Partner / Backend Developer"></div>
+          <div class="fg"><label>Organization</label><input type="text" data-f="organization" placeholder="e.g. Example Systems"></div>
+          <div class="fg"><label>Employment Type</label>
+            <select data-f="employmentType">
+              <option value="">Unspecified</option>
+              <option value="Full-time">Full-time</option>
+              <option value="Internship">Internship</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Apprenticeship">Apprenticeship</option>
+            </select>
+          </div>
+          <div class="fg"><label>Start Date</label><input type="text" data-f="startDate" placeholder="Jul 2023"></div>
+          <div class="fg"><label>End Date</label><input type="text" data-f="endDate" placeholder="Present or Jun 2025"></div>
+          <div class="fg cf-full"><label>Responsibilities &amp; Achievements (one bullet per line)</label><textarea data-f="bullets" rows="3" placeholder="- Designed REST APIs..."></textarea></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <label style="font-size:11px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-f="selected" checked> Include in resume</label>
+        </div>
+      `;
+      row.querySelector('[data-f="role"]').value = exp.role || exp.position || "";
+      row.querySelector('[data-f="organization"]').value = exp.organization || exp.company || "";
+      row.querySelector('[data-f="employmentType"]').value = exp.employmentType || "";
+      row.querySelector('[data-f="startDate"]').value = exp.startDate || "";
+      row.querySelector('[data-f="endDate"]').value = exp.current ? "Present" : (exp.endDate || "");
+      row.querySelector('[data-f="bullets"]').value = Array.isArray(exp.bullets) ? exp.bullets.join("\n") : (exp.summary || "");
+      row.querySelector('[data-f="selected"]').checked = exp.selected !== false;
+      attachRowControls(row, list);
+      list.appendChild(row);
+    }
+
+    function addEducationRow(edu = {}) {
+      const list = document.getElementById("education-list");
+      if (!list) return;
+      const row = document.createElement("div");
+      row.className = "education-item";
+      row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
+      row.innerHTML = `
+        <div class="cf">
+          <div class="fg"><label>Qualification / Degree</label><input type="text" data-f="degree" placeholder="e.g. B.Tech, CSE / SSC (Class 10)"></div>
+          <div class="fg"><label>Institution / School</label><input type="text" data-f="institution" placeholder="e.g. Example Institute of Technology"></div>
+          <div class="fg"><label>Start Year</label><input type="text" data-f="startDate" placeholder="2022"></div>
+          <div class="fg"><label>End Year / Pursuing</label><input type="text" data-f="endDate" placeholder="2026 or Pursuing"></div>
+          <div class="fg cf-full"><label>Grade (CGPA / Percentage)</label><input type="text" data-f="grade" placeholder="CGPA: 8.7/10 or 91%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <label style="font-size:11px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-f="selected" checked> Include in resume</label>
+        </div>
+      `;
+      row.querySelector('[data-f="degree"]').value = edu.degree || edu.area || "";
+      row.querySelector('[data-f="institution"]').value = edu.institution || edu.school || "";
+      row.querySelector('[data-f="startDate"]').value = edu.startDate || "";
+      row.querySelector('[data-f="endDate"]').value = edu.endDate || edu.year || "";
+      row.querySelector('[data-f="grade"]').value = edu.grade || edu.cgpa || "";
+      row.querySelector('[data-f="selected"]').checked = edu.selected !== false;
+      attachRowControls(row, list);
+      list.appendChild(row);
+    }
+
+    function addProjectRow(proj = {}) {
+      const list = document.getElementById("projects-list");
+      if (!list) return;
+      const row = document.createElement("div");
+      row.className = "project-item";
+      row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
+      row.innerHTML = `
+        <div class="cf">
+          <div class="fg"><label>Project Name</label><input type="text" data-f="name" placeholder="Task Manager -- REST API"></div>
+          <div class="fg"><label>Technologies</label><input type="text" data-f="technologies" placeholder="Java, PostgreSQL, Docker"></div>
+          <div class="fg"><label>Live / Demo URL</label><input type="url" data-f="liveUrl" placeholder="https://..."></div>
+          <div class="fg"><label>GitHub URL</label><input type="url" data-f="githubUrl" placeholder="https://github.com/..."></div>
+          <div class="fg cf-full"><label>Implementation &amp; Outcomes (one bullet per line)</label><textarea data-f="bullets" rows="2" placeholder="- Built a Java and PostgreSQL service..."></textarea></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <label style="font-size:11px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-f="selected" checked> Include in resume</label>
+        </div>
+      `;
+      row.querySelector('[data-f="name"]').value = proj.name || "";
+      row.querySelector('[data-f="technologies"]').value = Array.isArray(proj.technologies) ? proj.technologies.join(", ") : (proj.tech || "");
+      row.querySelector('[data-f="liveUrl"]').value = proj.liveUrl || "";
+      row.querySelector('[data-f="githubUrl"]').value = proj.githubUrl || "";
+      row.querySelector('[data-f="bullets"]').value = Array.isArray(proj.bullets) ? proj.bullets.join("\n") : (proj.summary || "");
+      row.querySelector('[data-f="selected"]').checked = proj.selected !== false;
+      attachRowControls(row, list);
+      list.appendChild(row);
+    }
+
+    function addCertificationRow(cert = {}) {
+      const list = document.getElementById("certifications-list");
+      if (!list) return;
+      const row = document.createElement("div");
+      row.className = "cert-item";
+      row.style.cssText = "padding:10px;margin-bottom:8px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
+      row.innerHTML = `
+        <div class="cf">
+          <div class="fg"><label>Certification Name</label><input type="text" data-f="name" placeholder="Cloud Foundations Certificate"></div>
+          <div class="fg"><label>Issuing Organization</label><input type="text" data-f="issuer" placeholder="AWS / Coursera"></div>
+          <div class="fg"><label>Issue Date</label><input type="text" data-f="issueDate" placeholder="2025"></div>
+          <div class="fg"><label>Credential URL</label><input type="url" data-f="credentialUrl" placeholder="https://..."></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <label style="font-size:11px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-f="selected" checked> Include in resume</label>
+        </div>
+      `;
+      row.querySelector('[data-f="name"]').value = cert.name || "";
+      row.querySelector('[data-f="issuer"]').value = cert.issuer || "";
+      row.querySelector('[data-f="issueDate"]').value = cert.issueDate || "";
+      row.querySelector('[data-f="credentialUrl"]').value = cert.credentialUrl || "";
+      row.querySelector('[data-f="selected"]').checked = cert.selected !== false;
+      attachRowControls(row, list);
+      list.appendChild(row);
+    }
+
+    function renderSectionVisibilityControls(order, visMap) {
+      const wrap = document.getElementById("section-visibility-controls");
+      if (!wrap) return;
+      sectionOrderState = Array.isArray(order) && order.length ? [...order] : [...sectionOrderState];
+      const labels = {
+        summary: "Summary", education: "Education", experience: "Experience",
+        projects: "Projects", skills: "Skills", certifications: "Certifications",
+        achievements: "Achievements", additional: "Additional Info", languages: "Languages"
+      };
+      customSectionsState.forEach(cs => { labels[cs.id] = cs.title; });
+      wrap.innerHTML = "";
+      sectionOrderState.forEach((sec, idx) => {
+        const pill = document.createElement("div");
+        pill.style.cssText = "display:inline-flex;align-items:center;gap:4px;background:#F8FAFC;padding:4px 7px;border-radius:6px;border:1px solid #E3E8EE;";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = visMap[sec] !== false;
+        cb.onchange = () => { sectionVisibilityState[sec] = cb.checked; markUnsavedAndUpdate(); };
+        pill.appendChild(cb);
+        pill.appendChild(document.createTextNode(labels[sec] || sec));
+        const up = document.createElement("button");
+        up.type = "button"; up.textContent = "↑"; up.title = "Move section up";
+        up.style.cssText = "background:none;border:none;color:#94a3b8;cursor:pointer;font-size:11px;padding:0 2px;";
+        up.onclick = () => {
+          if (idx > 0) {
+            const tmp = sectionOrderState[idx - 1]; sectionOrderState[idx - 1] = sectionOrderState[idx]; sectionOrderState[idx] = tmp;
+            renderSectionVisibilityControls(sectionOrderState, sectionVisibilityState);
+            markUnsavedAndUpdate();
+          }
+        };
+        const dn = document.createElement("button");
+        dn.type = "button"; dn.textContent = "↓"; dn.title = "Move section down";
+        dn.style.cssText = "background:none;border:none;color:#94a3b8;cursor:pointer;font-size:11px;padding:0 2px;";
+        dn.onclick = () => {
+          if (idx < sectionOrderState.length - 1) {
+            const tmp = sectionOrderState[idx + 1]; sectionOrderState[idx + 1] = sectionOrderState[idx]; sectionOrderState[idx] = tmp;
+            renderSectionVisibilityControls(sectionOrderState, sectionVisibilityState);
+            markUnsavedAndUpdate();
+          }
+        };
+        const pb = document.createElement("button");
+        pb.type = "button"; pb.textContent = manualPageBreaksState[sec] ? "PB✓" : "PB"; pb.title = "Toggle manual page break before section";
+        pb.style.cssText = "background:" + (manualPageBreaksState[sec] ? "rgba(0,243,255,0.2)" : "transparent") + ";border:1px solid #E3E8EE;color:#38bdf8;cursor:pointer;font-size:9px;padding:1px 4px;border-radius:3px;";
+        pb.onclick = () => {
+          manualPageBreaksState[sec] = !manualPageBreaksState[sec];
+          renderSectionVisibilityControls(sectionOrderState, sectionVisibilityState);
+          markUnsavedAndUpdate();
+        };
+        pill.appendChild(up); pill.appendChild(dn); pill.appendChild(pb);
+        wrap.appendChild(pill);
+      });
+    }
+
+    function collectEditorDraft() {
+      const experience = Array.from(document.querySelectorAll("#experience-list .experience-item")).map(r => ({
+        role: r.querySelector('[data-f="role"]').value.trim(),
+        organization: r.querySelector('[data-f="organization"]').value.trim(),
+        employmentType: r.querySelector('[data-f="employmentType"]').value,
+        startDate: r.querySelector('[data-f="startDate"]').value.trim(),
+        endDate: r.querySelector('[data-f="endDate"]').value.trim(),
+        current: /^present$/i.test(r.querySelector('[data-f="endDate"]').value.trim()),
+        bullets: r.querySelector('[data-f="bullets"]').value,
+        selected: r.querySelector('[data-f="selected"]').checked
+      }));
+      const education = Array.from(document.querySelectorAll("#education-list .education-item")).map(r => ({
+        degree: r.querySelector('[data-f="degree"]').value.trim(),
+        institution: r.querySelector('[data-f="institution"]').value.trim(),
+        startDate: r.querySelector('[data-f="startDate"]').value.trim(),
+        endDate: r.querySelector('[data-f="endDate"]').value.trim(),
+        grade: r.querySelector('[data-f="grade"]').value.trim(),
+        selected: r.querySelector('[data-f="selected"]').checked
+      }));
+      const projects = Array.from(document.querySelectorAll("#projects-list .project-item")).map(r => ({
+        name: r.querySelector('[data-f="name"]').value.trim(),
+        technologies: r.querySelector('[data-f="technologies"]').value.trim(),
+        liveUrl: r.querySelector('[data-f="liveUrl"]').value.trim(),
+        githubUrl: r.querySelector('[data-f="githubUrl"]').value.trim(),
+        bullets: r.querySelector('[data-f="bullets"]').value,
+        selected: r.querySelector('[data-f="selected"]').checked
+      }));
+      const certifications = Array.from(document.querySelectorAll("#certifications-list .cert-item")).map(r => ({
+        name: r.querySelector('[data-f="name"]').value.trim(),
+        issuer: r.querySelector('[data-f="issuer"]').value.trim(),
+        issueDate: r.querySelector('[data-f="issueDate"]').value.trim(),
+        credentialUrl: r.querySelector('[data-f="credentialUrl"]').value.trim(),
+        selected: r.querySelector('[data-f="selected"]').checked
+      }));
+
+      const rawSkills = document.getElementById("res-skills")?.value || "";
+      let skillsPayload = rawSkills;
+      if (rawSkills.includes(":")) {
+        const groups = rawSkills.split("\n").map(line => {
+          const idx = line.indexOf(":");
+          if (idx > 0) return { category: line.slice(0, idx).trim(), items: line.slice(idx + 1).split(",").map(s => s.trim()).filter(Boolean) };
+          return line.trim() ? { category: "Skills", items: line.split(",").map(s => s.trim()).filter(Boolean) } : null;
+        }).filter(Boolean);
+        if (groups.length) skillsPayload = groups;
       }
 
-      const latex = `\\documentclass[a4paper,10pt]{article}
-\\usepackage[a4paper,margin=0.6in]{geometry}
-\\usepackage[T1]{fontenc}
-\\usepackage{titlesec}
-\\usepackage{enumitem}
-\\usepackage{hyperref}
-\\usepackage{tabularx}
-\\setlength{\\parindent}{0pt}
-\\pagestyle{empty}
+      return {
+        templateId: document.getElementById("res-template-id")?.value || "F01",
+        careerLevel: document.getElementById("res-experience-level")?.value || "",
+        targetRole: document.getElementById("res-title")?.value.trim() || "",
+        fullName: document.getElementById("res-name")?.value.trim() || "",
+        headline: document.getElementById("res-headline")?.value.trim() || "",
+        email: document.getElementById("res-email")?.value.trim() || "",
+        phone: document.getElementById("res-phone")?.value.trim() || "",
+        location: document.getElementById("res-location")?.value.trim() || "",
+        linkedinUrl: document.getElementById("res-linkedin")?.value.trim() || "",
+        githubUrl: document.getElementById("res-github")?.value.trim() || "",
+        portfolioUrl: document.getElementById("res-portfolio")?.value.trim() || "",
+        summary: document.getElementById("res-summary")?.value || "",
+        skillGroups: Array.isArray(skillsPayload) ? skillsPayload : undefined,
+        skills: Array.isArray(skillsPayload) ? undefined : skillsPayload,
+        experience,
+        education,
+        projects,
+        certifications,
+        languages: document.getElementById("res-languages")?.value.trim() || "",
+        achievements: document.getElementById("res-achievements")?.value || "",
+        additionalInformation: (document.getElementById("res-additional")?.value || "").split("\n").map(s => s.trim()).filter(Boolean),
+        sectionVisibility: { ...sectionVisibilityState },
+        sectionOrder: sectionOrderState.length ? [...sectionOrderState] : undefined,
+        customSections: customSectionsState.map(cs => ({ ...cs })),
+        manualPageBreaks: { ...manualPageBreaksState },
+        layout: { ...layoutSettingsState }
+      };
+    }
 
-% High ATS FAANG Standard - Strict Single Black Color, Zero Emojis
-\\hypersetup{
-    colorlinks=true,
-    linkcolor=black,
-    filecolor=black,
-    urlcolor=black,
-    citecolor=black
-}
+    function applyNormalizedToEditor(norm) {
+      document.getElementById("res-template-id").value = norm.templateId || "F01";
+      document.getElementById("res-name").value = norm.contact.fullName || "";
+      document.getElementById("res-headline").value = norm.professional.headline || "";
+      document.getElementById("res-title").value = norm.professional.targetRole || "";
+      document.getElementById("res-email").value = norm.contact.email || "";
+      document.getElementById("res-phone").value = norm.contact.phone || "";
+      document.getElementById("res-location").value = norm.contact.location || "";
+      const ln = (norm.contact.links || []).find(l => l.type === "linkedin");
+      const gh = (norm.contact.links || []).find(l => l.type === "github");
+      const pf = (norm.contact.links || []).find(l => l.type === "portfolio");
+      document.getElementById("res-linkedin").value = ln ? ln.url : "";
+      document.getElementById("res-github").value = gh ? gh.url : "";
+      document.getElementById("res-portfolio").value = pf ? pf.url : "";
+      document.getElementById("res-summary").value = norm.professional.summary || "";
+      const sg = norm.skillGroups || [];
+      document.getElementById("res-skills").value = (sg.length === 1 && sg[0].category === "Skills")
+        ? sg[0].items.join(", ")
+        : sg.map(g => `${g.category}: ${g.items.join(", ")}`).join("\n");
+      customSectionsState = Array.isArray(norm.customSections) ? norm.customSections.map(cs => ({ ...cs })) : [];
+      sectionOrderState = Array.isArray(norm.sectionOrder) ? [...norm.sectionOrder] : [];
+      manualPageBreaksState = norm.manualPageBreaks ? { ...norm.manualPageBreaks } : {};
+      renderCustomSections();
 
-\\titleformat{\\section}{\\large\\bfseries\\uppercase}{}{0em}{}[\\titlerule]
-\\titlespacing*{\\section}{0pt}{8pt}{4pt}
+      document.getElementById("experience-list").innerHTML = "";
+      (norm.experience || []).forEach(addExperienceRow);
+      document.getElementById("education-list").innerHTML = "";
+      (norm.education || []).forEach(addEducationRow);
+      document.getElementById("projects-list").innerHTML = "";
+      (norm.projects || []).forEach(addProjectRow);
+      document.getElementById("certifications-list").innerHTML = "";
+      (norm.certifications || []).forEach(addCertificationRow);
 
-\\begin{document}
+      document.getElementById("res-languages").value = (norm.languages || []).map(l => l.proficiency ? `${l.name} (${l.proficiency})` : l.name).join(", ");
+      document.getElementById("res-achievements").value = (norm.achievements || []).join("\n");
+      document.getElementById("res-additional").value = (norm.additionalInformation || []).join("\n");
 
-\\begin{center}
-  {\\LARGE\\bfseries ${escapeLatex(name)}}\\\\[2pt]
-  ${title ? `{\\large\\bfseries ${escapeLatex(title)}}\\\\[3pt]` : ''}
-  {\\small ${contactItems.join(' \\,$\\cdot$\\, ')}}
-\\end{center}
-\\vspace{2pt}
+      sectionVisibilityState = { ...(norm.sectionVisibility || {}) };
+      renderSectionVisibilityControls(norm.sectionOrder || [], sectionVisibilityState);
 
-${summary ? `\\section*{Summary}
-${escapeLatex(summary)}
-\\vspace{4pt}
-` : ''}
-${eduTex ? `\\section*{Education}
-${eduTex}` : ''}
-${expTex ? `\\section*{Experience}
-${expTex}` : ''}
-${skillsTex ? `\\section*{Skills}
-${skillsTex}` : ''}
-${projTex ? `\\section*{Projects}
-${projTex}` : ''}
-${certsTex ? `\\section*{Certifications}
-${certsTex}` : ''}
-${addTex ? `\\section*{Additional Information}
-${addTex}` : ''}
-\\end{document}`;
+      const recBadge = document.getElementById("career-rec-badge");
+      const cc = norm.professional.careerClassification;
+      if (recBadge && cc) recBadge.textContent = `Recommended: ${cc.recommendedLevel}`;
+    }
 
-      return latex;
+    function updatePreview() {
+      if (!Engine) return;
+      const draft = collectEditorDraft();
+      const tplId = draft.templateId || "F01";
+      const norm = Engine.normalizeProfileToResume(activeUserProfile, draft, {
+        templateId: tplId,
+        careerLevel: draft.careerLevel,
+        targetRole: draft.targetRole
+      });
+      currentNormalized = norm;
+
+      const myRev = ++previewRevisionCounter;
+      const tplObj = Engine.routeTemplate({ explicitTemplateId: tplId });
+      const adaptive = Engine.computeAdaptiveLayout ? Engine.computeAdaptiveLayout(norm, tplObj, norm.layout) : null;
+      const dPill = document.getElementById("preview-density-pill");
+      if (dPill && adaptive) dPill.textContent = `${adaptive.layout.density} • ~${adaptive.utilizationPct}% (${adaptive.estimatedPages}p)`;
+      const compBox = document.getElementById("completeness-assistant-banner");
+      if (compBox && adaptive && adaptive.sparseGuidance && adaptive.sparseGuidance.length) {
+        compBox.style.display = "block";
+        compBox.innerHTML = "<strong>Completeness Assistant:</strong> Your resume is concise. If applicable, add: " +
+          adaptive.sparseGuidance.map(g => `<button type="button" onclick="toggleAccordion('acc-${g.section}');document.getElementById('acc-${g.section}')?.scrollIntoView({behavior:'smooth'});" style="margin:2px 4px;padding:2px 7px;border-radius:4px;border:1px solid rgba(0,243,255,0.4);background:rgba(0,243,255,0.12);color:#00f3ff;font-size:10.5px;cursor:pointer;">+ ${Engine.escHtml(g.label)}</button>`).join("");
+      } else if (compBox) {
+        compBox.style.display = "none";
+      }
+      if (myRev !== previewRevisionCounter) return;
+      const sheet = document.getElementById("live-preview-sheet");
+      if (sheet) sheet.innerHTML = Engine.renderResumeHtml(norm, tplId);
+      const pill = document.getElementById("preview-tpl-pill");
+      if (pill) pill.textContent = tplId;
+
+      const val = Engine.validateNormalizedResume(norm);
+      const warnBox = document.getElementById("resume-warnings-banner");
+      if (warnBox) {
+        if (val.warnings.length > 0) {
+          warnBox.style.display = "block";
+          warnBox.innerHTML = "<strong>Readiness Notices:</strong> " + val.warnings.map(w => Engine.escHtml(w.message)).join(" &bull; ");
+        } else {
+          warnBox.style.display = "none";
+        }
+      }
+      fitPreview();
+    }
+
+    function markUnsavedAndUpdate() {
+      setSyncBadge("unsaved", "Unsaved Resume Changes");
+      clearTimeout(previewDebounceTimer);
+      previewDebounceTimer = setTimeout(updatePreview, 80);
+    }
+
+    function saveResumeDraft(showFeedback) {
+      try {
+        const draft = collectEditorDraft();
+        if (window.JobXApplyResumeStudio) {
+          const st = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+          const idx = st.drafts.findIndex(d => d.id === currentDraftId);
+          if (idx >= 0) { st.drafts[idx].draft = draft; st.drafts[idx].updatedAt = Date.now(); }
+          else st.drafts.push({ id: currentDraftId, title: "Primary Resume", updatedAt: Date.now(), draft });
+          window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), st);
+        }
+        localStorage.setItem(getDraftStorageKey(), JSON.stringify({
+          savedAt: Date.now(),
+          profileRevision: activeProfileRevision,
+          draft
+        }));
+        setSyncBadge("synced", "Draft Saved");
+        if (showFeedback && typeof showToast === "function") showToast("Resume draft saved locally.", "success");
+      } catch (e) {
+        setSyncBadge("error", "Draft Save Failed");
+      }
+    }
+
+    async function refreshFromProfile() {
+      if (!confirm("Refresh from your Master Profile? Your unsaved manual edits in this draft will be replaced.")) return;
+      try {
+        setSyncBadge("profile_updated", "Refreshing...");
+        const state = await window.CareerBridgeSync.loadProfile();
+        activeUserProfile = state?.profile || {};
+        activeProfileRevision = state?.updatedAt || state?.version || Date.now();
+        const curDraft = collectEditorDraft();
+        const freshNorm = Engine.normalizeProfileToResume(activeUserProfile, {
+          templateId: curDraft.templateId,
+          careerLevel: curDraft.careerLevel,
+          targetRole: curDraft.targetRole
+        }, { templateId: curDraft.templateId });
+        applyNormalizedToEditor(freshNorm);
+        updatePreview();
+        setSyncBadge("synced", "Synced with Profile");
+        if (typeof showToast === "function") showToast("Refreshed from your latest saved profile!", "success");
+      } catch (e) {
+        setSyncBadge("error", "Sync Failed");
+      }
+    }
+
+    function resetSectionToProfile(section) {
+      const fresh = Engine.normalizeProfileToResume(activeUserProfile, {}, {
+        templateId: document.getElementById("res-template-id")?.value || "F01"
+      });
+      if (section === "summary") document.getElementById("res-summary").value = fresh.professional.summary || "";
+      if (section === "skills") document.getElementById("res-skills").value = (fresh.skillGroups || []).map(g => `${g.category}: ${g.items.join(", ")}`).join("\n");
+      if (section === "experience") { document.getElementById("experience-list").innerHTML = ""; fresh.experience.forEach(addExperienceRow); }
+      if (section === "education") { document.getElementById("education-list").innerHTML = ""; fresh.education.forEach(addEducationRow); }
+      if (section === "projects") { document.getElementById("projects-list").innerHTML = ""; fresh.projects.forEach(addProjectRow); }
+      if (section === "certifications") { document.getElementById("certifications-list").innerHTML = ""; fresh.certifications.forEach(addCertificationRow); }
+      markUnsavedAndUpdate();
+    }
+
+    function onEditorTemplateChange() {
+      if (typeof renderEditorTemplateGallery === "function") renderEditorTemplateGallery();
+      const tplId = document.getElementById("res-template-id").value;
+      const tpl = Engine.routeTemplate({ explicitTemplateId: tplId });
+      if (currentNormalized) {
+        sectionVisibilityState = {};
+        renderSectionVisibilityControls(tpl.defaultSectionOrder, {});
+      }
+      markUnsavedAndUpdate();
+    }
+
+    function onEditorCareerChange() {
+      const lvl = document.getElementById("res-experience-level").value;
+      if (!lvl) { markUnsavedAndUpdate(); return; }
+      const curTpl = Engine.routeTemplate({ explicitTemplateId: document.getElementById("res-template-id").value });
+      const variant = (lvl === "experienced") ? "experienced" : "fresher";
+      const routed = Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
+      document.getElementById("res-template-id").value = routed.id;
+      markUnsavedAndUpdate();
+    }
+
+    const FREE_RESUME_TPLS = new Set(["F01", "E01"]);
+
+    function getSampleResumeModels() {
+      const sampleFresher = Engine.normalizeProfileToResume({
+        fullName: "Alex Morgan", headline: "Computer Science Graduate", email: "alex@example.com", phone: "+91-00000-00000",
+        linkedin: "https://example.com/linkedin", github: "https://example.com/github",
+        summary: "CS graduate building backend APIs and relational databases.",
+        eduGrad_degree: "B.Tech, CSE", eduGrad_college: "Example Institute", eduGrad_year: "2022 - 2026", eduGrad_cgpa: "8.7",
+        skills: "Java, Python, SQL, PostgreSQL, Docker"
+      }, {}, { templateId: "F01" });
+      const sampleExp = Engine.normalizeProfileToResume({
+        fullName: "Alex Morgan", headline: "Backend Developer", email: "alex@example.com", phone: "+91-00000-00000",
+        summary: "Backend developer with 5 years designing reliable APIs and databases.",
+        experience: [{ role: "Backend Developer", organization: "Example Systems", startDate: "Jul 2023", current: true, bullets: ["Designed REST APIs for account workflows."] }],
+        skills: "Java, Python, SQL, Spring Boot, PostgreSQL"
+      }, {}, { templateId: "E01" });
+      return { sampleFresher, sampleExp };
+    }
+
+    function renderIntakeTemplateGallery() {
+      const gal = document.getElementById("intake-template-gallery");
+      if (!gal || !Engine) return;
+      const { sampleFresher, sampleExp } = getSampleResumeModels();
+      const selected = document.getElementById("intake-template").value || "F01";
+      gal.innerHTML = "";
+      Object.values(Engine.TEMPLATE_REGISTRY).forEach(tpl => {
+        const isSel = selected === tpl.id;
+        const isFree = FREE_RESUME_TPLS.has(tpl.id);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.style.cssText = `text-align:left;padding:10px;border-radius:10px;cursor:pointer;background:#FFFFFF;border:1.5px solid ${isSel ? "#5B4BFF" : "#E3E8EE"};box-shadow:${isSel ? "0 0 0 3px rgba(91,75,255,0.14)" : "0 1px 2px rgba(10,22,48,0.04)"};color:#0A1630;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s;`;
+        const sample = tpl.careerVariant === "experienced" ? sampleExp : sampleFresher;
+        const thumbHtml = Engine.renderResumeHtml(sample, tpl.id);
+        card.innerHTML = `
+          <div style="width:100%;height:132px;overflow:hidden;border-radius:6px;background:#fff;border:1px solid #E2E8F0;position:relative;pointer-events:none;">
+            <div style="transform:scale(0.22);transform-origin:top left;width:210mm;">${thumbHtml}</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:${isSel ? "#5B4BFF" : "#0A1630"};">${tpl.id} &bull; ${Engine.escHtml(tpl.designFamily.toUpperCase())}</span>
+            <span style="font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:${isFree ? "rgba(21,190,83,0.12)" : "rgba(91,75,255,0.10)"};color:${isFree ? "#0D8A3B" : "#5B4BFF"};">${isFree ? "FREE" : "PRO"}</span>
+          </div>
+          <div style="font-size:11px;color:#5B6478;">${Engine.escHtml(tpl.careerVariant === "experienced" ? "Experienced" : "Fresher")}</div>
+        `;
+        card.onclick = () => {
+          document.getElementById("intake-template").value = tpl.id;
+          document.getElementById("intake-tpl-selected-label").textContent = `${tpl.id} — ${tpl.name}`;
+          const edSel = document.getElementById("res-template-id");
+          if (edSel) edSel.value = tpl.id;
+          renderIntakeTemplateGallery();
+      renderEditorTemplateGallery();
+          renderEditorTemplateGallery();
+        };
+        gal.appendChild(card);
+      });
+    }
+
+    function renderEditorTemplateGallery() {
+      const gal = document.getElementById("editor-template-gallery");
+      const edSel = document.getElementById("res-template-id");
+      if (!gal || !edSel || !Engine) return;
+      const { sampleFresher, sampleExp } = getSampleResumeModels();
+      const selected = edSel.value || "F01";
+      gal.innerHTML = "";
+      Object.values(Engine.TEMPLATE_REGISTRY).forEach(tpl => {
+        const isSel = selected === tpl.id;
+        const isFree = FREE_RESUME_TPLS.has(tpl.id);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.title = `${tpl.id} — ${tpl.name}`;
+        card.style.cssText = `text-align:left;padding:6px;border-radius:8px;cursor:pointer;background:#FFFFFF;border:1.5px solid ${isSel ? "#5B4BFF" : "#E3E8EE"};box-shadow:${isSel ? "0 0 0 2px rgba(91,75,255,0.14)" : "none"};color:#0A1630;display:flex;flex-direction:column;gap:4px;`;
+        const sample = tpl.careerVariant === "experienced" ? sampleExp : sampleFresher;
+        const thumbHtml = Engine.renderResumeHtml(sample, tpl.id);
+        card.innerHTML = `
+          <div style="width:100%;height:74px;overflow:hidden;border-radius:4px;background:#fff;border:1px solid #E2E8F0;pointer-events:none;">
+            <div style="transform:scale(0.14);transform-origin:top left;width:210mm;">${thumbHtml}</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+            <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:${isSel ? "#5B4BFF" : "#0A1630"};">${tpl.id}</span>
+            <span style="font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:${isFree ? "rgba(21,190,83,0.12)" : "rgba(91,75,255,0.10)"};color:${isFree ? "#0D8A3B" : "#5B4BFF"};">${isFree ? "FREE" : "PRO"}</span>
+          </div>
+        `;
+        card.onclick = () => {
+          edSel.value = tpl.id;
+          onEditorTemplateChange();
+          renderEditorTemplateGallery();
+        };
+        gal.appendChild(card);
+      });
+    }
+
+    function onIntakeCareerChange() {
+      if (!Engine) return;
+      const lvl = document.getElementById("intake-experience").value;
+      const curTpl = Engine.routeTemplate({ explicitTemplateId: document.getElementById("intake-template").value });
+      const variant = (lvl === "experienced") ? "experienced" : "fresher";
+      const routed = Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
+      document.getElementById("intake-template").value = routed.id;
+      document.getElementById("intake-tpl-selected-label").textContent = `${routed.id} — ${routed.name}`;
+      renderIntakeTemplateGallery();
+      renderEditorTemplateGallery();
+    }
+
+    function showIntakeScreen() {
+      document.getElementById("resume-intake-screen").style.display = "flex";
+      document.getElementById("resume-builder-app").style.display = "none";
+      renderIntakeTemplateGallery();
+    }
+
+    function showEditorWorkspace() {
+      document.getElementById("resume-intake-screen").style.display = "none";
+      document.getElementById("resume-builder-app").style.display = "grid";
+      updatePreview();
+    }
+
+    async function triggerResumeGeneration() {
+      const tplId = document.getElementById("intake-template").value || "F01";
+      const lvl = document.getElementById("intake-experience").value || "";
+      const role = document.getElementById("intake-role").value.trim();
+      document.getElementById("res-template-id").value = tplId;
+      document.getElementById("res-experience-level").value = lvl;
+      if (role) document.getElementById("res-title").value = role;
+
+      const norm = Engine.normalizeProfileToResume(activeUserProfile, {
+        templateId: tplId,
+        careerLevel: lvl,
+        targetRole: role
+      }, { templateId: tplId, careerLevel: lvl, targetRole: role });
+      applyNormalizedToEditor(norm);
+      showEditorWorkspace();
+      saveResumeDraft(false);
+    }
+
+    function toggleMenuDropdown(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById("dropdown-content");
+      if (dd) dd.style.display = dd.style.display === "block" ? "none" : "block";
+    }
+    window.addEventListener("click", (e) => {
+      const dd = document.getElementById("dropdown-content");
+      if (dd && !e.target.closest("#dropdown-content")) dd.style.display = "none";
+    });
+
+    function changeZoom(delta) {
+      const container = document.querySelector(".preview-container");
+      const sheet = document.getElementById("live-preview-sheet");
+      if (!container || !sheet) return;
+      const availW = Math.max(280, container.clientWidth - 28);
+      const autoScale = Math.min(1.0, Math.max(0.35, availW / 794));
+      let cur = userZoomScale !== null ? userZoomScale : autoScale;
+      cur = Math.max(0.35, Math.min(1.6, Math.round((cur + delta) * 20) / 20));
+      userZoomScale = cur;
+      applyZoom(userZoomScale, sheet);
+    }
+    function resetZoomToFit() { userZoomScale = null; fitPreview(); }
+    function applyZoom(scale, sheet) {
+      sheet.style.transformOrigin = "top center";
+      sheet.style.transform = `scale(${scale})`;
+      sheet.style.margin = "0 auto";
+      const zd = document.getElementById("zoom-display");
+      if (zd) zd.textContent = `${Math.round(scale * 100)}%`;
+    }
+    function fitPreview() {
+      const container = document.querySelector(".preview-container");
+      const sheet = document.getElementById("live-preview-sheet");
+      if (!container || !sheet) return;
+      const availW = Math.max(280, container.clientWidth - 28);
+      const autoScale = Math.min(1.0, Math.max(0.35, Math.round((availW / 794) * 100) / 100));
+      applyZoom(userZoomScale !== null ? userZoomScale : autoScale, sheet);
+    }
+
+    async function exportPDF() {
+      const btn = document.getElementById("btn-export-pdf");
+      if (btn) btn.disabled = true;
+      try {
+        const draft = collectEditorDraft();
+        const apiBase = window.CareerBridgeSync?.SYNC_API || (typeof SYNC_API !== "undefined" ? SYNC_API : "/api");
+        const token = (typeof getEffectiveAuthToken === "function" ? getEffectiveAuthToken() : null) || localStorage.getItem("jxa_token") || "";
+        const res = await fetch(`${apiBase}/resume/generate`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { "Authorization": `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({
+            templateId: draft.templateId,
+            format: "pdf",
+            useProfile: true,
+            draft,
+            targetRole: draft.targetRole,
+            careerLevel: draft.careerLevel
+          })
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          if (res.status === 403 && errJson.code === "QUOTA_EXCEEDED" && window.JobXApplyPaywall) {
+            window.JobXApplyPaywall.show({ featureKey: "resume_export", title: "Monthly Resume Export Limit Reached", message: errJson.error });
+            return;
+          }
+          throw new Error(errJson.error || `PDF export failed (${res.status})`);
+        }
+        const blob = await res.blob();
+        const disp = res.headers.get("Content-Disposition") || "";
+        const m = disp.match(/filename="([^"]+)"/);
+        const filename = m ? m[1] : "Resume.pdf";
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        saveResumeDraft(false);
+        if (typeof showToast === "function") showToast("Vector A4 PDF downloaded!", "success");
+      } catch (err) {
+        alert(err.message || "Could not export PDF.");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function copyLatexCode() {
-      const code = generateLatexCode();
-      navigator.clipboard.writeText(code).then(() => {
-        alert("FAANG-Standard Resume LaTeX source code copied to clipboard (100% ATS Single Black Color format).");
+      if (!currentNormalized) updatePreview();
+      const tex = Engine.renderResumeLatex(currentNormalized, currentNormalized.templateId);
+      navigator.clipboard.writeText(tex).then(() => {
+        if (typeof showToast === "function") showToast("LaTeX source copied to clipboard!", "success");
       });
     }
 
     function downloadLatexFile() {
-      const code = generateLatexCode();
-      const blob = new Blob([code], { type: "text/plain" });
+      if (!currentNormalized) updatePreview();
+      const tex = Engine.renderResumeLatex(currentNormalized, currentNormalized.templateId);
+      const blob = new Blob([tex], { type: "text/plain" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "resume.tex";
+      a.download = `resume_${currentNormalized.templateId}.tex`;
       a.click();
       URL.revokeObjectURL(url);
     }
+
+    function exportJSON() {
+      if (!currentNormalized) updatePreview();
+      const blob = new Blob([JSON.stringify(currentNormalized, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `resume_${currentNormalized.templateId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const mainNav = document.getElementById("main-nav");
+      if (mainNav && typeof renderNav === "function") renderNav(mainNav, "resume-builder.html");
+
+      const pContainer = document.querySelector(".preview-container");
+      if (pContainer && window.ResizeObserver) new ResizeObserver(fitPreview).observe(pContainer);
+      window.addEventListener("resize", fitPreview);
+
+      const editorCol = document.querySelector(".editor-col");
+      if (editorCol) {
+        editorCol.addEventListener("input", markUnsavedAndUpdate);
+        editorCol.addEventListener("change", markUnsavedAndUpdate);
+      }
+
+      try {
+        const state = await window.CareerBridgeSync.loadProfile();
+        activeUserProfile = state?.profile || {};
+        activeProfileRevision = state?.updatedAt || state?.version || 0;
+        setSyncBadge("synced", "Synced with Profile");
+      } catch (e) {
+        try {
+          const rawLocal = localStorage.getItem("jxa_local_profile");
+          if (rawLocal) activeUserProfile = JSON.parse(rawLocal);
+          setSyncBadge("offline", "Offline / Local Profile");
+        } catch (_) {
+          setSyncBadge("error", "Sync Failed");
+        }
+      }
+
+      let savedDraft = null;
+      try {
+        const rawDraft = localStorage.getItem(getDraftStorageKey());
+        if (rawDraft) savedDraft = JSON.parse(rawDraft);
+      } catch (_) {}
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawTplParam = (urlParams.get("template") || "").trim().toUpperCase();
+      const requestedTpl = (rawTplParam && Engine.TEMPLATE_REGISTRY && Object.hasOwn(Engine.TEMPLATE_REGISTRY, rawTplParam)) ? rawTplParam : "";
+
+      const initialNorm = Engine.normalizeProfileToResume(
+        activeUserProfile,
+        savedDraft?.draft || {},
+        { templateId: requestedTpl || savedDraft?.draft?.templateId }
+      );
+      applyNormalizedToEditor(initialNorm);
+      refreshDraftSelector();
+      lastSnapshotJson = JSON.stringify(collectEditorDraft());
+
+      const rec = initialNorm.professional.careerClassification;
+      if (requestedTpl) {
+        const tplMeta = Engine.TEMPLATE_REGISTRY[requestedTpl];
+        document.getElementById("intake-experience").value = tplMeta.careerVariant === "experienced" ? "experienced" : "fresher";
+        if (rec) document.getElementById("intake-level-rec").textContent = `Recommended: ${rec.recommendedLevel}`;
+        document.getElementById("intake-template").value = tplMeta.id;
+        document.getElementById("intake-tpl-selected-label").textContent = `${tplMeta.id} — ${tplMeta.name}`;
+        document.getElementById("res-template-id").value = tplMeta.id;
+      } else if (rec) {
+        document.getElementById("intake-experience").value = rec.recommendedLevel;
+        document.getElementById("intake-level-rec").textContent = `Recommended: ${rec.recommendedLevel}`;
+        onIntakeCareerChange();
+      }
+      renderIntakeTemplateGallery();
+
+      const mode = urlParams.get("mode");
+      if (mode === "edit" || savedDraft?.draft) {
+        showEditorWorkspace();
+      } else {
+        showIntakeScreen();
+      }
+    });
   </script>
 </body>
 </html>
-

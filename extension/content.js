@@ -1,26 +1,31 @@
-// Immediately stamp active marker on authorized JobXApply / CareerBridge web pages
-try {
-  if (typeof document !== 'undefined' && document.documentElement) {
-    const isApp = (typeof window !== 'undefined' && (
-      (window.location.protocol === 'file:' && (window.location.href.toLowerCase().includes('careerbridge') || window.location.href.toLowerCase().includes('jobxapply'))) ||
-      (window.location.origin && (
-        window.location.origin.includes('localhost') ||
-        window.location.origin.includes('127.0.0.1') ||
-        window.location.origin.includes('jobxapply') ||
-        window.location.origin.includes('careerbridge') ||
-        window.location.origin.includes('careerhub') ||
-        window.location.origin.endsWith('.netlify.app') ||
-        window.location.origin.endsWith('.vercel.app') ||
-        window.location.origin.endsWith('.onrender.com') ||
-        window.location.origin.endsWith('.github.io')
-      ))
-    ));
-    if (isApp) {
-      document.documentElement.setAttribute('data-jobxapply-extension', 'active');
-      window.__JOBXAPPLY_EXTENSION_ACTIVE__ = true;
-      window.dispatchEvent(new CustomEvent('jobxapply:pongExtension', { detail: { version: '1.0.0', active: true } }));
-      window.postMessage({ type: 'JOBXAPPLY_EXTENSION_PONG', active: true }, '*');
+// Strict exact-origin policy for JobXApply web app communication (F-01 / F-11)
+function isAuthorizedAppOrigin() {
+  try {
+    if (typeof window === 'undefined' || !window.location?.href) return false;
+    const parsed = new URL(window.location.href);
+    if (parsed.origin === 'https://jobxapply.netlify.app') return true;
+    const isDev = Boolean(
+      typeof chrome !== 'undefined' &&
+      chrome?.runtime?.getManifest &&
+      String(chrome.runtime.getManifest()?.name || '').includes('(Dev)')
+    );
+    if (isDev && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(parsed.origin)) {
+      return true;
     }
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
+// Immediately stamp active marker ONLY on authorized JobXApply web origin
+try {
+  if (typeof document !== 'undefined' && document.documentElement && isAuthorizedAppOrigin()) {
+    const extId = (typeof chrome !== 'undefined' && chrome?.runtime?.id) ? chrome.runtime.id : '';
+    document.documentElement.setAttribute('data-jobxapply-extension', 'active');
+    window.__JOBXAPPLY_EXTENSION_ACTIVE__ = true;
+    window.dispatchEvent(new CustomEvent('jobxapply:pongExtension', { detail: { version: '1.0.0', active: true, extensionId: extId } }));
+    window.postMessage({ type: 'JOBXAPPLY_EXTENSION_PONG', active: true, extensionId: extId }, window.location.origin);
   }
 } catch (e) {}
 
@@ -60,7 +65,6 @@ const FIELD_ALIASES = {
   portfolio: ["portfolio", "website", "site", "personal website", "portfolio url", "portfolio link", "web site", "urls[portfolio]", "urls[other]"],
   resume: ["resume", "cv", "curriculum vitae", "upload resume", "attach resume", "upload cv"],
   targetrole: ["role", "target role", "position", "designation", "desired role", "applied position", "job profile", "applying for"],
-  portalpassword: ["choose password", "password", "create password", "new password", "portal password", "account password"],
   alternativeemail: ["alternative email", "alt email", "alternate email", "secondary email", "alt_email"],
   pincode: ["pincode", "pin code", "postal code", "zip", "zip code", "area pincode"],
   maritalstatus: ["marital status", "marital", "marriage status", "single/married", "marital_status"],
@@ -596,8 +600,32 @@ function formatCompensationForField(rawVal, contextText = "") {
   return str;
 }
 
+const SENSITIVE_FIELD_RE = /\b(password|passcode|pin|otp|one[-_ ]?time|cvv|cvc|card[-_ ]?number|credit[-_ ]?card|debit[-_ ]?card|iban|routing[-_ ]?number|ssn|social[-_ ]?security|pan[-_ ]?number|aadhaar|aadhar|bank[-_ ]?account|account[-_ ]?number)\b/i;
+
+function isSensitiveOrBlockedInput(el) {
+  if (!el || el.nodeType !== 1) return true;
+  if (el.disabled || el.readOnly) return true;
+  const tag = (el.tagName || "").toLowerCase();
+  const type = normalize(el.getAttribute && el.getAttribute("type"));
+  if (type === "password" || type === "hidden" || type === "file") return true;
+  const ac = normalize(el.getAttribute && el.getAttribute("autocomplete"));
+  if (ac && (ac.includes("password") || ac.includes("one-time-code") || ac.startsWith("cc-"))) {
+    return true;
+  }
+  const meta = [
+    el.name,
+    el.id,
+    el.getAttribute && el.getAttribute("aria-label"),
+    el.getAttribute && el.getAttribute("placeholder"),
+    typeof getFieldLabelText === "function" ? getFieldLabelText(el) : ""
+  ].filter(Boolean).join(" ");
+  if (SENSITIVE_FIELD_RE.test(meta)) return true;
+  if (tag !== "input" && tag !== "textarea" && tag !== "select" && !el.isContentEditable) return true;
+  return false;
+}
+
 function setValueRaw(el, value) {
-  if (!el) return false;
+  if (!el || isSensitiveOrBlockedInput(el)) return false;
   if (el.isContentEditable) {
     el.focus();
     document.execCommand("selectAll", false, null);
@@ -833,26 +861,7 @@ function getParsedLocationField(profile, fieldKey) {
   return "";
 }
 
-function getPortalPassword(profile) {
-  const profileLower = {};
-  for (const [k, v] of Object.entries(profile || {})) {
-    profileLower[k.toLowerCase()] = v;
-  }
-  if (profileLower["portalpassword"] && String(profileLower["portalpassword"]).trim()) {
-    return String(profileLower["portalpassword"]).trim();
-  }
-  if (profileLower["password"] && String(profileLower["password"]).trim()) {
-    return String(profileLower["password"]).trim();
-  }
-  
-  const host = location.hostname.toLowerCase();
-  let company = "Portal";
-  const match = host.match(/([a-z0-9\-]+)\.(com|org|net|co|io|edu|eu|in)/);
-  if (match) {
-    company = match[1].charAt(0).toUpperCase() + match[1].slice(1);
-  }
-  return `JobXApply@${company}2026!`;
-}
+// F-07: Password synthesis and autofill intentionally removed; sensitive inputs are blocked.
 
 function buildAutofillPayload(profile, requestedFields) {
   const fields = requestedFields && requestedFields.length ? requestedFields : Object.keys(profile || {});
@@ -862,9 +871,8 @@ function buildAutofillPayload(profile, requestedFields) {
     profileLower[k.toLowerCase()] = v;
   }
   
-  // Make sure password, city, state, country, phonecode keys are included in the fields list
+  // Make sure city, state, country, phonecode keys are included in the fields list
   const activeFields = new Set(fields.map(f => normalize(f).replace(/\s+/g, "")));
-  activeFields.add("portalpassword");
   activeFields.add("city");
   activeFields.add("state");
   activeFields.add("country");
@@ -927,8 +935,6 @@ function buildAutofillPayload(profile, requestedFields) {
       payload[key] = getPhoneCode(profile);
     } else if (key === "city" || key === "state" || key === "country") {
       payload[key] = getParsedLocationField(profile, key);
-    } else if (key === "portalpassword") {
-      payload[key] = getPortalPassword(profile);
     } else if (key === "dob_day") {
       payload[key] = dobDay;
     } else if (key === "dob_month") {
@@ -1077,7 +1083,15 @@ function showKnockoutSuggestion(el, value) {
   tip.style.borderRadius = "4px";
   tip.style.fontSize = "11px";
   tip.style.boxShadow = "0 2px 8px rgba(0,0,0,0.2)";
-  tip.innerHTML = `Suggested: <strong>${value}</strong> <button style="background:#5b4fe8;color:#fff;border:none;padding:2px 6px;margin-left:6px;cursor:pointer;border-radius:2px;">Fill</button>`;
+  tip.textContent = "";
+  tip.appendChild(document.createTextNode("Suggested: "));
+  const strongVal = document.createElement("strong");
+  strongVal.textContent = String(value ?? "");
+  const fillBtn = document.createElement("button");
+  fillBtn.type = "button";
+  fillBtn.textContent = "Fill";
+  fillBtn.style.cssText = "background:#5b4fe8;color:#fff;border:none;padding:2px 6px;margin-left:6px;cursor:pointer;border-radius:2px;";
+  tip.append(strongVal, document.createTextNode(" "), fillBtn);
   
   tip.querySelector("button").addEventListener("click", () => {
     setValue(el, value);
@@ -1188,24 +1202,46 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message?.type === "jobxapply:extractJD") {
     try {
-      if (typeof extractJD === "function") {
-        const jdData = extractJD();
-        sendResponse({ ok: true, ...jdData });
-      } else {
-        const meta = extractJobMetadata();
-        const clone = document.body.cloneNode(true);
-        const removals = clone.querySelectorAll("script, style, head, iframe, noscript, svg, nav, footer, header");
-        removals.forEach(el => el.remove());
-        const bodyText = (clone.innerText || clone.textContent || "").slice(0, 8000);
-        sendResponse({
-          ok: true,
-          title: meta.title || "Job Opening",
-          company: meta.company || "Company",
-          location: "",
-          description: bodyText,
-          url: window.location.href
-        });
-      }
+      // 1. Prefer structured JobPosting JSON-LD when present on the page
+      let ldTitle = "", ldCompany = "", ldLocation = "", ldDesc = "";
+      document.querySelectorAll('script[type="application/ld+json"]').forEach(sc => {
+        try {
+          const parsed = JSON.parse(sc.textContent || "{}");
+          const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [parsed]);
+          for (const it of items) {
+            if (it && (it["@type"] === "JobPosting" || (Array.isArray(it["@type"]) && it["@type"].includes("JobPosting")))) {
+              if (it.title && !ldTitle) ldTitle = String(it.title).trim();
+              if (it.hiringOrganization?.name && !ldCompany) ldCompany = String(it.hiringOrganization.name).trim();
+              if (it.jobLocation && !ldLocation) {
+                const loc = Array.isArray(it.jobLocation) ? it.jobLocation[0] : it.jobLocation;
+                const addr = loc?.address;
+                if (typeof addr === "string") ldLocation = addr;
+                else if (addr) ldLocation = [addr.addressLocality, addr.addressRegion, addr.addressCountry].filter(Boolean).join(", ");
+              }
+              if (it.description && !ldDesc) {
+                const tmp = document.createElement("div");
+                tmp.innerHTML = String(it.description).replace(/<script[\s\S]*?<\/script>/gi, "");
+                ldDesc = (tmp.innerText || tmp.textContent || "").trim();
+              }
+            }
+          }
+        } catch (_) {}
+      });
+
+      const meta = extractJobMetadata();
+      const jdContainer = document.querySelector('[class*="job-description" i], [id*="job-description" i], [class*="description__text" i], [data-test*="description" i], main, article');
+      const sourceRoot = (jdContainer || document.body).cloneNode(true);
+      sourceRoot.querySelectorAll("script, style, head, iframe, noscript, svg, nav, footer, header, aside, [role='banner'], [role='navigation'], [role='complementary']").forEach(el => el.remove());
+      const bodyText = (ldDesc || sourceRoot.innerText || sourceRoot.textContent || "").trim().slice(0, 16000);
+      sendResponse({
+        ok: true,
+        title: ldTitle || meta.title || "",
+        company: ldCompany || meta.company || "",
+        location: ldLocation || meta.location || "",
+        description: bodyText,
+        url: window.location.href,
+        hasStructuredJsonLd: Boolean(ldTitle || ldCompany || ldDesc)
+      });
     } catch (e) {
       sendResponse({ ok: false, error: e.message });
     }
@@ -1582,37 +1618,9 @@ function handleFieldClick(e) {
 }
 
 
-// Validate origin for web-to-extension messages (SEC-01)
-function isAuthorizedAppOrigin() {
-  try {
-    const origin = window.location.origin;
-    const href = window.location.href || '';
-    if (window.location.protocol === 'file:') {
-      if (href.toLowerCase().includes('careerbridge') || href.toLowerCase().includes('jobxapply')) {
-        return true;
-      }
-    }
-    if (!origin) return false;
-    const lowerOrigin = origin.toLowerCase();
-    if (
-      lowerOrigin.endsWith(".netlify.app") ||
-      lowerOrigin.endsWith(".vercel.app") ||
-      lowerOrigin.endsWith(".onrender.com") ||
-      lowerOrigin.endsWith(".github.io") ||
-      lowerOrigin.includes("jobxapply") ||
-      lowerOrigin.includes("careerhub") ||
-      lowerOrigin.includes("careerbridge")
-    ) {
-      return true;
-    }
-    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-      return true;
-    }
-    return false;
-  } catch (e) {
-    return false;
-  }
-}
+// Web-to-extension auth & profile pairing is handled exclusively via
+// chrome.runtime.onMessageExternal (externally_connectable exact-origin channel),
+// never via window CustomEvents or postMessage (F-01 / F-11).
 const isAuthorizedWebOrigin = isAuthorizedAppOrigin;
 
 // Listen for ping check from extension setup page & dashboard
@@ -1639,56 +1647,8 @@ window.addEventListener("message", (e) => {
 });
 
 // Listen for pairing event from the JobXApply website
-function handleShareAuth(e) {
-  if (!checkContext()) return;
-  if (!isAuthorizedAppOrigin()) return;
-  const { token, email } = e.detail || {};
-  if (token || email) {
-    chrome.runtime.sendMessage({
-      type: "jobxapply:saveAuth",
-      token: token || "",
-      email: email || ""
-    }, () => {
-      if (chrome.runtime.lastError) {}
-    });
-  }
-}
-window.addEventListener("jobxapply:shareAuth", handleShareAuth);
-
-window.addEventListener("jobxapply:refreshEntitlement", () => {
-  if (!checkContext()) return;
-  if (!isAuthorizedAppOrigin()) return;
-  chrome.runtime.sendMessage({ type: "jobxapply:refreshEntitlement" }, () => {
-    if (chrome.runtime.lastError) {}
-  });
-});
-
-// Listen for profile request from web page
-window.addEventListener("jobxapply:requestExtensionProfile", () => {
-  if (!checkContext()) return;
-  if (!isAuthorizedAppOrigin()) return;
-  chrome.runtime.sendMessage({ type: "jobxapply:getProfile" }, (res) => {
-    if (chrome.runtime.lastError) return;
-    const profile = res?.profile || {};
-    window.dispatchEvent(new CustomEvent("jobxapply:populateWebProfile", {
-      detail: { profile }
-    }));
-  });
-});
-
-// Listen for profile save event from web page to store directly into extension
-window.addEventListener("jobxapply:saveWebProfileToExtension", (e) => {
-  if (!checkContext()) return;
-  if (!isAuthorizedAppOrigin()) return;
-  const incoming = e.detail?.profile;
-  if (!incoming) return;
-  chrome.runtime.sendMessage({
-    type: "jobxapply:setProfile",
-    profile: incoming
-  }, () => {
-    if (chrome.runtime.lastError) {}
-  });
-});
+// Privileged window listeners (shareAuth, refreshEntitlement, requestExtensionProfile, saveWebProfileToExtension)
+// removed per F-01/F-11; use externally_connectable background.js handler instead.
 
 // Floating Quick-Fill Action Pill
 function performAutofill(rawProfile, customPortalMap, requestedFields) {
@@ -1875,13 +1835,13 @@ function performAutofill(rawProfile, customPortalMap, requestedFields) {
   try {
     const fileInputs = Array.from(document.querySelectorAll('input[type="file"]:not([disabled])'));
     if (fileInputs.length > 0) {
-      // Find candidate documents from profile
+      // Find candidate documents from profile (supporting both web profile-setup keys and extension keys)
       const docs = rawProfile.uploadedDocs || rawProfile.documents || {};
-      const resumeCandidate = docs.resume || rawProfile.resumeDraft || rawProfile.resume || null;
-      const coverCandidate = docs.coverLetter || rawProfile.coverLetterDraft || null;
-      const marksheet10Candidate = docs.marksheet10 || docs.edu10_marksheet || null;
-      const marksheet12Candidate = docs.marksheet12 || docs.edu12_marksheet || null;
-      const degreeCandidate = docs.degreeCertificate || docs.eduGrad_certificate || null;
+      const resumeCandidate = docs.masterResume_doc || docs.masterResume || docs.resume || rawProfile.resumeDraft || rawProfile.resume || null;
+      const coverCandidate = docs.coverLetter_doc || docs.coverLetter || rawProfile.coverLetterDraft || null;
+      const marksheet10Candidate = docs.edu10_doc || docs.marksheet10 || docs.edu10_marksheet || null;
+      const marksheet12Candidate = docs.edu12_doc || docs.marksheet12 || docs.edu12_marksheet || null;
+      const degreeCandidate = docs.eduGrad_doc || docs.degreeCertificate || docs.eduGrad_certificate || docs.eduPG_doc || docs.eduPhD_doc || null;
 
       for (const fi of fileInputs) {
         if (claimedElements.has(fi)) continue;
@@ -1912,22 +1872,33 @@ function performAutofill(rawProfile, customPortalMap, requestedFields) {
           defaultFileName = `${rawProfile.fullName ? rawProfile.fullName.replace(/\s+/g, '_') : 'Candidate'}_Degree_Certificate.pdf`;
         }
 
-        // If target doc exists as base64 or file object
-        if (targetDoc) {
+        // Unwrap { name, data, type } document objects saved by profile-setup.html
+        let docDataStr = null;
+        let docMime = 'application/pdf';
+        if (targetDoc && typeof targetDoc === 'object') {
+          docDataStr = targetDoc.data || targetDoc.base64 || targetDoc.url || null;
+          if (targetDoc.name) defaultFileName = targetDoc.name;
+          if (targetDoc.type) docMime = targetDoc.type;
+        } else if (typeof targetDoc === 'string') {
+          docDataStr = targetDoc;
+        }
+
+        // If target doc exists as base64 or data URL
+        if (docDataStr) {
           try {
             let fileObj = null;
-            if (typeof targetDoc === 'string' && targetDoc.startsWith('data:')) {
-              const parts = targetDoc.split(',');
-              const mime = parts[0].match(/:(.*?);/)?.[1] || 'application/pdf';
+            if (docDataStr.startsWith('data:')) {
+              const parts = docDataStr.split(',');
+              const mime = parts[0].match(/:(.*?);/)?.[1] || docMime;
               const binary = atob(parts[1]);
               const bytes = new Uint8Array(binary.length);
               for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
               fileObj = new File([bytes], defaultFileName, { type: mime });
-            } else if (typeof targetDoc === 'string' && targetDoc.length > 100) {
-              const binary = atob(targetDoc);
+            } else if (docDataStr.length > 100) {
+              const binary = atob(docDataStr);
               const bytes = new Uint8Array(binary.length);
               for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-              fileObj = new File([bytes], defaultFileName, { type: 'application/pdf' });
+              fileObj = new File([bytes], defaultFileName, { type: docMime });
             }
 
             if (fileObj && typeof DataTransfer !== 'undefined') {
@@ -1936,6 +1907,9 @@ function performAutofill(rawProfile, customPortalMap, requestedFields) {
               fi.files = dt.files;
               fi.dispatchEvent(new Event('input', { bubbles: true }));
               fi.dispatchEvent(new Event('change', { bubbles: true }));
+              fi.style.transition = 'box-shadow 0.3s ease';
+              fi.style.boxShadow = '0 0 0 2px #2fddc4';
+              setTimeout(() => { fi.style.boxShadow = ''; }, 1800);
               claimedElements.add(fi);
               filledCount++;
               results.push({ field: defaultFileName, status: 'uploaded', via: 'datatransfer-file-injection' });
@@ -1945,6 +1919,23 @@ function performAutofill(rawProfile, customPortalMap, requestedFields) {
       }
     }
   } catch (fileErr) {}
+
+  try {
+    if (filledCount > 0) {
+      let animToast = document.getElementById('jxa-live-fill-toast');
+      if (!animToast) {
+        animToast = document.createElement('div');
+        animToast.id = 'jxa-live-fill-toast';
+        animToast.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0d1226;color:#2fddc4;border:1px solid rgba(47,221,196,0.5);padding:10px 16px;border-radius:10px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.45);transition:opacity 0.3s ease;';
+        document.body.appendChild(animToast);
+      }
+      animToast.style.opacity = '1';
+      animToast.textContent = `JobXApply: Checking & filling... (${filledCount} fields completed)`;
+      setTimeout(() => {
+        if (animToast) animToast.style.opacity = '0';
+      }, 2800);
+    }
+  } catch (_) {}
 
   return { ok: true, filled: filledCount, filledCount, payload, results };
 }

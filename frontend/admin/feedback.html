@@ -3,418 +3,346 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobXApply Admin // User Feedback &amp; Reports</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style-glass.css">
+<title>JobXApply Owner // Support &amp; Issues</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../assets/app-logo.png?v=7">
+<link rel="stylesheet" href="admin-design.css?v=1">
 <script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js"></script>
-<link rel="icon" type="image/png" href="../assets/app-logo.png?v=6">
-<style>
-  :root {
-    --base: #0B1020; --primary: #5B4FE8; --success: #2FDDC4; --alert: #F5A623; --danger: #F55A23;
-    --white: #fff; --text: #f4f7ff; --muted: rgba(244,247,255,0.65); --dim: rgba(244,247,255,0.42);
-    --glass-bg: rgba(255,255,255,0.05); --glass-border: rgba(255,255,255,0.12);
-    --mono: 'JetBrains Mono', monospace; --display: 'Barlow Condensed', sans-serif; --body: 'Inter', sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body {
-    padding-top: 70px; background: var(--base); color: var(--text); font-family: var(--body); min-height: 100vh; margin: 0;
-    background-image: radial-gradient(circle at 15% 20%, rgba(91,79,232,0.1) 0%, transparent 45%), radial-gradient(circle at 85% 75%, rgba(47,221,196,0.06) 0%, transparent 45%);
-  }
-  .container { max-width: 1420px; margin: 0 auto; padding: 24px 20px 60px; }
-  h1 { font-family: var(--display); font-size: 36px; color: var(--alert); text-transform: uppercase; margin: 0 0 18px; }
-
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .kpi { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 10px; padding: 14px 16px; }
-  .kpi-label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-  .kpi-val { font-size: 24px; font-weight: 800; color: var(--white); margin-top: 4px; }
-
-  .filter-bar {
-    background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 16px;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 18px;
-  }
-  .fg { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
-  .fg label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
-  .fg select, .fg input {
-    background: #0d1324; border: 1px solid var(--glass-border); color: var(--white);
-    padding: 7px 10px; border-radius: 7px; font-size: 12px; font-family: var(--body);
-  }
-  .btn { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .btn-ghost { background: transparent; border: 1px solid var(--glass-border); color: var(--muted); }
-
-  .card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden; }
-  table { width: 100%; border-collapse: collapse; text-align: left; }
-  th { font-family: var(--display); font-size: 14px; color: var(--alert); text-transform: uppercase; padding: 12px 14px; background: rgba(0,0,0,0.25); border-bottom: 1px solid var(--glass-border); }
-  td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; vertical-align: middle; }
-  tbody tr { cursor: pointer; transition: background 0.15s; }
-  tbody tr:hover { background: rgba(91,79,232,0.12); }
-
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; }
-  .b-new { background: rgba(245,166,35,0.18); color: var(--alert); border: 1px solid rgba(245,166,35,0.35); }
-  .b-in_review { background: rgba(91,79,232,0.22); color: #a78bfa; border: 1px solid rgba(91,79,232,0.4); }
-  .b-resolved { background: rgba(47,221,196,0.15); color: var(--success); border: 1px solid rgba(47,221,196,0.35); }
-  .b-archived { background: rgba(255,255,255,0.08); color: var(--muted); border: 1px solid var(--glass-border); }
-  .b-cat { background: rgba(255,255,255,0.07); color: #e5e7eb; border: 1px solid var(--glass-border); }
-
-  /* Elaborated Detail Modal */
-  .modal-backdrop {
-    position: fixed; inset: 0; z-index: 9999; background: rgba(6,9,18,0.78); backdrop-filter: blur(5px);
-    display: none; align-items: center; justify-content: center; padding: 18px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
-    background: #101628; border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 24px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
-  }
-  .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; border-bottom: 1px solid var(--glass-border); padding-bottom: 14px; margin-bottom: 16px; }
-  .modal-close { background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); color: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; background: rgba(0,0,0,0.24); padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 12px; }
-  .meta-k { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
-  .msg-box { background: rgba(0,0,0,0.28); border: 1px solid var(--glass-border); border-radius: 10px; padding: 14px; white-space: pre-wrap; line-height: 1.6; font-size: 13.5px; margin-bottom: 16px; }
-  .shots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
-  .shot-card { border: 1px solid var(--glass-border); border-radius: 8px; overflow: hidden; background: #080c17; cursor: zoom-in; }
-  .shot-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
-  .shot-cap { padding: 5px 8px; font-size: 10px; font-family: var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .lightbox { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
-  .lightbox.open { display: flex; }
-  .lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 8px; }
-</style>
+<script src="admin-shell.js?v=2"></script>
+<script src="admin-charts.js?v=1"></script>
 </head>
 <body>
-<nav id="admin-nav" style="position:fixed;top:0;left:0;right:0;height:56px;background:rgba(11,16,32,0.92);border-bottom:1px solid rgba(245,166,35,0.3);backdrop-filter:blur(16px);z-index:1000;display:flex;align-items:center;"></nav>
+<div class="admin-wrap">
+  <section class="admin-hero">
+    <div>
+      <div class="admin-hero-kicker">Operations &amp; Triage</div>
+      <h1>Support &amp; <span class="accent">Portal Issues</span></h1>
+      <p>Review user bug reports, screenshots, and portal autofill selector failures from one unified triage inbox.</p>
+    </div>
+    <div class="admin-hero-actions">
+      <button type="button" class="btn btn-primary btn-sm" onclick="refreshAll()">Refresh All</button>
+    </div>
+  </section>
 
-<main class="container">
-  <h1>User Feedback &amp; Issue Inbox</h1>
+  <!-- KPIs + Pie Chart -->
+  <section class="grid-2">
+    <div class="kpi-grid" style="margin-bottom:0;align-content:start;">
+      <div class="kpi-card">
+        <div><div class="kpi-label">Total Tickets</div><div class="kpi-val" id="k-fb-total">--</div><div class="kpi-sub">All submissions</div></div>
+        <div class="kpi-icon ind">FB</div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">New / Open</div><div class="kpi-val" id="k-fb-new">--</div><div class="kpi-sub">Needs triage</div></div>
+        <div class="kpi-icon or">NEW</div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Resolved</div><div class="kpi-val" id="k-fb-res">--</div><div class="kpi-sub">Closed tickets</div></div>
+        <div class="kpi-icon ok">OK</div>
+      </div>
+      <div class="kpi-card">
+        <div><div class="kpi-label">Portal Reports</div><div class="kpi-val" id="k-rep-pending">--</div><div class="kpi-sub">Pending selector fixes</div></div>
+        <div class="kpi-icon rose">MAP</div>
+      </div>
+    </div>
 
-  <div class="kpi-grid">
-    <div class="kpi"><div class="kpi-label">Total Feedback</div><div class="kpi-val" id="k-total">0</div></div>
-    <div class="kpi"><div class="kpi-label">New / Unread</div><div class="kpi-val" id="k-new" style="color:var(--alert);">0</div></div>
-    <div class="kpi"><div class="kpi-label">In Review</div><div class="kpi-val" id="k-review" style="color:#a78bfa;">0</div></div>
-    <div class="kpi"><div class="kpi-label">Resolved</div><div class="kpi-val" id="k-resolved" style="color:var(--success);">0</div></div>
-    <div class="kpi"><div class="kpi-label">With Screenshots</div><div class="kpi-val" id="k-shots">0</div></div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Ticket Category Breakdown</h2>
+          <div class="card-sub">Distribution across issue types</div>
+        </div>
+      </div>
+      <div id="chart-fb-cat"></div>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="inbox">User Feedback Inbox</button>
+    <button type="button" class="tab-btn" data-tab="reports">Portal Issue Reports</button>
   </div>
 
-  <div class="filter-bar">
-    <div class="fg">
-      <label for="f-category">Issue Type</label>
-      <select id="f-category">
-        <option value="all">All Types</option>
-        <option value="bug">Bug / Error</option>
-        <option value="autofill_issue">Autofill Issue</option>
-        <option value="payment_billing">Payment / Billing</option>
-        <option value="ui_ux">UI / UX Problem</option>
-        <option value="account_sync">Account / Sync</option>
-        <option value="feature_request">Feature Request</option>
-        <option value="other">Other</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label for="f-status">Status</label>
-      <select id="f-status">
-        <option value="all">All Statuses</option>
-        <option value="new">New</option>
-        <option value="in_review">In Review</option>
-        <option value="resolved">Resolved</option>
-        <option value="archived">Archived</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label for="f-preset">Date Range</label>
-      <select id="f-preset">
-        <option value="all">All Time</option>
-        <option value="today">Today</option>
-        <option value="7d">Last 7 Days</option>
-        <option value="30d">Last 30 Days</option>
-        <option value="custom">Custom Dates</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label for="f-from">From Date</label>
-      <input type="date" id="f-from">
-    </div>
-    <div class="fg">
-      <label for="f-to">To Date</label>
-      <input type="date" id="f-to">
-    </div>
-    <div class="fg">
-      <label for="f-sort">Sort</label>
-      <select id="f-sort">
-        <option value="newest">Newest First</option>
-        <option value="oldest">Oldest First</option>
-      </select>
-    </div>
-    <div class="fg" style="flex:1; min-width:190px;">
-      <label for="f-q">Search</label>
-      <input type="text" id="f-q" placeholder="Subject, message, email, ID...">
-    </div>
-    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:6px 4px;cursor:pointer;">
-      <input type="checkbox" id="f-shots"> Screenshots only
-    </label>
-    <button type="button" class="btn" id="btn-apply">Apply</button>
-    <button type="button" class="btn btn-ghost" id="btn-reset">Reset</button>
-  </div>
+  <!-- Tab 1: Feedback Inbox -->
+  <section class="tab-panel active" id="tab-inbox">
+    <div class="card">
+      <div class="toolbar">
+        <select id="f-category" class="select">
+          <option value="all">All Categories</option>
+          <option value="bug">Bug / Error</option>
+          <option value="autofill_issue">Autofill Issue</option>
+          <option value="payment_billing">Payment / Billing</option>
+          <option value="ui_ux">UI / UX</option>
+          <option value="account_sync">Account / Sync</option>
+          <option value="feature_request">Feature Request</option>
+          <option value="other">Other</option>
+        </select>
+        <select id="f-status" class="select">
+          <option value="all">All Status</option>
+          <option value="new">New</option>
+          <option value="in_review">In Review</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+        <input type="text" id="f-q" class="input" placeholder="Search subject, email, or message...">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer;">
+          <input type="checkbox" id="f-shots"> With Screenshots
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-apply">Filter</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset">Reset</button>
+      </div>
 
-  <div class="card">
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>Ticket</th>
-            <th>Type</th>
-            <th>Subject &amp; Preview</th>
-            <th>Reporter</th>
-            <th>Media</th>
-            <th>Submitted</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="fb-tbody">
-          <tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted);">Loading feedbacks...</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Reporter</th><th>Category</th><th>Subject</th><th>Status</th><th>Submitted</th></tr>
+          </thead>
+          <tbody id="fb-tbody">
+            <tr><td colspan="6" class="empty-state">Loading feedback...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-</main>
+  </section>
 
-<!-- Elaborated Feedback Detail Modal -->
-<div class="modal-backdrop" id="fb-modal" role="dialog" aria-modal="true">
-  <div class="modal">
-    <div class="modal-head">
+  <!-- Tab 2: Portal Issue Reports -->
+  <section class="tab-panel" id="tab-reports">
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Portal</th><th>Target Field</th><th>Selector / URL</th><th>Submitted</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="reports-tbody">
+            <tr><td colspan="6" class="empty-state">Loading field reports...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Ticket Detail Modal -->
+<div class="modal-backdrop" id="fb-modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
       <div>
-        <div id="m-id" style="font-family:var(--mono);font-size:11px;color:var(--muted);"></div>
-        <h2 id="m-subject" style="margin:4px 0 0;font-size:20px;color:#fff;"></h2>
+        <div id="m-id" style="font-family:var(--m);font-size:11.5px;color:var(--ind);">--</div>
+        <h2 id="m-subject" style="margin:4px 0 0;font-size:20px;font-weight:600;">Subject</h2>
       </div>
-      <button type="button" class="modal-close" id="m-close">Close</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="m-close">Close</button>
     </div>
 
-    <div class="meta-grid" id="m-meta"></div>
+    <div id="m-meta" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--bg);border:1px solid var(--hair);border-radius:14px;padding:14px;font-size:13px;margin-bottom:14px;"></div>
+    <div id="m-message" style="background:var(--bg);border:1px solid var(--hair);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.6;margin-bottom:14px;white-space:pre-wrap;"></div>
 
-    <div style="font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Full Feedback Description</div>
-    <div class="msg-box" id="m-message"></div>
-
-    <div id="m-shots-wrap" style="display:none;">
-      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Attached Screenshots (Click to Zoom)</div>
-      <div class="shots-grid" id="m-shots"></div>
+    <div id="m-shots-wrap" style="display:none;margin-bottom:14px;">
+      <div style="font-family:var(--m);font-size:11px;color:var(--mut);margin-bottom:8px;">ATTACHED SCREENSHOTS (CLICK TO ZOOM)</div>
+      <div id="m-shots" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;"></div>
     </div>
 
-    <div style="border-top:1px solid var(--glass-border);padding-top:14px;margin-top:8px;">
-      <div style="display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:start;">
-        <div class="fg">
-          <label for="m-status">Update Status</label>
-          <select id="m-status">
-            <option value="new">New</option>
-            <option value="in_review">In Review</option>
-            <option value="resolved">Resolved</option>
-            <option value="archived">Archived</option>
-          </select>
-        </div>
-        <div class="fg">
-          <label for="m-notes">Internal Admin Notes</label>
-          <textarea id="m-notes" rows="3" style="background:#0d1324;border:1px solid var(--glass-border);color:#fff;padding:8px 10px;border-radius:7px;font-size:12px;"></textarea>
-        </div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:12px;">
+      <div class="field" style="margin:0;">
+        <label for="m-status">Status</label>
+        <select id="m-status" class="select">
+          <option value="new">New</option>
+          <option value="in_review">In Review</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-        <span id="m-save-msg" style="font-family:var(--mono);font-size:11px;color:var(--success);"></span>
-        <button type="button" class="btn" id="m-save">Save Status &amp; Notes</button>
+      <div class="field" style="margin:0;">
+        <label for="m-notes">Internal Notes</label>
+        <input type="text" id="m-notes" class="input" placeholder="Triage notes...">
       </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button type="button" class="btn btn-primary btn-sm" id="m-save">Save Update</button>
+      <span id="m-save-msg" style="font-family:var(--m);font-size:12px;"></span>
     </div>
   </div>
 </div>
 
-<!-- Lightbox for full-size screenshot -->
-<div class="lightbox" id="fb-lightbox"><img id="fb-lightbox-img" alt="Screenshot preview"></div>
+<!-- Lightbox -->
+<div class="modal-backdrop" id="fb-lightbox" style="z-index:2100;" onclick="this.classList.remove('open')">
+  <img id="fb-lightbox-img" src="" alt="Screenshot preview" style="max-width:92vw;max-height:90vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.45);">
+</div>
 
 <script>
-  if (typeof renderAdminNav === 'function') renderAdminNav('feedback.html');
-  if (typeof verifyAdminAccess === 'function') verifyAdminAccess(loadFeedbacks);
+renderAdminNav('feedback.html');
+const CAT_LABELS = {
+  bug: 'Bug / Error',
+  autofill_issue: 'Autofill Issue',
+  payment_billing: 'Payment / Billing',
+  ui_ux: 'UI / UX',
+  account_sync: 'Account / Sync',
+  feature_request: 'Feature Request',
+  other: 'Other'
+};
 
-  const CAT_LABELS = {
-    bug: 'Bug / Error',
-    autofill_issue: 'Autofill Issue',
-    payment_billing: 'Payment / Billing',
-    ui_ux: 'UI / UX Problem',
-    account_sync: 'Account / Sync',
-    feature_request: 'Feature Request',
-    other: 'Other'
-  };
+let currentFeedbacks = [];
+let activeFeedbackId = null;
 
-  let currentFeedbacks = [];
-  let activeFeedbackId = null;
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
+if (window.location.hash === '#reports') {
+  document.querySelector('.tab-btn[data-tab="reports"]').click();
+}
 
-  function applyPresetDates() {
-    const preset = document.getElementById('f-preset').value;
-    const fromEl = document.getElementById('f-from');
-    const toEl = document.getElementById('f-to');
-    if (preset === 'all') { fromEl.value = ''; toEl.value = ''; return; }
-    if (preset === 'custom') return;
-    const now = new Date();
-    const toIso = now.toISOString().slice(0, 10);
-    const daysBack = preset === 'today' ? 0 : (preset === '7d' ? 7 : 30);
-    const fromDate = new Date(now.getTime() - daysBack * 86400000);
-    fromEl.value = fromDate.toISOString().slice(0, 10);
-    toEl.value = toIso;
-  }
+verifyAdminAccess(refreshAll);
 
-  async function loadFeedbacks() {
-    const params = new URLSearchParams();
-    params.set('category', document.getElementById('f-category').value);
-    params.set('status', document.getElementById('f-status').value);
-    params.set('sort', document.getElementById('f-sort').value);
-    const from = document.getElementById('f-from').value;
-    const to = document.getElementById('f-to').value;
-    const q = document.getElementById('f-q').value.trim();
-    if (from) params.set('from', from);
-    if (to) params.set('to', to);
-    if (q) params.set('q', q);
-    if (document.getElementById('f-shots').checked) params.set('hasScreenshots', 'true');
+function refreshAll() {
+  loadFeedbacks();
+  loadReports();
+}
 
-    const tbody = document.getElementById('fb-tbody');
-    let res;
-    try {
-      res = await adminFetch(`/admin/feedback?${params.toString()}`);
-    } catch (e) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--danger);padding:24px;">Unable to reach backend server.</td></tr>';
-      return;
-    }
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      const msg = res.status === 404
-        ? 'Feedback API endpoint not deployed on backend yet (404).'
-        : (errData.error || `Request failed (${res.status})`);
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--danger);padding:24px;">${esc(msg)}</td></tr>`;
-      return;
-    }
+async function loadFeedbacks() {
+  const p = new URLSearchParams();
+  const cat = document.getElementById('f-category').value;
+  const st = document.getElementById('f-status').value;
+  const q = document.getElementById('f-q').value.trim();
+  const shots = document.getElementById('f-shots').checked;
+  if (cat !== 'all') p.set('category', cat);
+  if (st !== 'all') p.set('status', st);
+  if (q) p.set('q', q);
+  if (shots) p.set('hasScreenshots', 'true');
+
+  try {
+    const res = await adminFetch(`/admin/feedback?${p.toString()}`);
+    if (!res.ok) throw new Error('Failed to load feedback');
     const data = await res.json();
-    const s = data.summary || {};
-    document.getElementById('k-total').textContent = s.total || 0;
-    document.getElementById('k-new').textContent = s.newCount || 0;
-    document.getElementById('k-review').textContent = s.inReviewCount || 0;
-    document.getElementById('k-resolved').textContent = s.resolvedCount || 0;
-    document.getElementById('k-shots').textContent = s.withScreenshotsCount || 0;
+    currentFeedbacks = data.feedbacks || data.items || [];
 
-    currentFeedbacks = data.feedbacks || [];
+    const newCount = currentFeedbacks.filter(f => f.status === 'new' || f.status === 'in_review').length;
+    const resCount = currentFeedbacks.filter(f => f.status === 'resolved' || f.status === 'closed').length;
+    document.getElementById('k-fb-total').textContent = fmtNum(currentFeedbacks.length);
+    document.getElementById('k-fb-new').textContent = fmtNum(newCount);
+    document.getElementById('k-fb-res').textContent = fmtNum(resCount);
+
+    const catCounts = {};
+    currentFeedbacks.forEach(f => {
+      const k = CAT_LABELS[f.category] || f.category || 'Other';
+      catCounts[k] = (catCounts[k] || 0) + 1;
+    });
+    AdminCharts.donut('chart-fb-cat', Object.entries(catCounts).map(([label, value]) => ({ label, value })), {
+      centerValue: fmtNum(currentFeedbacks.length),
+      centerLabel: 'Tickets'
+    });
+
     const tbody = document.getElementById('fb-tbody');
-    if (!currentFeedbacks.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px;">No feedback matches the selected filters.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = currentFeedbacks.map(fb => {
-      const dt = new Date(fb.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const shotCount = Array.isArray(fb.screenshots) ? fb.screenshots.length : 0;
-      const preview = String(fb.message || '').slice(0, 80) + ((fb.message || '').length > 80 ? '…' : '');
-      return `
-        <tr data-id="${esc(fb.id)}">
-          <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${esc(fb.id)}</td>
-          <td><span class="badge b-cat">${esc(CAT_LABELS[fb.category] || fb.category)}</span></td>
-          <td>
-            <div style="font-weight:600;color:#fff;">${esc(fb.subject)}</div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(preview)}</div>
-          </td>
-          <td>
-            <div>${esc(fb.reporterName || 'Anonymous')}</div>
-            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);">${esc(fb.reporterEmail || '—')}</div>
-          </td>
-          <td style="font-family:var(--mono);font-size:11px;">${shotCount > 0 ? `${shotCount} img` : '—'}</td>
-          <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${esc(dt)}</td>
-          <td><span class="badge b-${esc(fb.status)}">${esc(fb.status.replace('_', ' '))}</span></td>
-        </tr>
-      `;
-    }).join('');
-
-    tbody.querySelectorAll('tr[data-id]').forEach(row => {
-      row.addEventListener('click', () => openDetail(row.dataset.id));
-    });
+    tbody.innerHTML = currentFeedbacks.length ? currentFeedbacks.map(fb => {
+      const stCls = fb.status === 'resolved' || fb.status === 'closed' ? 'badge-ok' : (fb.status === 'in_review' ? 'badge-ind' : 'badge-or');
+      return `<tr style="cursor:pointer;" onclick="openDetail('${escHtml(fb.id)}')">
+        <td style="font-family:var(--m);font-size:11.5px;">${escHtml(fb.id)}</td>
+        <td><strong>${escHtml(fb.reporterName || 'Anonymous')}</strong><br><span style="font-size:11.5px;color:var(--dim);">${escHtml(fb.reporterEmail || '')}</span></td>
+        <td><span class="badge badge-mut">${escHtml(CAT_LABELS[fb.category] || fb.category)}</span></td>
+        <td>${escHtml(fb.subject)}</td>
+        <td><span class="badge ${stCls}">${escHtml((fb.status || 'new').toUpperCase())}</span></td>
+        <td style="font-family:var(--m);font-size:11.5px;color:var(--dim);">${escHtml(timeSince(fb.createdAt))}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-state">No feedback tickets match your filters.</td></tr>';
+  } catch (e) {
+    document.getElementById('fb-tbody').innerHTML = `<tr><td colspan="6" class="empty-state" style="color:var(--rose);">${escHtml(e.message)}</td></tr>`;
   }
+}
 
-  function openDetail(id) {
-    const fb = currentFeedbacks.find(x => x.id === id);
-    if (!fb) return;
-    activeFeedbackId = fb.id;
-    document.getElementById('m-id').textContent = `${fb.id} • ${CAT_LABELS[fb.category] || fb.category}`;
-    document.getElementById('m-subject').textContent = fb.subject;
-    document.getElementById('m-message').textContent = fb.message;
-    document.getElementById('m-status').value = fb.status || 'new';
-    document.getElementById('m-notes').value = fb.adminNotes || '';
-    document.getElementById('m-save-msg').textContent = '';
+function openDetail(id) {
+  const fb = currentFeedbacks.find(x => x.id === id);
+  if (!fb) return;
+  activeFeedbackId = fb.id;
+  document.getElementById('m-id').textContent = `${fb.id} • ${CAT_LABELS[fb.category] || fb.category}`;
+  document.getElementById('m-subject').textContent = fb.subject;
+  document.getElementById('m-message').textContent = fb.message;
+  document.getElementById('m-status').value = fb.status || 'new';
+  document.getElementById('m-notes').value = fb.adminNotes || '';
+  document.getElementById('m-save-msg').textContent = '';
 
-    const dt = new Date(fb.createdAt).toLocaleString();
-    document.getElementById('m-meta').innerHTML = `
-      <div><div class="meta-k">Reporter</div><div>${esc(fb.reporterName || 'Anonymous')}</div></div>
-      <div><div class="meta-k">Email</div><div>${esc(fb.reporterEmail || '—')}</div></div>
-      <div><div class="meta-k">User ID</div><div>${esc(fb.userId || 'Guest')}</div></div>
-      <div><div class="meta-k">Submitted</div><div>${esc(dt)}</div></div>
-      <div><div class="meta-k">Plan / Meta</div><div>${esc((fb.metadata && fb.metadata.tier) || '—')} (${esc((fb.metadata && fb.metadata.viewport) || '—')})</div></div>
-      <div><div class="meta-k">Page URL</div><div style="word-break:break-all;">${esc(fb.pageUrl || '—')}</div></div>
-    `;
+  document.getElementById('m-meta').innerHTML = `
+    <div><strong>Reporter:</strong> ${escHtml(fb.reporterName || 'Anonymous')}</div>
+    <div><strong>Email:</strong> ${escHtml(fb.reporterEmail || '—')}</div>
+    <div><strong>User ID:</strong> ${escHtml(fb.userId || 'Guest')}</div>
+    <div><strong>Submitted:</strong> ${escHtml(new Date(fb.createdAt).toLocaleString())}</div>
+  `;
 
-    const shotsWrap = document.getElementById('m-shots-wrap');
-    const shotsEl = document.getElementById('m-shots');
-    shotsEl.innerHTML = '';
-    if (Array.isArray(fb.screenshots) && fb.screenshots.length > 0) {
-      shotsWrap.style.display = 'block';
-      fb.screenshots.forEach(s => {
-        const card = document.createElement('div');
-        card.className = 'shot-card';
-        card.innerHTML = `<img src="${esc(s.dataUrl)}" alt="${esc(s.name)}"><div class="shot-cap">${esc(s.name || 'screenshot')}</div>`;
-        card.addEventListener('click', () => {
-          document.getElementById('fb-lightbox-img').src = s.dataUrl;
-          document.getElementById('fb-lightbox').classList.add('open');
-        });
-        shotsEl.appendChild(card);
+  const shotsWrap = document.getElementById('m-shots-wrap');
+  const shotsEl = document.getElementById('m-shots');
+  shotsEl.innerHTML = '';
+  if (Array.isArray(fb.screenshots) && fb.screenshots.length > 0) {
+    shotsWrap.style.display = 'block';
+    fb.screenshots.forEach(s => {
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid var(--hair);border-radius:10px;overflow:hidden;cursor:pointer;background:#fff;';
+      card.innerHTML = `<img src="${escHtml(s.dataUrl)}" alt="${escHtml(s.name)}" style="width:100%;height:80px;object-fit:cover;display:block;"><div style="padding:4px 6px;font-size:10px;font-family:var(--m);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(s.name || 'shot')}</div>`;
+      card.addEventListener('click', () => {
+        document.getElementById('fb-lightbox-img').src = s.dataUrl;
+        document.getElementById('fb-lightbox').classList.add('open');
       });
-    } else {
-      shotsWrap.style.display = 'none';
-    }
-
-    document.getElementById('fb-modal').classList.add('open');
-  }
-
-  document.getElementById('m-close').addEventListener('click', () => document.getElementById('fb-modal').classList.remove('open'));
-  document.getElementById('fb-lightbox').addEventListener('click', () => document.getElementById('fb-lightbox').classList.remove('open'));
-
-  document.getElementById('m-save').addEventListener('click', async () => {
-    if (!activeFeedbackId) return;
-    const status = document.getElementById('m-status').value;
-    const adminNotes = document.getElementById('m-notes').value;
-    const res = await adminFetch(`/admin/feedback/${encodeURIComponent(activeFeedbackId)}/update`, {
-      method: 'POST',
-      body: JSON.stringify({ status, adminNotes })
+      shotsEl.appendChild(card);
     });
-    const msgEl = document.getElementById('m-save-msg');
-    if (res.ok) {
-      msgEl.style.color = 'var(--success)';
-      msgEl.textContent = 'Saved!';
-      await loadFeedbacks();
-    } else {
-      msgEl.style.color = 'var(--danger)';
-      msgEl.textContent = 'Failed to save.';
-    }
-  });
+  } else {
+    shotsWrap.style.display = 'none';
+  }
+  document.getElementById('fb-modal').classList.add('open');
+}
 
-  document.getElementById('f-preset').addEventListener('change', () => { applyPresetDates(); loadFeedbacks(); });
-  document.getElementById('f-from').addEventListener('change', () => { document.getElementById('f-preset').value = 'custom'; });
-  document.getElementById('f-to').addEventListener('change', () => { document.getElementById('f-preset').value = 'custom'; });
-  document.getElementById('btn-apply').addEventListener('click', loadFeedbacks);
-  document.getElementById('btn-reset').addEventListener('click', () => {
-    document.getElementById('f-category').value = 'all';
-    document.getElementById('f-status').value = 'all';
-    document.getElementById('f-preset').value = 'all';
-    document.getElementById('f-from').value = '';
-    document.getElementById('f-to').value = '';
-    document.getElementById('f-sort').value = 'newest';
-    document.getElementById('f-q').value = '';
-    document.getElementById('f-shots').checked = false;
-    loadFeedbacks();
+document.getElementById('m-close').addEventListener('click', () => document.getElementById('fb-modal').classList.remove('open'));
+document.getElementById('m-save').addEventListener('click', async () => {
+  if (!activeFeedbackId) return;
+  const res = await adminFetch(`/admin/feedback/${encodeURIComponent(activeFeedbackId)}/update`, {
+    method: 'POST',
+    body: JSON.stringify({
+      status: document.getElementById('m-status').value,
+      adminNotes: document.getElementById('m-notes').value
+    })
   });
+  const msgEl = document.getElementById('m-save-msg');
+  msgEl.style.color = res.ok ? '#059669' : '#DC2626';
+  msgEl.textContent = res.ok ? 'Saved!' : 'Failed to save';
+  if (res.ok) loadFeedbacks();
+});
+
+async function loadReports() {
+  try {
+    const res = await adminFetch('/reports');
+    if (!res.ok) throw new Error('Failed to load reports');
+    const data = await res.json();
+    const reports = data.reports || [];
+    document.getElementById('k-rep-pending').textContent = fmtNum(reports.filter(r => r.status !== 'resolved').length);
+    const tbody = document.getElementById('reports-tbody');
+    tbody.innerHTML = reports.length ? reports.map(r => {
+      const isRes = r.status === 'resolved';
+      return `<tr>
+        <td><strong>${escHtml(r.portal)}</strong></td>
+        <td style="font-family:var(--m);font-size:12px;">${escHtml(r.field)}</td>
+        <td><code>${escHtml(r.selectorTried || 'N/A')}</code></td>
+        <td style="font-family:var(--m);font-size:12px;color:var(--dim);">${escHtml(timeSince(r.submittedAt || r.submitted_at))}</td>
+        <td><span class="badge ${isRes ? 'badge-ok' : 'badge-or'}">${isRes ? 'Resolved' : 'Pending'}</span></td>
+        <td>${!isRes ? `<button type="button" class="btn btn-primary btn-sm" onclick="resolveReport('${escHtml(r.id)}')">Mark Resolved</button>` : '<span style="color:var(--dim);font-size:12px;">Done</span>'}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-state">No portal field reports in queue.</td></tr>';
+  } catch (_) {}
+}
+
+async function resolveReport(id) {
+  const res = await adminFetch(`/admin/issues/${encodeURIComponent(id)}/resolve`, { method: 'POST' });
+  if (res.ok) { showToast('Report marked resolved', 'success'); loadReports(); }
+  else showToast('Failed to resolve report', 'error');
+}
+
+document.getElementById('btn-apply').addEventListener('click', loadFeedbacks);
+document.getElementById('btn-reset').addEventListener('click', () => {
+  document.getElementById('f-category').value = 'all';
+  document.getElementById('f-status').value = 'all';
+  document.getElementById('f-q').value = '';
+  document.getElementById('f-shots').checked = false;
+  loadFeedbacks();
+});
 </script>
 </body>
 </html>

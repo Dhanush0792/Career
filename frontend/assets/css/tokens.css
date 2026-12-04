@@ -1,0 +1,277 @@
+/* ==========================================================================
+   JobXApply Design System — Phase 1 Visual Foundation
+   Light-first editorial canvas (#FBFBFD) with reserved dark stages (#050509).
+   ========================================================================== */
+
+:root {
+  /* Surface Palette — Light Environment */
+  --jx-canvas: #FBFBFD;
+  --jx-surface: #F5F5F7;
+  --jx-surface-elevated: #FFFFFF;
+  --jx-ink: #0A1630;
+  --jx-ink-secondary: #5B6478;
+  --jx-ink-muted: #7C8599;
+  --jx-border: rgba(10, 22, 48, 0.10);
+  --jx-border-strong: rgba(10, 22, 48, 0.18);
+  --jx-grid-line: rgba(10, 22, 48, 0.055);
+
+  /* Surface Palette — Dark Environment (Reserved for Cinematic Stages) */
+  --jx-dark-canvas: #050509;
+  --jx-dark-surface: #0A0A10;
+  --jx-dark-border: rgba(255, 255, 255, 0.10);
+  --jx-dark-ink: #F5F5F7;
+  --jx-dark-ink-secondary: #A1A7B5;
+
+  /* Brand & Semantic Accents */
+  --jx-accent: #5B4BFF;
+  --jx-accent-hover: #4736F5;
+  --jx-accent-soft: rgba(91, 75, 255, 0.08);
+  --jx-accent-ink: #FFFFFF;
+
+  --jx-success: #15BE53;
+  --jx-success-ink: #0D8A3B; /* Accessible green text on #FBFBFD / #FFFFFF */
+  --jx-success-soft: rgba(21, 190, 83, 0.10);
+
+  --jx-review: #D97706;
+  --jx-review-ink: #A35200;  /* Accessible amber text on #FBFBFD / #FFFFFF */
+  --jx-review-soft: rgba(217, 119, 6, 0.10);
+
+  /* Motion Ribbon Spectrum */
+  --jx-ribbon-orange: #FF8A3D;
+  --jx-ribbon-pink: #F2467C;
+  --jx-ribbon-violet: #7A3CFF;
+  --jx-ribbon-indigo: #4B4DFF;
+  --jx-ribbon-cyan: #3FD0FF;
+
+  /* Typography */
+  --jx-font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --jx-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --jx-text-hero: clamp(2.625rem, 5.2vw, 4.75rem);      /* 42px -> 76px */
+  --jx-text-section: clamp(2rem, 4.2vw, 3.5rem);        /* 32px -> 56px */
+  --jx-text-feature: clamp(1.5rem, 2.4vw, 2rem);        /* 24px -> 32px */
+  --jx-text-body-lg: clamp(1.0625rem, 1.2vw, 1.1875rem);/* 17px -> 19px */
+  --jx-text-body: 1rem;                                 /* 16px */
+  --jx-text-sm: 0.875rem;                               /* 14px */
+  --jx-text-xs: 0.8125rem;                              /* 13px */
+
+  /* Spacing & Layout */
+  --jx-max-width: 1280px;
+  --jx-gutter: clamp(20px, 4vw, 48px);
+  --jx-nav-height: 68px;
+
+  /* Radius */
+  --jx-radius-sm: 6px;
+  --jx-radius-md: 10px;
+  --jx-radius-lg: 16px;
+  --jx-radius-xl: 22px;
+  --jx-radius-pill: 9999px;
+
+  /* Shadows — Subtle depth only where hierarchy requires it */
+  --jx-shadow-sm: 0 1px 2px rgba(10, 22, 48, 0.04), 0 4px 12px rgba(10, 22, 48, 0.04);
+  --jx-shadow-md: 0 4px 12px rgba(10, 22, 48, 0.06), 0 18px 40px rgba(10, 22, 48, 0.08);
+  --jx-shadow-lg: 0 12px 32px rgba(10, 22, 48, 0.08), 0 32px 72px rgba(10, 22, 48, 0.12);
+
+  /* Motion */
+  --jx-dur-micro: 180ms;
+  --jx-dur-ui: 300ms;
+  --jx-dur-scene: 750ms;
+  --jx-ease: cubic-bezier(0.2, 0, 0, 1);
+  --jx-ease-expressive: cubic-bezier(0.2, 1, 0.2, 1);
+
+  /* Z-index layers */
+  --jx-z-bg: 0;
+  --jx-z-ribbon: 1;
+  --jx-z-grid: 2;
+  --jx-z-content: 10;
+  --jx-z-elevated: 20;
+  --jx-z-nav: 100;
+  --jx-z-popover: 110;
+  --jx-z-switcher: 120;
+}
+
+/* Base Reset & Accessibility */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background: var(--jx-canvas);
+  color: var(--jx-ink);
+}
+
+body {
+  font-family: var(--jx-font-sans);
+  font-weight: 400;
+  font-size: var(--jx-text-body);
+  line-height: 1.6;
+  color: var(--jx-ink);
+  background: var(--jx-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img, svg, canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--jx-accent);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared Container & Architectural Guide Rails */
+.jx-container {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--jx-max-width) + var(--jx-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--jx-gutter);
+}
+
+.jx-arch-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--jx-z-grid);
+}
+
+.jx-arch-grid__inner {
+  height: 100%;
+  max-width: calc(var(--jx-max-width) + var(--jx-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--jx-gutter);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.jx-arch-grid__col {
+  border-left: 1px solid var(--jx-grid-line);
+  height: 100%;
+}
+
+.jx-arch-grid__col:last-child {
+  border-right: 1px solid var(--jx-grid-line);
+}
+
+@media (max-width: 900px) {
+  .jx-arch-grid__inner {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .jx-arch-grid__col:nth-child(3),
+  .jx-arch-grid__col:nth-child(4) {
+    display: none;
+  }
+}
+
+/* Shared Button Primitives */
+.jx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--jx-radius-pill);
+  font-size: var(--jx-text-sm);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color var(--jx-dur-micro) var(--jx-ease),
+    border-color var(--jx-dur-micro) var(--jx-ease),
+    color var(--jx-dur-micro) var(--jx-ease),
+    transform var(--jx-dur-micro) var(--jx-ease),
+    box-shadow var(--jx-dur-micro) var(--jx-ease);
+}
+
+.jx-btn:active {
+  transform: translateY(1px);
+}
+
+.jx-btn--primary {
+  background: var(--jx-accent);
+  color: var(--jx-accent-ink);
+  box-shadow: 0 1px 2px rgba(91, 75, 255, 0.25), 0 6px 18px rgba(91, 75, 255, 0.22);
+}
+
+.jx-btn--primary:hover {
+  background: var(--jx-accent-hover);
+  box-shadow: 0 2px 4px rgba(91, 75, 255, 0.30), 0 10px 24px rgba(91, 75, 255, 0.28);
+}
+
+.jx-btn--secondary {
+  background: var(--jx-surface-elevated);
+  color: var(--jx-ink);
+  border: 1px solid var(--jx-border-strong);
+  box-shadow: var(--jx-shadow-sm);
+}
+
+.jx-btn--secondary:hover {
+  background: var(--jx-surface);
+  border-color: rgba(10, 22, 48, 0.28);
+}
+
+.jx-btn--sm {
+  height: 36px;
+  padding: 0 15px;
+  font-size: 0.8125rem;
+}
+
+/* Skip Link */
+.jx-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 10px 16px;
+  background: var(--jx-ink);
+  color: #FFFFFF;
+  border-radius: var(--jx-radius-md);
+  font-size: var(--jx-text-sm);
+  font-weight: 500;
+  transition: top var(--jx-dur-micro) var(--jx-ease);
+}
+
+.jx-skip-link:focus {
+  top: 16px;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

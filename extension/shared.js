@@ -1,8 +1,36 @@
+export const PRODUCTION_APP_ORIGIN = "https://jobxapply.netlify.app";
+
+export function isDevManifest() {
+  try {
+    return Boolean(
+      typeof chrome !== "undefined" &&
+      chrome?.runtime?.getManifest &&
+      String(chrome.runtime.getManifest()?.name || "").includes("(Dev)")
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+export function isAuthorizedAppOriginUrl(rawUrl) {
+  try {
+    if (!rawUrl || typeof rawUrl !== "string") return false;
+    const parsed = new URL(rawUrl);
+    if (parsed.origin === PRODUCTION_APP_ORIGIN) return true;
+    if (isDevManifest() && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(parsed.origin)) {
+      return true;
+    }
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
 export const DEFAULT_PROFILE_FIELDS = [
   "fullName", "firstName", "middleName", "lastName", "age", "dob", "dob_day", "dob_month", "dob_year", "gender", "fatherName", "motherName",
   "email", "phoneCode", "phone", "address", "city", "state", "country", "zip", "headline",
   "summary", "education", "college", "experience", "skills", "linkedin", "github",
-  "portfolio", "resumeDraft", "targetRole", "portalPassword", "answers",
+  "portfolio", "resumeDraft", "targetRole", "answers",
   "leetcode", "availability", "noticePeriod", "totalExperience",
   "alternativeEmail", "pincode", "maritalStatus", "employmentStatus", "preferredLocations", "preferredWorkMode",
   "expectedSalary", "currentSalary", "currentCompany", "servingNoticePeriod", "lastWorkingDay", "shiftPreference",
@@ -56,7 +84,6 @@ export const FIELD_ALIASES = {
   portfolio: ["portfolio", "website", "site", "personal website", "portfolio url", "portfolio link", "web site", "urls[portfolio]", "urls[other]"],
   resumeDraft: ["resume", "cv", "curriculum vitae", "upload resume", "attach resume", "upload cv"],
   targetRole: ["role", "target role", "position", "designation", "desired role", "applied position", "job profile", "applying for"],
-  portalPassword: ["choose password", "password", "create password", "new password", "portal password", "account password"],
   alternativeEmail: ["alternative email", "alt email", "alternate email", "secondary email", "alt_email"],
   pincode: ["pincode", "pin code", "postal code", "zip", "zip code", "area pincode"],
   maritalStatus: ["marital status", "marital", "marriage status", "single/married", "marital_status"],

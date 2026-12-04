@@ -25,6 +25,7 @@
       <button class="sp-btn-icon" id="spOpenFullTabBtn" title="Open Dashboard in Web Tab">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       </button>
+      <button class="sp-btn-icon" id="spCloseBtn" title="Close Panel" style="font-weight:800; font-size:15px; padding:2px 8px;">&times;</button>
     </div>
   </header>
 
@@ -49,19 +50,23 @@
     </div>
   </div>
 
-  <!-- Streamlined 4-Tab Navigation Bar -->
+  <!-- Streamlined 5-Tab Copilot Navigation Bar -->
   <nav class="sp-nav">
     <button class="sp-nav-tab active" data-view="dashboardView">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      <span>Dashboard</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Apply</span>
     </button>
-    <button class="sp-nav-tab" data-view="profileView">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Vault</span>
+    <button class="sp-nav-tab" data-view="resumesView">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Resumes</span>
     </button>
     <button class="sp-nav-tab" data-view="trackerView">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
       <span>Tracker</span>
+    </button>
+    <button class="sp-nav-tab" data-view="profileView">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
     </button>
     <button class="sp-nav-tab" data-view="settingsView">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -72,46 +77,119 @@
   <!-- Main Viewports -->
   <main class="sp-main">
 
-    <!-- 1. DASHBOARD VIEW -->
+    <!-- 1. APPLY COPILOT VIEW (Detect -> Match -> Tailor -> Generate -> Attach -> Autofill -> Review -> Track) -->
     <section class="sp-view active" id="dashboardView">
-      <div class="sp-card">
+      <!-- Stage 1: Job Detected -->
+      <div class="sp-card" id="spCopilotJobCard">
         <div class="sp-card-title">
-          <span>Profile Readiness Score</span>
-          <span id="dashReadinessPercent" style="color:var(--success); font-weight:800;">0%</span>
+          <span>1. Job Context</span>
+          <span id="dashReadinessPercent" style="color:var(--success); font-weight:800;">0% Ready</span>
         </div>
-        <div style="height:6px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; margin-bottom:10px;">
+        <div style="height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; margin-bottom:10px;">
           <div id="dashReadinessBar" style="height:100%; width:0%; background:linear-gradient(90deg, #5B4FE8, #2FDDC4); transition:width 0.4s;"></div>
         </div>
-        <div style="font-size:11px; color:var(--muted); line-height:1.5;">
-          A complete master profile ensures 100% autofill coverage on complex portal questionnaires (work authorization, notice period, compensation).
+        <div style="margin-bottom:10px;">
+          <div id="spCopilotTitle" style="font-size:13px; font-weight:700; color:#fff;">Detecting job on active tab...</div>
+          <div id="spCopilotMeta" style="font-size:11px; color:var(--muted); margin-top:2px;">Open a job listing or application page</div>
+        </div>
+        <div class="sp-grid-2" style="margin-bottom:8px;">
+          <button class="sp-btn sp-btn-primary" id="spMatchResumeBtn">Match My Resume</button>
+          <button class="sp-btn sp-btn-teal" id="dashFillBtn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Quick Autofill
+          </button>
+        </div>
+        <details style="font-size:11px; color:var(--muted);">
+          <summary style="cursor:pointer; color:#2FDDC4; font-weight:600;">Edit / Paste Job Description Manually</summary>
+          <textarea id="spManualJdInput" class="sp-input" rows="4" placeholder="Paste job description text if auto-detection missed it..." style="margin-top:6px;"></textarea>
+          <button class="sp-btn sp-btn-secondary" id="spApplyManualJdBtn" style="width:100%; margin-top:6px;">Use This JD &amp; Match</button>
+        </details>
+      </div>
+
+      <!-- Stage 2: Match Results -->
+      <div class="sp-card" id="spCopilotMatchCard" style="display:none;">
+        <div class="sp-card-title">
+          <span>2. JobXApply Match Estimate</span>
+          <span id="spMatchScoreBadge" style="color:var(--success); font-weight:800;">--%</span>
+        </div>
+        <div style="font-size:10.5px; color:var(--muted); margin-bottom:8px;">
+          Estimated alignment using your verified career profile (not an official employer ATS score).
+        </div>
+        <div id="spMatchSkillsSummary" style="font-size:11px; line-height:1.5; margin-bottom:10px;"></div>
+        <div class="sp-grid-2">
+          <button class="sp-btn sp-btn-teal" id="spBuildTailoredBtn">Build Tailored Resume</button>
+          <button class="sp-btn sp-btn-secondary" id="spGenCoverQuickBtn">Cover Letter</button>
         </div>
       </div>
 
-      <div class="sp-card">
-        <div class="sp-card-title">Quick Actions</div>
+      <!-- Stage 3 & 4: Prepare, Attach & Autofill -->
+      <div class="sp-card" id="spCopilotPrepCard" style="display:none;">
+        <div class="sp-card-title">
+          <span>3. Prepare &amp; Attach</span>
+          <span id="spAttachStatusBadge" style="font-size:10px; color:var(--success); font-family:var(--mono);">Ready</span>
+        </div>
+        <div class="sp-form-group" style="margin-bottom:8px;">
+          <label class="sp-form-label">Resume Template</label>
+          <select id="spCopilotTemplate" class="sp-select">
+            <option value="F01">F01 — Classic Professional (Free)</option>
+            <option value="E01">E01 — Experienced Single-Column (Free)</option>
+            <option value="F02">F02 — Modern Tech Sans (Pro)</option>
+            <option value="E02">E02 — Executive Minimalist (Pro)</option>
+            <option value="F03">F03 — Compact Dense (Pro)</option>
+            <option value="E03">E03 — Timeline Layout (Pro)</option>
+          </select>
+        </div>
+        <div class="sp-grid-2" style="margin-bottom:8px;">
+          <button class="sp-btn sp-btn-secondary" id="spDownloadTailoredBtn">Download PDF</button>
+          <button class="sp-btn sp-btn-primary" id="spAttachResumeBtn">Attach to Form</button>
+        </div>
+        <button class="sp-btn sp-btn-teal" id="spAttachAndFillBtn" style="width:100%; font-weight:700;">Attach &amp; Autofill Application</button>
+      </div>
+
+      <!-- Stage 5 & 6: Review & Track -->
+      <div class="sp-card" id="spCopilotReviewCard" style="display:none;">
+        <div class="sp-card-title">
+          <span>4. Review &amp; Track</span>
+          <span id="spReviewStatus" style="font-size:10px; color:var(--success);">Autofilled</span>
+        </div>
+        <div id="spReviewDetails" style="font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.5;"></div>
         <div class="sp-grid-2">
-          <button class="sp-btn sp-btn-teal" id="dashFillBtn">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Autofill Page
-          </button>
-          <button class="sp-btn sp-btn-primary" id="dashLogAppBtn">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Track Active Job
-          </button>
+          <button class="sp-btn sp-btn-primary" id="dashLogAppBtn">Save to Tracker</button>
+          <button class="sp-btn sp-btn-teal" id="spMarkSubmittedBtn">Mark as Submitted</button>
         </div>
       </div>
 
       <div class="sp-card">
         <div class="sp-card-title">Quick Copy Vault Answers</div>
-        <div id="dashSnippetList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
-          <!-- Dynamically populated from active profile -->
-        </div>
+        <div id="dashSnippetList" style="display:flex; flex-direction:column; gap:6px; max-height:180px; overflow-y:auto;"></div>
       </div>
 
       <div class="sp-card">
         <div class="sp-card-title">Recent Applications</div>
         <div id="dashRecentApps" style="display:flex; flex-direction:column; gap:6px; font-size:11px; color:var(--muted);">
           Loading tracker data...
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RESUMES & COVER LETTER VIEW -->
+    <section class="sp-view" id="resumesView">
+      <div class="sp-card">
+        <div class="sp-card-title">Tailored Document Studio</div>
+        <div style="font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:10px;">
+          Generate an ATS-friendly PDF resume or tailored cover letter using only your verified profile data.
+        </div>
+        <div class="sp-grid-2" style="margin-bottom:8px;">
+          <button class="sp-btn sp-btn-teal" id="spResTabDownloadBtn">Download Tailored PDF</button>
+          <button class="sp-btn sp-btn-primary" id="spResTabAttachBtn">Attach to Active Form</button>
+        </div>
+        <div class="sp-form-group" style="margin-top:8px;">
+          <label class="sp-form-label">Tailored Cover Letter</label>
+          <textarea id="spCoverLetterOutput" class="sp-input" rows="6" placeholder="Click Generate Cover Letter to draft from active JD..."></textarea>
+        </div>
+        <div class="sp-grid-2" style="margin-top:8px;">
+          <button class="sp-btn sp-btn-secondary" id="spResTabGenCoverBtn">Generate Cover Letter</button>
+          <button class="sp-btn sp-btn-secondary" id="spResTabCopyCoverBtn">Copy Cover Letter</button>
         </div>
       </div>
     </section>
@@ -286,11 +364,17 @@
           <div class="sp-form-group">
             <label class="sp-form-label">Status</label>
             <select id="trStatus" class="sp-select">
+              <option value="Saved">Saved</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Documents Generated">Documents Generated</option>
+              <option value="Autofilled">Autofilled</option>
+              <option value="Submitted">Submitted</option>
               <option value="Applied">Applied</option>
               <option value="Screening">Screening</option>
               <option value="Interview">Interview</option>
               <option value="Offer">Offer</option>
-              <option value="Archived">Archived</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Withdrawn">Withdrawn</option>
             </select>
           </div>
           <div class="sp-form-group">
@@ -334,9 +418,11 @@
       <div class="sp-card">
         <div class="sp-card-title">About JobXApply Extension</div>
         <div style="font-size:11px; color:var(--muted); line-height:1.5;">
-          Version: 2.0.0 (Autofill Workspace)<br>
+          Version: 2.0.0 (Autofill Workspace) &bull; JobXApply (MissionHouse)<br>
           Engine: Deterministic Client-Side Matching &bull; Zero AI / 100% Privacy-Preserving.<br>
-          Supported Portals: 50+ hiring platforms including LinkedIn, Workday, Greenhouse, Lever, and Naukri.
+          Supported Portals: 50+ hiring platforms including LinkedIn, Workday, Greenhouse, Lever, and Naukri.<br>
+          <a href="https://jobxapply.netlify.app/privacy-terms.html" target="_blank" rel="noopener noreferrer" style="color:#2FDDC4;text-decoration:underline;">Privacy &amp; Terms</a> &bull;
+          <a href="https://jobxapply.netlify.app/contact.html" target="_blank" rel="noopener noreferrer" style="color:#2FDDC4;text-decoration:underline;">Support (missionhousehq@gmail.com)</a>
         </div>
       </div>
     </section>

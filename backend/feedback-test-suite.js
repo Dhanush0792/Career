@@ -5,8 +5,13 @@
  * and POST /api/admin/feedback/:id/update (status & internal notes).
  */
 
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
 try { require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true }); } catch (e) {}
+
+const TEST_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "jxa-feedback-test-"));
+process.env.JOBXAPPLY_DATA_DIR = TEST_DATA_DIR;
 
 const http = require("http");
 const { spawn } = require("child_process");

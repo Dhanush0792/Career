@@ -66,9 +66,11 @@
         gap: 10px;
       }
       .brand-logo {
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
         border-radius: 7px;
+        background: rgba(248, 250, 252, 0.94);
+        padding: 3px;
         object-fit: contain;
         box-shadow: 0 0 12px rgba(91, 79, 232, 0.35);
       }
@@ -594,10 +596,11 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="openSidePanelBtn" class="icon-btn" title="Open Workspace in Side Panel">
+        <button id="openSidePanelBtn" class="icon-btn" title="Pin Persistent Side Panel">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          <span>Workspace</span>
+          <span>Pin</span>
         </button>
+        <button id="closePopupBtn" class="icon-btn" title="Close Extension" style="padding:6px 9px; font-weight:800;">&times;</button>
       </div>
     </header>
 
@@ -606,6 +609,10 @@
       <button class="nav-tab active" data-tab="autofillTab">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         <span>Autofill</span>
+      </button>
+      <button class="nav-tab" data-tab="resumeTab">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Resume</span>
       </button>
       <button class="nav-tab" data-tab="snippetsTab">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -700,10 +707,20 @@
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
                 <span>Track Job</span>
               </button>
-              <button class="btn-pill" id="openWorkspaceBtn" title="Open full side panel">
+              <button class="btn-pill" id="openWorkspaceBtn" title="Open persistent side panel">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
                 <span>Workspace</span>
               </button>
+            </div>
+            <!-- Live Autofill Progress Animation -->
+            <div id="popupAutofillProgress" style="display:none; flex-direction:column; gap:6px; padding:10px; border-radius:9px; background:rgba(7,10,24,0.75); border:1px solid rgba(47,221,196,0.3);">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; color:#2fddc4;">
+                <span id="popupAutofillStageText">Checking profile details...</span>
+                <span id="popupAutofillPct" style="font-family:var(--font-mono);">0%</span>
+              </div>
+              <div style="height:5px; width:100%; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden;">
+                <div id="popupAutofillBar" style="height:100%; width:0%; background:linear-gradient(90deg, #5b4fe8, #2fddc4); transition:width 0.35s ease;"></div>
+              </div>
             </div>
           </div>
 
@@ -730,7 +747,38 @@
           </div>
         </div>
 
-        <!-- TAB 2: VAULT & SNIPPETS VIEW -->
+        <!-- TAB 2: CUSTOM RESUME BUILDER VIEW -->
+        <div id="resumeTab" class="tab-pane" style="display:none; flex-direction:column; gap:10px;">
+          <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="min-width:0;">
+                <div id="popupAiJobTitle" style="font-size:12.5px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Scan active job tab</div>
+                <div id="popupAiJobCompany" style="font-size:10.5px; color:var(--text-muted);">Tailor resume directly from JD</div>
+              </div>
+              <span id="popupAiAtsBadge" style="font-family:var(--font-mono); font-size:10px; font-weight:700; padding:3px 8px; border-radius:10px; background:rgba(47,221,196,0.12); color:var(--teal);">--% ATS</span>
+            </div>
+            <div style="height:5px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden;">
+              <div id="popupAiScoreBar" style="height:100%; width:0%; background:linear-gradient(90deg,#5b4fe8,#2fddc4); transition:width 0.35s ease;"></div>
+            </div>
+            <div id="popupAiKeywordPills" style="display:flex; flex-wrap:wrap; gap:4px; max-height:60px; overflow-y:auto;"></div>
+            <button class="btn-pill highlight" id="popupScanJdBtn" style="width:100%; justify-content:center;">Scan Active Job Description</button>
+          </div>
+          <div class="action-pill-row">
+            <button class="btn-pill highlight" id="popupDownloadResumeBtn" style="justify-content:center;">Download PDF</button>
+            <button class="btn-pill" id="popupAttachResumeBtn" style="justify-content:center;">Attach to Form</button>
+          </div>
+          <div id="popupAiAttachStatus" style="font-size:10.5px; color:var(--teal); text-align:center; min-height:14px;"></div>
+          <div class="glass-card" style="display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Tailored Cover Letter</span>
+              <button class="btn-pill" id="popupGenCoverBtn" style="padding:4px 9px; font-size:10px;">Generate</button>
+            </div>
+            <textarea id="popupAiCoverOutput" class="form-input-dark" rows="3" placeholder="Click Generate to draft a JD-tailored cover letter..."></textarea>
+            <button class="btn-pill" id="popupCopyCoverBtn" style="width:100%; justify-content:center;">Copy Cover Letter</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: VAULT & SNIPPETS VIEW -->
         <div id="snippetsTab" class="tab-pane" style="display:none; flex-direction:column; gap:10px;">
           <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
             1-Click copy your verified answers for custom portal questions:
@@ -774,6 +822,11 @@
         <button id="disconnectBtn" style="background:none; border:none; color:var(--text-dim); font-size:10px; cursor:pointer; text-align:center; padding-top:4px;">
           Disconnect Extension
         </button>
+        <div style="display:flex; justify-content:center; gap:10px; font-size:10px; color:var(--text-dim); padding-top:2px;">
+          <a href="https://jobxapply.netlify.app/privacy-terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--text-dim); text-decoration:underline;">Privacy &amp; Terms</a>
+          <span>&bull;</span>
+          <a href="https://jobxapply.netlify.app/contact.html" target="_blank" rel="noopener noreferrer" style="color:var(--text-dim); text-decoration:underline;">Support</a>
+        </div>
         <div class="footer-status" id="status">Ready</div>
       </section>
     </main>

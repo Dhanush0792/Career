@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobXApply Owner // Growth &amp; Funnel</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../assets/app-logo.png?v=7">
+<link rel="stylesheet" href="admin-design.css?v=1">
+<script src="../shared-shell.js?v=2"></script>
+<script src="admin-shell.js?v=2"></script>
+<script src="admin-charts.js?v=1"></script>
+</head>
+<body>
+<div class="admin-wrap">
+  <section class="admin-hero">
+    <div>
+      <div class="admin-hero-kicker">Acquisition &amp; Cohort Funnel</div>
+      <h1>Growth &amp; <span class="accent">Attribution</span></h1>
+      <p>Track user acquisition channels, conversion funnel drop-off, extension pairing, and cohort revenue.</p>
+    </div>
+    <div class="admin-hero-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Export CSV</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-refresh-acq">Refresh</button>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="card" style="margin-bottom:20px;">
+    <div class="toolbar" style="margin-bottom:0;">
+      <select id="f-range" class="select">
+        <option value="all">All Time</option>
+        <option value="7d">Last 7 Days</option>
+        <option value="30d" selected>Last 30 Days</option>
+        <option value="90d">Last 90 Days</option>
+      </select>
+      <select id="f-source" class="select">
+        <option value="all">All Sources</option>
+        <option value="organic">Organic / Direct</option>
+        <option value="referral">Referral</option>
+        <option value="social">Social</option>
+        <option value="campaign">UTM Campaign</option>
+      </select>
+      <select id="f-sub" class="select">
+        <option value="all">All Plans</option>
+        <option value="pro">Pro Only</option>
+        <option value="free">Free Only</option>
+      </select>
+      <input type="text" id="f-utm-source" class="input" placeholder="Filter UTM source...">
+      <button type="button" class="btn btn-primary btn-sm" id="btn-apply-filters">Apply</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters">Reset</button>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div><div class="kpi-label">Registrations</div><div class="kpi-val" id="k-reg">--</div><div class="kpi-sub">Cohort signups</div></div>
+      <div class="kpi-icon ind">REG</div>
+    </div>
+    <div class="kpi-card">
+      <div><div class="kpi-label">Completed Profiles</div><div class="kpi-val" id="k-prof">--</div><div class="kpi-sub">Ready to autofill</div></div>
+      <div class="kpi-icon ok">PRF</div>
+    </div>
+    <div class="kpi-card">
+      <div><div class="kpi-label">Activated Users</div><div class="kpi-val" id="k-act">--</div><div class="kpi-sub">Used core tools</div></div>
+      <div class="kpi-icon sky">ACT</div>
+    </div>
+    <div class="kpi-card">
+      <div><div class="kpi-label">Extension Connected</div><div class="kpi-val" id="k-ext">--</div><div class="kpi-sub">Paired browsers</div></div>
+      <div class="kpi-icon or">EXT</div>
+    </div>
+    <div class="kpi-card">
+      <div><div class="kpi-label">Paying / Conversion</div><div class="kpi-val" id="k-conv">--</div><div class="kpi-sub" id="k-rev">Net: ₹0</div></div>
+      <div class="kpi-icon ok">CVR</div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="grid-2-eq">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Conversion Funnel</h2>
+          <div class="card-sub">Registrations &rarr; Profile Complete &rarr; Activated &rarr; Paying</div>
+        </div>
+      </div>
+      <div id="chart-acq-funnel"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Channel Share</h2>
+          <div class="card-sub">Registrations by acquisition source</div>
+        </div>
+      </div>
+      <div id="chart-acq-pie"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Registration Trend</h2>
+        <div class="card-sub">Cohort velocity over time</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="tab-btn active trend-tab" data-gran="daily" style="padding:5px 12px;font-size:12px;">Daily</button>
+        <button type="button" class="tab-btn trend-tab" data-gran="weekly" style="padding:5px 12px;font-size:12px;">Weekly</button>
+        <button type="button" class="tab-btn trend-tab" data-gran="monthly" style="padding:5px 12px;font-size:12px;">Monthly</button>
+      </div>
+    </div>
+    <div id="chart-acq-trend"></div>
+  </section>
+
+  <!-- Source Breakdown Table -->
+  <section class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Source Breakdown</h2>
+        <div class="card-sub">Performance by acquisition channel</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Signups</th><th>Share</th><th>Profiles</th><th>Activated</th><th>Ext</th><th>Pro / Free</th><th>CVR</th><th>Net Revenue</th></tr>
+        </thead>
+        <tbody id="sources-tbody">
+          <tr><td colspan="9" class="empty-state">Loading acquisition data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">UTM Campaigns</h2>
+        <div class="card-sub">Tracked campaign attribution</div>
+      </div>
+    </div>
+    <div id="campaigns-wrap" class="table-wrap">
+      <div class="empty-state">Loading campaigns...</div>
+    </div>
+  </section>
+</div>
+
+<script>
+renderAdminNav('acquisition.html');
+let lastData = null;
+let currentTrendGran = 'daily';
+
+verifyAdminAccess(() => loadAcquisition());
+
+function buildQueryParams() {
+  const p = new URLSearchParams();
+  p.set('range', document.getElementById('f-range').value);
+  p.set('source', document.getElementById('f-source').value);
+  p.set('subscription', document.getElementById('f-sub').value);
+  const utm = document.getElementById('f-utm-source').value.trim();
+  if (utm) p.set('utmSource', utm);
+  return p.toString();
+}
+
+function renderTrends(trends) {
+  const arr = (trends && trends[currentTrendGran]) || [];
+  const pts = arr.map(t => ({ label: t.label || t.date || '', value: Number(t.registrations || t.count || 0) }));
+  AdminCharts.areaTrend('chart-acq-trend', pts, { emptyText: 'No trend points for selected window' });
+}
+
+function renderAll(data) {
+  lastData = data;
+  const s = data.summary || {};
+  document.getElementById('k-reg').textContent = fmtNum(s.totalRegistrations || 0);
+  document.getElementById('k-prof').textContent = fmtNum(s.completedProfiles || 0);
+  document.getElementById('k-act').textContent = fmtNum(s.activatedUsers || 0);
+  document.getElementById('k-ext').textContent = fmtNum(s.connectedExtensions || 0);
+  document.getElementById('k-conv').textContent = `${s.conversionRate || 0}%`;
+  document.getElementById('k-rev').textContent = `Net: ${fmtInr(s.netRevenueInr || 0)}`;
+
+  AdminCharts.barChart('chart-acq-funnel', [
+    { label: '01. Registrations', value: s.totalRegistrations || 0, color: '#635BFF' },
+    { label: '02. Completed Profiles', value: s.completedProfiles || 0, color: '#0284C7' },
+    { label: '03. Activated Users', value: s.activatedUsers || 0, color: '#FF8A3D' },
+    { label: '04. Extension Connected', value: s.connectedExtensions || 0, color: '#8B5CF6' },
+    { label: '05. Paying Users', value: s.payingUsers || 0, color: '#15BE53' }
+  ]);
+
+  const rows = data.rows || data.sources || [];
+  AdminCharts.donut('chart-acq-pie', rows.slice(0, 6).map(r => ({
+    label: r.label || r.source || 'Direct',
+    value: Number(r.registrations || 0)
+  })), { centerValue: fmtNum(s.totalRegistrations || 0), centerLabel: 'Signups' });
+
+  renderTrends(data.trends);
+
+  const tbody = document.getElementById('sources-tbody');
+  tbody.innerHTML = rows.length ? rows.map(r => `
+    <tr>
+      <td><strong>${escHtml(r.label || r.source)}</strong> <span class="badge badge-mut">${escHtml(r.categoryLabel || 'Channel')}</span></td>
+      <td>${fmtNum(r.registrations)}</td>
+      <td>${r.sharePct || 0}%</td>
+      <td>${fmtNum(r.completedProfiles)}</td>
+      <td>${fmtNum(r.activatedUsers)}</td>
+      <td>${fmtNum(r.connectedExtensions)}</td>
+      <td>${r.proUsers || 0} / ${r.freeUsers || 0}</td>
+      <td>${r.conversionRate || 0}%</td>
+      <td style="color:#059669;font-weight:600;">${fmtInr(r.netRevenueInr || 0)}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="9" class="empty-state">No acquisition sources recorded yet.</td></tr>';
+
+  const camps = data.campaigns || [];
+  document.getElementById('campaigns-wrap').innerHTML = camps.length ? `
+    <table><thead><tr><th>UTM Source</th><th>UTM Campaign</th><th>Registrations</th><th>Paying Users</th><th>Gross Revenue</th></tr></thead>
+    <tbody>${camps.map(cm => `<tr><td>${escHtml(cm.utmSource)}</td><td>${escHtml(cm.utmCampaign)}</td><td>${cm.registrations}</td><td>${cm.payingUsers}</td><td>${fmtInr(cm.grossRevenueInr)}</td></tr>`).join('')}</tbody></table>
+  ` : '<div class="empty-state">No UTM campaign parameters recorded for this cohort.</div>';
+}
+
+async function loadAcquisition() {
+  try {
+    const res = await adminFetch(`/admin/acquisition?${buildQueryParams()}`);
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Failed to load acquisition');
+    renderAll(data);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+document.getElementById('btn-apply-filters').addEventListener('click', loadAcquisition);
+document.getElementById('btn-refresh-acq').addEventListener('click', loadAcquisition);
+document.getElementById('btn-reset-filters').addEventListener('click', () => {
+  document.getElementById('f-range').value = '30d';
+  document.getElementById('f-source').value = 'all';
+  document.getElementById('f-sub').value = 'all';
+  document.getElementById('f-utm-source').value = '';
+  loadAcquisition();
+});
+document.querySelectorAll('.trend-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.trend-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTrendGran = btn.dataset.gran;
+    if (lastData) renderTrends(lastData.trends);
+  });
+});
+document.getElementById('btn-export-csv').addEventListener('click', async () => {
+  try {
+    const res = await adminFetch(`/admin/exports?type=acquisition&format=csv&${buildQueryParams()}`);
+    if (!res.ok) throw new Error('CSV export failed');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jobxapply-acquisition-${Date.now()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('Acquisition CSV downloaded', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+});
+</script>
+</body>
+</html>

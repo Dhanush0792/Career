@@ -2,16 +2,19 @@
  * Authoritative Plan Catalog & Environment Validation for JobXApply
  *
  * Commercial Model:
- *   - Free: ₹0 forever (capped monthly quotas + 20-entry tracker + basic ATS + standard cover letter)
- *   - Pro:  ₹199 for 30 days (one-time prepaid pass, NO auto-renewal, unlimited core tools)
+ *   - Free: ₹0 forever (Unlimited autofill, unlimited tracking, universal form detection,
+ *           2 saved resume drafts, 5 resume PDFs/mo, 2 resume templates, 10 ATS/JD matches/mo, 5 cover letters/mo)
+ *   - Pro:  ₹199 for 30 days (one-time prepaid pass, NO auto-renewal, unlimited document prep,
+ *           25 saved resume drafts, all 6 resume templates, editable LaTeX export, advanced analytics)
  *
  * Server-owned pricing & limits — never trust client-submitted plan amounts or tier flags.
  */
 
-const PLAN_VERSION = "2026-11-v1";
+const PLAN_VERSION = "2026-11-v3";
 
 const COVER_LETTER_TEMPLATES_ALL = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"];
-const RESUME_TEMPLATES_ALL = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"];
+const RESUME_TEMPLATES_FREE = ["F01", "E01"];
+const RESUME_TEMPLATES_ALL = ["F01", "F02", "F03", "E01", "E02", "E03"];
 
 const PLAN_CATALOG = Object.freeze({
   free: Object.freeze({
@@ -25,25 +28,31 @@ const PLAN_CATALOG = Object.freeze({
     durationDays: null,
     billingType: "forever",
     autoRenew: false,
-    tagline: "Core tools to start tracking and applying.",
+    tagline: "Unlimited job application autofill & tracking, free forever.",
     limits: Object.freeze({
-      autofillsPerMonth: 10,
-      resumeExportsPerMonth: 2,
-      coverLetterExportsPerMonth: 2,
-      trackerMaxApplications: 20,
-      atsDetailLevel: "basic",
-      atsMaxMissingKeywords: 3,
-      resumeTemplates: RESUME_TEMPLATES_ALL,
+      autofillsPerMonth: null,
+      trackerMaxApplications: null,
+      savedResumeDraftsMax: 2,
+      resumeExportsPerMonth: 5,
+      tailoredResumeExportsPerMonth: 2,
+      coverLetterExportsPerMonth: 5,
+      tailoredCoverLetterExportsPerMonth: 2,
+      atsMatchesPerMonth: 10,
+      atsDetailLevel: "standard",
+      atsMaxMissingKeywords: null,
+      resumeTemplates: RESUME_TEMPLATES_FREE,
       coverLetterTemplates: Object.freeze(["01"]),
+      latexExport: false,
+      advancedAnalytics: false,
       cloudSync: true
     }),
     features: Object.freeze([
-      "10 Smart Autofills per month",
-      "Up to 20 saved jobs in Application Tracker",
-      "Basic ATS compatibility score & top 3 keyword gaps",
-      "2 Resume exports & 2 Cover Letter exports per month",
-      "Standard Cover Letter template + Resume templates",
-      "Cloud profile sync across devices"
+      "Unlimited job application autofill (Free forever)",
+      "Unlimited Application Tracker & all supported portals",
+      "Universal form detection & existing document attachment",
+      "10 ATS / JD matches per 30-day period",
+      "5 tailored Resume PDFs & 5 Cover Letters per 30-day period",
+      "2 saved resume drafts & 2 core ATS-safe templates (F01, E01)"
     ])
   }),
   pro: Object.freeze({
@@ -57,25 +66,31 @@ const PLAN_CATALOG = Object.freeze({
     durationDays: 30,
     billingType: "one_time_prepaid",
     autoRenew: false,
-    tagline: "Unlimited applications & full ATS insights for 30 days.",
+    tagline: "Unlimited tailored documents, all 6 templates, LaTeX & analytics for 30 days.",
     limits: Object.freeze({
       autofillsPerMonth: null,
-      resumeExportsPerMonth: null,
-      coverLetterExportsPerMonth: null,
       trackerMaxApplications: null,
+      savedResumeDraftsMax: 25,
+      resumeExportsPerMonth: null,
+      tailoredResumeExportsPerMonth: null,
+      coverLetterExportsPerMonth: null,
+      tailoredCoverLetterExportsPerMonth: null,
+      atsMatchesPerMonth: null,
       atsDetailLevel: "full",
       atsMaxMissingKeywords: null,
       resumeTemplates: RESUME_TEMPLATES_ALL,
       coverLetterTemplates: COVER_LETTER_TEMPLATES_ALL,
+      latexExport: true,
+      advancedAnalytics: true,
       cloudSync: true
     }),
     features: Object.freeze([
-      "Unlimited Smart Autofills",
-      "Unlimited Application Tracker entries",
-      "Full ATS keyword breakdown & actionable suggestions",
-      "Unlimited Resume & Cover Letter exports",
-      "All 10 Cover Letter & all 10 Resume templates",
-      "30-day prepaid pass — no auto-renewal"
+      "Everything in Free (Unlimited autofill & tracking)",
+      "Unlimited ATS / JD matches, Resume PDFs & Cover Letters",
+      "Up to 25 saved resume drafts",
+      "All 6 Resume templates & all 10 Cover Letter templates",
+      "Editable LaTeX (.tex) resume export & advanced analytics",
+      "₹199 for 30 days — one-time prepaid, no auto-renewal"
     ])
   })
 });
@@ -184,6 +199,7 @@ module.exports = {
   PLAN_CATALOG,
   LEGACY_PAID_TIERS,
   COVER_LETTER_TEMPLATES_ALL,
+  RESUME_TEMPLATES_FREE,
   RESUME_TEMPLATES_ALL,
   normalizeTierName,
   getPlanConfig,

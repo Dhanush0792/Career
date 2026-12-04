@@ -16,12 +16,76 @@ const planCatalog = require("./plan-catalog");
 const { validatePaymentEnv } = planCatalog;
 const paymentService = require("./payment-service");
 const entitlementService = require("./entitlement-service");
+const legalConfig = require("./legal-config");
+const acquisition = require("./acquisition");
+const resumeEngine = require("./resume-engine");
+const resumePdf = require("./resume-pdf");
+const emailService = require("./email-service");
+const JdParser = require("../frontend/assets/js/parsing/jd-parser");
+const AtsMatcher = require("../frontend/assets/js/parsing/ats-matcher");
+emailService.setAttemptRecorder((rec) => db.recordEmailAttempt(rec));
 
 const paymentEnvCheck = validatePaymentEnv();
 if (paymentEnvCheck.warnings.length > 0) {
   console.warn("[PAYMENT_CONFIG]", paymentEnvCheck.warnings.join(" "));
 } else {
   console.log(`[PAYMENT_CONFIG] Razorpay configured in '${paymentEnvCheck.environment}' mode.`);
+}
+
+function validateProductionEnv() {
+  const isProd = process.env.NODE_ENV === "production";
+  const missingRequired = [];
+  const missingOptional = [];
+
+  if (!process.env.JWT_SECRET) missingRequired.push("JWT_SECRET");
+  if (!process.env.DATABASE_URL) missingRequired.push("DATABASE_URL");
+  if (!process.env.SUPABASE_JWT_SECRET) missingRequired.push("SUPABASE_JWT_SECRET");
+  if (!process.env.ALLOWED_EXTENSION_IDS) missingRequired.push("ALLOWED_EXTENSION_IDS");
+  if (!process.env.RAZORPAY_WEBHOOK_SECRET) missingOptional.push("RAZORPAY_WEBHOOK_SECRET");
+  if (!emailService.isConfigured()) missingOptional.push("RESEND_API_KEY");
+  if (!process.env.TURNSTILE_SECRET_KEY) missingOptional.push("TURNSTILE_SECRET_KEY");
+
+  if (isProd && missingRequired.length > 0) {
+    console.error(`[STARTUP_DIAGNOSTIC] CRITICAL missing production env vars: ${missingRequired.join(", ")}`);
+  } else if (missingRequired.length > 0) {
+    console.warn(`[STARTUP_DIAGNOSTIC] Dev mode — production-required env vars not set: ${missingRequired.join(", ")}`);
+  }
+  if (missingOptional.length > 0) {
+    console.log(`[STARTUP_DIAGNOSTIC] Optional integrations unconfigured: ${missingOptional.join(", ")}`);
+  }
+  return { isProd, missingRequired, missingOptional };
+}
+
+const startupEnvDiagnostics = validateProductionEnv();
+
+async function verifyTurnstileToken(token, clientIp) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret || !secret.trim()) {
+    return { ok: true, enforced: false };
+  }
+  if (!token || typeof token !== "string" || !token.trim()) {
+    return { ok: false, enforced: true, error: "Bot verification challenge required." };
+  }
+  try {
+    const form = new URLSearchParams();
+    form.set("secret", secret.trim());
+    form.set("response", token.trim());
+    if (clientIp && clientIp !== "unknown-ip") {
+      form.set("remoteip", clientIp);
+    }
+    const resp = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString()
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (data && data.success === true) {
+      return { ok: true, enforced: true };
+    }
+    return { ok: false, enforced: true, error: "Bot verification failed. Please retry." };
+  } catch (err) {
+    return { ok: false, enforced: true, error: "Bot verification service unavailable." };
+  }
 }
 
 if (typeof dns.setDefaultResultOrder === "function") {
@@ -198,7 +262,10 @@ function normalizeProfile(profile = {}) {
       } else if (typeof DEFAULT_PROFILE[key] === "object" && DEFAULT_PROFILE[key] !== null) {
         normalized[key] = typeof val === "object" && val !== null ? val : {};
       } else {
-        normalized[key] = typeof val === "string" ? val.trim() : (val == null ? "" : String(val));
+        if (typeof val === "string") normalized[key] = val.trim();
+        else if (val == null) normalized[key] = "";
+        else if (Array.isArray(val) || typeof val === "object") normalized[key] = val;
+        else normalized[key] = String(val);
       }
     }
   }
@@ -380,6 +447,16 @@ const anonAtsScans = new Map(); // clientIp -> lastScanTimestamp
 const loginFailures = new Map(); // email -> { count, lockedUntil }
 const sseTickets = new Map();   // ticket -> { userId, expiresAt } — one-time 30s SSE auth tickets
 
+// Bounded caps to prevent unbounded memory growth under attack
+const MAP_MAX_SIZE = 10000;
+function boundedMapSet(map, key, value) {
+  if (!map.has(key) && map.size >= MAP_MAX_SIZE) {
+    // Evict the oldest entry
+    map.delete(map.keys().next().value);
+  }
+  map.set(key, value);
+}
+
 // Periodic garbage collection for rate limiter maps to prevent memory leaks
 setInterval(() => {
   const now = Date.now();
@@ -408,6 +485,12 @@ setInterval(() => {
 
   for (const [ticket, entry] of sseTickets.entries()) {
     if (now > entry.expiresAt) sseTickets.delete(ticket);
+  }
+
+  if (global.__jxaFunnelDedupe instanceof Map) {
+    for (const [k, ts] of global.__jxaFunnelDedupe.entries()) {
+      if (now - ts > 60000) global.__jxaFunnelDedupe.delete(k);
+    }
   }
 }, 10 * 60 * 1000); // Sweep every 10 minutes
 
@@ -490,6 +573,20 @@ const platformConfig = {
 const accessAuditLog = [];
 const apiErrorLog = [];
 
+let _platformConfigHydrated = false;
+async function ensurePlatformConfigLoaded() {
+  if (_platformConfigHydrated) return;
+  _platformConfigHydrated = true;
+  try {
+    const b = await db.getPlatformConfig("banner");
+    if (b?.value) platformConfig.banner = { ...platformConfig.banner, ...b.value };
+    const f = await db.getPlatformConfig("feature_flags");
+    if (f?.value) platformConfig.featureFlags = { ...platformConfig.featureFlags, ...f.value };
+    const rp = await db.getPlatformConfig("role_presets");
+    if (rp?.value) platformConfig.rolePresets = { ...platformConfig.rolePresets, ...rp.value };
+  } catch (_) {}
+}
+
 function recordToolUsage(tool, isError) {
   if (!toolUsageCounters[tool]) return;
   toolUsageCounters[tool].total++;
@@ -550,15 +647,17 @@ function redactSensitiveUserData(data) {
 // ── CORS Allowlist ─────────────────────────────────────────────────────────
 // Read from env, or fall back to sensible defaults for local dev
 const ALLOWED_ORIGINS_RAW = process.env.ALLOWED_ORIGINS || "";
+const ALLOW_DEV_LOCALHOST = process.env.NODE_ENV !== "production" || process.env.ALLOW_LOCALHOST_CORS === "true";
 const ALLOWED_ORIGINS = new Set([
-  "http://localhost:3000",
-  "http://localhost:8787",
-  "http://localhost:5500",
-  "http://127.0.0.1:3000",
-  "http://127.0.0.1:5500",
-  // Production Netlify / Render origins
+  ...(ALLOW_DEV_LOCALHOST ? [
+    "http://localhost:3000",
+    "http://localhost:8787",
+    "http://localhost:5500",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5500"
+  ] : []),
+  // Production Netlify origin
   "https://jobxapply.netlify.app",
-  "https://careerhub-app.netlify.app",
   // Custom overrides from .env
   ...ALLOWED_ORIGINS_RAW.split(",").map(o => o.trim()).filter(Boolean)
 ]);
@@ -576,23 +675,24 @@ function isAllowedOrigin(origin) {
     return false;
   }
   if (origin === "moz-extension://jobxapply_autofill@jobxapply.local") return true;
-  // Allow all localhost variants (for local dev)
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  // Allow localhost variants only in non-production / explicit dev override (F-31)
+  if (ALLOW_DEV_LOCALHOST && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
   return false;
 }
 
 function isRateLimited(key, limit, windowMs, trackerMap) {
   const now = Date.now();
   if (!trackerMap.has(key)) {
-    trackerMap.set(key, [now]);
+    boundedMapSet(trackerMap, key, [now]);
     return false;
   }
   const timestamps = trackerMap.get(key).filter(t => now - t < windowMs);
   if (timestamps.length >= limit) {
+    boundedMapSet(trackerMap, key, timestamps);
     return true;
   }
   timestamps.push(now);
-  trackerMap.set(key, timestamps);
+  boundedMapSet(trackerMap, key, timestamps);
   return false;
 }
 
@@ -600,10 +700,12 @@ function getClientIp(req) {
   if (process.env.TRUST_PROXY === "true") {
     const xfwd = req.headers["x-forwarded-for"];
     if (xfwd) {
-      return xfwd.split(",")[0].trim();
+      const first = xfwd.split(",")[0].trim();
+      // Basic IPv4/IPv6 sanity check
+      if (/^[\d.:a-fA-F]+$/.test(first)) return first;
     }
   }
-  return req.socket.remoteAddress || "unknown-ip";
+  return req.socket?.remoteAddress || "unknown-ip";
 }
 
 // ── Account Lockout Helpers ────────────────────────────────────────────────
@@ -677,8 +779,8 @@ function writeCorsHeaders(req, res) {
   } else {
     // Blocked origin — do NOT reflect it, never reflect "null"
   }
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization,X-Confirm-Delete,X-Audit-Reason");
   res.setHeader("Vary", "Origin");
 }
 
@@ -749,14 +851,18 @@ async function getRequestUser(req) {
       const email = decoded.email;
       const name = decoded.user_metadata?.full_name || decoded.name || (email ? email.split("@")[0] : "Operative");
       const isEmailConfirmed = Boolean(
-        decoded.email_confirmed_at || 
-        decoded.user_metadata?.email_confirmed || 
+        decoded.email_confirmed_at ||
+        decoded.confirmed_at ||
         decoded.app_metadata?.email_confirmed ||
-        decoded.email_verified
+        decoded.email_verified === true
       );
       const isAdminEmail = ADMIN_EMAILS.has((email || "").toLowerCase().trim()) && isEmailConfirmed;
-      const effectiveRole = isAdminEmail ? "admin" : (decoded.role || "user");
+      const isOAuthToken = Boolean(decoded.sub && (decoded.role === "authenticated" || decoded.app_metadata?.provider));
+      const effectiveRole = isAdminEmail ? "admin" : (isOAuthToken ? "user" : (decoded.role || "user"));
       
+      if (userId && await db.isUserDeleted(userId)) {
+        return null;
+      }
       let user = userId ? await db.getUserById(userId) : null;
       if (!user && email) {
         user = await db.getUserByEmail(email);
@@ -775,7 +881,14 @@ async function getRequestUser(req) {
         user.role = "admin";
       }
       if (user) {
+        if (user.status === "suspended") return null;
+        if (user.sessionRevokedAt && decoded.iat && (decoded.iat * 1000 < user.sessionRevokedAt)) {
+          return null;
+        }
         user.emailVerified = isEmailConfirmed;
+        const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
+        const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
+        db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
         return user;
       }
     }
@@ -792,8 +905,11 @@ async function getRequestUser(req) {
       const name = sbUser.user_metadata?.full_name || sbUser.user_metadata?.name || (email ? email.split("@")[0] : "Candidate");
       const isEmailConfirmed = Boolean(sbUser.email_confirmed_at || sbUser.confirmed_at);
       const isAdminEmail = ADMIN_EMAILS.has(email) && isEmailConfirmed;
-      const effectiveRole = isAdminEmail ? "admin" : (sbUser.role || "user");
+      const effectiveRole = isAdminEmail ? "admin" : "user";
 
+      if (userId && await db.isUserDeleted(userId)) {
+        return null;
+      }
       let user = await db.getUserById(userId);
       if (!user && email) {
         user = await db.getUserByEmail(email);
@@ -812,7 +928,14 @@ async function getRequestUser(req) {
         user.role = "admin";
       }
       if (user) {
+        if (user.status === "suspended") return null;
+        if (user.sessionRevokedAt && decoded.iat && (decoded.iat * 1000 < user.sessionRevokedAt)) {
+          return null;
+        }
         user.emailVerified = isEmailConfirmed;
+        const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
+        const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
+        db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
         return user;
       }
     }
@@ -827,14 +950,21 @@ async function getRequestUser(req) {
     if (localId) {
       const localUser = await db.getUserById(localId);
       if (localUser) {
+        if (localUser.status === "suspended") return null;
         localUser.emailVerified = Boolean(decodedLocal.emailVerified || localUser.emailVerified);
         return localUser;
       }
     }
   }
 
-  // 4. Sync passcode hash check (for browser extension / automation clients)
-  return await db.getUserByPasscodeHash(token);
+  // 4. Sync passcode hash check (for non-admin browser extension / automation clients)
+  if (typeof token === "string" && /^[a-f0-9]{32,128}$/i.test(token)) {
+    const passcodeUser = await db.getUserByPasscodeHash(token);
+    if (passcodeUser && passcodeUser.status !== "suspended" && passcodeUser.role !== "admin") {
+      return passcodeUser;
+    }
+  }
+  return null;
 }
 
 function sendJson(res, code, payload) {
@@ -850,8 +980,6 @@ function sendJson(res, code, payload) {
     headers["Access-Control-Allow-Methods"] = res.getHeader("Access-Control-Allow-Methods") || "GET,POST,PUT,DELETE,OPTIONS";
     headers["Access-Control-Allow-Headers"] = res.getHeader("Access-Control-Allow-Headers") || "Content-Type,Authorization";
     headers["Access-Control-Allow-Credentials"] = "true";
-  } else {
-    headers["Access-Control-Allow-Origin"] = "*";
   }
   res.writeHead(code, headers);
   res.end(JSON.stringify(payload));
@@ -890,6 +1018,23 @@ function broadcastMaps(maps) {
   }
 }
 
+function sanitizeAnalyticsMetadata(raw, depth = 0) {
+  if (!raw || typeof raw !== "object" || depth > 2) return {};
+  const clean = {};
+  for (const k of Object.keys(raw).slice(0, 10)) {
+    if (/email|name|phone|password|token|resume|answer|secret|card|cvv|pin|passcode/i.test(k)) continue;
+    const v = raw[k];
+    if (typeof v === "string") {
+      clean[k] = v.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted]").slice(0, 120);
+    } else if (typeof v === "number" || typeof v === "boolean") {
+      clean[k] = v;
+    } else if (v && typeof v === "object" && !Array.isArray(v)) {
+      clean[k] = sanitizeAnalyticsMetadata(v, depth + 1);
+    }
+  }
+  return clean;
+}
+
 const server = http.createServer(async (req, res) => {
   writeCorsHeaders(req, res);
 
@@ -913,8 +1058,14 @@ const server = http.createServer(async (req, res) => {
     db.recordTelemetryHit("apiRequests").catch(() => {});
   }
 
-  // Parse URL
-  const urlObj = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  // Parse URL safely (F-12: prevent uncaught TypeError crash on malformed Host/URL)
+  let urlObj;
+  try {
+    urlObj = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  } catch (urlErr) {
+    sendJson(res, 400, { ok: false, error: "Bad request: malformed Host or URL" });
+    return;
+  }
 
   // Emergency Maintenance Mode Lockdown Check
   // Allow health checks, CMS config read, and admin authentication/APIs
@@ -923,20 +1074,13 @@ const server = http.createServer(async (req, res) => {
     const isExempt = 
       urlObj.pathname === "/api/health" ||
       urlObj.pathname === "/api/cms" ||
-      urlObj.pathname === "/api/auth/login" ||
+      urlObj.pathname === "/api/admin/login" ||
       urlObj.pathname.startsWith("/api/admin");
 
     if (!isExempt) {
-      // If user provided a token, check if they are an admin
-      const authHeader = req.headers.authorization || "";
-      let isAdminUser = false;
-      if (authHeader.startsWith("Bearer ")) {
-        const token = authHeader.slice(7);
-        const user = await verifyAuthToken(token);
-        if (user && user.role === "admin") {
-          isAdminUser = true;
-        }
-      }
+      // If user provided a token, check if they are an admin (F-13: use getRequestUser)
+      const user = await getRequestUser(req);
+      const isAdminUser = Boolean(user && user.role === "admin");
 
       if (!isAdminUser) {
         sendJson(res, 503, {
@@ -952,12 +1096,14 @@ const server = http.createServer(async (req, res) => {
 
   // GET /api/admin/banner -- public, read by user dashboard to display announcements
   if (req.method === "GET" && urlObj.pathname === "/api/admin/banner") {
+    await ensurePlatformConfigLoaded();
     sendJson(res, 200, { ok: true, banner: platformConfig.banner });
     return;
   }
 
   // GET /api/admin/features -- public, read by frontend to show/hide tools
   if (req.method === "GET" && urlObj.pathname === "/api/admin/features") {
+    await ensurePlatformConfigLoaded();
     sendJson(res, 200, { ok: true, features: platformConfig.featureFlags });
     return;
   }
@@ -972,6 +1118,12 @@ const server = http.createServer(async (req, res) => {
   // GET /api/plans -- public authoritative plan catalog
   if (req.method === "GET" && urlObj.pathname === "/api/plans") {
     sendJson(res, 200, planCatalog.getPublicPlansPayload());
+    return;
+  }
+
+  // GET /api/legal/config -- public legal versions, age policy & operator disclosure status
+  if (req.method === "GET" && urlObj.pathname === "/api/legal/config") {
+    sendJson(res, 200, legalConfig.getPublicLegalConfig());
     return;
   }
 
@@ -1029,33 +1181,35 @@ const server = http.createServer(async (req, res) => {
 
   // GET / HEAD /health, /api/health, / (Public Health & Root check)
   if ((req.method === "GET" || req.method === "HEAD") && (urlObj.pathname === "/health" || urlObj.pathname === "/api/health" || urlObj.pathname === "/")) {
-    const prodDbMissing = process.env.NODE_ENV === "production" && Boolean(process.env.DATABASE_URL) && !db.isPgAvailable();
+    const prodDbMissing = process.env.NODE_ENV === "production" && !db.isPgAvailable();
     if (prodDbMissing && (urlObj.pathname === "/health" || urlObj.pathname === "/api/health")) {
-      sendJson(res, 503, { ok: false, status: "unhealthy", dbError: db.getPgInitError() || "PostgreSQL unavailable", timestamp: Date.now() });
+      sendJson(res, 503, { ok: false, status: "unhealthy", timestamp: Date.now() });
       return;
     }
     sendJson(res, 200, { ok: true, status: "healthy", timestamp: Date.now() });
     return;
   }
 
-  // Static Health check
+  // Static Health check (minimal public status; no internal diagnostics)
   if ((req.method === "GET" || req.method === "HEAD") && urlObj.pathname === "/api/status") {
-    const stats = await db.getStats();
     const pHealth = validatePaymentEnv();
     sendJson(res, 200, {
       ok: true,
       status: "online",
-      users: stats.totalUsers,
       version: "1.2.0",
       paymentHealth: {
         configured: pHealth.configured,
         webhookConfigured: pHealth.webhookConfigured,
         environment: pHealth.environment,
-        pgPersistence: db.isPgAvailable(),
-        pgInitError: db.getPgInitError(),
-        publicCheckoutEnabled: process.env.NODE_ENV !== "production" || process.env.ENABLE_PUBLIC_CHECKOUT === "true"
+        pgPersistence: db.isPgAvailable()
       }
     });
+    return;
+  }
+
+  // F-04: Production fail-closed guard — never fall back to JSON/in-memory stores when PG is unavailable
+  if (process.env.NODE_ENV === "production" && !db.isPgAvailable() && urlObj.pathname.startsWith("/api/")) {
+    sendJson(res, 503, { ok: false, code: "DB_UNAVAILABLE", error: "Service temporarily unavailable. Please try again shortly." });
     return;
   }
 
@@ -1075,77 +1229,34 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     anonAtsScans.set(clientIp, Date.now());
+    if (anonAtsScans.size > MAP_MAX_SIZE) anonAtsScans.delete(anonAtsScans.keys().next().value);
     sendJson(res, 200, { ok: true });
     return;
   }
 
   // Authentication routes
+  // Google-only public authentication: disable legacy email/password register, login, forgot-password, reset-password
   if (req.method === "POST" && (urlObj.pathname === "/api/auth/register" || urlObj.pathname === "/api/auth/login" || urlObj.pathname === "/api/auth/forgot-password" || urlObj.pathname === "/api/auth/reset-password")) {
     if (isRateLimited(clientIp + ":auth", 10, 60000, ipRateLimits)) {
       writeCorsHeaders(req, res);
       sendJson(res, 429, { ok: false, error: "Too many authentication attempts. Please wait a minute." });
       return;
     }
-  }
-
-  if (req.method === "POST" && urlObj.pathname === "/api/auth/register") {
-    try {
-      const body = await readBody(req);
-      const payload = JSON.parse(body || "{}");
-      await auth.registerUser(req, res, payload, { recordLoginFailure, isAccountLocked, clearLoginFailures, logAdminActivity });
-    } catch (e) {
-      sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: e.message === "Request body too large" ? "Request body too large" : "Invalid JSON format" });
-    }
+    sendJson(res, 410, { ok: false, error: "Password-based authentication is disabled. Please continue with Google." });
     return;
   }
 
-  if (req.method === "POST" && urlObj.pathname === "/api/auth/login") {
-    try {
-      const body = await readBody(req);
-      const payload = JSON.parse(body || "{}");
-      await auth.loginUser(req, res, payload, { recordLoginFailure, isAccountLocked, clearLoginFailures, logAdminActivity });
-    } catch (e) {
-      sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: e.message === "Request body too large" ? "Request body too large" : "Invalid JSON format" });
-    }
-    return;
-  }
-
-  // Dedicated Admin Authentication Route
+  // Legacy password-based admin login is disabled in favor of Google-only OAuth + ADMIN_EMAILS
   if (req.method === "POST" && urlObj.pathname === "/api/admin/login") {
-    if (isRateLimited(clientIp + ":admin-auth", 5, 60000, ipRateLimits)) {
-      writeCorsHeaders(req, res);
-      sendJson(res, 429, { ok: false, error: "Too many authentication attempts. Please wait 1 minute." });
-      return;
-    }
-    try {
-      const body = await readBody(req);
-      const payload = JSON.parse(body || "{}");
-      await auth.loginAdmin(req, res, payload, { recordLoginFailure, isAccountLocked, clearLoginFailures, logAdminActivity });
-    } catch (e) {
-      sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: "Invalid JSON format" });
-    }
-    return;
-  }
-
-  if (req.method === "POST" && urlObj.pathname === "/api/auth/forgot-password") {
-    try {
-      const body = await readBody(req);
-      const payload = JSON.parse(body || "{}");
-      await auth.forgotPassword(req, res, payload);
-    } catch (e) {
-      sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: "Bad request" });
-    }
-    return;
-  }
-
-  if (req.method === "POST" && urlObj.pathname === "/api/auth/reset-password") {
-    try {
-      const body = await readBody(req);
-      const payload = JSON.parse(body || "{}");
-      await auth.resetPassword(req, res, payload);
-    } catch (e) {
-      sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: "Bad request" });
-    }
+    db.recordSecurityEvent({
+      eventType: "legacy_admin_login_attempt",
+      severity: "warning",
+      summary: "Blocked attempt to use disabled password-based /api/admin/login"
+    }).catch(() => {});
+    sendJson(res, 410, {
+      ok: false,
+      error: "Password-based admin authentication is disabled. Sign in with your authorized Google account."
+    });
     return;
   }
 
@@ -1162,7 +1273,8 @@ const server = http.createServer(async (req, res) => {
     if (token && typeof auth.revokeToken === "function") {
       auth.revokeToken(token);
     }
-    res.setHeader("Set-Cookie", "token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Strict");
+    const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
+    res.setHeader("Set-Cookie", `token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}`);
     sendJson(res, 200, { ok: true, message: "Logged out successfully" });
     return;
   }
@@ -1192,17 +1304,38 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Public portal maps view
+  // Public portal maps view (merges published PostgreSQL portal configs over static baseline)
   if (req.method === "GET" && urlObj.pathname === "/api/maps") {
+    try {
+      const dbPortals = await db.getPortalConfigs();
+      if (dbPortals && dbPortals.length > 0) {
+        const merged = { ...portalMaps, maps: { ...(portalMaps.maps || {}) } };
+        for (const p of dbPortals) {
+          if (p.enabled === false) {
+            delete merged.maps[p.portalKey];
+          } else if (p.publishedFields && Object.keys(p.publishedFields).length > 0) {
+            merged.maps[p.portalKey] = p.publishedFields;
+          }
+        }
+        return sendJson(res, 200, merged);
+      }
+    } catch (_) {}
     sendJson(res, 200, portalMaps);
     return;
   }
 
-  // Public broken field report submission — HIGH-4: Validate and sanitize all fields
+  // Public broken field report submission — HIGH-4: Validate, sanitize, and rate-limit
   if (req.method === "POST" && urlObj.pathname === "/api/report") {
+    if (isRateLimited(clientIp + ":report", 5, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many report submissions. Please wait a minute." });
+    }
     try {
       const body = await readBody(req, 8192); // 8KB limit for reports
       const payload = JSON.parse(body || "{}");
+      const turnstile = await verifyTurnstileToken(payload.turnstileToken, clientIp);
+      if (!turnstile.ok) {
+        return sendJson(res, 403, { ok: false, error: turnstile.error });
+      }
       // Validate required fields and enforce max lengths
       const portal = typeof payload.portal === "string" ? payload.portal.slice(0, 128).trim() : null;
       const field = typeof payload.field === "string" ? payload.field.slice(0, 128).trim() : null;
@@ -1217,6 +1350,13 @@ const server = http.createServer(async (req, res) => {
       };
       const entry = await db.createReport(sanitized);
       logAdminActivity(`Broken field report filed for ${sanitized.portal} - ${sanitized.field}`);
+      emailService.sendSupportNotification({
+        category: "report",
+        subject: `${sanitized.portal} / ${sanitized.field}`,
+        message: sanitized.selectorTried || "(no details)",
+        reporterEmail: sanitized.reporterEmail,
+        referenceId: entry.id
+      }).catch(() => {});
       sendJson(res, 200, { ok: true, report: entry });
     } catch (e) {
       sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: "Bad request" });
@@ -1260,12 +1400,26 @@ const server = http.createServer(async (req, res) => {
         if (!m) {
           return sendJson(res, 400, { ok: false, error: "Screenshots must be PNG, JPEG, or WebP images." });
         }
-        const decodedBytes = Math.floor((m[2].length * 3) / 4);
+        const rawB64 = m[2];
+        const decodedBytes = Math.floor((rawB64.length * 3) / 4);
         if (decodedBytes > 1.5 * 1024 * 1024) {
           return sendJson(res, 400, { ok: false, error: "Each screenshot must be 1.5 MB or smaller." });
         }
+        // Magic-byte validation: decode first few bytes and verify image header
+        try {
+          const headerB64 = rawB64.slice(0, 16);
+          const headerBuf = Buffer.from(headerB64, "base64");
+          const isPng = headerBuf[0] === 0x89 && headerBuf[1] === 0x50 && headerBuf[2] === 0x4E && headerBuf[3] === 0x47;
+          const isJpeg = headerBuf[0] === 0xFF && headerBuf[1] === 0xD8;
+          const isWebp = headerBuf[8] === 0x57 && headerBuf[9] === 0x45 && headerBuf[10] === 0x42 && headerBuf[11] === 0x50;
+          if (!isPng && !isJpeg && !isWebp) {
+            return sendJson(res, 400, { ok: false, error: "Screenshot file content does not match declared image type." });
+          }
+        } catch (_) {
+          return sendJson(res, 400, { ok: false, error: "Could not validate screenshot image data." });
+        }
         screenshots.push({
-          name: typeof item.name === "string" ? item.name.slice(0, 120) : `screenshot_${screenshots.length + 1}.png`,
+          name: typeof item.name === "string" ? item.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) : `screenshot_${screenshots.length + 1}.png`,
           mimeType: m[1],
           sizeBytes: decodedBytes,
           dataUrl: item.dataUrl
@@ -1292,9 +1446,97 @@ const server = http.createServer(async (req, res) => {
       });
 
       logAdminActivity(`Feedback submitted (${fb.category}) by ${fb.reporterEmail || "anonymous"} [${fb.id}]`);
+      emailService.sendSupportNotification({
+        category: fb.category,
+        subject: fb.subject,
+        message: fb.message,
+        reporterEmail: fb.reporterEmail,
+        referenceId: fb.id
+      }).catch(() => {});
       return sendJson(res, 201, { ok: true, id: fb.id, status: fb.status, createdAt: fb.createdAt });
     } catch (e) {
       return sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: e.message || "Bad request" });
+    }
+  }
+
+  // POST /api/analytics/event (Privacy-safe funnel tracking — supports anonymous & signed-in users)
+  if (req.method === "POST" && urlObj.pathname === "/api/analytics/event") {
+    if (isRateLimited(clientIp + ":analytics", 60, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many analytics events" });
+    }
+    const ALLOWED_FUNNEL_EVENTS = new Set([
+      "page_view",
+      "landing_page_view",
+      "primary_cta_clicked",
+      "extension_install_clicked",
+      "registration_started",
+      "registration_completed",
+      "onboarding_started",
+      "profile_completed",
+      "ats_checker_used",
+      "resume_builder_used",
+      "cover_letter_tool_used",
+      "pricing_viewed",
+      "paywall_shown",
+      "paywall_upgrade_clicked",
+      "checkout_started",
+      "checkout_opened",
+      "checkout_completed",
+      "payment_completed",
+      "checkout_failed",
+      "checkout_dismissed",
+      "receipt_viewed",
+      "receipt_downloaded",
+      "quota_limit_reached",
+      "onboarding_skipped_to_free",
+      "referral_shared",
+      "referral_activated",
+      "extension_installed",
+      "extension_activated",
+      "first_autofill_started",
+      "first_autofill_succeeded",
+      "autofill_succeeded",
+      "autofill_failed",
+      "subscription_status_synced"
+    ]);
+    try {
+      const body = await readBody(req, 4096);
+      const payload = JSON.parse(body || "{}");
+      const eventName = String(payload.eventName || "");
+      if (!ALLOWED_FUNNEL_EVENTS.has(eventName)) {
+        return sendJson(res, 400, { ok: false, error: "Unsupported eventName" });
+      }
+      const reqUser = await getRequestUser(req).catch(() => null);
+      if (reqUser && (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true")) {
+        const acc = await db.getLegalAcceptance(reqUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+        if (!acc || !acc.analyticsOptIn) {
+          return sendJson(res, 200, { ok: true, skipped: "analytics_consent_not_granted" });
+        }
+      }
+      const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+      const actorKey = `${reqUser ? reqUser.id : clientIp}:${eventName}:${envName}`;
+      const nowEvt = Date.now();
+      if (!global.__jxaFunnelDedupe) global.__jxaFunnelDedupe = new Map();
+      const lastEvtAt = global.__jxaFunnelDedupe.get(actorKey) || 0;
+      if (nowEvt - lastEvtAt < 60000) {
+        return sendJson(res, 200, { ok: true, deduplicated: true });
+      }
+      if (global.__jxaFunnelDedupe.size >= MAP_MAX_SIZE) {
+        for (const [k, ts] of global.__jxaFunnelDedupe.entries()) {
+          if (nowEvt - ts >= 60000) global.__jxaFunnelDedupe.delete(k);
+        }
+      }
+      boundedMapSet(global.__jxaFunnelDedupe, actorKey, nowEvt);
+      await db.recordAnalyticsEvent({
+        eventName,
+        userId: reqUser ? reqUser.id : null,
+        environment: envName,
+        source: payload.source || "web",
+        metadata: sanitizeAnalyticsMetadata(payload.metadata)
+      });
+      return sendJson(res, 200, { ok: true });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: "Bad request" });
     }
   }
 
@@ -1314,6 +1556,7 @@ const server = http.createServer(async (req, res) => {
     }
     const profile = await db.getProfile(activeUser.id) || {};
     const apps = await db.getApplications(activeUser.id) || [];
+    const acq = await db.getUserAcquisition(activeUser.id);
     
     writeCorsHeaders(req, res);
     res.writeHead(200, {
@@ -1325,38 +1568,92 @@ const server = http.createServer(async (req, res) => {
       user: { id: activeUser.id, email: activeUser.email, name: activeUser.name, tier: activeUser.tier, role: activeUser.role },
       profile: profile,
       applications: apps,
+      acquisition: acq,
       exportedAt: Date.now()
     }, null, 2));
     return;
   }
 
-  // DELETE Candidate Profile & Account
+  // DELETE Candidate Profile & Permanent Account Deletion
   if (req.method === "DELETE" && urlObj.pathname === "/api/profile") {
     if (!activeUser) {
       writeCorsHeaders(req, res);
       sendJson(res, 401, { ok: false, error: "Authentication required" });
       return;
     }
+    // Require explicit confirmation header or body
+    let confirmOk = String(req.headers["x-confirm-delete"] || "").trim().toUpperCase() === "DELETE";
+    if (!confirmOk) {
+      try {
+        const rawDel = await readBody(req, 4096);
+        const parsedDel = rawDel ? JSON.parse(rawDel) : {};
+        if (String(parsedDel.confirm || "").trim().toUpperCase() === "DELETE") confirmOk = true;
+      } catch (e) {}
+    }
+    if (!confirmOk) {
+      return sendJson(res, 400, { ok: false, error: "Explicit deletion confirmation (confirm: 'DELETE') is required." });
+    }
+
+    // Delete Supabase Auth identity if service-role key is configured on backend
+    let externalAuthDeleted = "skipped_no_service_role_key";
+    const serviceRoleKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    if (!serviceRoleKey && (process.env.NODE_ENV === "production" || process.env.REQUIRE_EXTERNAL_AUTH_DELETION === "true")) {
+      return sendJson(res, 503, {
+        ok: false,
+        code: "EXTERNAL_AUTH_DELETION_UNAVAILABLE",
+        error: "External authentication identity deletion is not configured on this server. Account deletion cannot be completed."
+      });
+    }
+    if (serviceRoleKey) {
+      try {
+        const sbDelRes = await fetch(`https://fbyjrfrejgzcpqtdwudu.supabase.co/auth/v1/admin/users/${encodeURIComponent(activeUser.id)}`, {
+          method: "DELETE",
+          headers: {
+            "apikey": serviceRoleKey,
+            "Authorization": `Bearer ${serviceRoleKey}`
+          }
+        });
+        if (!sbDelRes.ok && sbDelRes.status !== 404) {
+          return sendJson(res, 502, { ok: false, error: "Failed to delete external authentication identity. Please try again or contact support." });
+        }
+        externalAuthDeleted = "deleted";
+      } catch (e) {
+        return sendJson(res, 502, { ok: false, error: "External authentication deletion error. Account was not deleted." });
+      }
+    }
+
+    // Revoke presented token so it cannot be reused
+    const authHdr = req.headers.authorization || "";
+    if (authHdr.startsWith("Bearer ") && typeof auth.revokeToken === "function") {
+      auth.revokeToken(authHdr.substring(7).trim());
+    }
+
     await db.deleteUser(activeUser.id);
+    logAdminActivity(`Permanent account deletion completed for ${activeUser.id} (externalAuth=${externalAuthDeleted})`);
     writeCorsHeaders(req, res);
-    sendJson(res, 200, { ok: true, message: "Account and profile successfully purged." });
+    sendJson(res, 200, {
+      ok: true,
+      externalAuthDeleted,
+      message: "Account and profile data permanently deleted. Anonymized statutory payment records (if any) are retained."
+    });
     return;
   }
   
-  if (urlObj.pathname === "/api/profile" && req.method === "GET") {
-    if (isUninitialized) {
-      sendJson(res, 200, {
-        profile: { fullName: "", email: "" },
-        version: 0,
-        updatedAt: Date.now()
-      });
-      return;
-    }
-    // MED-8: Removed unauthenticated profile fallback — all profile access requires authentication
-    // The browser extension must provide a valid JWT or passcode hash
+  const allowUninitializedSetup = isUninitialized &&
+    process.env.NODE_ENV !== "production" &&
+    Boolean(process.env.INITIAL_SETUP_TOKEN) &&
+    req.headers["x-setup-token"] === process.env.INITIAL_SETUP_TOKEN;
+
+  if (allowUninitializedSetup && urlObj.pathname === "/api/profile" && req.method === "GET") {
+    sendJson(res, 200, {
+      profile: { fullName: "", email: "" },
+      version: 0,
+      updatedAt: Date.now()
+    });
+    return;
   }
 
-  if (isUninitialized && urlObj.pathname === "/api/profile" && req.method === "POST") {
+  if (allowUninitializedSetup && urlObj.pathname === "/api/profile" && req.method === "POST") {
     // Handled in POST /api/profile below
   } else if (!activeUser && urlObj.pathname.startsWith("/api/")) {
     const publicEndpoints = [
@@ -1516,10 +1813,237 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, tier: capabilities.tier, capabilities, usage });
   }
 
+  // GET /api/legal/acceptance — Check user's legal acceptance & optional consent state
+  if (req.method === "GET" && urlObj.pathname === "/api/legal/acceptance") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+    const latest = acc || await db.getLegalAcceptance(activeUser.id);
+    const acceptedCurrent = Boolean(
+      acc &&
+      acc.termsVersion === legalConfig.TERMS_VERSION &&
+      acc.privacyVersion === legalConfig.PRIVACY_VERSION &&
+      (!legalConfig.AGE_ELIGIBILITY.enabled || acc.ageConfirmed18Plus)
+    );
+    return sendJson(res, 200, {
+      ok: true,
+      accepted: acceptedCurrent,
+      requiresAcceptance: !acceptedCurrent,
+      currentVersions: {
+        termsVersion: legalConfig.TERMS_VERSION,
+        privacyVersion: legalConfig.PRIVACY_VERSION,
+        checkoutTermsVersion: legalConfig.CHECKOUT_TERMS_VERSION
+      },
+      acceptance: latest
+    });
+  }
+
+  // POST /api/legal/accept — Authoritatively record Terms, Privacy & 18+ acceptance
+  if (req.method === "POST" && urlObj.pathname === "/api/legal/accept") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    try {
+      const body = await readBody(req, 8192);
+      const payload = JSON.parse(body || "{}");
+      if (payload.termsVersion && payload.termsVersion !== legalConfig.TERMS_VERSION) {
+        return sendJson(res, 400, { ok: false, error: "Invalid or outdated Terms version." });
+      }
+      if (payload.privacyVersion && payload.privacyVersion !== legalConfig.PRIVACY_VERSION) {
+        return sendJson(res, 400, { ok: false, error: "Invalid or outdated Privacy version." });
+      }
+      if (payload.acceptTerms !== true || payload.acceptPrivacy !== true) {
+        return sendJson(res, 400, { ok: false, error: "You must accept the Terms of Service and Privacy Policy." });
+      }
+      if (legalConfig.AGE_ELIGIBILITY.enabled && payload.ageConfirmed18Plus !== true) {
+        return sendJson(res, 400, { ok: false, error: "You must confirm that you are at least 18 years old." });
+      }
+      const record = await db.recordLegalAcceptance({
+        userId: activeUser.id,
+        termsVersion: legalConfig.TERMS_VERSION,
+        privacyVersion: legalConfig.PRIVACY_VERSION,
+        acceptanceType: String(payload.acceptanceType || "onboarding").slice(0, 64),
+        ageConfirmed18Plus: Boolean(payload.ageConfirmed18Plus),
+        analyticsOptIn: Boolean(payload.analyticsOptIn),
+        acceptanceSource: String(payload.source || "web").slice(0, 64)
+      });
+      return sendJson(res, 200, { ok: true, acceptance: record });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.message || "Bad request" });
+    }
+  }
+
+  // POST /api/legal/consent — Grant or withdraw optional analytics consent
+  if (req.method === "POST" && urlObj.pathname === "/api/legal/consent") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    try {
+      const body = await readBody(req, 4096);
+      const payload = JSON.parse(body || "{}");
+      if (typeof payload.analyticsOptIn !== "boolean") {
+        return sendJson(res, 400, { ok: false, error: "analyticsOptIn boolean is required." });
+      }
+      const updated = await db.updateAnalyticsConsent(activeUser.id, payload.analyticsOptIn);
+      return sendJson(res, 200, { ok: true, acceptance: updated });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.message || "Bad request" });
+    }
+  }
+
+  // GET /api/acquisition — Return authenticated user's own acquisition attribution record
+  if (req.method === "GET" && urlObj.pathname === "/api/acquisition") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    const record = await db.getUserAcquisition(activeUser.id);
+    return sendJson(res, 200, { ok: true, acquisition: record });
+  }
+
+  // POST /api/acquisition — Record self-reported onboarding attribution & consented observed UTM/referrer
+  if (req.method === "POST" && urlObj.pathname === "/api/acquisition") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    if (isRateLimited(clientIp + ":acquisition:" + activeUser.id, 30, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many acquisition requests. Please try again shortly." });
+    }
+    let body = "{}";
+    try {
+      body = await readBody(req, 4096);
+    } catch (e) {
+      return sendJson(res, 413, { ok: false, error: "Payload too large" });
+    }
+    let payload;
+    try {
+      payload = JSON.parse(body || "{}");
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid JSON object payload" });
+      }
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+
+    const responseStatus = payload.responseStatus !== undefined ? String(payload.responseStatus).trim() : null;
+    if (responseStatus !== null && !acquisition.ALLOWED_RESPONSE_STATUSES.has(responseStatus)) {
+      return sendJson(res, 400, { ok: false, error: "Invalid responseStatus. Allowed: answered, skipped, unanswered" });
+    }
+    const reportedSource = payload.reportedSource !== undefined && payload.reportedSource !== null
+      ? String(payload.reportedSource).trim()
+      : null;
+    if (responseStatus === "answered" && (!reportedSource || !acquisition.ALLOWED_SOURCES.has(reportedSource))) {
+      return sendJson(res, 400, { ok: false, error: "Invalid or unsupported reportedSource identifier." });
+    }
+    if (reportedSource && !acquisition.ALLOWED_SOURCES.has(reportedSource)) {
+      return sendJson(res, 400, { ok: false, error: "Unsupported reportedSource identifier." });
+    }
+    const rawDetails = payload.reportedSourceDetails;
+    if (rawDetails !== undefined && rawDetails !== null && String(rawDetails).length > 300) {
+      return sendJson(res, 400, { ok: false, error: "reportedSourceDetails exceeds maximum length." });
+    }
+
+    // Respect DNT / Sec-GPC headers AND explicit analytics consent before storing observed UTM/referrer
+    const dntOrGpc = String(req.headers["dnt"] || "") === "1" || String(req.headers["sec-gpc"] || "") === "1";
+    const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+    const analyticsConsented = Boolean(acc && acc.analyticsOptIn === true);
+    const allowObserved = !dntOrGpc && analyticsConsented;
+
+    try {
+      const saved = await db.recordUserAcquisition({
+        userId: activeUser.id,
+        reportedSource,
+        reportedSourceDetails: rawDetails,
+        responseStatus,
+        observedAttribution: payload.observedAttribution || null,
+        allowObserved
+      });
+      return sendJson(res, 200, {
+        ok: true,
+        acquisition: saved,
+        observedStored: allowObserved
+      });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.message || "Could not save acquisition data" });
+    }
+  }
+
+  // POST /api/usage/authorize (Generic server-side quota reservation for ats_match, resume_export, cover_letter_export, autofill)
+  if (req.method === "POST" && urlObj.pathname === "/api/usage/authorize") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    try {
+      const body = await readBody(req, 8192);
+      const payload = JSON.parse(body || "{}");
+      const allowedMetrics = new Set([
+        "autofill",
+        "ats_match",
+        "resume_export",
+        "resume_tailored_export",
+        "cover_letter_export",
+        "cover_letter_tailored_export"
+      ]);
+      const metricKey = String(payload.metricKey || "").trim();
+      if (!allowedMetrics.has(metricKey)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid metricKey" });
+      }
+      const resAuth = await entitlementService.reserveUsage({
+        user: activeUser,
+        metricKey,
+        operationId: payload.operationId,
+        metadata: payload.metadata || {}
+      });
+      return sendJson(res, resAuth.ok ? 200 : (resAuth.statusCode || 403), resAuth);
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.message || "Invalid request" });
+    }
+  }
+
+  // POST /api/usage/complete
+  if (req.method === "POST" && urlObj.pathname === "/api/usage/complete") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    try {
+      const body = await readBody(req, 4096);
+      const payload = JSON.parse(body || "{}");
+      const result = await entitlementService.finalizeUsage({ user: activeUser, operationId: payload.operationId });
+      return sendJson(res, result.ok ? 200 : (result.statusCode || 400), result);
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.message || "Invalid request" });
+    }
+  }
+
+  // POST /api/usage/release
+  if (req.method === "POST" && urlObj.pathname === "/api/usage/release") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    try {
+      const body = await readBody(req, 4096);
+      const payload = JSON.parse(body || "{}");
+      const result = await entitlementService.releaseUsage({ user: activeUser, operationId: payload.operationId });
+      return sendJson(res, result.ok ? 200 : (result.statusCode || 400), result);
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.message || "Invalid request" });
+    }
+  }
+
   // POST /api/usage/autofill/authorize
   if (req.method === "POST" && urlObj.pathname === "/api/usage/autofill/authorize") {
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    if (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true") {
+      const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+      if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: "LEGAL_ACCEPTANCE_REQUIRED",
+          error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility first."
+        });
+      }
     }
     try {
       const body = await readBody(req, 8192);
@@ -1582,55 +2106,18 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // POST /api/analytics/event (Privacy-safe funnel tracking)
-  if (req.method === "POST" && urlObj.pathname === "/api/analytics/event") {
-    if (isRateLimited(clientIp + ":analytics", 60, 60000, ipRateLimits)) {
-      return sendJson(res, 429, { ok: false, error: "Too many analytics events" });
-    }
-    const ALLOWED_FUNNEL_EVENTS = new Set([
-      "pricing_viewed",
-      "paywall_shown",
-      "paywall_upgrade_clicked",
-      "checkout_opened",
-      "checkout_completed",
-      "checkout_failed",
-      "checkout_dismissed",
-      "receipt_viewed",
-      "receipt_downloaded",
-      "quota_limit_reached",
-      "onboarding_skipped_to_free"
-    ]);
-    try {
-      const body = await readBody(req, 4096);
-      const payload = JSON.parse(body || "{}");
-      const eventName = String(payload.eventName || "");
-      if (!ALLOWED_FUNNEL_EVENTS.has(eventName)) {
-        return sendJson(res, 400, { ok: false, error: "Unsupported eventName" });
-      }
-      const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
-      const actorKey = `${activeUser ? activeUser.id : clientIp}:${eventName}:${envName}`;
-      const nowEvt = Date.now();
-      if (!global.__jxaFunnelDedupe) global.__jxaFunnelDedupe = new Map();
-      const lastEvtAt = global.__jxaFunnelDedupe.get(actorKey) || 0;
-      if (nowEvt - lastEvtAt < 60000) {
-        return sendJson(res, 200, { ok: true, deduplicated: true });
-      }
-      global.__jxaFunnelDedupe.set(actorKey, nowEvt);
-      await db.recordAnalyticsEvent({
-        eventName,
-        userId: activeUser ? activeUser.id : null,
-        environment: envName,
-        source: payload.source || "web",
-        metadata: payload.metadata && typeof payload.metadata === "object" ? payload.metadata : {}
-      });
-      return sendJson(res, 200, { ok: true });
-    } catch (e) {
-      return sendJson(res, 400, { ok: false, error: "Bad request" });
-    }
-  }
-
   // POST Update Profile
   if (req.method === "POST" && urlObj.pathname === "/api/profile") {
+    if (activeUser && (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true")) {
+      const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+      if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: "LEGAL_ACCEPTANCE_REQUIRED",
+          error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility before saving your profile."
+        });
+      }
+    }
     if (activeUser && isRateLimited(activeUser.id + ":profile", 60, 3600000, userRateLimits)) {
       sendJson(res, 429, { ok: false, error: "Too many profile updates. Limit is 60 per hour." });
       return;
@@ -1647,8 +2134,8 @@ const server = http.createServer(async (req, res) => {
       const currentUsers = await db.getUsersList();
       if (currentUsers.length === 0 && !activeUser) {
         const setupToken = req.headers["x-setup-token"] || incoming.setupToken;
-        if (process.env.INITIAL_SETUP_TOKEN && setupToken !== process.env.INITIAL_SETUP_TOKEN) {
-          return sendJson(res, 403, { ok: false, error: "Invalid setup token for server initialization" });
+        if (process.env.NODE_ENV === "production" || !process.env.INITIAL_SETUP_TOKEN || setupToken !== process.env.INITIAL_SETUP_TOKEN) {
+          return sendJson(res, 403, { ok: false, error: "Invalid or missing setup token for server initialization" });
         }
         if (!incoming.passcodeHash) {
           return sendJson(res, 400, { ok: false, error: "Passcode hash is required to initialize the server" });
@@ -1723,6 +2210,16 @@ const server = http.createServer(async (req, res) => {
 
   // POST Sync Applications Tracker
   if (req.method === "POST" && urlObj.pathname === "/api/tracker") {
+    if (activeUser && (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true")) {
+      const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+      if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: "LEGAL_ACCEPTANCE_REQUIRED",
+          error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility before syncing applications."
+        });
+      }
+    }
     if (activeUser && isRateLimited(activeUser.id + ":tracker", 60, 3600000, userRateLimits)) {
       sendJson(res, 429, { ok: false, error: "Too many tracker updates. Limit is 60 per hour." });
       return;
@@ -1785,19 +2282,23 @@ const server = http.createServer(async (req, res) => {
       sseUser = await getRequestUser(req);
     }
 
-    if (!sseUser) {
+    if (!sseUser || sseUser.status === "suspended") {
       sendJson(res, 401, { ok: false, error: "Unauthorized SSE subscription" });
       return;
     }
 
-    res.writeHead(200, {
+    const sseHeaders = {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
       "Connection": "keep-alive",
-      "X-Accel-Buffering": "no", // Disable Nginx buffering
-      "Access-Control-Allow-Origin": res.getHeader("Access-Control-Allow-Origin") || (req.headers.origin || "null"),
-      "Access-Control-Allow-Credentials": "true"
-    });
+      "X-Accel-Buffering": "no" // Disable Nginx buffering
+    };
+    const sseCorsOrigin = res.getHeader("Access-Control-Allow-Origin");
+    if (sseCorsOrigin) {
+      sseHeaders["Access-Control-Allow-Origin"] = sseCorsOrigin;
+      sseHeaders["Access-Control-Allow-Credentials"] = "true";
+    }
+    res.writeHead(200, sseHeaders);
     res.write(": SSE connected\n\n");
 
     const clientWrapper = { userId: sseUser.id, res };
@@ -1824,6 +2325,12 @@ const server = http.createServer(async (req, res) => {
 
   if (urlObj.pathname.startsWith("/api/admin/") || urlObj.pathname === "/api/reports" || (urlObj.pathname === "/api/maps" && req.method === "POST")) {
     if (!activeUser || activeUser.role !== "admin") {
+      db.recordSecurityEvent({
+        eventType: "unauthorized_admin_access",
+        severity: "warning",
+        actorId: activeUser ? activeUser.id : null,
+        summary: `Unauthorized ${req.method} ${urlObj.pathname}`
+      }).catch(() => {});
       sendJson(res, 403, { ok: false, error: "Forbidden: Admin privileges required" });
       return;
     }
@@ -1847,151 +2354,189 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // GET User List — HIGH-2: Strip passcodeHash and passwordHash from response
+  // GET User List (Server-side paginated, filtered, sorted, redacted operational metadata)
   if (req.method === "GET" && urlObj.pathname === "/api/admin/users") {
-    const users = await db.getUsersList();
-    // Remove sensitive authentication fields before sending to client
-    const safeUsers = users.map(({ passcodeHash, passwordHash, ...rest }) => rest);
-    sendJson(res, 200, { ok: true, users: safeUsers });
+    const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+    const data = await db.getUsersPaginated({
+      q: urlObj.searchParams.get("q") || "",
+      status: urlObj.searchParams.get("status") || "all",
+      tier: urlObj.searchParams.get("tier") || "all",
+      role: urlObj.searchParams.get("role") || "all",
+      sortBy: urlObj.searchParams.get("sortBy") || "createdAt",
+      sortDir: urlObj.searchParams.get("sortDir") || "desc",
+      page: Number(urlObj.searchParams.get("page") || 1),
+      pageSize: Number(urlObj.searchParams.get("pageSize") || 25),
+      environment: envName === "live" ? "live" : "test"
+    });
+    sendJson(res, 200, { ok: true, ...data });
     return;
   }
 
-  // DELETE User / Update User Subscription Tier
+  // User Management Mutations (Strict method, body limit, owner protection, persistent audit)
   if (urlObj.pathname.startsWith("/api/admin/users/")) {
     const remainingPath = urlObj.pathname.substring("/api/admin/users/".length);
-    
-    // Check if it's tier update path: {userId}/tier
+    const isOwnerProtected = (u, targetId) => Boolean(!u || u.role === "admin" || targetId === activeUser.id);
+
+    // Deprecate conflicting direct tier mutation in favor of audited /api/admin/grants
     if (remainingPath.endsWith("/tier")) {
-      const userId = remainingPath.substring(0, remainingPath.lastIndexOf("/tier"));
-      if (!userId) {
-        sendJson(res, 400, { ok: false, error: "User ID is required" });
-        return;
-      }
-      let body = "";
-      req.on("data", chunk => { body += chunk; });
-      req.on("end", async () => {
-        try {
-          const incoming = JSON.parse(body || "{}");
-          const tier = incoming.tier || "free";
-          if (!["free", "pro", "paid"].includes(tier)) {
-            return sendJson(res, 400, { ok: false, error: "Invalid tier specified. Must be free, pro, or paid." });
-          }
-          const success = await db.updateUserTier(userId, tier);
-          if (success) {
-            logAdminActivity(`Updated tier for user ${userId} to ${tier}`);
-            sendJson(res, 200, { ok: true, message: `User ${userId} tier updated to ${tier}` });
-          } else {
-            sendJson(res, 404, { ok: false, error: "User not found" });
-          }
-        } catch (e) {
-          sendJson(res, 400, { ok: false, error: e.message });
-        }
+      return sendJson(res, 410, {
+        ok: false,
+        error: "Direct tier mutation is disabled. Use POST /api/admin/grants with a mandatory reason."
       });
-      return;
     }
 
-    // Check if it's role update path: {userId}/role
+    // Disallow admin promotion/demotion via ordinary user management UI
     if (remainingPath.endsWith("/role")) {
-      const userId = remainingPath.substring(0, remainingPath.lastIndexOf("/role"));
-      if (!userId) {
-        sendJson(res, 400, { ok: false, error: "User ID is required" });
-        return;
-      }
-      let body = "";
-      req.on("data", chunk => { body += chunk; });
-      req.on("end", async () => {
-        try {
-          const incoming = JSON.parse(body || "{}");
-          const role = incoming.role || "user";
-          if (!["user", "admin"].includes(role)) {
-            return sendJson(res, 400, { ok: false, error: "Invalid role specified. Must be user or admin." });
-          }
-          const success = await db.updateUserRole(userId, role);
-          if (success) {
-            logAdminActivity(`Updated role for user ${userId} to ${role}`);
-            sendJson(res, 200, { ok: true, message: `User ${userId} role updated to ${role}` });
-          } else {
-            sendJson(res, 404, { ok: false, error: "User not found" });
-          }
-        } catch (e) {
-          sendJson(res, 400, { ok: false, error: e.message });
-        }
+      return sendJson(res, 403, {
+        ok: false,
+        error: "Administrator provisioning is restricted to ADMIN_EMAILS configuration."
       });
-      return;
     }
 
-    // Check if it's status update path: {userId}/status
     if (remainingPath.endsWith("/status")) {
+      if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method not allowed" });
       const userId = remainingPath.substring(0, remainingPath.lastIndexOf("/status"));
-      if (!userId) {
-        sendJson(res, 400, { ok: false, error: "User ID is required" });
-        return;
-      }
-      let body = "";
-      req.on("data", chunk => { body += chunk; });
-      req.on("end", async () => {
-        try {
-          const incoming = JSON.parse(body || "{}");
-          const status = incoming.status || "active";
-          const success = await db.updateUserStatus(userId, status);
-          if (success) {
-            logAdminActivity(`Updated status for user ${userId} to ${status}`);
-            sendJson(res, 200, { ok: true, message: `User ${userId} status updated to ${status}` });
-          } else {
-            sendJson(res, 404, { ok: false, error: "User not found" });
-          }
-        } catch (e) {
-          sendJson(res, 400, { ok: false, error: e.message });
+      if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
+      let body;
+      try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+      try {
+        const incoming = JSON.parse(body || "{}");
+        const status = incoming.status;
+        if (!["active", "suspended"].includes(status)) {
+          return sendJson(res, 400, { ok: false, error: "Status must be 'active' or 'suspended'" });
         }
-      });
+        const target = await db.getUserById(userId);
+        if (!target) return sendJson(res, 404, { ok: false, error: "User not found" });
+        if (status === "suspended" && isOwnerProtected(target, userId)) {
+          return sendJson(res, 403, { ok: false, error: "Owner and administrator accounts cannot be suspended here." });
+        }
+        await db.updateUserStatus(userId, status);
+        await db.recordAdminAuditLog({
+          adminUserId: activeUser.id,
+          adminEmail: activeUser.email,
+          action: status === "suspended" ? "admin_user_suspended" : "admin_user_reinstated",
+          targetUserId: userId,
+          reason: String(incoming.reason || "Admin status change").slice(0, 300)
+        });
+        await db.recordSecurityEvent({
+          eventType: status === "suspended" ? "account_suspended" : "account_reinstated",
+          severity: status === "suspended" ? "warning" : "info",
+          actorId: activeUser.id,
+          targetId: userId,
+          summary: `Account ${userId.slice(0, 8)} status -> ${status}`
+        });
+        logAdminActivity(`Updated status for user ${userId.slice(0, 8)} to ${status}`);
+        sendJson(res, 200, { ok: true, message: `User status updated to ${status}` });
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+      }
       return;
     }
 
-    // Check if it's suspend user path: {userId}/suspend
     if (remainingPath.endsWith("/suspend")) {
+      if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method not allowed" });
       const userId = remainingPath.substring(0, remainingPath.lastIndexOf("/suspend"));
-      if (!userId) {
-        sendJson(res, 400, { ok: false, error: "User ID is required" });
-        return;
+      if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
+      const target = await db.getUserById(userId);
+      if (!target) return sendJson(res, 404, { ok: false, error: "User not found" });
+      if (isOwnerProtected(target, userId)) {
+        return sendJson(res, 403, { ok: false, error: "Owner and administrator accounts cannot be suspended." });
       }
-      const success = await db.updateUserStatus(userId, "suspended");
-      if (success) {
-        logAdminActivity(`Suspended account for user ${userId}`);
-        sendJson(res, 200, { ok: true, message: `User ${userId} suspended` });
-      } else {
-        sendJson(res, 404, { ok: false, error: "User not found" });
-      }
-      return;
+      await db.updateUserStatus(userId, "suspended");
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_user_suspended", targetUserId: userId, reason: "Suspended via Admin Console" });
+      await db.recordSecurityEvent({ eventType: "account_suspended", severity: "warning", actorId: activeUser.id, targetId: userId, summary: `Account ${userId.slice(0, 8)} suspended` });
+      logAdminActivity(`Suspended account for user ${userId.slice(0, 8)}`);
+      return sendJson(res, 200, { ok: true, message: "User suspended" });
     }
 
-    // Check if it's reinstate user path: {userId}/reinstate
     if (remainingPath.endsWith("/reinstate")) {
+      if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method not allowed" });
       const userId = remainingPath.substring(0, remainingPath.lastIndexOf("/reinstate"));
-      if (!userId) {
-        sendJson(res, 400, { ok: false, error: "User ID is required" });
-        return;
-      }
+      if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
       const success = await db.updateUserStatus(userId, "active");
-      if (success) {
-        logAdminActivity(`Reinstated account for user ${userId}`);
-        sendJson(res, 200, { ok: true, message: `User ${userId} reinstated` });
-      } else {
-        sendJson(res, 404, { ok: false, error: "User not found" });
-      }
-      return;
+      if (!success) return sendJson(res, 404, { ok: false, error: "User not found" });
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_user_reinstated", targetUserId: userId, reason: "Reinstated via Admin Console" });
+      await db.recordSecurityEvent({ eventType: "account_reinstated", severity: "info", actorId: activeUser.id, targetId: userId, summary: `Account ${userId.slice(0, 8)} reinstated` });
+      logAdminActivity(`Reinstated account for user ${userId.slice(0, 8)}`);
+      return sendJson(res, 200, { ok: true, message: "User reinstated" });
     }
 
-    // Default to Delete User
-    if (req.method === "DELETE") {
+    if (remainingPath.endsWith("/revoke-sessions")) {
+      if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method not allowed" });
+      const userId = remainingPath.substring(0, remainingPath.lastIndexOf("/revoke-sessions"));
+      if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
+      let body = "{}";
+      try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+      const incoming = JSON.parse(body || "{}");
+      const disconnectExt = Boolean(incoming.disconnectExtension);
+      const ok = await db.revokeUserSessions(userId, disconnectExt);
+      if (!ok) return sendJson(res, 404, { ok: false, error: "User not found" });
+      await db.recordAdminAuditLog({
+        adminUserId: activeUser.id,
+        adminEmail: activeUser.email,
+        action: disconnectExt ? "admin_extension_disconnected" : "admin_sessions_revoked",
+        targetUserId: userId,
+        reason: String(incoming.reason || "Security / support action").slice(0, 300)
+      });
+      await db.recordSecurityEvent({
+        eventType: "session_revoked",
+        severity: "info",
+        actorId: activeUser.id,
+        targetId: userId,
+        summary: `Sessions revoked (disconnectExtension=${disconnectExt}) for ${userId.slice(0, 8)}`
+      });
+      logAdminActivity(`Revoked sessions for ${userId.slice(0, 8)}`);
+      return sendJson(res, 200, { ok: true, message: disconnectExt ? "Sessions & extension disconnected" : "User sessions revoked" });
+    }
+
+    if (remainingPath.endsWith("/notes")) {
+      if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method not allowed" });
+      const userId = remainingPath.substring(0, remainingPath.lastIndexOf("/notes"));
+      if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
+      let body = "{}";
+      try { body = await readBody(req, 8192); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+      try {
+        const incoming = JSON.parse(body || "{}");
+        const ok = await db.updateUserAdminNotes(userId, incoming.adminNotes || "");
+        if (!ok) return sendJson(res, 404, { ok: false, error: "User not found" });
+        await db.recordAdminAuditLog({
+          adminUserId: activeUser.id,
+          adminEmail: activeUser.email,
+          action: "admin_user_notes_updated",
+          targetUserId: userId,
+          reason: "Support notes updated"
+        });
+        return sendJson(res, 200, { ok: true, message: "Support notes saved" });
+      } catch (e) {
+        return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+      }
+    }
+
+    if (req.method === "DELETE" && !remainingPath.includes("/")) {
       const userIdToDelete = remainingPath;
-      if (!userIdToDelete) {
-        sendJson(res, 400, { ok: false, error: "User ID is required" });
-        return;
+      if (!userIdToDelete) return sendJson(res, 400, { ok: false, error: "User ID is required" });
+      const target = await db.getUserById(userIdToDelete);
+      if (!target) return sendJson(res, 404, { ok: false, error: "User not found" });
+      if (isOwnerProtected(target, userIdToDelete)) {
+        return sendJson(res, 403, { ok: false, error: "Owner and administrator accounts cannot be deleted via user management." });
       }
       await db.deleteUser(userIdToDelete);
-      logAdminActivity(`Permanently deleted user ${userIdToDelete}`);
-      sendJson(res, 200, { ok: true, message: `User ${userIdToDelete} successfully deleted` });
-      return;
+      await db.recordAdminAuditLog({
+        adminUserId: activeUser.id,
+        adminEmail: activeUser.email,
+        action: "admin_user_deleted",
+        targetUserId: userIdToDelete,
+        reason: "Deleted via Admin Console"
+      });
+      await db.recordSecurityEvent({
+        eventType: "account_deleted_by_admin",
+        severity: "warning",
+        actorId: activeUser.id,
+        targetId: userIdToDelete,
+        summary: `Account ${userIdToDelete.slice(0, 8)} deleted by admin`
+      });
+      logAdminActivity(`Permanently deleted user ${userIdToDelete.slice(0, 8)}`);
+      return sendJson(res, 200, { ok: true, message: "User deleted" });
     }
   }
 
@@ -2040,6 +2585,8 @@ const server = http.createServer(async (req, res) => {
       platformConfig.banner.text = typeof incoming.text === "string" ? incoming.text.slice(0, 500).trim() : "";
       platformConfig.banner.severity = ["info","warning","critical"].includes(incoming.severity) ? incoming.severity : "info";
       platformConfig.banner.setAt = new Date().toISOString();
+      await db.savePlatformConfig("banner", platformConfig.banner, activeUser.id, "Banner updated");
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_banner_updated", reason: `active=${platformConfig.banner.active}`, metadata: { severity: platformConfig.banner.severity } });
       logAdminActivity(`Banner ${platformConfig.banner.active ? "activated" : "cleared"}`);
       sendJson(res, 200, { ok: true, banner: platformConfig.banner });
     } catch (e) {
@@ -2060,7 +2607,10 @@ const server = http.createServer(async (req, res) => {
       if (!feature || !Object.prototype.hasOwnProperty.call(platformConfig.featureFlags, feature)) {
         return sendJson(res, 400, { ok: false, error: "Invalid feature name" });
       }
+      const prev = platformConfig.featureFlags[feature];
       platformConfig.featureFlags[feature] = Boolean(incoming.enabled);
+      await db.savePlatformConfig("feature_flags", platformConfig.featureFlags, activeUser.id, `${feature}: ${prev} -> ${platformConfig.featureFlags[feature]}`);
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_feature_flag_updated", reason: `${feature}=${platformConfig.featureFlags[feature]}`, metadata: { feature, prev, next: platformConfig.featureFlags[feature] } });
       logAdminActivity(`Feature '${feature}' set to ${platformConfig.featureFlags[feature]}`);
       sendJson(res, 200, { ok: true, features: platformConfig.featureFlags });
     } catch (e) {
@@ -2147,6 +2697,8 @@ const server = http.createServer(async (req, res) => {
       const skills = Array.isArray(incoming.skills) ? incoming.skills.map(s => String(s).toLowerCase().trim()).filter(Boolean) : [];
 
       platformConfig.rolePresets[key] = { name, keywords, skills };
+      await db.savePlatformConfig("role_presets", platformConfig.rolePresets, activeUser.id, `Upserted preset ${key}`);
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_role_preset_updated", reason: `Preset ${key}` });
       logAdminActivity(`Updated ATS role preset: ${name} (${key})`);
       sendJson(res, 200, { ok: true, roles: platformConfig.rolePresets });
     } catch (e) {
@@ -2161,6 +2713,8 @@ const server = http.createServer(async (req, res) => {
     if (key === "default") return sendJson(res, 400, { ok: false, error: "Cannot delete default preset" });
     if (platformConfig.rolePresets[key]) {
       delete platformConfig.rolePresets[key];
+      await db.savePlatformConfig("role_presets", platformConfig.rolePresets, activeUser.id, `Deleted preset ${key}`);
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_role_preset_deleted", reason: `Preset ${key}` });
       logAdminActivity(`Deleted ATS role preset: ${key}`);
       sendJson(res, 200, { ok: true, roles: platformConfig.rolePresets });
     } else {
@@ -2169,61 +2723,10 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // POST /api/admin/users/:id/suspend
-  if (req.method === "POST" && /^\/api\/admin\/users\/[^/]+\/suspend$/.test(urlObj.pathname)) {
-    const userId = urlObj.pathname.split("/")[4];
-    if (!userId) return sendJson(res, 400, { ok: false, error: "User ID required" });
-    const success = await db.updateUserStatus(userId, "suspended");
-    if (success) {
-      logAccessAudit("suspend", userId, activeUser.id);
-      logAdminActivity(`User ${userId.slice(0, 8)} suspended`);
-      sendJson(res, 200, { ok: true });
-    } else {
-      sendJson(res, 404, { ok: false, error: "User not found" });
-    }
-    return;
-  }
-
-  // POST /api/admin/users/:id/reinstate
-  if (req.method === "POST" && /^\/api\/admin\/users\/[^/]+\/reinstate$/.test(urlObj.pathname)) {
-    const userId = urlObj.pathname.split("/")[4];
-    if (!userId) return sendJson(res, 400, { ok: false, error: "User ID required" });
-    const success = await db.updateUserStatus(userId, "active");
-    if (success) {
-      logAccessAudit("reinstate", userId, activeUser.id);
-      logAdminActivity(`User ${userId.slice(0, 8)} reinstated`);
-      sendJson(res, 200, { ok: true });
-    } else {
-      sendJson(res, 404, { ok: false, error: "User not found" });
-    }
-    return;
-  }
-
-  // POST /api/admin/users/:id/role
-  if (req.method === "POST" && /^\/api\/admin\/users\/[^/]+\/role$/.test(urlObj.pathname)) {
-    const userId = urlObj.pathname.split("/")[4];
-    if (!userId) return sendJson(res, 400, { ok: false, error: "User ID required" });
-    let body;
-    try { body = await readBody(req, 4096); } catch (e) {
-      return sendJson(res, 413, { ok: false, error: "Request body too large" });
-    }
-    const incoming = JSON.parse(body || "{}");
-    const newRole = ["user","admin"].includes(incoming.role) ? incoming.role : null;
-    if (!newRole) return sendJson(res, 400, { ok: false, error: "Role must be user or admin" });
-    const success = await db.updateUserRole(userId, newRole);
-    if (success) {
-      logAccessAudit(`set_role_${newRole}`, userId, activeUser.id);
-      logAdminActivity(`User ${userId.slice(0, 8)} role set to ${newRole}`);
-      sendJson(res, 200, { ok: true });
-    } else {
-      sendJson(res, 404, { ok: false, error: "User not found" });
-    }
-    return;
-  }
-
-  // GET /api/admin/access-log
+  // GET /api/admin/access-log (backed by persistent security_events)
   if (req.method === "GET" && urlObj.pathname === "/api/admin/access-log") {
-    sendJson(res, 200, { ok: true, log: accessAuditLog });
+    const events = await db.getSecurityEvents({ limit: 100 });
+    sendJson(res, 200, { ok: true, log: events });
     return;
   }
 
@@ -2239,6 +2742,9 @@ const server = http.createServer(async (req, res) => {
     const reportId = urlObj.pathname.split("/")[4];
     if (!reportId) return sendJson(res, 400, { ok: false, error: "Report ID required" });
     const success = await db.resolveReport(reportId);
+    if (success) {
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_issue_resolved", targetUserId: reportId, reason: "Portal issue resolved" });
+    }
     sendJson(res, success ? 200 : 404, { ok: success });
     return;
   }
@@ -2246,10 +2752,12 @@ const server = http.createServer(async (req, res) => {
   // GET /api/admin/analytics -- time-series and aggregate data for analytics page
   if (req.method === "GET" && urlObj.pathname === "/api/admin/analytics") {
     const stats = await db.getStats();
+    const funnel = await db.getAnalyticsSummary(null);
     sendJson(res, 200, {
       ok: true,
       stats,
       toolSummary: toolUsageCounters,
+      funnel,
       accessLog: accessAuditLog.slice(0, 20)
     });
     return;
@@ -2315,110 +2823,123 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // ── FULL DATABASE BACKUP DOWNLOAD ──────────────────────────────────
-  // GET /api/admin/database/backup
+  // Legacy full-database JSON download disabled for privacy & PG accuracy
   if (req.method === "GET" && urlObj.pathname === "/api/admin/database/backup") {
-    const rawBackup = await db.getDatabaseBackup();
-    const backup = redactSensitiveUserData(rawBackup);
-    logAdminActivity(`Generated full database snapshot backup (redacted)`);
-    const allowedOrigin = res.getHeader("Access-Control-Allow-Origin") || (req.headers.origin || "null");
-    res.writeHead(200, {
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="jobxapply-backup-${Date.now()}.json"`,
-      "Access-Control-Allow-Origin": allowedOrigin,
-      "Access-Control-Allow-Credentials": "true"
+    return sendJson(res, 410, {
+      ok: false,
+      error: "Direct full-database download is disabled. Use Supabase automated backups or GET /api/admin/exports for bounded, redacted operational reports."
     });
-    res.end(JSON.stringify(backup, null, 2));
-    return;
   }
 
-  // ── USER IMPERSONATION / MASQUERADE ────────────────────────────────
+  // ── USER IMPERSONATION / MASQUERADE (Disabled by default; requires explicit flag & audit reason) ──
   // POST /api/admin/users/:id/impersonate
   if (req.method === "POST" && /^\/api\/admin\/users\/[^/]+\/impersonate$/.test(urlObj.pathname)) {
+    if (process.env.ENABLE_ADMIN_IMPERSONATION !== "true") {
+      return sendJson(res, 403, { ok: false, error: "User impersonation is disabled for privacy & least-privilege compliance." });
+    }
+    let body = "{}";
+    try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    let reason = "";
+    try { reason = String((JSON.parse(body || "{}").reason) || "").trim(); } catch (e) {}
+    if (reason.length < 10) {
+      return sendJson(res, 400, { ok: false, error: "An audit reason (minimum 10 characters) is required." });
+    }
     const targetUserId = urlObj.pathname.split("/")[4];
     const targetUser = await db.getUserById(targetUserId);
     if (!targetUser) {
       sendJson(res, 404, { ok: false, error: "Target user not found" });
       return;
     }
-    // Generate a temporary JWT token for impersonating this user
+    if (targetUser.role === "admin") {
+      sendJson(res, 403, { ok: false, error: "Cannot impersonate administrative accounts" });
+      return;
+    }
+    // Generate a short-lived JWT token for impersonating this non-admin user
     const jwtSecret = process.env.JWT_SECRET || auth.JWT_SECRET;
     const impersonateToken = jwt.sign(
       {
         sub: targetUser.id,
         email: targetUser.email,
         name: targetUser.name,
-        role: targetUser.role,
-        impersonatedBy: activeUser ? activeUser.email : "admin"
+        role: "user",
+        impersonated: true,
+        impersonatedBy: activeUser ? activeUser.id : "admin"
       },
       jwtSecret,
-      { expiresIn: "1h" }
+      { expiresIn: "15m" }
     );
-    logAdminActivity(`Admin initiated masquerade session for user: ${targetUser.email}`);
+    await db.recordAdminAuditLog({
+      adminUserId: activeUser.id,
+      adminEmail: activeUser.email,
+      action: "admin_impersonate_user",
+      targetUserId: targetUser.id,
+      reason
+    });
+    logAdminActivity(`Admin initiated audited masquerade session for user: ${targetUser.email}`);
     sendJson(res, 200, {
       ok: true,
       token: impersonateToken,
-      user: { id: targetUser.id, email: targetUser.email, name: targetUser.name, role: targetUser.role }
+      user: { id: targetUser.id, email: targetUser.email, name: targetUser.name, role: "user" }
     });
     return;
   }
 
-  // ── USER PROFILE DIRECT EDIT (GET & PUT) ───────────────────────────
-  // GET /api/admin/users/:id/profile
+  // GET /api/admin/users/:id/profile (Least-privilege redacted operational metadata ONLY — no private docs/PII)
   if (req.method === "GET" && /^\/api\/admin\/users\/[^/]+\/profile$/.test(urlObj.pathname)) {
     const targetUserId = urlObj.pathname.split("/")[4];
-    const profile = await db.getProfile(targetUserId);
-    const applications = await db.getApplications(targetUserId);
+    const reason = String(urlObj.searchParams.get("reason") || req.headers["x-audit-reason"] || "").trim();
     const userMeta = await db.getUserById(targetUserId);
+    if (!userMeta) return sendJson(res, 404, { ok: false, error: "User not found" });
+    await db.recordAdminAuditLog({
+      adminUserId: activeUser.id,
+      adminEmail: activeUser.email,
+      action: "admin_user_metadata_viewed",
+      targetUserId,
+      reason: reason || "Support metadata inspection"
+    });
+    const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+    const ent = await db.getSubscriptionEntitlement(targetUserId, envName === "live" ? "live" : "test").catch(() => null);
+    const legalAcc = await db.getLegalAcceptance(targetUserId, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION).catch(() => null);
+    const maskEmailOp = (em) => {
+      if (!em || !em.includes("@")) return "";
+      const [u, d] = em.split("@");
+      return (u.length > 2 ? u[0] + "***" + u[u.length - 1] : u[0] + "***") + "@" + d;
+    };
     sendJson(res, 200, {
       ok: true,
-      user: redactSensitiveUserData(userMeta),
-      profile: redactSensitiveUserData(profile || {}),
-      applications: applications || []
+      user: {
+        id: userMeta.id,
+        emailMasked: maskEmailOp(userMeta.email),
+        nameMasked: userMeta.name ? String(userMeta.name).slice(0, 1) + "***" : "",
+        role: userMeta.role,
+        tier: ent && ent.status === "active" && (!ent.expiresAt || ent.expiresAt > Date.now()) ? "pro" : "free",
+        status: userMeta.status || "active",
+        createdAt: userMeta.createdAt,
+        lastActiveAt: userMeta.lastActiveAt || userMeta.lastSync,
+        authMethod: userMeta.authMethod || "google",
+        extensionVersion: userMeta.extensionVersion || "",
+        extensionBrowser: userMeta.extensionBrowser || "",
+        adminNotes: userMeta.adminNotes || "",
+        entitlement: ent ? { planId: ent.planId, status: ent.status, expiresAt: ent.expiresAt, source: String(ent.sourcePaymentId || "").startsWith("admin_grant_") ? "admin_grant" : "razorpay" } : null,
+        legal: legalAcc ? { termsVersion: legalAcc.termsVersion, privacyVersion: legalAcc.privacyVersion, analyticsOptIn: Boolean(legalAcc.analyticsOptIn), acceptedAt: legalAcc.acceptedAt } : null
+      }
     });
     return;
   }
 
-  // PUT /api/admin/users/:id/profile
+  // Unrestricted profile overwrite disabled for privacy & integrity
   if (req.method === "PUT" && /^\/api\/admin\/users\/[^/]+\/profile$/.test(urlObj.pathname)) {
-    const targetUserId = urlObj.pathname.split("/")[4];
-    const existingTargetUser = await db.getUserById(targetUserId);
-    if (!existingTargetUser) {
-      return sendJson(res, 404, { ok: false, error: "Target user not found" });
-    }
-    let body;
-    try { body = await readBody(req, 256 * 1024); } catch (e) {
-      return sendJson(res, 413, { ok: false, error: "Payload too large" });
-    }
-    try {
-      const incoming = JSON.parse(body || "{}");
-      if (incoming.profile) {
-        await db.saveProfile(targetUserId, incoming.profile);
-      }
-      if (incoming.tier) {
-        if (!["free", "pro", "paid"].includes(incoming.tier)) {
-          return sendJson(res, 400, { ok: false, error: "Invalid tier specified" });
-        }
-        await db.updateUserTier(targetUserId, incoming.tier);
-      }
-      if (incoming.role) {
-        if (!["user", "admin"].includes(incoming.role)) {
-          return sendJson(res, 400, { ok: false, error: "Invalid role specified" });
-        }
-        await db.updateUserRole(targetUserId, incoming.role);
-      }
-      logAdminActivity(`Directly edited profile & settings for user ${targetUserId}`);
-      sendJson(res, 200, { ok: true, message: "User profile updated successfully" });
-    } catch (e) {
-      sendJson(res, 400, { ok: false, error: e.message });
-    }
-    return;
+    return sendJson(res, 410, {
+      ok: false,
+      error: "Direct administrative profile editing is disabled for user data privacy."
+    });
   }
 
   // ── SYSTEM HEALTH & TELEMETRY ─────────────────────────────────────
   // GET /api/admin/system/health
   if (req.method === "GET" && urlObj.pathname === "/api/admin/system/health") {
     const mem = process.memoryUsage();
+    const pHealth = validatePaymentEnv();
     sendJson(res, 200, {
       ok: true,
       nodeVersion: process.version,
@@ -2429,11 +2950,424 @@ const server = http.createServer(async (req, res) => {
         heapUsedMb: Math.round(mem.heapUsed / 1024 / 1024),
         heapTotalMb: Math.round(mem.heapTotal / 1024 / 1024)
       },
+      pgAvailable: db.isPgAvailable(),
+      poolStats: db.getPoolStats(),
+      paymentHealth: pHealth,
+      emailStatus: emailService.getConfigStatus(),
       activeSseClients: clients.size,
       toolUsage: toolUsageCounters,
       rateLimitsActive: ipRateLimits.size,
       recentErrors: apiErrorLog.slice(0, 30)
     });
+    return;
+  }
+
+  // GET /api/admin/overview — Real DB-backed executive dashboard metrics
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/overview") {
+    const fromMs = urlObj.searchParams.get("from") ? Number(urlObj.searchParams.get("from")) : null;
+    const toMs = urlObj.searchParams.get("to") ? Number(urlObj.searchParams.get("to")) : null;
+    const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+    const activeEnv = envName === "live" ? "live" : "test";
+    const metrics = await db.getExecutiveMetrics({ fromMs, toMs, environment: activeEnv });
+    const allPayments = await db.getAdminPayments({ environment: activeEnv, limit: 500 });
+    const allRefunds = await db.getAdminRefunds({ environment: activeEnv, limit: 500 });
+    const funnel = await db.getAnalyticsSummary(activeEnv);
+    let grossPaise = 0, capturedCount = 0, failedCount = 0, refundedPaise = 0;
+    for (const p of allPayments) {
+      if (String(p.razorpayPaymentId || "").startsWith("admin_grant_")) continue;
+      if (p.entitlementStatus === "fulfilled" || p.paymentStatus === "captured") {
+        grossPaise += Number(p.amount || 0);
+        capturedCount++;
+      } else if (p.paymentStatus === "failed") {
+        failedCount++;
+      }
+    }
+    for (const r of allRefunds) {
+      if (r.refundStatus === "processed") refundedPaise += Number(r.amount || 0);
+    }
+    sendJson(res, 200, {
+      ok: true,
+      environment: activeEnv,
+      metrics: {
+        ...metrics,
+        grossRevenuePaise: grossPaise,
+        refundedPaise,
+        netRevenuePaise: Math.max(0, grossPaise - refundedPaise),
+        successfulPayments: capturedCount,
+        failedPayments: failedCount,
+        autofillSucceeded: funnel.autofill_succeeded || funnel.first_autofill_succeeded || 0,
+        autofillFailed: funnel.autofill_failed || 0
+      },
+      definitions: {
+        dau: "Unique users with last_active_at within past 24h",
+        wau: "Unique users with last_active_at within past 7d",
+        mau: "Unique users with last_active_at within past 30d",
+        netRevenue: "Captured live/test Razorpay payments minus processed refunds (excludes admin grants)"
+      }
+    });
+    return;
+  }
+
+  // ── DECLARATIVE PORTAL MANAGER & POST /api/maps ────────────────────
+  const validatePortalFields = (fieldsObj) => {
+    if (!fieldsObj || typeof fieldsObj !== "object" || Array.isArray(fieldsObj)) return null;
+    const clean = {};
+    for (const [k, v] of Object.entries(fieldsObj)) {
+      const key = String(k).trim().slice(0, 64);
+      const sel = typeof v === "string" ? v.trim().slice(0, 256) : (v && typeof v.selector === "string" ? v.selector.trim().slice(0, 256) : "");
+      if (!key || !sel) continue;
+      if (/javascript:|<script|on\w+\s*=|eval\s*\(|Function\s*\(/i.test(sel)) {
+        return { error: `Unsafe selector rejected for field '${key}'` };
+      }
+      clean[key] = sel;
+    }
+    return { clean };
+  };
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/portals") {
+    const dbPortals = await db.getPortalConfigs();
+    const byKey = new Map(dbPortals.map(p => [p.portalKey, p]));
+    const staticMaps = portalMaps.maps || {};
+    for (const [key, fields] of Object.entries(staticMaps)) {
+      if (!byKey.has(key)) {
+        byKey.set(key, {
+          portalKey: key, name: key, domain: `${key}.com`, urlPattern: `^https://.*${key}.*`,
+          tier: 2, enabled: true, draftFields: null, publishedFields: fields,
+          version: 1, compatibilityStatus: "baseline", lastVerifiedAt: null, failureCount: 0
+        });
+      }
+    }
+    sendJson(res, 200, { ok: true, portals: Array.from(byKey.values()) });
+    return;
+  }
+
+  if (req.method === "POST" && /^\/api\/admin\/portals\/[^/]+\/draft$/.test(urlObj.pathname)) {
+    const portalKey = urlObj.pathname.split("/")[4].toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!portalKey || portalKey.length < 2) return sendJson(res, 400, { ok: false, error: "Invalid portal key" });
+    let body;
+    try { body = await readBody(req, 65536); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    try {
+      const incoming = JSON.parse(body || "{}");
+      const urlPattern = String(incoming.urlPattern || `^https://.*${portalKey}.*`).slice(0, 256);
+      if (/(\([^)]*[+*][^)]*\)[+*])/.test(urlPattern)) {
+        return sendJson(res, 400, { ok: false, error: "Unsafe nested quantifier regex in urlPattern" });
+      }
+      try { new RegExp(urlPattern); } catch (_) { return sendJson(res, 400, { ok: false, error: "Invalid urlPattern regex" }); }
+      const val = validatePortalFields(incoming.fields || {});
+      if (!val || val.error) return sendJson(res, 400, { ok: false, error: val?.error || "Invalid fields map" });
+      const saved = await db.savePortalConfigDraft(portalKey, {
+        name: String(incoming.name || portalKey).slice(0, 128),
+        domain: String(incoming.domain || `${portalKey}.com`).slice(0, 255),
+        urlPattern,
+        tier: Number(incoming.tier || 2),
+        enabled: incoming.enabled !== false,
+        fields: val.clean
+      }, activeUser.id);
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_portal_draft_saved", targetUserId: portalKey, reason: "Draft updated" });
+      sendJson(res, 200, { ok: true, portal: saved });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+    return;
+  }
+
+  if (req.method === "POST" && /^\/api\/admin\/portals\/[^/]+\/publish$/.test(urlObj.pathname)) {
+    const portalKey = urlObj.pathname.split("/")[4];
+    let body = "{}";
+    try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    const incoming = JSON.parse(body || "{}");
+    const published = await db.publishPortalConfig(portalKey, activeUser.id, incoming.note || "Published via Admin Console");
+    if (!published) return sendJson(res, 404, { ok: false, error: "Portal config not found" });
+    await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_portal_published", targetUserId: portalKey, reason: `v${published.version}` });
+    sendJson(res, 200, { ok: true, portal: published });
+    return;
+  }
+
+  if (req.method === "POST" && /^\/api\/admin\/portals\/[^/]+\/rollback$/.test(urlObj.pathname)) {
+    const portalKey = urlObj.pathname.split("/")[4];
+    let body = "{}";
+    try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    const incoming = JSON.parse(body || "{}");
+    const rolled = await db.rollbackPortalConfig(portalKey, incoming.version, activeUser.id);
+    if (!rolled) return sendJson(res, 404, { ok: false, error: "Revision not found" });
+    await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_portal_rollback", targetUserId: portalKey, reason: `Rolled back to v${incoming.version}` });
+    sendJson(res, 200, { ok: true, portal: rolled });
+    return;
+  }
+
+  if (req.method === "GET" && /^\/api\/admin\/portals\/[^/]+\/revisions$/.test(urlObj.pathname)) {
+    const portalKey = urlObj.pathname.split("/")[4];
+    const revisions = await db.getPortalConfigRevisions(portalKey, 20);
+    sendJson(res, 200, { ok: true, revisions });
+    return;
+  }
+
+  // POST /api/maps — Declarative save for portal-maps.html (validates & publishes safely)
+  if (req.method === "POST" && urlObj.pathname === "/api/maps") {
+    let body;
+    try { body = await readBody(req, 131072); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    try {
+      const incoming = JSON.parse(body || "{}");
+      const mapsObj = incoming.maps;
+      if (!mapsObj || typeof mapsObj !== "object") return sendJson(res, 400, { ok: false, error: "maps object is required" });
+      for (const [portalKey, fields] of Object.entries(mapsObj)) {
+        const cleanKey = String(portalKey).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        if (!cleanKey) continue;
+        const val = validatePortalFields(fields);
+        if (!val || val.error) return sendJson(res, 400, { ok: false, error: val?.error || "Invalid field selector" });
+        await db.savePortalConfigDraft(cleanKey, { name: portalKey, domain: `${cleanKey}.com`, urlPattern: `^https://.*${cleanKey}.*`, fields: val.clean }, activeUser.id);
+        await db.publishPortalConfig(cleanKey, activeUser.id, "Published via /api/maps");
+      }
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_maps_published", reason: "Updated portal selector maps" });
+      sendJson(res, 200, { ok: true, message: "Portal maps validated and published" });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid portal maps payload" });
+    }
+    return;
+  }
+
+  // ── CONFIG REVISIONS, CHECKOUT OVERRIDE & ADMIN RECONCILE ──────────
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/config/revisions") {
+    const key = urlObj.searchParams.get("key") || "cms";
+    const revisions = await db.getPlatformConfigRevisions(key, 20);
+    sendJson(res, 200, { ok: true, revisions });
+    return;
+  }
+
+  if (req.method === "POST" && urlObj.pathname === "/api/admin/checkout-override") {
+    let body = "{}";
+    try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    const incoming = JSON.parse(body || "{}");
+    const disabled = Boolean(incoming.disabled);
+    await db.savePlatformConfig("checkout_override", { disabled, reason: String(incoming.reason || "").slice(0, 200) }, activeUser.id, incoming.reason || "Checkout override");
+    await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_checkout_override", reason: `disabled=${disabled}` });
+    sendJson(res, 200, { ok: true, disabled });
+    return;
+  }
+
+  if (req.method === "POST" && urlObj.pathname === "/api/admin/payments/reconcile") {
+    let body = "{}";
+    try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    try {
+      const incoming = JSON.parse(body || "{}");
+      const targetUserId = String(incoming.userId || "").trim();
+      if (!targetUserId) return sendJson(res, 400, { ok: false, error: "userId is required" });
+      const targetUser = await db.getUserById(targetUserId);
+      if (!targetUser) return sendJson(res, 404, { ok: false, error: "User not found" });
+      const result = await paymentService.reconcileUserOrders({
+        user: { ...targetUser, emailVerified: true },
+        orderId: incoming.orderId || null,
+        rzpClient: global.__RAZORPAY_TEST_CLIENT__ || null
+      });
+      await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_payment_reconciled", targetUserId, reason: String(incoming.reason || "Manual reconciliation").slice(0, 300) });
+      sendJson(res, 200, { ok: true, result });
+    } catch (e) {
+      sendJson(res, e.statusCode || 500, { ok: false, error: e.message || "Reconciliation failed" });
+    }
+    return;
+  }
+
+  // ── GROWTH, RETENTION, EXTENSION, COMMUNICATIONS, LEGAL, AUDIT & EXPORTS ──
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/analytics/growth") {
+    const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+    const activeEnv = envName === "live" ? "live" : "test";
+    const exec = await db.getExecutiveMetrics({ environment: activeEnv });
+    const funnel = await db.getAnalyticsSummary(activeEnv);
+    sendJson(res, 200, {
+      ok: true,
+      environment: activeEnv,
+      funnel,
+      retention: {
+        dau: exec.dau,
+        wau: exec.wau,
+        mau: exec.mau,
+        d1RetentionPct: null,
+        d7RetentionPct: null,
+        d30RetentionPct: null,
+        cohortNote: "Cohort retention requires >= 30 days of consented analytics_events; insufficient historical data is reported as null rather than 0%."
+      }
+    });
+    return;
+  }
+
+  // GET /api/admin/acquisition — Aggregated User Acquisition & Growth Analytics
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/acquisition") {
+    const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+    const activeEnv = urlObj.searchParams.get("environment") === "live"
+      ? "live"
+      : (urlObj.searchParams.get("environment") === "test" ? "test" : (envName === "live" ? "live" : "test"));
+    try {
+      const data = await db.getAdminAcquisitionAnalytics({
+        environment: activeEnv,
+        range: urlObj.searchParams.get("range") || "all",
+        from: urlObj.searchParams.get("from") || "",
+        to: urlObj.searchParams.get("to") || "",
+        source: urlObj.searchParams.get("source") || "all",
+        category: urlObj.searchParams.get("category") || "all",
+        attributionMode: urlObj.searchParams.get("attributionMode") || "self_reported",
+        subscription: urlObj.searchParams.get("subscription") || "all",
+        activity: urlObj.searchParams.get("activity") || "all",
+        profileStatus: urlObj.searchParams.get("profileStatus") || "all",
+        extensionStatus: urlObj.searchParams.get("extensionStatus") || "all",
+        utmSource: urlObj.searchParams.get("utmSource") || "",
+        utmCampaign: urlObj.searchParams.get("utmCampaign") || "",
+        sortBy: urlObj.searchParams.get("sortBy") || "registrations",
+        sortDir: urlObj.searchParams.get("sortDir") || "desc",
+        page: urlObj.searchParams.get("page") || 1,
+        pageSize: urlObj.searchParams.get("pageSize") || 25
+      });
+      return sendJson(res, 200, { ok: true, ...data });
+    } catch (e) {
+      return sendJson(res, 500, { ok: false, error: e.message || "Failed to load acquisition analytics" });
+    }
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/extension") {
+    const extStats = await db.getExtensionOverview();
+    const policy = await db.getPlatformConfig("extension_policy");
+    const manifestPath = path.join(__dirname, "..", "extension", "manifest.json");
+    let currentVersion = "1.0.0";
+    try { currentVersion = JSON.parse(fs.readFileSync(manifestPath, "utf8")).version || "1.0.0"; } catch (_) {}
+    sendJson(res, 200, {
+      ok: true,
+      currentVersion,
+      ...extStats,
+      policy: policy?.value || { minSupportedVersion: "1.0.0", updateNotice: "", disabledFeatures: [] }
+    });
+    return;
+  }
+
+  if (req.method === "POST" && urlObj.pathname === "/api/admin/extension/policy") {
+    let body = "{}";
+    try { body = await readBody(req, 8192); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
+    const incoming = JSON.parse(body || "{}");
+    const policy = {
+      minSupportedVersion: String(incoming.minSupportedVersion || "1.0.0").slice(0, 24),
+      updateNotice: String(incoming.updateNotice || "").slice(0, 300),
+      disabledFeatures: Array.isArray(incoming.disabledFeatures) ? incoming.disabledFeatures.slice(0, 20) : []
+    };
+    await db.savePlatformConfig("extension_policy", policy, activeUser.id, "Extension policy updated");
+    await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_extension_policy_updated", reason: `min=${policy.minSupportedVersion}` });
+    sendJson(res, 200, { ok: true, policy });
+    return;
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/communications") {
+    const attempts = await db.getEmailAttempts(50);
+    sendJson(res, 200, {
+      ok: true,
+      providerStatus: emailService.getConfigStatus(),
+      attempts: attempts.length ? attempts : emailService.getRecentAttempts(50)
+    });
+    return;
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/legal") {
+    const overview = await db.getLegalOverview(legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+    sendJson(res, 200, {
+      ok: true,
+      versions: {
+        terms: legalConfig.TERMS_VERSION,
+        privacy: legalConfig.PRIVACY_VERSION,
+        checkout: legalConfig.CHECKOUT_TERMS_VERSION,
+        effectiveDate: legalConfig.EFFECTIVE_DATE
+      },
+      operator: legalConfig.getOperatorIdentity(),
+      ...overview
+    });
+    return;
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/audit-logs") {
+    const logs = await db.getAdminAuditLogsFiltered({
+      action: urlObj.searchParams.get("action") || "all",
+      q: urlObj.searchParams.get("q") || "",
+      limit: Math.min(200, Number(urlObj.searchParams.get("limit") || 100))
+    });
+    sendJson(res, 200, { ok: true, logs });
+    return;
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/security") {
+    const events = await db.getSecurityEvents({ limit: 100 });
+    sendJson(res, 200, { ok: true, events, rateLimitsCount: ipRateLimits.size, lockedAccountsCount: loginFailures.size });
+    return;
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/exports") {
+    const type = urlObj.searchParams.get("type") || "users";
+    const format = urlObj.searchParams.get("format") || "csv";
+    const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+    const activeEnv = envName === "live" ? "live" : "test";
+    let rows = [];
+    if (type === "users") {
+      const resUsers = await db.getUsersPaginated({ page: 1, pageSize: 500, environment: activeEnv });
+      rows = resUsers.users;
+    } else if (type === "payments") {
+      rows = (await db.getAdminPayments({ environment: activeEnv, limit: 500 })).map(p => ({
+        paymentId: p.razorpayPaymentId, orderId: p.razorpayOrderId, amount: p.amount, currency: p.currency,
+        status: p.paymentStatus, entitlement: p.entitlementStatus, environment: p.environment, createdAt: p.createdAt
+      }));
+    } else if (type === "audit") {
+      rows = await db.getAdminAuditLogsFiltered({ limit: 500 });
+    } else if (type === "feedback") {
+      const fb = await db.getFeedbacks({ limit: 500 });
+      rows = fb.feedbacks.map(f => ({ id: f.id, category: f.category, status: f.status, subject: f.subject, createdAt: f.createdAt }));
+    } else if (type === "acquisition") {
+      const acqData = await db.getAdminAcquisitionAnalytics({
+        environment: activeEnv,
+        range: urlObj.searchParams.get("range") || "all",
+        from: urlObj.searchParams.get("from") || "",
+        to: urlObj.searchParams.get("to") || "",
+        source: urlObj.searchParams.get("source") || "all",
+        category: urlObj.searchParams.get("category") || "all",
+        attributionMode: urlObj.searchParams.get("attributionMode") || "self_reported",
+        subscription: urlObj.searchParams.get("subscription") || "all",
+        activity: urlObj.searchParams.get("activity") || "all",
+        profileStatus: urlObj.searchParams.get("profileStatus") || "all",
+        extensionStatus: urlObj.searchParams.get("extensionStatus") || "all",
+        utmSource: urlObj.searchParams.get("utmSource") || "",
+        utmCampaign: urlObj.searchParams.get("utmCampaign") || "",
+        sortBy: urlObj.searchParams.get("sortBy") || "registrations",
+        sortDir: urlObj.searchParams.get("sortDir") || "desc"
+      });
+      rows = (acqData.allSourcesForExport || []).map(r => ({
+        acquisitionSource: r.label,
+        sourceId: r.source,
+        category: r.categoryLabel,
+        registeredUsers: r.registrations,
+        sharePct: r.sharePct,
+        completedProfiles: r.completedProfiles,
+        activatedUsers: r.activatedUsers,
+        connectedExtensions: r.connectedExtensions,
+        freeUsers: r.freeUsers,
+        proUsers: r.proUsers,
+        payingUsers: r.payingUsers,
+        paidConversionPct: r.conversionRate,
+        grossRevenueInr: r.grossRevenueInr,
+        refundsInr: r.refundsInr,
+        netRevenueInr: r.netRevenueInr
+      }));
+    } else {
+      return sendJson(res, 400, { ok: false, error: "Unsupported export type" });
+    }
+    await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_export_downloaded", reason: `type=${type},format=${format},rows=${rows.length}` });
+    if (format === "json") {
+      return sendJson(res, 200, { ok: true, type, count: rows.length, rows });
+    }
+    const escapeCsv = (val) => {
+      let s = String(val === null || val === undefined ? "" : val);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const headers = rows.length ? Object.keys(rows[0]) : ["empty"];
+    const csvLines = [headers.join(","), ...rows.map(r => headers.map(h => escapeCsv(r[h])).join(","))];
+    res.writeHead(200, {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="jobxapply-${type}-${Date.now()}.csv"`,
+      "Cache-Control": "no-store"
+    });
+    res.end(csvLines.join("\n"));
     return;
   }
 
@@ -2650,6 +3584,20 @@ const server = http.createServer(async (req, res) => {
 
   // POST /api/ats/analyze — Rate limited to protect backend from DoS / automated scraping
   if (req.method === "POST" && urlObj.pathname === "/api/ats/analyze") {
+    await ensurePlatformConfigLoaded();
+    if (!platformConfig.featureFlags.atsChecker) {
+      return sendJson(res, 503, { ok: false, error: "ATS Checker is temporarily disabled by administrator." });
+    }
+    if (activeUser && (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true")) {
+      const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+      if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: "LEGAL_ACCEPTANCE_REQUIRED",
+          error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility before using authenticated ATS analysis."
+        });
+      }
+    }
     // Authenticated users: 30 scans per hour
     if (activeUser && isRateLimited(activeUser.id + ":ats", 30, 3600000, userRateLimits)) {
       sendJson(res, 429, { ok: false, error: "Too many ATS scans. Limit is 30 per hour for signed-in accounts." });
@@ -2682,17 +3630,23 @@ const server = http.createServer(async (req, res) => {
         const preset = ROLE_PRESETS[role] || ROLE_PRESETS.default || { keywords: [], skills: [] };
         const targetWords = [...(preset.keywords || []), ...(preset.skills || [])];
 
-        // Combine profile fields into a single text blob for full scanning
+        const flattenVal = (v) => {
+          if (!v) return "";
+          if (typeof v === "string") return v;
+          if (Array.isArray(v)) return v.map(flattenVal).join(" ");
+          if (typeof v === "object") return Object.values(v).map(flattenVal).join(" ");
+          return String(v);
+        };
         const resumeText = [
-          profile.fullName || "",
-          profile.summary || "",
-          profile.skills || "",
-          profile.experience || "",
-          profile.education || "",
-          profile.projects || "",
-          profile.certifications || "",
-          profile.additional || ""
-        ].join(" ").toLowerCase();
+          profile.fullName,
+          profile.summary,
+          profile.skillsList?.length ? profile.skillsList : profile.skills,
+          profile.experienceList?.length ? profile.experienceList : profile.experience,
+          profile.educationEntries?.length ? profile.educationEntries : profile.education,
+          profile.projectsList?.length ? profile.projectsList : profile.projects,
+          profile.certificationsList?.length ? profile.certificationsList : profile.certifications,
+          profile.additional
+        ].map(flattenVal).join(" ").toLowerCase();
 
         // 2. Keyword Match (40%)
         const matchedKeywords = [];
@@ -2710,52 +3664,47 @@ const server = http.createServer(async (req, res) => {
           ? (matchedKeywords.length / targetWords.length) * 100 
           : 100;
 
-        // 3. JD Alignment (40%)
-        const stopWords = new Set([
-          'the','and','or','to','a','an','in','for','of','with','is','are','be',
-          'that','this','will','have','on','at','by','from','as','we','you','our',
-          'their','it','not','your','can','all','more','about','if','been','use',
-          'any','one','also','its','but','has','was','were','they','who','what',
-          'when','how','into','than','then','so','up','out','them','these','those',
-          'should','would','could','may','must','shall','do','does','did','get',
-          'per','role','work','team','job','experience','position','company'
-        ]);
-
-        const jdTokens = jdText.toLowerCase()
-          .replace(/[^a-z0-9\s.+#]/g, ' ')
-          .split(/\s+/)
-          .filter(w => w.length > 1 && !stopWords.has(w));
-        const jdSet = new Set(jdTokens);
-
-        // Gather all candidate words
-        const candidateTokens = resumeText
-          .replace(/[^a-z0-9\s.+#]/g, ' ')
-          .split(/\s+/)
-          .filter(w => w.length > 1 && !stopWords.has(w));
-        
-        let jdMatchedCount = 0;
-        let jdTotalTerms = Array.from(jdSet).slice(0, 50); // Limit comparison to top 50 unique terms
-        
-        jdTotalTerms.forEach(term => {
-          if (candidateTokens.includes(term)) {
-            jdMatchedCount++;
+        // 3. Deterministic JD Alignment (40%) via JdParser + AtsMatcher
+        let jdAlignmentScore = 100;
+        let jdTotalTerms = [];
+        let parsedJdSummary = null;
+        if (jdText && jdText.trim().length > 20) {
+          const parsedJd = JdParser.parseJobDescription(jdText);
+          const atsMatch = AtsMatcher.matchResumeToJd(profile, parsedJd);
+          jdAlignmentScore = atsMatch.overallScore;
+          jdTotalTerms = [...(parsedJd.requiredSkills || []), ...(parsedJd.preferredSkills || [])];
+          parsedJdSummary = {
+            jobTitle: parsedJd.jobTitle,
+            companyName: parsedJd.companyName,
+            requiredSkills: parsedJd.requiredSkills,
+            preferredSkills: parsedJd.preferredSkills,
+            alternativeGroups: parsedJd.alternativeGroups,
+            negatedRequirements: parsedJd.negatedRequirements,
+            matchedRequired: atsMatch.matchedRequired,
+            missingRequired: atsMatch.missingRequired,
+            matchedPreferred: atsMatch.matchedPreferred,
+            missingPreferred: atsMatch.missingPreferred
+          };
+          // Merge structured JD matches into matchedKeywords / missingKeywords for UI parity
+          for (const mk of atsMatch.matchedRequired) {
+            if (!matchedKeywords.includes(mk)) matchedKeywords.push(mk);
           }
-        });
+          for (const msk of atsMatch.missingRequired) {
+            if (!missingKeywords.includes(msk)) missingKeywords.push(msk);
+          }
+        }
 
-        const jdAlignmentScore = jdTotalTerms.length > 0 
-          ? (jdMatchedCount / jdTotalTerms.length) * 100 
-          : 100;
-
-        // 4. Section Completeness (20%)
+        // 4. Section Completeness (20%) — safe for both string and structured array fields
         let completenessScore = 0;
         const completenessReport = [];
+        const hasContent = (v) => Array.isArray(v) ? v.length > 0 : (typeof v === "string" ? v.trim().length > 0 : Boolean(v && typeof v === "object" && Object.keys(v).length > 0));
 
-        if (profile.fullName && profile.fullName.trim()) { completenessScore += 15; } else { completenessReport.push("Missing Full Name profile header"); }
-        if (profile.email && profile.email.trim()) { completenessScore += 15; } else { completenessReport.push("Missing email contact information"); }
-        if (profile.summary && profile.summary.trim()) { completenessScore += 20; } else { completenessReport.push("Professional summary field is empty"); }
-        if (profile.skills && profile.skills.trim()) { completenessScore += 20; } else { completenessReport.push("Technical skills inventory is empty"); }
-        if (profile.experience && profile.experience.trim()) { completenessScore += 15; } else { completenessReport.push("No work experience entries populated"); }
-        if (profile.education && profile.education.trim()) { completenessScore += 15; } else { completenessReport.push("No education qualifications listed"); }
+        if (hasContent(profile.fullName)) { completenessScore += 15; } else { completenessReport.push("Missing Full Name profile header"); }
+        if (hasContent(profile.email)) { completenessScore += 15; } else { completenessReport.push("Missing email contact information"); }
+        if (hasContent(profile.summary)) { completenessScore += 20; } else { completenessReport.push("Professional summary field is empty"); }
+        if (hasContent(profile.skills) || hasContent(profile.skillsList)) { completenessScore += 20; } else { completenessReport.push("Technical skills inventory is empty"); }
+        if (hasContent(profile.experience) || hasContent(profile.experienceList)) { completenessScore += 15; } else { completenessReport.push("No work experience entries populated"); }
+        if (hasContent(profile.education) || hasContent(profile.educationEntries) || hasContent(profile.eduGrad_college)) { completenessScore += 15; } else { completenessReport.push("No education qualifications listed"); }
 
         // Final score calculation
         const finalScore = Math.round(
@@ -2800,6 +3749,7 @@ const server = http.createServer(async (req, res) => {
             matchedKeywords: matchedKeywords,
             missingKeywords: missingKeywords,
             suggestions: suggestions,
+            parsedJd: parsedJdSummary,
             upgradeRequired: false
           });
         } else {
@@ -2822,6 +3772,9 @@ const server = http.createServer(async (req, res) => {
           });
         }
       } catch (err) {
+        if (err instanceof SyntaxError) {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+        }
         sendJson(res, 500, { ok: false, error: "Analysis failed. Please try again." });
       }
     return;
@@ -2829,24 +3782,87 @@ const server = http.createServer(async (req, res) => {
 
   // GET /api/resume/templates
   if (req.method === "GET" && urlObj.pathname === "/api/resume/templates") {
-    const templates = [
-      { id: "01", name: "Classic Chronological", file: "resume_01_classic_chronological.tex", desc: "Classic single-column professional layout, best for ATS-heavy applications.", safety: "Safe - Single Column" },
-      { id: "02", name: "Sidebar Two-Column", file: "resume_02_sidebar_twocolumn.tex", desc: "Sleek split column layout with sidebar for contact/skills. Recommended for referrals.", safety: "Caution - Two Column" },
-      { id: "03", name: "Compact Dense", file: "resume_03_compact_dense.tex", desc: "Space-saving dense single-column layout, ideal for students and freshers.", safety: "Safe - Single Column" },
-      { id: "04", name: "Skills-First Functional", file: "resume_04_skills_first_functional.tex", desc: "Highlights professional skills and core competencies at the top.", safety: "Safe - Single Column" },
-      { id: "05", name: "Timeline Style", file: "resume_05_timeline.tex", desc: "Chronological timeline layout with a vertical date-line divider.", safety: "Safe - Single Column" },
-      { id: "06", name: "Academic CV", file: "resume_06_academic_cv.tex", desc: "Detailed layout suited for academic publications, research, and long CVs.", safety: "Safe - Single Column" },
-      { id: "07", name: "Executive Minimalist", file: "resume_07_executive_minimalist.tex", desc: "Elegant minimalist presentation with generous whitespace and margin.", safety: "Safe - Single Column" },
-      { id: "08", name: "Conservative Finance", file: "resume_08_conservative_finance.tex", desc: "Traditional layout using classic serif typography and compact headers.", safety: "Safe - Single Column" },
-      { id: "09", name: "Modern Tech Sans", file: "resume_09_modern_tech_sans.tex", desc: "Modern clean layout with accent borders and sans-serif font face.", safety: "Safe - Single Column" },
-      { id: "10", name: "Grid Modular Two-Column", file: "resume_10_grid_modular.tex", desc: "Structured grid layout with metadata column on the right.", safety: "Caution - Two Column" }
-    ];
+    const templates = Object.values(resumeEngine.TEMPLATE_REGISTRY).map(t => ({
+      id: t.id,
+      name: t.name,
+      designFamily: t.designFamily,
+      careerVariant: t.careerVariant,
+      version: t.version,
+      referenceFile: t.referenceFile,
+      pageSize: t.pageSize,
+      margins: t.margins,
+      typography: t.typography,
+      defaultSectionOrder: t.defaultSectionOrder,
+      supportedSections: t.supportedSections
+    }));
     sendJson(res, 200, templates);
     return;
   }
 
+  // POST /api/resume/normalize — Authenticated profile-to-resume normalization & live preview (no export)
+  if (req.method === "POST" && urlObj.pathname === "/api/resume/normalize") {
+    if (!activeUser) {
+      return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
+    }
+    if (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true") {
+      const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+      if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: "LEGAL_ACCEPTANCE_REQUIRED",
+          error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility before using the Resume Builder."
+        });
+      }
+    }
+    try {
+      const body = await readBody(req, 128 * 1024);
+      const payload = JSON.parse(body || "{}");
+      const rawState = await db.getProfile(activeUser.id);
+      const savedProfile = (rawState && (rawState.profile || (rawState.profiles && (rawState.profiles[rawState.activeProfile] || Object.values(rawState.profiles)[0])))) || {};
+      const normalized = resumeEngine.normalizeProfileToResume(
+        payload.useProfile === false ? (payload.data || {}) : savedProfile,
+        payload.draft || payload.data || {},
+        {
+          templateId: payload.templateId,
+          designFamily: payload.designFamily,
+          careerLevel: payload.careerLevel,
+          targetRole: payload.targetRole
+        }
+      );
+      const tpl = resumeEngine.routeTemplate({ explicitTemplateId: normalized.templateId });
+      const relevance = resumeEngine.analyzeTargetRoleRelevance(normalized, payload.targetRole || normalized.professional.targetRole, payload.jdText || "", payload.mode || "comprehensive");
+      const validation = resumeEngine.validateNormalizedResume(normalized);
+      const html = resumeEngine.renderResumeHtml(normalized, tpl.id);
+      return sendJson(res, 200, {
+        ok: true,
+        profileRevision: rawState?.updatedAt || rawState?.version || 0,
+        template: tpl,
+        normalized,
+        relevance,
+        validation,
+        html
+      });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.message || "Normalization failed" });
+    }
+  }
+
   // POST /api/resume/generate
   if (req.method === "POST" && urlObj.pathname === "/api/resume/generate") {
+    await ensurePlatformConfigLoaded();
+    if (!platformConfig.featureFlags.resumeBuilder) {
+      return sendJson(res, 503, { ok: false, error: "Resume Builder is temporarily disabled by administrator." });
+    }
+    if (activeUser && (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true")) {
+      const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+      if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: "LEGAL_ACCEPTANCE_REQUIRED",
+          error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility before generating resumes."
+        });
+      }
+    }
     if (activeUser) {
       const effectiveEnt = await paymentService.getEffectiveEntitlement(activeUser.id, activeUser);
       const limit = effectiveEnt.tier === "pro" ? 50 : 5;
@@ -2862,246 +3878,139 @@ const server = http.createServer(async (req, res) => {
     }
     let body;
     try {
-      body = await readBody(req, 64 * 1024); // 64KB limit for resume data
+      body = await readBody(req, 128 * 1024); // 128KB limit for structured resume data
     } catch (e) {
       return sendJson(res, 413, { ok: false, error: "Request body too large" });
     }
     let resumeQuotaOpId = null;
     try {
       const payload = JSON.parse(body || "{}");
-      const templateId = String(payload.templateId || "01");
-      if (templateId.includes("..") || templateId.includes("/") || templateId.includes("\\")) {
+      const isPreviewOnly = payload.preview === true;
+      if (!activeUser && !isPreviewOnly) {
+        return sendJson(res, 401, {
+          ok: false,
+          code: "AUTH_REQUIRED",
+          error: "Please sign in with Google to generate and export full resumes."
+        });
+      }
+
+      const rawTpl = String(payload.templateId || "F01").trim();
+      if (rawTpl.includes("..") || rawTpl.includes("/") || rawTpl.includes("\\")) {
         return sendJson(res, 400, { ok: false, error: "Invalid template ID format" });
       }
-      if (activeUser && payload.preview !== true) {
+      const LEGACY_ALIASES = new Map([["01", "F01"], ["02", "F02"], ["03", "F03"]]);
+      const resolvedTplId = LEGACY_ALIASES.get(rawTpl) || rawTpl.toUpperCase();
+      if (!Object.hasOwn(resumeEngine.TEMPLATE_REGISTRY, resolvedTplId)) {
+        return sendJson(res, 400, { ok: false, error: `Unknown template ID: ${rawTpl}` });
+      }
+
+      if (activeUser && !isPreviewOnly) {
         const qRes = await entitlementService.reserveUsage({
           user: activeUser,
           metricKey: "resume_export",
           operationId: payload.operationId,
-          metadata: { templateId }
+          metadata: { templateId: resolvedTplId }
         });
         if (!qRes.ok) {
           return sendJson(res, qRes.statusCode || 403, qRes);
         }
         resumeQuotaOpId = qRes.operationId;
       }
-      const data = payload.data || {};
 
-      const templates = {
-        "01": "resume_01_classic_chronological.tex",
-        "02": "resume_02_sidebar_twocolumn.tex",
-        "03": "resume_03_compact_dense.tex",
-        "04": "resume_04_skills_first_functional.tex",
-        "05": "resume_05_timeline.tex",
-        "06": "resume_06_academic_cv.tex",
-        "07": "resume_07_executive_minimalist.tex",
-        "08": "resume_08_conservative_finance.tex",
-        "09": "resume_09_modern_tech_sans.tex",
-        "10": "resume_10_grid_modular.tex"
-      };
+      let rawProfile = {};
+      if (activeUser && payload.useProfile !== false) {
+        const rawState = await db.getProfile(activeUser.id);
+        rawProfile = (rawState && (rawState.profile || (rawState.profiles && (rawState.profiles[rawState.activeProfile] || Object.values(rawState.profiles)[0])))) || {};
+      }
+      const normalized = resumeEngine.normalizeProfileToResume(
+        rawProfile,
+        payload.draft || payload.data || {},
+        {
+          templateId: resolvedTplId,
+          designFamily: payload.designFamily,
+          careerLevel: payload.careerLevel,
+          targetRole: payload.targetRole
+        }
+      );
+      const tpl = resumeEngine.routeTemplate({ explicitTemplateId: resolvedTplId });
+      const relevance = resumeEngine.analyzeTargetRoleRelevance(normalized, payload.targetRole || normalized.professional.targetRole, payload.jdText || "", payload.mode || "comprehensive");
+      const validation = resumeEngine.validateNormalizedResume(normalized);
+      const latex = resumeEngine.renderResumeLatex(normalized, tpl.id);
+      const html = resumeEngine.renderResumeHtml(normalized, tpl.id);
+      const pdfBuf = resumePdf.generateResumePdfBuffer(normalized, tpl.id);
+      const filename = resumePdf.buildSanitizedPdfFilename(normalized.contact.fullName, normalized.professional.targetRole);
 
-      const fileName = templates[templateId] || templates["01"];
-      const templatesDir = path.join(__dirname, "templates");
-      const templatePath = path.join(templatesDir, fileName);
+      logAdminActivity(`Resume generated (template ${tpl.id}, format=${payload.format || "latex"}, preview=${isPreviewOnly}) for ${activeUser ? activeUser.email : "anonymous"}`);
+      recordToolUsage("resumeBuilder");
+      if (activeUser && resumeQuotaOpId) {
+        await entitlementService.finalizeUsage({ user: activeUser, operationId: resumeQuotaOpId });
+      }
 
-      // MED-3: Path traversal protection — ensure resolved path stays within templates/
-      if (!templatePath.startsWith(templatesDir + path.sep) && templatePath !== templatesDir) {
-        sendJson(res, 400, { ok: false, error: "Invalid template" });
+      if (isPreviewOnly) {
+        const previewLines = latex.split("\n").slice(0, 40).join("\n").slice(0, 1600);
+        const previewOut = `${previewLines}\n% [PREVIEW TRUNCATED — SIGN IN & EXPORT FOR FULL DOCUMENT]\n`;
+        res.writeHead(200, { "Content-Type": "text/plain", "X-JobXApply-Preview": "truncated" });
+        res.end(previewOut);
         return;
       }
 
-      if (!fs.existsSync(templatePath)) {
-        sendJson(res, 404, { ok: false, error: "Template file not found" });
+      const fmt = String(payload.format || "latex").toLowerCase();
+      if (fmt === "pdf") {
+        res.writeHead(200, {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `attachment; filename="${filename}"`,
+          "Content-Length": pdfBuf.length,
+          "X-JobXApply-Template": tpl.id
+        });
+        res.end(pdfBuf);
         return;
       }
-
-      let content = fs.readFileSync(templatePath, "utf8");
-
-        // LaTeX Escaper
-        const escapeLatex = (str) => {
-          if (!str) return "";
-          const cleanStr = String(str).replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, "");
-          return cleanStr
-            .replace(/\\/g, "\\textbackslash{}")
-            .replace(/([&%$#_{}])/g, "\\$1")
-            .replace(/\^/g, "\\textasciicircum{}")
-            .replace(/~/g, "\\textasciitilde{}")
-            .replace(/</g, "\\textless{}")
-            .replace(/>/g, "\\textgreater{}")
-            .replace(/\n/g, " ");
-        };
-
-        // LaTeX Bullet Block Generator
-        const formatBullets = (text) => {
-          if (!text) return "";
-          const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-          if (lines.length === 0) return "";
-          let output = "\\begin{itemize}\n";
-          lines.forEach(l => {
-            if (l.startsWith("-") || l.startsWith("*") || l.startsWith("•")) {
-              output += `  \\item ${escapeLatex(l.substring(1).trim())}\n`;
-            } else {
-              output += `  \\item ${escapeLatex(l)}\n`;
-            }
-          });
-          output += "\\end{itemize}";
-          return output;
-        };
-
-        // LaTeX Experience Generator
-        const formatExperience = (text) => {
-          if (!text) return "";
-          const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-          let output = "";
-          let inBullets = false;
-          let bulletLines = [];
-
-          const closeBullets = () => {
-            if (inBullets && bulletLines.length > 0) {
-              output += `\\begin{itemize}[leftmargin=0.2in]\n${bulletLines.map(l => `  \\item ${l}`).join('\n')}\n\\end{itemize}\n`;
-              bulletLines = [];
-              inBullets = false;
-            }
-          };
-
-          lines.forEach(l => {
-            if (l.startsWith("-") || l.startsWith("*") || l.startsWith("•")) {
-              inBullets = true;
-              bulletLines.push(escapeLatex(l.substring(1).trim()));
-            } else {
-              closeBullets();
-              if (l.includes('--') || l.includes(' - ') || l.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Present|\d{4})/i)) {
-                let parts = l.split(/  +/);
-                if (parts.length < 2) parts = l.split('\t');
-                if (parts.length >= 2) {
-                  const title = escapeLatex(parts[0].trim());
-                  const date = escapeLatex(parts[parts.length - 1].trim());
-                  output += `\\begin{tabularx}{\\linewidth}{X r}\n\\textbf{${title}} & ${date} \\\\\n\\end{tabularx}\n`;
-                } else {
-                  output += `\\begin{tabularx}{\\linewidth}{X r}\n\\textbf{${escapeLatex(l)}} & \\\\\n\\end{tabularx}\n`;
-                }
-              } else {
-                output += `\\noindent ${escapeLatex(l)} \\\\[4pt]\n`;
-              }
-            }
-          });
-          closeBullets();
-          return output;
-        };
-
-        // LaTeX Timeline Experience Generator (Template 05)
-        const formatExperienceTimeline = (text) => {
-          if (!text) return "";
-          const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-          let output = "\\begin{tabular}{D!{\\vrule}C}\n";
-          let inBullets = false;
-          let bulletLines = [];
-
-          const closeBullets = () => {
-            if (inBullets && bulletLines.length > 0) {
-              output += ` & \\begin{itemize}[leftmargin=0.15in]\n${bulletLines.map(l => `  \\item ${l}`).join('\n')}\n\\end{itemize} \\\\\n`;
-              bulletLines = [];
-              inBullets = false;
-            }
-          };
-
-          lines.forEach(l => {
-            if (l.startsWith("-") || l.startsWith("*") || l.startsWith("•")) {
-              inBullets = true;
-              bulletLines.push(escapeLatex(l.substring(1).trim()));
-            } else {
-              closeBullets();
-              if (l.includes('--') || l.includes(' - ') || l.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Present|\d{4})/i)) {
-                let parts = l.split(/  +/);
-                if (parts.length < 2) parts = l.split('\t');
-                if (parts.length >= 2) {
-                  const title = escapeLatex(parts[0].trim());
-                  const date = escapeLatex(parts[parts.length - 1].trim());
-                  output += `${date} & \\textbf{${title}} \\\\\n`;
-                } else {
-                  output += ` & \\textbf{${escapeLatex(l)}} \\\\\n`;
-                }
-              } else {
-                output += ` & ${escapeLatex(l)} \\\\[2pt]\n`;
-              }
-            }
-          });
-          closeBullets();
-          output += "\\end{tabular}";
-          return output;
-        };
-
-        // LaTeX Education Generator
-        const formatEducation = (text) => {
-          if (!text) return "";
-          const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-          let output = "\\begin{tabularx}{\\linewidth}{X r}\n";
-          for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            if (line.includes('--') || line.match(/(\d{4})/)) {
-              let parts = line.split(/  +/);
-              if (parts.length < 2) parts = line.split('\t');
-              if (parts.length >= 2) {
-                output += `\\textbf{${escapeLatex(parts[0].trim())}} & ${escapeLatex(parts[parts.length - 1].trim())} \\\\\n`;
-              } else {
-                output += `\\textbf{${escapeLatex(line)}} & \\\\\n`;
-              }
-            } else {
-              output += `${escapeLatex(line)} \\\\[4pt]\n`;
-            }
-          }
-          output += "\\end{tabularx}";
-          return output;
-        };
-
-        // Substitute personal contact info
-        content = content
-          .replace(/\{\{FULL_NAME\}\}/g, escapeLatex(data.fullName || ""))
-          .replace(/\{\{TARGET_ROLE_TITLE\}\}/g, escapeLatex(data.targetRole || ""))
-          .replace(/\{\{EMAIL\}\}/g, escapeLatex(data.email || ""))
-          .replace(/\{\{PHONE\}\}/g, escapeLatex(data.phone || ""))
-          .replace(/\{\{LOCATION\}\}/g, escapeLatex(data.location || ""))
-          .replace(/\{\{LINKEDIN_URL\}\}/g, escapeLatex(data.linkedinUrl || ""))
-          .replace(/\{\{LINKEDIN_DISPLAY\}\}/g, escapeLatex(data.linkedinDisplay || ""))
-          .replace(/\{\{GITHUB_URL\}\}/g, escapeLatex(data.githubUrl || ""))
-          .replace(/\{\{GITHUB_DISPLAY\}\}/g, escapeLatex(data.githubDisplay || ""))
-          .replace(/\{\{PORTFOLIO_URL\}\}/g, escapeLatex(data.portfolioUrl || ""))
-          .replace(/\{\{PORTFOLIO_DISPLAY\}\}/g, escapeLatex(data.portfolioDisplay || ""))
-          .replace(/\{\{SUMMARY\}\}/g, escapeLatex(data.summary || ""));
-
-        // Substitute blocks
-        const eduContent = formatEducation(data.education);
-        const expContent = templateId === "05" ? formatExperienceTimeline(data.experience) : formatExperience(data.experience);
-        const projContent = formatBullets(data.projects);
-        const skillsContent = formatBullets(data.skills);
-        const certsContent = formatBullets(data.certifications);
-        const addContent = formatBullets(data.additional);
-
-        content = content
-          .replace(/\{\{EDUCATION_BLOCK\}\}/g, eduContent)
-          .replace(/\{\{EXPERIENCE_BLOCK\}\}/g, expContent)
-          .replace(/\{\{PROJECTS_BLOCK\}\}/g, projContent)
-          .replace(/\{\{SKILLS_BLOCK\}\}/g, skillsContent)
-          .replace(/\{\{CERTIFICATIONS_BLOCK\}\}/g, certsContent)
-          .replace(/\{\{ADDITIONAL_BLOCK\}\}/g, addContent);
-
-        logAdminActivity(`Resume PDF generated (template ${templateId}) for ${activeUser ? activeUser.email : "anonymous"}`);
-        recordToolUsage("resumeBuilder");
-        if (activeUser && resumeQuotaOpId) {
-          await entitlementService.finalizeUsage({ user: activeUser, operationId: resumeQuotaOpId });
-        }
-        res.writeHead(200, { "Content-Type": "text/plain" });
-        res.end(content);
-      } catch (err) {
-        if (activeUser && resumeQuotaOpId) {
-          try { await entitlementService.releaseUsage({ user: activeUser, operationId: resumeQuotaOpId }); } catch (e) {}
-        }
-        sendJson(res, 500, { ok: false, error: err.message });
+      if (fmt === "bundle") {
+        return sendJson(res, 200, {
+          ok: true,
+          template: tpl,
+          normalized,
+          relevance,
+          validation,
+          html,
+          latex,
+          pdfBase64: pdfBuf.toString("base64"),
+          filename
+        });
       }
-      return;
+      if (fmt === "html") {
+        return sendJson(res, 200, { ok: true, template: tpl, normalized, relevance, validation, html });
+      }
+
+      res.writeHead(200, { "Content-Type": "text/plain" });
+      res.end(latex);
+    } catch (err) {
+      if (activeUser && resumeQuotaOpId) {
+        try { await entitlementService.releaseUsage({ user: activeUser, operationId: resumeQuotaOpId }); } catch (e) {}
+      }
+      if (err instanceof SyntaxError) {
+        return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+      }
+      sendJson(res, 500, { ok: false, error: err.message });
     }
+    return;
+  }
 
   if (req.method === "POST" && urlObj.pathname === "/api/cover-letter/generate") {
+    await ensurePlatformConfigLoaded();
+    if (!platformConfig.featureFlags.coverLetter) {
+      return sendJson(res, 503, { ok: false, error: "Cover Letter generator is temporarily disabled by administrator." });
+    }
+    if (activeUser && (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true")) {
+      const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+      if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: "LEGAL_ACCEPTANCE_REQUIRED",
+          error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility before generating cover letters."
+        });
+      }
+    }
     if (activeUser) {
       const effectiveEnt = await paymentService.getEffectiveEntitlement(activeUser.id, activeUser);
       const limit = effectiveEnt.tier === "pro" ? 50 : 5;
@@ -3124,6 +4033,14 @@ const server = http.createServer(async (req, res) => {
     let coverQuotaOpId = null;
     try {
       const payload = JSON.parse(body || "{}");
+      const isPreviewOnly = payload.preview === true;
+      if (!activeUser && !isPreviewOnly) {
+        return sendJson(res, 401, {
+          ok: false,
+          code: "AUTH_REQUIRED",
+          error: "Please sign in with Google to generate and export full cover letters."
+        });
+      }
       const templateId = String(payload.templateId || "01");
       if (templateId.includes("..") || templateId.includes("/") || templateId.includes("\\")) {
         return sendJson(res, 400, { ok: false, error: "Invalid template ID format" });
@@ -3139,7 +4056,7 @@ const server = http.createServer(async (req, res) => {
             error: "Free plan includes the Standard Cover Letter template (01). Upgrade to Pro for all 10 templates."
           });
         }
-        if (payload.preview !== true) {
+        if (!isPreviewOnly) {
           const qRes = await entitlementService.reserveUsage({
             user: activeUser,
             metricKey: "cover_letter_export",
@@ -3175,7 +4092,7 @@ const server = http.createServer(async (req, res) => {
         "10": "cover_10_referral.tex"
       };
 
-      const fileName = templates[templateId] || templates["01"];
+      const fileName = Object.hasOwn(templates, templateId) ? templates[templateId] : templates["01"];
       const coverDir = path.join(__dirname, "templates", "coverletter");
       const templatePath = path.join(coverDir, fileName);
 
@@ -3227,16 +4144,26 @@ const server = http.createServer(async (req, res) => {
         .replace(/\{\{SIGN_OFF\}\}/g, escapeLatex(data.signOff || "Sincerely,"))
         .replace(/\{\{ENCLOSURE_LINE\}\}/g, data.enclosureLine ? `Enclosures: ${escapeLatex(data.enclosureLine)}` : "");
 
-      logAdminActivity(`Cover letter generated (template ${templateId}) for ${activeUser ? activeUser.email : "anonymous"}`);
+      logAdminActivity(`Cover letter generated (template ${templateId}, preview=${isPreviewOnly}) for ${activeUser ? activeUser.email : "anonymous"}`);
       recordToolUsage("coverLetter");
       if (activeUser && coverQuotaOpId) {
         await entitlementService.finalizeUsage({ user: activeUser, operationId: coverQuotaOpId });
+      }
+      if (isPreviewOnly) {
+        const previewLines = content.split("\n").slice(0, 35).join("\n").slice(0, 1400);
+        const previewOut = `${previewLines}\n% [PREVIEW TRUNCATED — SIGN IN & EXPORT FOR FULL DOCUMENT]\n`;
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true, preview: true, truncated: true, latex: previewOut }));
+        return;
       }
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: true, latex: content }));
     } catch (err) {
       if (activeUser && coverQuotaOpId) {
         try { await entitlementService.releaseUsage({ user: activeUser, operationId: coverQuotaOpId }); } catch (e) {}
+      }
+      if (err instanceof SyntaxError) {
+        return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
       }
       sendJson(res, 500, { ok: false, error: err.message });
     }
@@ -3250,21 +4177,49 @@ const server = http.createServer(async (req, res) => {
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, error: "Authentication required" });
     }
+    if (isRateLimited(activeUser.id + ":create-order", 10, 3600000, userRateLimits) ||
+        isRateLimited(clientIp + ":create-order-ip", 20, 3600000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many checkout order attempts. Please wait before trying again." });
+    }
     try {
       const body = await readBody(req, 16384);
       const payload = JSON.parse(body || "{}");
+      if (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true") {
+        const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
+        if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
+          return sendJson(res, 403, {
+            ok: false,
+            code: "LEGAL_ACCEPTANCE_REQUIRED",
+            error: "Please accept the current Terms of Service, Privacy Policy, and 18+ age eligibility before purchasing."
+          });
+        }
+        if (payload.checkoutAccepted !== true) {
+          return sendJson(res, 400, {
+            ok: false,
+            code: "CHECKOUT_CONFIRMATION_REQUIRED",
+            error: "Please confirm the Pro Pass purchase terms (₹199 one-time for 30 days, no auto-renewal)."
+          });
+        }
+      }
 
+      const checkoutAcceptedAt = payload.checkoutAccepted === true ? Date.now() : null;
       const result = await paymentService.createOrderForUser({
         user: activeUser,
         planId: payload.plan || payload.planId || "pro",
         clientAmount: payload.amount,
         clientCurrency: payload.currency,
         receipt: payload.receipt,
+        checkoutTermsVersion: legalConfig.CHECKOUT_TERMS_VERSION,
+        checkoutAcceptedAt,
         rzpClient: global.__RAZORPAY_TEST_CLIENT__ || null
       });
 
       logAdminActivity(`Razorpay order created (${result.order_id}) for ${activeUser.email}`);
-      return sendJson(res, 200, result);
+      return sendJson(res, 200, {
+        ...result,
+        checkoutTermsVersion: legalConfig.CHECKOUT_TERMS_VERSION,
+        checkoutAcceptedAt
+      });
     } catch (err) {
       const statusCode = err.statusCode || 500;
       return sendJson(res, statusCode, { ok: false, error: err.message || "Failed to create Razorpay order" });
@@ -3290,6 +4245,13 @@ const server = http.createServer(async (req, res) => {
 
       if (!result.alreadyProcessed) {
         logAdminActivity(`Payment verified (${result.payment_id}) - upgraded ${activeUser.email} to Pro`);
+        emailService.sendProActivationReceipt({
+          to: activeUser.email,
+          receiptNumber: result.receipt?.receiptId || result.order_id,
+          amountInr: 199,
+          expiresAt: result.subscription?.expiresAt || null,
+          paymentId: result.payment_id
+        }).catch(() => {});
       }
       return sendJson(res, 200, result);
     } catch (err) {
@@ -3302,6 +4264,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && urlObj.pathname === "/api/payment/reconcile") {
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, error: "Authentication required" });
+    }
+    if (isRateLimited(activeUser.id + ":reconcile", 10, 3600000, userRateLimits) ||
+        isRateLimited(clientIp + ":reconcile-ip", 20, 3600000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many payment reconciliation requests. Please wait." });
     }
     try {
       const body = await readBody(req, 8192);

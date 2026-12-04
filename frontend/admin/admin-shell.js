@@ -1,7 +1,26 @@
-// admin-shell.js -- Shared utilities for all JobXApply admin pages
-// Loaded via <script src="admin-shell.js"> before any page-specific script.
+// admin-shell.js — Light Editorial Admin Shell, Grouped Sidebar, Auth Gate & Safe Helpers
+(function enforceAdminPreRenderGate() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const path = (window.location && window.location.pathname || "").toLowerCase();
+  if (path.endsWith("/login.html") || path.endsWith("/login")) return;
+  if (!document.getElementById("jxa-admin-auth-gate")) {
+    const gate = document.createElement("style");
+    gate.id = "jxa-admin-auth-gate";
+    gate.textContent = "html, body { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }";
+    (document.head || document.documentElement).appendChild(gate);
+  }
+})();
 
-const ADMIN_API = (typeof SYNC_API !== "undefined") ? SYNC_API : "https://jobxapply-backend.onrender.com/api";
+function unlockAdminPageRender() {
+  const gate = document.getElementById("jxa-admin-auth-gate");
+  if (gate) gate.remove();
+}
+
+const ADMIN_API = (typeof SYNC_API !== "undefined")
+  ? SYNC_API
+  : ((typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"))
+      ? "http://localhost:8787/api"
+      : "https://jobxapply-backend.onrender.com/api");
 
 function escHtml(str) {
   if (str === null || str === undefined) return "";
@@ -15,17 +34,10 @@ function escHtml(str) {
 
 function safeHref(url) {
   if (!url || typeof url !== "string") return "#";
-  const trimmed = url.trim();
   try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return trimmed;
-    }
-  } catch (e) {
-    if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(trimmed)) {
-      return "https://" + trimmed;
-    }
-  }
+    const parsed = new URL(url.trim());
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.href;
+  } catch (_) {}
   return "#";
 }
 
@@ -36,167 +48,216 @@ function adminToken() {
   return localStorage.getItem("jxa_token") || "";
 }
 
-async function adminFetch(path, options) {
-  if (!options) options = {};
-  var token = adminToken();
+async function adminFetch(path, options = {}) {
+  let token = adminToken();
   if (typeof ensureFreshAuthToken === "function") {
     try {
-      var fresh = await ensureFreshAuthToken();
+      const fresh = await ensureFreshAuthToken();
       if (fresh) token = fresh;
-    } catch (e) {}
+    } catch (_) {}
   }
-  var headers = Object.assign({ "Authorization": "Bearer " + token, "Content-Type": "application/json" }, options.headers || {});
-  var res = await fetch(ADMIN_API + path, Object.assign({}, options, { headers: headers }));
-  return res;
+  const headers = Object.assign(
+    { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+    options.headers || {}
+  );
+  return fetch(ADMIN_API + path, Object.assign({}, options, { headers }));
 }
 
-function showToast(msg, type) {
-  if (!type) type = "success";
-  var toast = document.getElementById("admin-toast");
+function showToast(msg, type = "info") {
+  let toast = document.getElementById("admin-toast");
   if (!toast) {
     toast = document.createElement("div");
     toast.id = "admin-toast";
-    toast.style.cssText = "position:fixed;bottom:28px;right:28px;z-index:99999;font-family:JetBrains Mono,monospace;font-size:12px;font-weight:700;padding:12px 20px;border:1px solid;max-width:360px;border-radius:8px;pointer-events:none;transition:opacity .3s,transform .3s;letter-spacing:.06em;";
+    toast.style.cssText = "position:fixed;bottom:24px;right:24px;z-index:99999;font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;padding:12px 18px;border:1px solid;max-width:400px;border-radius:12px;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 14px 32px rgba(10,37,64,0.16);";
     document.body.appendChild(toast);
   }
-  var colors = {
-    success: { bg: "rgba(47,221,196,.12)", border: "#2FDDC4", color: "#2FDDC4" },
-    error:   { bg: "rgba(245,90,35,.12)", border: "#F55A23", color: "#F55A23" },
-    info:    { bg: "rgba(245,166,35,.12)", border: "#F5A623", color: "#F5A623" }
+  const colors = {
+    success: { bg: "#ECFDF5", border: "#A7F3D0", color: "#065F46" },
+    error:   { bg: "#FEF2F2", border: "#FECACA", color: "#991B1B" },
+    info:    { bg: "#F4F2FF", border: "#DDD6FE", color: "#4F46E5" }
   };
-  var c = colors[type] || colors.info;
+  const c = colors[type] || colors.info;
   toast.style.background = c.bg;
   toast.style.borderColor = c.border;
   toast.style.color = c.color;
-  toast.style.backdropFilter = "blur(16px)";
-  toast.textContent = msg;
+  toast.textContent = String(msg || "");
   toast.style.opacity = "1";
   toast.style.transform = "translateY(0)";
   clearTimeout(toast._t);
-  toast._t = setTimeout(function() { toast.style.opacity = "0"; toast.style.transform = "translateY(6px)"; }, 3500);
+  toast._t = setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(6px)";
+  }, 3600);
+}
+
+// Streamlined 8-module navigation (consolidates 18 legacy pages)
+const ADMIN_NAV_GROUPS = [
+  {
+    group: "Core",
+    items: [
+      { file: "index.html", label: "Command Overview" },
+      { file: "users.html", label: "Users & Access" },
+      { file: "payments.html", label: "Revenue & Grants" }
+    ]
+  },
+  {
+    group: "Growth & Support",
+    items: [
+      { file: "acquisition.html", label: "Growth & Funnel" },
+      { file: "feedback.html", label: "Support & Issues" }
+    ]
+  },
+  {
+    group: "Product & Site",
+    items: [
+      { file: "portal-maps.html", label: "Portals & Extension" },
+      { file: "content.html", label: "Features, CMS & SEO" }
+    ]
+  },
+  {
+    group: "Infrastructure",
+    items: [
+      { file: "system.html", label: "System & Audit" }
+    ]
+  }
+];
+
+function injectAdminSidebarStyles() {
+  if (document.getElementById("jxa-admin-sidebar-css")) return;
+  const st = document.createElement("style");
+  st.id = "jxa-admin-sidebar-css";
+  st.textContent = `
+    @media (min-width: 960px) {
+      #jxa-admin-topbar { display: none !important; }
+      #jxa-admin-sidebar { transform: translateX(0) !important; }
+    }
+    @media (max-width: 959px) {
+      #jxa-admin-sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      #jxa-admin-sidebar.open { transform: translateX(0); }
+    }
+    .jxa-sb-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: #33465C;
+      text-decoration: none;
+      font-family: 'Geist', system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .jxa-sb-link:hover { background: #F6F9FC; color: #0A2540; text-decoration: none; }
+    .jxa-sb-link.active {
+      background: #635BFF;
+      color: #FFFFFF !important;
+      font-weight: 600;
+      box-shadow: 0 6px 14px -6px rgba(99, 91, 255, 0.55);
+    }
+  `;
+  document.head.appendChild(st);
 }
 
 function renderAdminNav(activePage) {
-  var pages = [
-    { file: "index.html", label: "Overview" },
-    { file: "cms.html", label: "Live CMS" },
-    { file: "seo.html", label: "SEO & AI" },
-    { file: "users.html", label: "Users" },
-    { file: "payments.html", label: "Payments" },
-    { file: "tools.html", label: "Tools" },
-    { file: "content.html", label: "Flags" },
-    { file: "access.html", label: "Access" },
-    { file: "reports.html", label: "Issues" },
-    { file: "feedback.html", label: "Feedback" },
-    { file: "system.html", label: "System" },
-    { file: "analytics.html", label: "Analytics" }
-  ];
-  var navEl = document.getElementById("admin-nav");
-  if (!navEl) return;
-  var links = pages.map(function(p) {
-    var isActive = p.file === activePage;
-    var activeStyle = isActive ? "background:rgba(245,166,35,0.15);color:#F5A623;font-weight:600;" : "color:rgba(244,247,255,0.72);";
-    return "<a href=\"" + p.file + "\" style=\"font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:6px 12px;border-radius:8px;text-decoration:none;transition:all 0.15s ease;" + activeStyle + "white-space:nowrap;\">" + p.label + "</a>";
+  document.body.classList.add("admin-shell");
+  injectAdminSidebarStyles();
+  const legacyNav = document.getElementById("admin-nav");
+  if (legacyNav) legacyNav.style.display = "none";
+
+  let topbar = document.getElementById("jxa-admin-topbar");
+  if (!topbar) {
+    topbar = document.createElement("div");
+    topbar.id = "jxa-admin-topbar";
+    topbar.style.cssText = "position:fixed;top:0;left:0;right:0;height:56px;background:rgba(255,255,255,0.96);border-bottom:1px solid #E3E8EE;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:1001;backdrop-filter:blur(12px);";
+    topbar.innerHTML = `<button type="button" id="jxa-sb-toggle" aria-label="Toggle admin menu" style="background:#F6F9FC;border:1px solid #E3E8EE;color:#0A2540;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;">☰ Menu</button><span style="font-family:'Geist',sans-serif;font-weight:600;color:#0A2540;font-size:15px;">JobXApply <span style="color:#635BFF;">Owner</span></span><button type="button" onclick="adminLogout()" style="background:#fff;border:1px solid #E3E8EE;color:#33465C;padding:5px 12px;border-radius:99px;font-size:12px;cursor:pointer;">Sign out</button>`;
+    document.body.prepend(topbar);
+  }
+
+  let sidebar = document.getElementById("jxa-admin-sidebar");
+  if (!sidebar) {
+    sidebar = document.createElement("aside");
+    sidebar.id = "jxa-admin-sidebar";
+    sidebar.setAttribute("aria-label", "Admin Console Navigation");
+    sidebar.style.cssText = "position:fixed;top:0;left:0;bottom:0;width:248px;background:#FFFFFF;border-right:1px solid #E3E8EE;display:flex;flex-direction:column;z-index:1002;overflow-y:auto;padding:18px 14px;";
+    document.body.prepend(sidebar);
+  }
+
+  const groupsHtml = ADMIN_NAV_GROUPS.map(g => {
+    const linksHtml = g.items.map(it => {
+      const isAct = it.file === activePage;
+      return `<a href="${escHtml(it.file)}" class="jxa-sb-link${isAct ? " active" : ""}">${escHtml(it.label)}</a>`;
+    }).join("");
+    return `<div style="margin-bottom:16px;"><div style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:#64748B;padding:0 12px 6px;">${escHtml(g.group)}</div>${linksHtml}</div>`;
   }).join("");
-  navEl.innerHTML = "<div style=\"max-width:1360px;margin:0 auto;padding:0 24px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;\">" +
-    "<a href=\"index.html\" style=\"display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;\">" +
-      "<div style=\"width:32px;height:32px;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;\">" +
-        "<img src=\"../assets/app-logo.png?v=6\" alt=\"JobXApply Logo\" style=\"width:100%;height:100%;object-fit:cover;\">" +
-      "</div>" +
-      "<span style=\"font-family:'Inter',sans-serif;font-size:16px;font-weight:700;color:#fff;letter-spacing:-0.01em;\">Job<span style=\"background:linear-gradient(135deg,#5B4FE8,#2FDDC4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;\">X</span>Apply <span style=\"font-size:11px;font-weight:600;color:#F5A623;padding:2px 8px;border-radius:12px;background:rgba(245,166,35,0.12);border:1px solid rgba(245,166,35,0.3);margin-left:4px;\">Admin</span></span>" +
-    "</a>" +
-    "<div style=\"display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;\">" + links + "</div>" +
-    "<div style=\"display:flex;align-items:center;gap:10px;flex-shrink:0;\">" +
-      "<a href=\"../dashboard.html\" style=\"font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:rgba(244,247,255,0.65);border:1px solid rgba(255,255,255,0.12);padding:6px 12px;border-radius:8px;background:rgba(255,255,255,0.03);text-decoration:none;transition:all 0.15s ease;white-space:nowrap;\">Back to App</a>" +
-      "<button onclick=\"adminLogout()\" style=\"font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:rgba(244,247,255,0.65);border:1px solid rgba(255,255,255,0.12);padding:6px 12px;border-radius:8px;background:rgba(255,255,255,0.03);cursor:pointer;transition:all 0.15s ease;white-space:nowrap;\">Logout</button>" +
-    "</div>" +
-    "</div>";
+
+  sidebar.innerHTML = `
+    <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;padding:4px 8px 16px;border-bottom:1px solid #E3E8EE;margin-bottom:16px;">
+      <img src="../assets/app-logo.png?v=7" alt="JobXApply" style="width:28px;height:28px;border-radius:8px;background:#F6F9FC;padding:2px;object-fit:contain;border:1px solid #E3E8EE;">
+      <span style="font-family:'Geist',sans-serif;font-size:16px;font-weight:600;letter-spacing:-0.02em;color:#0A2540;">JobXApply <span style="font-family:'Geist Mono',monospace;font-size:10px;color:#635BFF;background:#EDEBFF;padding:2px 7px;border-radius:99px;margin-left:2px;">OWNER</span></span>
+    </a>
+    <div style="flex:1;">${groupsHtml}</div>
+    <div style="border-top:1px solid #E3E8EE;padding-top:14px;display:flex;flex-direction:column;gap:8px;">
+      <a href="../dashboard.html" style="display:block;text-align:center;padding:8px 12px;border-radius:99px;border:1px solid #E3E8EE;color:#0A2540;text-decoration:none;font-size:12.5px;font-weight:500;background:#F6F9FC;">Back to App</a>
+      <button type="button" onclick="adminLogout()" style="width:100%;padding:8px 12px;border-radius:99px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;cursor:pointer;font-size:12.5px;font-weight:500;">Sign Out</button>
+    </div>
+  `;
+
+  const toggle = document.getElementById("jxa-sb-toggle");
+  if (toggle) {
+    toggle.onclick = () => sidebar.classList.toggle("open");
+  }
 }
 
 function adminLogout() {
+  if (typeof triggerSessionLogout === "function") {
+    triggerSessionLogout("logged_out", true);
+    return;
+  }
   try {
-    Object.keys(localStorage).filter(function(k) { return k.startsWith("jxa_"); }).forEach(function(k) { localStorage.removeItem(k); });
-    Object.keys(sessionStorage).filter(function(k) { return k.startsWith("jxa_") && k !== "jxa_logged_out"; }).forEach(function(k) { sessionStorage.removeItem(k); });
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("jxa_") || (k.startsWith("sb-") && k.endsWith("-auth-token"))) localStorage.removeItem(k);
+    });
+    Object.keys(sessionStorage).forEach(k => {
+      if (k.startsWith("jxa_") || (k.startsWith("sb-") && k.endsWith("-auth-token"))) sessionStorage.removeItem(k);
+    });
     sessionStorage.setItem("jxa_logged_out", "1");
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent("jobxapply:authReady", { detail: { paired: false, email: "" } }));
-      window.dispatchEvent(new CustomEvent("jobxapply:shareAuth", { detail: { token: "", email: "", passcode: "" } }));
-    }
-  } catch(e) {}
-  if (document.documentElement) document.documentElement.style.display = 'none';
+  } catch (_) {}
   window.location.replace("../index.html?logged_out=1");
 }
 
-// BFCache guard for admin pages: re-check credentials on browser Back/Forward navigation
-if (typeof window !== 'undefined') {
-  window.addEventListener('pageshow', function(event) {
-    if (!window.location.pathname.endsWith('login.html')) {
-      var token = adminToken();
-      var storedRole = localStorage.getItem('jxa_role');
-      var userEmail = (localStorage.getItem('jxa_user_email') || '').toLowerCase().trim();
-      var hardcodedAdmins = ["admin@jobxapply.app"];
-      var isOwner = hardcodedAdmins.includes(userEmail);
-      if (!token && !storedRole && !isOwner) {
-        if (document.documentElement) document.documentElement.style.display = 'none';
-        window.location.replace('../index.html?logged_out=1');
-      }
-    }
-  });
-}
-
 async function verifyAdminAccess(onSuccess) {
-  var token = adminToken();
-  var storedRole = localStorage.getItem('jxa_role');
-  var userEmail = (localStorage.getItem('jxa_user_email') || '').toLowerCase().trim();
-  var hardcodedAdmins = ["admin@jobxapply.app"];
-  var isOwnerEmail = hardcodedAdmins.includes(userEmail);
-
-  if (!token && !storedRole && !isOwnerEmail) {
-    if (!window.location.pathname.endsWith('login.html')) {
-      if (document.documentElement) document.documentElement.style.display = 'none';
-      window.location.replace('login.html');
-    }
+  const token = adminToken();
+  if (!token) {
+    window.location.replace("login.html");
     return;
   }
-
-  // If local credentials confirm admin role or owner email, grant immediate UI access without blocking on Render cold-start
-  if (storedRole === 'admin' || isOwnerEmail) {
-    localStorage.setItem("jxa_role", "admin");
-    if (typeof onSuccess === "function") onSuccess();
-  }
-
-  // Verify authoritatively in background
   try {
-    var res = await adminFetch("/profile");
+    const res = await adminFetch("/admin/stats");
     if (res.ok) {
-      var data = await res.json();
-      var role = data.role || (data.user && data.user.role);
-      if (role === "admin" || isOwnerEmail) {
-        localStorage.setItem("jxa_role", "admin");
-        if (storedRole !== 'admin' && typeof onSuccess === "function") onSuccess();
-        return;
-      }
+      unlockAdminPageRender();
+      if (typeof onSuccess === "function") onSuccess();
+      return;
     }
-    if (!isOwnerEmail && storedRole !== 'admin') {
-      localStorage.removeItem("jxa_role");
-      if (!window.location.pathname.endsWith('login.html')) {
-        if (document.documentElement) document.documentElement.style.display = 'none';
-        window.location.replace('login.html');
-      }
+    if (res.status === 401 || res.status === 403) {
+      window.location.replace("../dashboard.html");
+      return;
     }
+    window.location.replace("../dashboard.html");
   } catch (e) {
-    // Tolerates cold-starts; does not redirect if storedRole is admin
-    console.warn("[Admin] Background auth check deferred:", e.message);
+    unlockAdminPageRender();
+    showToast("Backend unreachable: " + e.message, "error");
   }
 }
 
 function timeSince(tsMs) {
   if (!tsMs) return "Never";
-  var diff = Date.now() - Number(tsMs);
-  var m = Math.floor(diff / 60000);
+  const diff = Date.now() - Number(tsMs);
+  const m = Math.floor(diff / 60000);
   if (m < 1) return "Just now";
   if (m < 60) return m + "m ago";
-  var h = Math.floor(m / 60);
+  const h = Math.floor(m / 60);
   if (h < 24) return h + "h ago";
   return Math.floor(h / 24) + "d ago";
 }
@@ -204,4 +265,9 @@ function timeSince(tsMs) {
 function fmtNum(n) {
   if (n === undefined || n === null || n === "--") return "--";
   return Number(n).toLocaleString();
+}
+
+function fmtInr(paise) {
+  if (paise === undefined || paise === null) return "₹0";
+  return "₹" + (Number(paise) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }

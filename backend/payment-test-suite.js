@@ -4,8 +4,13 @@
  */
 
 const crypto = require("crypto");
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
+
+const TEST_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "jxa-payment-test-"));
+process.env.JOBXAPPLY_DATA_DIR = TEST_DATA_DIR;
 
 // Ensure test-mode environment variables for deterministic test execution
 process.env.RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || "rzp_test_mock_key_id";
@@ -503,6 +508,7 @@ async function runTests() {
     await db.deleteUser(userA.id);
     await db.deleteUser(userB.id);
     await db.resetInMemoryPaymentStoreForTests();
+    try { fs.rmSync(TEST_DATA_DIR, { recursive: true, force: true }); } catch (e) {}
   }
 
   console.log("\n======================================================");

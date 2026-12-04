@@ -105,6 +105,10 @@
       <div class="row"><span>Valid Through</span><span>${esc(fmtDate(receipt.validityEnd))}</span></div>
       <div class="tot"><span>TOTAL PAID</span><span>${esc(fmtAmount(receipt.amount, receipt.currency))}</span></div>
       <div class="badge">VERIFIED &amp; ACTIVATED</div>
+      <div style="margin-top:12px;font-size:10px;color:#555;text-align:center;line-height:1.45;">
+        JobXApply (MissionHouse) &bull; https://jobxapply.netlify.app<br>
+        Support: missionhousehq@gmail.com (Mon&ndash;Sat, 10 AM&ndash;6 PM IST)
+      </div>
       </div><script>window.onload=function(){window.print();}</script></body></html>`);
     w.document.close();
   }
@@ -118,6 +122,9 @@
     const forceStatic = options.instant === true || reducedMotion ||
       (!options.replay && hasSeenAnimation(receipt));
 
+    const existingBackdrop = document.querySelector(".jxa-rcpt-backdrop");
+    if (existingBackdrop) existingBackdrop.remove();
+
     const prevFocus = document.activeElement;
     const backdrop = document.createElement("div");
     backdrop.className = "jxa-rcpt-backdrop";
@@ -128,12 +135,13 @@
     const isTest = receipt.environment === "test";
     backdrop.innerHTML = `
       <div class="jxa-rcpt-stage">
+        <button type="button" class="jxa-rcpt-x" id="jxa-rcpt-x" aria-label="Close receipt">&times;</button>
         <div class="jxa-rcpt-slot" aria-hidden="true"></div>
         <div class="jxa-rcpt-paper-wrap">
           <div class="jxa-rcpt-paper" id="jxa-rcpt-paper">
             ${isTest ? '<div class="jxa-rcpt-watermark">TEST MODE</div>' : ""}
             <div class="jxa-rcpt-head">
-              <div class="jxa-rcpt-brand" id="jxa-rcpt-title">JOBXAPPLY</div>
+              <div class="jxa-rcpt-brand" id="jxa-rcpt-title">JOBXAPPLY &middot; MISSIONHOUSE</div>
               <div class="jxa-rcpt-sub">PAYMENT RECEIPT &bull; ${esc(receipt.receiptId || "PRO-PASS")}</div>
             </div>
             <div class="jxa-rcpt-rows">
@@ -169,6 +177,7 @@
     const actions = backdrop.querySelector("#jxa-rcpt-actions");
     const skipBtn = backdrop.querySelector("#jxa-rcpt-skip");
     const closeBtn = backdrop.querySelector("#jxa-rcpt-close");
+    const xBtn = backdrop.querySelector("#jxa-rcpt-x");
     const dlBtn = backdrop.querySelector("#jxa-rcpt-download");
 
     const timers = [];
@@ -211,6 +220,10 @@
 
     skipBtn.addEventListener("click", revealFinal);
     closeBtn.addEventListener("click", close);
+    if (xBtn) xBtn.addEventListener("click", close);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) close();
+    });
     dlBtn.addEventListener("click", () => {
       printReceipt(receipt);
       if (typeof window.JobXApplyTrackFunnel === "function") {

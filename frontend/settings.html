@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 <script src="shared-shell.js?v=2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
@@ -27,7 +27,7 @@ body { padding-top: 76px; }
   margin-bottom: 24px;
 }
 .page-label {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   color: var(--primary);
   letter-spacing: 0.14em;
@@ -35,7 +35,7 @@ body { padding-top: 76px; }
   margin-bottom: 2px;
 }
 .page-title {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 30px;
   font-weight: 900;
   text-transform: uppercase;
@@ -52,7 +52,7 @@ body { padding-top: 76px; }
 }
 
 .settings-card {
-  background: rgba(255, 255, 255, 0.03);
+  background: #FFFFFF;
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   padding: 20px 22px;
@@ -72,7 +72,7 @@ body { padding-top: 76px; }
 }
 
 .card-title {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -99,7 +99,7 @@ body { padding-top: 76px; }
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid #F6F9FC;
 }
 .item-row:last-child {
   border-bottom: none;
@@ -119,13 +119,13 @@ body { padding-top: 76px; }
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(0, 0, 0, 0.3);
+  background:#FFFFFF;
   border: 1px solid var(--glass-border);
   padding: 6px 12px;
   border-radius: 8px;
 }
 .key-text {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   color: var(--success);
   letter-spacing: 0.1em;
@@ -134,7 +134,7 @@ body { padding-top: 76px; }
 .btn-sm {
   padding: 6px 12px;
   border-radius: 6px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -146,7 +146,7 @@ body { padding-top: 76px; }
 .btn-sm-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
 .btn-sm-primary:hover { background: rgba(91,79,232,0.85); }
 .btn-sm-ghost { background: transparent; color: var(--muted); border-color: var(--glass-border); }
-.btn-sm-ghost:hover { color: #fff; border-color: #fff; background: rgba(255,255,255,0.05); }
+.btn-sm-ghost:hover { color: #fff; border-color: #fff; background: #FFFFFF; }
 .btn-sm-danger { background: rgba(235,87,87,0.1); color: #ff7878; border-color: rgba(235,87,87,0.3); }
 .btn-sm-danger:hover { background: rgba(235,87,87,0.2); }
 
@@ -158,12 +158,12 @@ body { padding-top: 76px; }
   gap: 8px;
 }
 .passcode-input {
-  background: rgba(0,0,0,0.4);
+  background:#FFFFFF;
   border: 1px solid var(--glass-border);
   border-radius: 6px;
   padding: 8px 12px;
   color: #fff;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   outline: none;
   flex: 1;
@@ -171,7 +171,7 @@ body { padding-top: 76px; }
 .passcode-input:focus { border-color: var(--primary); }
 
 .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
-.toast { background: #0B1020; border: 1px solid var(--glass-border); padding: 10px 18px; border-radius: 8px; color: var(--white); font-family: var(--mono); font-size: 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.toast { background: #F5F6F8; border: 1px solid var(--glass-border); padding: 10px 18px; border-radius: 8px; color: var(--white); font-family: var(--font-body); font-size: 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
 
 /* Subscription Card Styles */
 .sub-header-row {
@@ -183,7 +183,7 @@ body { padding-top: 76px; }
   margin-bottom: 14px;
 }
 .sub-badge {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 800;
   padding: 4px 10px;
@@ -192,9 +192,9 @@ body { padding-top: 76px; }
   text-transform: uppercase;
 }
 .sub-badge.free {
-  background: rgba(255, 255, 255, 0.08);
+  background: #FFFFFF;
   color: var(--muted);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border:1px solid #E3E8EE;
 }
 .sub-badge.pro {
   background: rgba(47, 221, 196, 0.14);
@@ -222,7 +222,7 @@ body { padding-top: 76px; }
 }
 .renew-bar-bg {
   height: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #FFFFFF;
   border-radius: 999px;
   overflow: hidden;
   margin: 10px 0 6px;
@@ -233,9 +233,79 @@ body { padding-top: 76px; }
   border-radius: 999px;
   transition: width 0.4s ease;
 }
+
+body.jxa-workspace .settings-container { max-width: 1100px; margin: 0 auto; padding: 24px 28px; }
+body.jxa-workspace .item-label { color: #17191F !important; }
+body.jxa-workspace .item-sub { color: #555D6B !important; }
+body.jxa-workspace .item-row { border-bottom-color: #E3E6EB !important; }
+body.jxa-workspace .sub-upgrade-banner { background: #E8EDFF !important; border-color: #C7D4FE !important; }
+body.jxa-workspace .btn-sm-ghost { background: #FFFFFF !important; color: #17191F !important; border-color: #CBD1DA !important; }
+body.jxa-workspace .btn-sm-danger { background: #FCE8EE !important; color: #C43D4B !important; border: 1px solid #E77993 !important; }
+
+
+/* ── Mockup-Matched Light Editorial SaaS Theme ── */
+body, body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body::before, body::after { display: none !important; }
+h1, h2, h3, h4, .page-title {
+  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
+  color: #0A2540 !important;
+}
+.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
+.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0A2540 !important;
+  backdrop-filter: none !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0A2540 !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #635BFF !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+.btn-primary, button.primary, .cta-btn {
+  background: #635BFF !important;
+  border-color: #635BFF !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.btn-primary:hover, button.primary:hover { background: #5249F0 !important; }
+.btn-ghost, .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0A2540 !important;
+  border-radius: 10px !important;
+}
+.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+.danger-zone { border-color: #FECACA !important; background: #FEF2F2 !important; }
+
+body.jxa-workspace .container, body.jxa-workspace .settings-wrap { max-width: 1180px !important; width: 100% !important; margin: 0 auto !important; }
+body.jxa-workspace .settings-row { padding: 14px 0 !important; border-bottom: 1px solid #EEF2F6 !important; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+body.jxa-workspace .settings-row:last-child { border-bottom: none !important; }
+body.jxa-workspace .btn { min-height: 38px !important; padding: 8px 16px !important; border-radius: 10px !important; font-weight: 600 !important; }
+
 </style>
 </head>
-<body>
+<body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
 
@@ -262,7 +332,7 @@ body { padding-top: 76px; }
         <div class="item-row">
           <div>
             <div class="item-label">Current Allowance</div>
-            <div class="item-sub" id="sub-free-usage-line">10 Autofills/mo • 2 Resume &amp; 2 Cover Letter exports/mo • Basic ATS • 20 Tracked Jobs</div>
+            <div class="item-sub" id="sub-free-usage-line">Unlimited Autofill &amp; Tracker • 10 ATS Matches/mo • 5 Resume PDFs &amp; 5 Cover Letters/mo (max 2 JD-tailored each) • 2 Saved Drafts</div>
           </div>
           <span style="font-family:var(--mono); font-size:11px; color:var(--muted);">₹0 forever</span>
         </div>
@@ -307,7 +377,7 @@ body { padding-top: 76px; }
       </div>
 
       <!-- Billing & Payment History -->
-      <div id="sub-history-wrap" style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08);">
+      <div id="sub-history-wrap" style="margin-top:18px; padding-top:14px; border-top:1px solid #F6F9FC;">
         <div style="font-size:12px; font-weight:700; color:var(--white); margin-bottom:8px;">Payment History &amp; Receipts</div>
         <div id="sub-history-list" style="font-size:12px; color:var(--muted);">Loading payment history...</div>
       </div>
@@ -315,7 +385,7 @@ body { padding-top: 76px; }
 
     <!-- Card 1: Sync Vault Key -->
     <div class="settings-card span-2">
-      <div class="card-title">01 // Zero-Knowledge Sync Vault Key</div>
+      <div class="card-title">Zero-Knowledge Sync Vault Key</div>
       <p class="card-desc">Your Sync Key client-side encrypts your credentials using AES-GCM 256. It is required to pair your browser extension.</p>
       
       <div class="item-row">
@@ -343,7 +413,7 @@ body { padding-top: 76px; }
 
     <!-- Card 2: Data Backup & Export -->
     <div class="settings-card">
-      <div class="card-title">02 // Data Backup</div>
+      <div class="card-title">Data Backup</div>
       <p class="card-desc">Download complete offline backups of your master profile and tracked applications.</p>
       
       <div class="item-row">
@@ -365,7 +435,7 @@ body { padding-top: 76px; }
 
     <!-- Card 3: Account & Session Info -->
     <div class="settings-card">
-      <div class="card-title">03 // Account &amp; Sync Session</div>
+      <div class="card-title">Account &amp; Sync Session</div>
       <p class="card-desc">Live synchronization metadata for this device.</p>
       
       <div class="item-row">
@@ -373,7 +443,7 @@ body { padding-top: 76px; }
           <div class="item-label">Authenticated Account</div>
           <div class="item-sub" id="disp-email">-</div>
         </div>
-        <span style="font-family:var(--mono); font-size:10px; color:var(--success); font-weight:700; background:rgba(47,221,196,0.1); padding:3px 8px; border-radius:4px; border:1px solid rgba(47,221,196,0.3);">ACTIVE</span>
+        <span style="font-family:var(--mono); font-size:10px; color:var(--success); font-weight:700; background:rgba(47,221,196,0.1); padding:3px 8px; border-radius:4px; border:1px solid #86EFAC;">ACTIVE</span>
       </div>
 
       <div class="item-row">
@@ -387,7 +457,7 @@ body { padding-top: 76px; }
 
     <!-- Card 4: Danger Zone -->
     <div class="settings-card danger span-2">
-      <div class="card-title">04 // Reset &amp; Data Purge</div>
+      <div class="card-title">Reset &amp; Data Purge</div>
       <p class="card-desc">Clear local device cache or request permanent removal of account records.</p>
       
       <div class="item-row">
@@ -412,6 +482,45 @@ body { padding-top: 76px; }
           <div class="item-sub">Removes all local authentication keys</div>
         </div>
         <button class="btn-sm btn-sm-danger" onclick="factoryReset()">Erase &amp; Logout</button>
+      </div>
+      <div class="item-row" style="border-top:1px solid rgba(239,68,68,0.22);margin-top:8px;padding-top:14px;">
+        <div>
+          <div class="item-label" style="color:#f87171;">Delete Account Permanently</div>
+          <div class="item-sub">Permanently deletes your account, profile, resumes, tracker, and feedback. Payment records are anonymized for statutory retention.</div>
+        </div>
+        <button class="btn-sm btn-sm-danger" onclick="deleteAccountPermanently()">Delete Account</button>
+      </div>
+    </div>
+
+    <!-- CARD 05: PRIVACY, CONSENT & DATA RIGHTS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-index">05</span>
+        <span class="card-title">Privacy &amp; Consent</span>
+      </div>
+      <div class="item-row">
+        <div>
+          <div class="item-label">Legal Documents &amp; Policies</div>
+          <div class="item-sub" id="legal-acceptance-summary">Checking recorded consent versions...</div>
+        </div>
+        <a href="privacy-terms.html" class="btn-sm" style="text-decoration:none;">View Policies</a>
+      </div>
+      <div class="item-row">
+        <div>
+          <div class="item-label">Optional Usage Analytics</div>
+          <div class="item-sub">Privacy-safe, non-PII product analytics. You may withdraw consent at any time.</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;">
+          <input type="checkbox" id="chk-settings-analytics" onchange="toggleAnalyticsConsent(this)">
+          <span id="lbl-settings-analytics">Loading...</span>
+        </label>
+      </div>
+      <div class="item-row">
+        <div>
+          <div class="item-label">Browser Extension Connection</div>
+          <div class="item-sub">Clear local extension sync keys on this browser.</div>
+        </div>
+        <button class="btn-sm" onclick="disconnectExtensionSession()">Disconnect Extension</button>
       </div>
     </div>
   </div>
@@ -613,7 +722,7 @@ function renderUsageAndHistory(data) {
     const re = u.resumeExports || {};
     const ce = u.coverLetterExports || {};
     const tr = u.tracker || {};
-    usageLine.textContent = `Autofills: ${af.used || 0}/${af.limit || 10} • Resume Exports: ${re.used || 0}/${re.limit || 2} • Cover Letters: ${ce.used || 0}/${ce.limit || 2} • Tracker: ${tr.used || 0}/${tr.limit || 20}`;
+    usageLine.textContent = `Autofills: ${af.unlimited !== false ? "Unlimited" : ((af.used || 0) + "/" + af.limit)} • Resume Exports: ${re.used || 0}/${re.limit ?? "∞"} • Cover Letters: ${ce.used || 0}/${ce.limit ?? "∞"}`;
   }
   const histEl = document.getElementById('sub-history-list');
   if (!histEl) return;
@@ -627,12 +736,18 @@ function renderUsageAndHistory(data) {
   histEl.innerHTML = '';
   payments.forEach(p => {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;';
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F6F9FC;flex-wrap:wrap;';
     const dt = p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     const amt = `₹${(Number(p.amount || 0) / 100).toFixed(0)} ${p.currency || 'INR'}`;
     const envTag = p.environment === 'test' ? ' [TEST]' : '';
     const left = document.createElement('div');
-    left.innerHTML = `<div style="color:var(--white);font-weight:600;">Pro 30-Day Pass &bull; ${amt}${envTag}</div><div style="font-family:var(--mono);font-size:10px;color:var(--muted);">${dt} &bull; ${p.paymentId} &bull; ${p.entitlementStatus || p.status}</div>`;
+    const titleDiv = document.createElement('div');
+    titleDiv.style.cssText = 'color:var(--white);font-weight:600;';
+    titleDiv.textContent = `Pro 30-Day Pass • ${amt}${envTag}`;
+    const metaDiv = document.createElement('div');
+    metaDiv.style.cssText = 'font-family:var(--mono);font-size:10px;color:var(--muted);';
+    metaDiv.textContent = `${dt} • ${p.paymentId} • ${p.entitlementStatus || p.status}`;
+    left.append(titleDiv, metaDiv);
     row.appendChild(left);
     const rc = rcByPay.get(p.paymentId) || {
       receiptId: p.receiptId || ('RCPT-' + String(p.paymentId).slice(-6).toUpperCase()),
@@ -782,7 +897,102 @@ function copyPasscodeToClipboard() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', loadSettings);
+async function loadPrivacyConsentState() {
+  const summaryEl = document.getElementById('legal-acceptance-summary');
+  const chkEl = document.getElementById('chk-settings-analytics');
+  const lblEl = document.getElementById('lbl-settings-analytics');
+  const localOptOut = localStorage.getItem('jxa_analytics_opt_out') === '1';
+  if (chkEl) chkEl.checked = !localOptOut;
+  if (lblEl) lblEl.textContent = localOptOut ? 'Opted Out' : 'Allowed';
+
+  try {
+    const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : '/api';
+    const token = (typeof getAuthToken === 'function') ? getAuthToken() : (localStorage.getItem('jxa_token') || '');
+    if (!token) { if (summaryEl) summaryEl.textContent = 'Sign in to view recorded policy acceptance.'; return; }
+    const res = await fetch(`${apiBase}/legal/acceptance`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      if (summaryEl) {
+        if (data.accepted && data.acceptance) {
+          summaryEl.textContent = `Accepted Terms ${data.acceptance.termsVersion} & Privacy ${data.acceptance.privacyVersion}`;
+        } else {
+          summaryEl.textContent = `Current versions: Terms ${data.requiredTermsVersion || 'latest'}, Privacy ${data.requiredPrivacyVersion || 'latest'} (review needed)`;
+        }
+      }
+      if (data.acceptance && typeof data.acceptance.analyticsOptIn === 'boolean') {
+        const optedIn = data.acceptance.analyticsOptIn;
+        localStorage.setItem('jxa_analytics_opt_out', optedIn ? '0' : '1');
+        if (chkEl) chkEl.checked = optedIn;
+        if (lblEl) lblEl.textContent = optedIn ? 'Allowed' : 'Opted Out';
+      }
+    }
+  } catch (_) { if (summaryEl) summaryEl.textContent = 'Terms of Service & Privacy Policy active (offline fallback).'; }
+  if (summaryEl && summaryEl.textContent.includes('Checking recorded consent')) { summaryEl.textContent = 'Terms of Service & Privacy Policy active.'; }
+}
+
+async function toggleAnalyticsConsent(checkbox) {
+  const optIn = !!(checkbox && checkbox.checked);
+  const lblEl = document.getElementById('lbl-settings-analytics');
+  localStorage.setItem('jxa_analytics_opt_out', optIn ? '0' : '1');
+  if (lblEl) lblEl.textContent = optIn ? 'Allowed' : 'Opted Out';
+  try {
+    const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : '/api';
+    const token = (typeof getAuthToken === 'function') ? getAuthToken() : (localStorage.getItem('jxa_token') || '');
+    if (token) {
+      await fetch(`${apiBase}/legal/consent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ analyticsOptIn: optIn })
+      });
+    }
+    showToast(optIn ? 'Analytics consent enabled.' : 'Analytics consent withdrawn.');
+  } catch (err) {
+    showToast('Saved locally; server sync failed.', 'error');
+  }
+}
+
+function disconnectExtensionSession() {
+  localStorage.removeItem('jxa_passcode');
+  localStorage.removeItem('jxa_sync_passcode');
+  showToast('Local extension sync keys cleared from this browser.');
+}
+
+async function deleteAccountPermanently() {
+  const confirmation = prompt('Type DELETE in all caps to permanently delete your JobXApply account and all personal data:');
+  if (confirmation !== 'DELETE') {
+    showToast('Account deletion cancelled.', 'error');
+    return;
+  }
+  try {
+    const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : '/api';
+    const token = (typeof getAuthToken === 'function') ? getAuthToken() : (localStorage.getItem('jxa_token') || '');
+    const res = await fetch(`${apiBase}/profile`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Confirm-Delete': 'DELETE',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify({ confirm: 'DELETE' })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Account deletion failed.');
+    }
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.replace('index.html?deleted=1');
+  } catch (err) {
+    showToast(err.message || 'Could not delete account.', 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
+  loadPrivacyConsentState();
+});
 </script>
 </body>
 </html>

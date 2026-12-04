@@ -1,0 +1,167 @@
+{
+  "auditDate": "2026-11-26",
+  "application": "JobXApply (CareerBridge)",
+  "components": {
+    "frontend": {
+      "hosting": "Netlify (frontend/)",
+      "publicPages": [
+        "404.html", "about.html", "ats-checker.html", "auth-callback.html", "auth.html",
+        "autofill-lab-info.html", "blog-ats-friendly-resume.html",
+        "blog-reduce-repetitive-applications.html", "blog-safe-autofill-review.html",
+        "blog.html", "contact.html", "cover-letter-info.html", "extension-landing.html",
+        "features.html", "googlee5e3dbb388367d33.html", "gov-ibps-po.html", "gov-resizer.html",
+        "gov-ssc-cgl.html", "how-it-works.html", "index.html", "jobs.html", "maintenance.html",
+        "portals.html", "pricing.html", "privacy-terms.html", "reset-password.html",
+        "resume-builder-info.html", "resume-importance.html", "roadmap-data-scientist.html",
+        "roadmap-software-engineer.html", "salary-calculator.html", "tools.html"
+      ],
+      "authenticatedUserPages": [
+        "apply-sandbox.html", "autofill-lab.html", "cover-letter.html", "dashboard.html",
+        "extension-setup.html", "onboarding.html", "profile-setup.html",
+        "resume-builder.html", "settings.html", "tracker.html"
+      ],
+      "adminPages": [
+        "admin/access.html", "admin/analytics.html", "admin/cms.html", "admin/content.html",
+        "admin/feedback.html", "admin/index.html", "admin/login.html", "admin/payments.html",
+        "admin/portal-maps.html", "admin/reports.html", "admin/seo.html", "admin/system.html",
+        "admin/tools.html", "admin/users.html"
+      ],
+      "sharedScripts": [
+        "shared-shell.js", "public-nav.js", "payment-receipt.js", "payment-receipt.css", "style-glass.css"
+      ],
+      "publicArtifacts": [
+        "frontend/jobxapply-extension.zip"
+      ]
+    },
+    "backend": {
+      "hosting": "Render (backend/sync-server.js)",
+      "modules": [
+        "sync-server.js", "auth-handler.js", "db.js", "payment-service.js",
+        "entitlement-service.js", "plan-catalog.js", "email-service.js", "routes-jobs.js"
+      ],
+      "endpoints": [
+        { "method": "GET/HEAD", "path": "/", "auth": "public" },
+        { "method": "GET/HEAD", "path": "/health", "auth": "public" },
+        { "method": "GET/HEAD", "path": "/api/health", "auth": "public" },
+        { "method": "GET/HEAD", "path": "/api/status", "auth": "public" },
+        { "method": "GET/HEAD", "path": "/api/extension/download", "auth": "public" },
+        { "method": "GET", "path": "/api/plans", "auth": "public" },
+        { "method": "GET", "path": "/api/cms", "auth": "public" },
+        { "method": "GET", "path": "/api/maps", "auth": "public" },
+        { "method": "GET", "path": "/api/admin/banner", "auth": "public" },
+        { "method": "GET", "path": "/api/admin/features", "auth": "public" },
+        { "method": "GET", "path": "/api/admin/role-presets", "auth": "public" },
+        { "method": "GET", "path": "/api/ats/roles", "auth": "public" },
+        { "method": "GET", "path": "/api/ats/check-limit", "auth": "public" },
+        { "method": "GET", "path": "/api/jobs/search", "auth": "public" },
+        { "method": "GET", "path": "/api/resume/templates", "auth": "public" },
+        { "method": "POST", "path": "/api/auth/register", "auth": "public" },
+        { "method": "POST", "path": "/api/auth/login", "auth": "public" },
+        { "method": "POST", "path": "/api/auth/logout", "auth": "bearer_or_cookie" },
+        { "method": "POST", "path": "/api/auth/update", "auth": "user" },
+        { "method": "POST", "path": "/api/auth/forgot-password", "auth": "deprecated_400" },
+        { "method": "POST", "path": "/api/auth/reset-password", "auth": "deprecated_400" },
+        { "method": "POST", "path": "/api/admin/login", "auth": "public_admin_creds" },
+        { "method": "POST", "path": "/api/telemetry/hit", "auth": "public" },
+        { "method": "POST", "path": "/api/analytics/event", "auth": "public_or_user" },
+        { "method": "POST", "path": "/api/report", "auth": "public" },
+        { "method": "POST", "path": "/api/feedback", "auth": "public_or_user" },
+        { "method": "POST", "path": "/api/ats/analyze", "auth": "public_or_user" },
+        { "method": "POST", "path": "/api/ats/record-scan", "auth": "public_or_user" },
+        { "method": "POST", "path": "/api/resume/generate", "auth": "public_or_user" },
+        { "method": "POST", "path": "/api/cover-letter/generate", "auth": "public_or_user" },
+        { "method": "POST", "path": "/api/payment/webhook", "auth": "razorpay_hmac" },
+        { "method": "GET", "path": "/api/profile", "auth": "user" },
+        { "method": "POST", "path": "/api/profile", "auth": "user" },
+        { "method": "DELETE", "path": "/api/profile", "auth": "user" },
+        { "method": "GET", "path": "/api/profile/export", "auth": "user" },
+        { "method": "GET", "path": "/api/tracker", "auth": "user" },
+        { "method": "POST", "path": "/api/tracker", "auth": "user" },
+        { "method": "GET", "path": "/api/subscription", "auth": "user" },
+        { "method": "GET", "path": "/api/usage", "auth": "user" },
+        { "method": "POST", "path": "/api/usage/autofill/authorize", "auth": "user" },
+        { "method": "POST", "path": "/api/usage/autofill/complete", "auth": "user" },
+        { "method": "POST", "path": "/api/usage/autofill/release", "auth": "user" },
+        { "method": "POST", "path": "/api/receipts/seen", "auth": "user" },
+        { "method": "POST", "path": "/api/create-order", "auth": "user" },
+        { "method": "POST", "path": "/api/verify-payment", "auth": "user" },
+        { "method": "POST", "path": "/api/payment/reconcile", "auth": "user" },
+        { "method": "POST", "path": "/api/events/ticket", "auth": "user" },
+        { "method": "GET", "path": "/api/events", "auth": "sse_ticket" },
+        { "method": "GET", "path": "/api/reports", "auth": "admin" },
+        { "method": "POST", "path": "/api/maps", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/stats", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/activity-log", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/access-log", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/users", "auth": "admin" },
+        { "method": "GET/PUT", "path": "/api/admin/users/:id/profile", "auth": "admin" },
+        { "method": "DELETE", "path": "/api/admin/users/:id", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/users/:id/tier", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/users/:id/role", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/users/:id/status", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/users/:id/suspend", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/users/:id/reinstate", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/users/:id/impersonate", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/banner", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/features", "auth": "admin" },
+        { "method": "GET/POST", "path": "/api/admin/cms", "auth": "admin" },
+        { "method": "GET/POST", "path": "/api/admin/llms-config", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/role-presets", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/tool-usage", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/issues", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/analytics", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/funnel", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/payments", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/grants", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/feedback", "auth": "admin" },
+        { "method": "POST/PATCH", "path": "/api/admin/feedback/:id", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/system/health", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/rate-limits", "auth": "admin" },
+        { "method": "POST", "path": "/api/admin/rate-limits/unblock", "auth": "admin" },
+        { "method": "GET", "path": "/api/admin/database/backup", "auth": "admin" }
+      ]
+    },
+    "database": {
+      "engine": "Supabase PostgreSQL (with JSON/in-memory fallback)",
+      "tables": [
+        "users", "userdata", "reports", "telemetry", "payment_orders", "payments",
+        "webhook_events", "subscription_entitlements", "refunds", "usage_counters",
+        "usage_operations", "payment_receipts", "admin_audit_logs", "analytics_events", "feedbacks"
+      ]
+    },
+    "extension": {
+      "manifestVersion": 3,
+      "permissions": ["storage", "activeTab", "scripting", "tabs", "sidePanel", "contextMenus"],
+      "hostPermissions": ["<all_urls>"],
+      "externallyConnectable": [
+        "https://jobxapply.netlify.app/*",
+        "https://careerhub-app.netlify.app/*",
+        "https://*.netlify.app/*",
+        "http://localhost:*/*",
+        "http://127.0.0.1:*/*"
+      ]
+    },
+    "dependencies": {
+      "root": { "http-server": "^14.1.1" },
+      "backend": {
+        "ajv": "^8.12.0",
+        "bcryptjs": "^3.0.3",
+        "dotenv": "^17.4.2",
+        "jsonwebtoken": "^9.0.3",
+        "pg": "^8.11.3",
+        "razorpay": "^2.9.8"
+      },
+      "npmAuditVulnerabilities": 0
+    },
+    "environmentVariables": [
+      "ADMIN_EMAILS", "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ALLOWED_EXTENSION_ID",
+      "ALLOWED_EXTENSION_IDS", "ALLOWED_ORIGINS", "DATABASE_URL", "DB_SSL_CA_CERT",
+      "DB_SSL_REJECT_UNAUTHORIZED", "EMAIL_FROM", "ENABLE_PUBLIC_CHECKOUT",
+      "INITIAL_SETUP_TOKEN", "JOBXAPPLY_DATA_DIR", "JWT_SECRET", "LIVE_CHECKOUT_EMAILS",
+      "NODE_ENV", "PGSSLROOTCERT", "PORT", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET",
+      "RAZORPAY_WEBHOOK_SECRET", "REQUIRE_PG_FOR_PAYMENTS", "RESEND_API_KEY",
+      "SEED_DEFAULT_USERS", "STATE_FILE", "SUPABASE_JWT_SECRET", "SUPPORT_EMAIL",
+      "TEST_CHECKOUT_EMAILS", "TEST_DATABASE_URL", "TRUST_PROXY", "TURNSTILE_SECRET_KEY"
+    ]
+  }
+}

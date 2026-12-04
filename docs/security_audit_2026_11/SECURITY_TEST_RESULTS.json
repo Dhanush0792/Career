@@ -1,0 +1,66 @@
+{
+  "auditDate": "2026-11-26",
+  "environment": "Local Windows workspace (read-only audit; no production destructive tests)",
+  "executedSuites": [
+    {
+      "suite": "backend/adversarial-security-suite.js",
+      "status": "PASS",
+      "evidenceMethod": "LOCAL_RUNTIME_TEST",
+      "total": 17,
+      "passed": 16,
+      "failed": 0,
+      "notApplicable": 1,
+      "limitations": "Did not cover PG-mode suspended-user status omission, preview:true quota bypass, or X-Forwarded-For spoofing."
+    },
+    {
+      "suite": "backend/test-suite.js",
+      "status": "PASS",
+      "evidenceMethod": "LOCAL_RUNTIME_TEST",
+      "total": 49,
+      "passed": 49,
+      "failed": 0,
+      "limitations": "Payment tests check negative rejections only; email check runs in unconfigured mock mode."
+    },
+    {
+      "suite": "backend/feedback-test-suite.js",
+      "status": "PASS",
+      "evidenceMethod": "LOCAL_RUNTIME_TEST",
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "limitations": "Sets DATABASE_URL=''; does not test spoofed image magic bytes or >1.5MB/4-file caps."
+    },
+    {
+      "suite": "extension/test-verifier.js",
+      "status": "PASS",
+      "evidenceMethod": "MOCK_TEST",
+      "total": 104,
+      "passed": 104,
+      "failed": 0,
+      "limitations": "Node.js mocked DOM only; does not test real Chromium MV3 runtime or origin spoofing."
+    },
+    {
+      "suite": "npm audit (root & backend)",
+      "status": "PASS",
+      "evidenceMethod": "STATIC_ANALYSIS",
+      "vulnerabilities": { "critical": 0, "high": 0, "moderate": 0, "low": 0, "info": 0 }
+    }
+  ],
+  "targetedAuditChecks": [
+    { "id": "F-01", "title": "Extension isAuthorizedAppOrigin arbitrary domain/substring spoofing", "status": "FAIL", "severity": "CRITICAL", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-02", "title": "CORS credentialed origin reflection on SSE and admin database backup", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-03", "title": "Suspended user bypass in PostgreSQL mode & login handlers", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-04", "title": "Fail-open JSON/in-memory DB fallback when PG unavailable", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-05", "title": "Free-tier monthly quota bypass via preview:true", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-06", "title": "auth.html ?redirect= open redirect & javascript: URI XSS", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-07", "title": "Plaintext token, passcode & profile broadcast on window", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-08", "title": "Incomplete logout leaves Supabase sb-*-auth-token active", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-09", "title": "Client-side admin role trust in shared-shell.js & admin-shell.js", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-10", "title": "Stored DOM XSS in admin/portal-maps.html", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-11", "title": "Extension password autofill & knockout DOM XSS", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "F-12", "title": "Uncaught new URL() crash DoS on malformed Host header", "status": "FAIL", "severity": "HIGH", "evidenceMethod": "STATIC_ANALYSIS" },
+    { "id": "PG-01", "title": "Real PostgreSQL FOR UPDATE & RLS role verification (pg-integration-test.js)", "status": "BLOCKED", "severity": "HIGH", "evidenceMethod": "REAL_DATABASE_TEST", "reason": "TEST_DATABASE_URL not configured locally" },
+    { "id": "RZP-01", "title": "Live Razorpay Test/Live Mode E2E & webhook delivery", "status": "BLOCKED", "severity": "HIGH", "evidenceMethod": "PROVIDER_TEST_MODE", "reason": "Requires owner-supervised live gateway credentials & webhook" },
+    { "id": "E2E-01", "title": "Playwright real-browser XSS, BFCache & MV3 extension E2E", "status": "NOT TESTED", "severity": "MEDIUM", "evidenceMethod": "BROWSER_TEST" }
+  ]
+}

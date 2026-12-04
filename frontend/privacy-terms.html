@@ -21,143 +21,103 @@
 <meta name="twitter:title" content="Privacy &amp; Terms - JobXApply">
 <meta name="twitter:description" content="JobXApply Privacy Policy and Terms of Service. Learn how we protect your career data.">
 <meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="shared-shell.js?v=2"></script>
 <style>
-:root {
-  --base:    #0B1020;
-  --primary: #5B4FE8;
-  --success: #2FDDC4;
-  --alert:   #F5A623;
-  --white:   #ffffff;
-  --text:    #f4f7ff;
-  --muted:   rgba(244,247,255,0.68);
-  --dim:     rgba(244,247,255,0.45);
-  --glass-border: rgba(255,255,255,0.15);
-  --mono:    'JetBrains Mono', monospace;
-  --display: 'Barlow Condensed', sans-serif;
-  --body:    'Inter', sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--body);
-  background: var(--base);
-  color: var(--text);
-  min-height: 100vh;
-  padding-top: 70px;
-  background-image: radial-gradient(circle at 15% 20%, rgba(91,79,232,0.1) 0%, transparent 45%),
-                    radial-gradient(circle at 85% 75%, rgba(47,221,196,0.06) 0%, transparent 45%);
-  -webkit-font-smoothing: antialiased;
-}
-a { color: var(--success); text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-/* Layout */
-.container { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
-.page-meta {
-  font-family: var(--mono); font-size: 10px; color: var(--primary);
-  letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px;
-}
-.page-title {
-  font-family: var(--display); font-size: 40px; font-weight: 900;
-  text-transform: uppercase; color: var(--white); margin-bottom: 8px;
-}
-.page-updated {
-  font-family: var(--mono); font-size: 11px; color: var(--dim); margin-bottom: 40px;
-}
-
-/* Tab switcher */
-.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--glass-border); margin-bottom: 36px; }
-.tab-btn {
-  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--muted);
-  padding: 10px 20px; background: none; border: none; border-bottom: 2px solid transparent;
-  cursor: pointer; transition: all .15s;
-}
-.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
-
-/* Doc sections */
-.doc-section { margin-bottom: 36px; }
-.doc-section h2 {
-  font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--success); margin-bottom: 14px;
-  padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.doc-section h3 {
-  font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--white);
-  margin: 16px 0 8px; letter-spacing: .08em; text-transform: uppercase;
-}
-.doc-section p {
-  font-family: var(--body); font-size: 14px; color: var(--muted);
-  line-height: 1.75; margin-bottom: 12px;
-}
-.doc-section ul { padding-left: 20px; margin-bottom: 12px; }
-.doc-section li {
-  font-family: var(--body); font-size: 14px; color: var(--muted);
-  line-height: 1.75; margin-bottom: 6px;
-  list-style: none; padding-left: 4px;
-}
-.doc-section li::before { content: '>'; color: var(--primary); margin-right: 8px; }
-code {
-  font-family: var(--mono); font-size: 12px;
-  background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--text);
-}
-
-/* Highlight box */
-.highlight-box {
-  background: rgba(91,79,232,0.08);
-  border: 1px solid rgba(91,79,232,0.28);
-  border-radius: 10px; padding: 16px 20px; margin: 20px 0;
-  font-family: var(--mono); font-size: 11px; color: rgba(244,247,255,0.85);
-  line-height: 1.65;
-}
-.highlight-box strong { color: var(--success); }
-
-.warn-box {
-  background: rgba(245,166,35,0.07);
-  border: 1px solid rgba(245,166,35,0.25);
-  border-radius: 10px; padding: 16px 20px; margin: 20px 0;
-  font-family: var(--mono); font-size: 11px; color: rgba(245,166,35,0.9);
-  line-height: 1.65;
-}
-
+:root{--ink:#0A2540;--mut:#33465C;--l:#F6F9FC;--hair:#E3E8EE;--ind:#635BFF;--ok:#15BE53;--or:#FF8A3D;--f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--m:"Geist Mono",ui-monospace,monospace;--out:cubic-bezier(.2,1,.2,1);box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 16.5px/1.7 var(--f);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--ind);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ind);outline-offset:3px;border-radius:6px}
+.c{max-width:1120px;margin:0 auto;padding:0 32px}
+/* Claude Sticky Header */
+.hd{position:sticky;top:0;z-index:50;height:76px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
+.bar{max-width:1200px;margin:0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 32px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.03em;margin-right:24px;color:var(--ink);text-decoration:none}
+.mk{display:inline-block;width:22px;height:22px;border-radius:6px;background:var(--ink);position:relative;flex:none}
+.mk::before,.mk::after{content:"";position:absolute;left:5px;right:5px;height:2px;border-radius:2px;background:#fff}.mk::before{top:7px}.mk::after{top:12px;right:10px}
+.lk{display:flex;gap:2px}.lk a{font-size:15px;font-weight:500;padding:8px 13px;color:var(--ink);border-radius:99px;text-decoration:none}.lk a:hover{background:rgba(10,37,64,.05);text-decoration:none}
+.cta{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:99px;background:var(--ind);color:#fff;font-weight:500;font-size:14px;border:0;cursor:pointer;text-decoration:none}.btn:hover{background:#5249F0;text-decoration:none}
+.btn.g{background:none;color:var(--ink)}.btn.g:hover{background:rgba(10,37,64,.05)}
+@media(max-width:860px){.lk,.cta .g{display:none}.bar,.c{padding:0 18px}}
+/* Claude Ribbon Hero */
+.ph{position:relative;padding:64px 0 36px;overflow:hidden;border-bottom:1px solid var(--hair)}
+.rib{position:absolute;top:-140px;right:-4%;width:54%;height:380px;transform:skewY(-10deg);transform-origin:100% 0;-webkit-mask-image:linear-gradient(100deg,transparent 6%,#000 46%);mask-image:linear-gradient(100deg,transparent 6%,#000 46%);background:linear-gradient(120deg,#FDEBD6,#FF8A3D 35%,#F2467C 60%,#7A3CFF);opacity:.75}
+.rib::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#fff 95%)}
+.ph .c{position:relative;z-index:2}
+.eyebrow{font:500 12.5px var(--m);color:var(--ind);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+h1{margin:0;font-weight:400;font-size:clamp(34px,4.2vw,52px);line-height:1.08;letter-spacing:-.04em;color:var(--ink)}
+.meta-sub{margin:10px 0 0;font-size:15px;color:var(--mut)}
+/* Legal Content & Tabs */
+.sec{padding:36px 0 72px}
+.warn-box{background:#FFF8EF;border:1px solid #F3D9B6;border-radius:16px;padding:18px 22px;font-size:14.5px;color:#33465C;margin-bottom:28px;line-height:1.65}
+.warn-box strong{color:#0A2540;font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
+.tab-btn{padding:9px 18px;border-radius:99px;border:1px solid var(--hair);background:#fff;color:var(--mut);font-size:14.5px;font-weight:500;cursor:pointer;transition:all .2s var(--out)}
+.tab-btn:hover{background:var(--l);color:var(--ink)}
+.tab-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.highlight-box{background:var(--l);border:1px solid var(--hair);border-radius:16px;padding:20px 24px;margin-bottom:28px;color:var(--mut);font-size:15px}
+.highlight-box strong{color:var(--ink);font-weight:600;display:block;margin-bottom:4px}
+.doc-section{background:#fff;border:1px solid var(--hair);border-radius:20px;padding:28px 32px;margin-bottom:20px;box-shadow:0 12px 30px -24px rgba(50,50,93,.22)}
+.doc-section h2{margin:0 0 14px;font-weight:500;font-size:22px;letter-spacing:-.025em;color:var(--ink)}
+.doc-section h3{margin:20px 0 8px;font-weight:600;font-size:16px;color:var(--ink)}
+.doc-section p{margin:0 0 12px;color:var(--mut)}
+.doc-section ul{margin:0 0 12px;padding-left:20px;color:var(--mut);display:grid;gap:6px}
+.doc-section table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+.doc-section th,.doc-section td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hair)}
+.doc-section th{color:var(--ink);font-weight:600;background:var(--l)}
+.doc-section td{color:var(--mut)}
+.doc-section code{font-family:var(--m);font-size:13px;background:var(--l);padding:2px 6px;border-radius:5px;color:var(--ink)}
 /* Footer */
-.doc-footer {
-  margin-top: 60px; padding-top: 24px;
-  border-top: 1px solid var(--glass-border);
-  display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 12px;
-}
-.doc-footer-text { font-family: var(--mono); font-size: 11px; color: var(--dim); }
-.doc-footer-links { display: flex; gap: 16px; }
-.doc-footer-links a { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; }
-.doc-footer-links a:hover { color: var(--primary); }
-
-@media (max-width: 600px) {
-  .page-title { font-size: 28px; }
-  .tabs { flex-wrap: wrap; }
-}
+footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px solid var(--hair)}
+.fg{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:32px}.fg b{display:block;font-weight:600;color:var(--ink);margin-bottom:10px}.fg a{display:block;color:var(--mut);padding:4px 0}.fg a:hover{color:var(--ink)}
+.fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--hair);color:var(--mut)}
+@media(max-width:800px){.fg{grid-template-columns:1fr 1fr}.doc-section{padding:22px 18px}}
 </style>
-
-  <link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
 </head>
 <body>
+<nav id="main-nav"></nav>
+<header class="hd" id="pub-hd">
+  <div class="bar">
+    <a class="brand" href="index.html"><i class="mk"></i>JobXApply</a>
+    <nav class="lk" aria-label="Primary">
+      <a href="features.html">Features</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="portals.html">Portals</a>
+      <a href="ats-checker.html">ATS Checker</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="cta"><a class="btn g" href="auth.html">Sign in</a><a class="btn" href="auth.html">Get started</a></div>
+  </div>
+</header>
 
-<script src="public-nav.js"></script>
+<div class="ph">
+  <div class="rib" aria-hidden="true"></div>
+  <div class="c">
+    <div class="eyebrow">Legal Documents</div>
+    <h1>Privacy &amp; Terms</h1>
+    <p class="meta-sub">Effective Date: 26 November 2026 &middot; Version 3.0</p>
+  </div>
+</div>
 
-<div class="container">
-  <div class="page-meta">LEGAL DOCUMENTS</div>
-  <h1 class="page-title">Privacy &amp; Terms</h1>
-  <div class="page-updated">Last updated: November 2026 &nbsp;-&nbsp; Version 2.0</div>
+<main class="c sec">
+<div class="warn-box">
+    <strong>Operator &amp; Support Disclosure</strong><br>
+    <strong>JobXApply</strong> (brand: <strong>MissionHouse</strong>) is independently operated by an individual in India (<a href="https://jobxapply.netlify.app">https://jobxapply.netlify.app</a>). MissionHouse is a brand name and not a registered company. Support &amp; Complaint Contact: <strong>MissionHouse Support</strong> via email at <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a> (Monday&ndash;Saturday, 10 AM&ndash;6 PM IST; complaints acknowledged within 48 hours). Statutory operator name, correspondence address, support phone, and named grievance officer disclosures remain pending owner confirmation prior to commercial launch.
+  </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('privacy', this)">Privacy Policy</button>
-    <button class="tab-btn" onclick="switchTab('terms', this)">Terms of Service</button>
-    <button class="tab-btn" onclick="switchTab('cookies', this)">Storage, Billing &amp; Refunds</button>
+    <button class="tab-btn active" data-tab="privacy" onclick="switchTab('privacy', this)">Privacy Policy</button>
+    <button class="tab-btn" data-tab="terms" onclick="switchTab('terms', this)">Terms of Service</button>
+    <button class="tab-btn" data-tab="cookies" onclick="switchTab('cookies', this)">Storage, Billing, Refunds &amp; Notices</button>
   </div>
 
   <!-- PRIVACY POLICY -->
@@ -165,16 +125,16 @@ code {
 
     <div class="highlight-box">
       <strong>TL;DR - Privacy-First Architecture</strong><br>
-      JobXApply encrypts your master career profile on your device using Web Crypto AES-GCM 256-bit encryption before syncing. We never sell your personal data, never inject ads, and never track which external job sites you browse.
+      JobXApply uses Continue with Google (via Supabase Auth) as its sole public sign-in method, supports optional client-side Web Crypto AES-GCM 256-bit encryption when you configure a sync passcode, and protects all network traffic with HTTPS/TLS. We never sell your personal data, never inject ads, and never collect your general browsing history.
     </div>
 
     <div class="doc-section">
-      <h2>01 // Information We Collect</h2>
+      <h2>Information We Collect</h2>
       <h3>Account &amp; Authentication Information</h3>
-      <p>When you create a JobXApply account via email/password or Google OAuth, we store your account email address, authentication identifier, and subscription tier status so you can sign in securely across devices.</p>
+      <p>JobXApply uses <strong>Continue with Google</strong> via Supabase Auth as its sole public authentication method (no email/password registration). We store your Google account email address, display name, authentication identifier, subscription tier status, and legal consent timestamps.</p>
 
-      <h3>Career Profile Data (Client-Side Encrypted)</h3>
-      <p>When you complete your JobXApply master profile, your details are stored locally in your browser and encrypted on your device before syncing to our cloud database:</p>
+      <h3>Career Profile, Resumes &amp; Application Tracker</h3>
+      <p>When you complete your JobXApply master profile, your details are stored locally in your browser and synced to our cloud database:</p>
       <ul>
         <li>Full name, contact email, phone number, and city/address details</li>
         <li>Education history, work experience, projects, and skills</li>
@@ -183,61 +143,89 @@ code {
         <li>Target roles and application pipeline entries in the Job Tracker</li>
       </ul>
 
-      <h3>Payment &amp; Billing Metadata</h3>
-      <p>If you purchase the optional Pro Pass (₹199 one-time pass for 30 days), payment is processed directly through Razorpay. JobXApply stores only your Razorpay order ID, payment ID, and Pro Pass expiry timestamp. We never collect or store credit/debit card numbers, CVVs, UPI PINs, or bank credentials.</p>
+      <h3>Support &amp; Feedback Submissions</h3>
+      <p>When you submit feedback or an issue report on the Contact/Feedback page, we store your subject, message, category, and any optional screenshot you attach. <strong>Do not upload passwords, OTPs, payment card details, or government IDs.</strong></p>
 
-      <h3>Privacy-Preserving Usage Metrics</h3>
-      <p>We record non-identifying aggregate counters (such as total ATS checks or resume exports) to monitor platform health and enforce daily free-tier limits. We do not use advertising trackers or third-party behavioral analytics.</p>
+      <h3>Payment &amp; Billing Metadata</h3>
+      <p>If you purchase the optional Pro Pass (₹199 one-time pass for 30 days), payment is processed directly through Razorpay. JobXApply stores your Razorpay order ID, payment ID, receipt reference, and Pro Pass expiry timestamp. We never collect or store credit/debit card numbers, CVVs, UPI PINs, or bank credentials.</p>
+
+      <h3>First-Party Privacy-Safe Analytics</h3>
+      <p>Optional product funnel analytics (e.g., page views, feature usage counts) are collected only with your opt-in consent, respect browser Do Not Track (DNT) and Global Privacy Control (GPC) signals, and scrub email, phone, password, and token fields from metadata. We do not use third-party advertising trackers.</p>
     </div>
 
     <div class="doc-section">
-      <h2>02 // How We Use Your Data</h2>
+      <h2>How We Use Your Data</h2>
       <p>Your information is used strictly to deliver JobXApply features:</p>
       <ul>
         <li>Autofilling job application forms when you trigger the JobXApply browser extension</li>
         <li>Generating ATS-friendly resumes, cover letters, and government exam resized photos</li>
         <li>Scoring your resume against job descriptions you provide</li>
-        <li>Syncing your encrypted profile and job tracker across your signed-in sessions</li>
+        <li>Syncing your profile and job tracker across your signed-in sessions</li>
         <li>Verifying Pro Pass payments and responding to support requests</li>
       </ul>
       <p>We never sell, rent, or trade your personal information to recruiters, advertisers, or data brokers.</p>
     </div>
 
     <div class="doc-section">
-      <h2>03 // Storage, Sync &amp; Encryption</h2>
+      <h2>Storage, Sync &amp; Encryption</h2>
       <div class="highlight-box">
-        <strong>Encryption Model:</strong> Profile sync payloads can be encrypted client-side using the Web Crypto API (AES-GCM 256-bit) with keys derived from your sync passcode via PBKDF2 (100,000 iterations, SHA-256). All network communication runs over HTTPS/TLS.
+        <strong>Encryption Model:</strong> When you configure an optional sync passcode, profile sync payloads are encrypted client-side using Web Crypto (AES-GCM 256-bit) with keys derived via PBKDF2 (100,000 iterations, SHA-256). Without a sync passcode, synced data is protected in transit via HTTPS/TLS and at rest via provider-managed PostgreSQL encryption.
       </div>
       <h3>Browser &amp; Extension Storage</h3>
-      <p>Your browser stores session tokens and cached profile fields in <code>localStorage</code>, and the Chrome/Edge extension uses <code>chrome.storage.local</code> so autofill works instantly on job portals without waiting for network calls.</p>
-      <h3>Cloud Database</h3>
-      <p>Authentication and encrypted cloud persistence are powered by Supabase PostgreSQL so your account, application tracker, and profile remain accessible across sessions and devices.</p>
+      <p>Your browser stores session tokens and cached profile fields in <code>localStorage</code>, and the Microsoft Edge / Chrome extension uses <code>chrome.storage.local</code> so autofill works locally without waiting for network calls.</p>
+      <h3>Cloud Database &amp; Administrative Access</h3>
+      <p>Authentication and cloud persistence are powered by Supabase PostgreSQL with Row-Level Security (RLS). Administrative access to user records is restricted, audit-logged, and account impersonation is disabled by default.</p>
     </div>
 
-    <div class="doc-section">
-      <h2>04 // Your Rights &amp; Controls</h2>
+    <div class="doc-section" id="extension-privacy">
+      <h2>Browser Extension Privacy Disclosure</h2>
+      <p>The JobXApply Chromium/Microsoft Edge extension requests host permissions (<code>&lt;all_urls&gt;</code>) solely to detect and autofill job application form fields on pages where you actively invoke the extension.</p>
+      <ul>
+        <li><strong>Local-First Form Detection:</strong> Form scanning runs locally inside your browser tab.</li>
+        <li><strong>User-Initiated Host Logging:</strong> The destination domain (<code>urlHost</code>) is logged to our backend only when you explicitly trigger an autofill authorization or submit a field-failure report.</li>
+        <li><strong>No Browsing History Collection:</strong> We do not monitor, record, or sell your general web browsing history.</li>
+      </ul>
+    </div>
+
+    <div class="doc-section" id="data-retention">
+      <h2>Data Retention Schedule</h2>
+      <ul>
+        <li><strong>Profile, Resumes &amp; Tracker:</strong> Retained while your account is active and deleted immediately upon permanent account deletion.</li>
+        <li><strong>Feedback &amp; Issue Reports:</strong> Deleted upon permanent account deletion.</li>
+        <li><strong>Financial &amp; Receipt Records:</strong> Upon account deletion, personal identifiers are unlinked/anonymized while order, payment, refund, and receipt records are retained as required by Indian accounting and tax laws.</li>
+      </ul>
+    </div>
+
+    <div class="doc-section" id="data-rights">
+      <h2>Your Rights, Age Eligibility &amp; Account Deletion</h2>
+      <p>JobXApply is strictly for individuals aged <strong>18 years or older</strong> (self-declaration required during onboarding).</p>
       <ul>
         <li><strong>Export:</strong> Download a complete JSON copy of your profile and tracker data anytime from <code>Settings -&gt; Data Export</code>.</li>
-        <li><strong>Edit:</strong> Update or clear individual profile fields anytime via <code>Profile Setup</code>.</li>
+        <li><strong>Withdraw Analytics Consent:</strong> Toggle optional analytics off anytime under <code>Settings -&gt; Privacy &amp; Consent</code>.</li>
         <li><strong>Delete Local Data:</strong> Clear all browser-cached data from <code>Settings -&gt; Danger Zone</code>.</li>
-        <li><strong>Delete Account:</strong> Permanently delete your cloud account and associated profile records from <code>Settings</code> or by emailing <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a>.</li>
+        <li><strong>Delete Account Permanently:</strong> Permanently delete your cloud account and personal records from <code>Settings -&gt; Danger Zone -&gt; Delete Account Permanently</code> (requires typing <code>DELETE</code>).</li>
       </ul>
     </div>
 
     <div class="doc-section">
-      <h2>05 // Service Providers &amp; Infrastructure</h2>
-      <p>JobXApply relies on the following trusted infrastructure providers solely to operate the application:</p>
+      <h2>Service Providers &amp; Infrastructure</h2>
+      <p>JobXApply relies on the following infrastructure providers solely to operate the application:</p>
       <ul>
-        <li><strong>Supabase</strong> — User authentication (Email/Google OAuth) and managed PostgreSQL database hosting.</li>
-        <li><strong>Razorpay</strong> — Secure payment checkout and transaction verification for the Pro Pass.</li>
+        <li><strong>Supabase</strong> — User authentication (Google OAuth) and managed PostgreSQL database hosting.</li>
+        <li><strong>Razorpay</strong> — Payment checkout and transaction verification for the Pro Pass (Test Mode only until commercial launch).</li>
         <li><strong>Netlify &amp; Render</strong> — Web frontend hosting and backend API hosting over HTTPS.</li>
-        <li><strong>Google Fonts</strong> — Typography delivery (Barlow Condensed, Inter, JetBrains Mono).</li>
+        <li><strong>Google</strong> — OAuth 2.0 authentication and Google Fonts typography delivery.</li>
       </ul>
     </div>
 
     <div class="doc-section">
-      <h2>06 // Contact for Privacy Inquiries</h2>
-      <p>For any privacy questions, data export assistance, or account deletion requests, email us at <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a> or use our <a href="contact.html">Contact page</a>. We respond within 5 business days.</p>
+      <h2>Support, Complaints &amp; Grievance Contact</h2>
+      <p>For privacy inquiries, data rights requests, or complaints, contact <strong>MissionHouse Support</strong> via email at <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a> or use our <a href="contact.html">Contact page</a>.</p>
+      <ul>
+        <li><strong>Support Channel:</strong> Email (<a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a>)</li>
+        <li><strong>Support Hours:</strong> Monday&ndash;Saturday, 10 AM&ndash;6 PM IST</li>
+        <li><strong>Complaint Acknowledgment:</strong> Within 48 hours of receipt</li>
+      </ul>
     </div>
   </div>
 
@@ -245,12 +233,12 @@ code {
   <div class="tab-panel" id="tab-terms">
 
     <div class="doc-section">
-      <h2>01 // Acceptance of Terms</h2>
+      <h2>Acceptance of Terms</h2>
       <p>By accessing or using the JobXApply web application or browser extension ("the Service"), you agree to these Terms of Service. If you do not agree, please discontinue use of the Service.</p>
     </div>
 
     <div class="doc-section">
-      <h2>02 // Description of Service</h2>
+      <h2>Description of Service</h2>
       <p>JobXApply provides career productivity tools for job seekers, including:</p>
       <ul>
         <li>Centralized master profile management and encrypted cloud sync</li>
@@ -261,7 +249,7 @@ code {
     </div>
 
     <div class="doc-section">
-      <h2>03 // Acceptable Use</h2>
+      <h2>Acceptable Use</h2>
       <p>You agree to use JobXApply responsibly and lawfully. You must not:</p>
       <ul>
         <li>Submit fabricated credentials, false identities, or fraudulent applications</li>
@@ -275,7 +263,7 @@ code {
     </div>
 
     <div class="doc-section">
-      <h2>04 // User Responsibilities</h2>
+      <h2>User Responsibilities</h2>
       <ul>
         <li>Keep your account password and sync passcode confidential</li>
         <li>Ensure all resume and profile information you enter is accurate</li>
@@ -284,17 +272,18 @@ code {
     </div>
 
     <div class="doc-section">
-      <h2>05 // Intellectual Property</h2>
+      <h2>Intellectual Property</h2>
       <p>All JobXApply branding, interface designs, extension code, and original templates remain the property of JobXApply. Your personal resume data, career history, and generated documents belong entirely to you.</p>
     </div>
 
     <div class="doc-section">
-      <h2>06 // Disclaimer &amp; Limitation of Liability</h2>
-      <p>JobXApply is provided on an "as is" basis. Because external job portals frequently change their form layouts, we cannot guarantee 100% autofill compatibility on every website at all times, nor can we guarantee interview or employment outcomes.</p>
+      <h2>Disclaimer, Consumer Rights &amp; Governing Law</h2>
+      <p>JobXApply is provided on an "as is" basis. Because external job portals frequently change their form layouts, we cannot guarantee 100% autofill compatibility on every website at all times, nor can we guarantee interview or employment outcomes. JobXApply is not affiliated with or endorsed by LinkedIn, Indeed, Naukri, Workday, Greenhouse, Lever, or any third-party job portal.</p>
+      <p>Nothing in these Terms limits any non-waivable statutory rights you may have under the <strong>Indian Consumer Protection Act, 2019</strong>. These Terms are governed by the laws of India.</p>
     </div>
 
     <div class="doc-section">
-      <h2>07 // Termination &amp; Updates</h2>
+      <h2>Termination &amp; Updates</h2>
       <p>You may stop using JobXApply and delete your account at any time. We may update these Terms periodically; material updates will be reflected on this page with an updated version date.</p>
     </div>
   </div>
@@ -307,7 +296,7 @@ code {
     </div>
 
     <div class="doc-section">
-      <h2>01 // Browser Storage (<code>jxa_*</code> Keys)</h2>
+      <h2>Browser Storage (<code>jxa_*</code> Keys)</h2>
       <p>Unlike traditional tracking cookies, <code>localStorage</code> data stays strictly on your device and is never automatically attached to third-party web requests. JobXApply uses prefixed keys:</p>
       <ul>
         <li><code>jxa_token</code> — Session authentication token (cleared on sign-out)</li>
@@ -317,31 +306,41 @@ code {
         <li><code>jxa_tier</code> &amp; <code>jxa_subscription</code> — Active Free or Pro Pass status</li>
         <li><code>jxa_applications</code> — Local cache of your application tracker entries</li>
         <li><code>jxa_extension_coupled</code> — Extension pairing state</li>
+        <li><code>jxa_analytics_opt_out</code> — Optional analytics consent preference (<code>1</code> = opted out, <code>0</code> = opted in)</li>
+        <li><code>jxa_first_touch_attr</code> — Optional first-touch UTM/referrer domain (stored only when analytics consent is permitted and DNT/GPC is off; never stores query tokens or browsing history)</li>
       </ul>
+      <p style="margin-top:10px;font-size:13px;color:#475569;">During initial onboarding, you may optionally answer <em>"How did you hear about us?"</em> to help us understand which discovery channels are most helpful. Your response is optional, never affects your plan or features, and is included in your account export and permanent deletion workflows.</p>
     </div>
 
-    <div class="doc-section">
-      <h2>02 // Billing, Pro Pass &amp; Refund Policy</h2>
-      <p>JobXApply offers a permanently Free tier alongside an optional <strong>Pro Pass</strong> (₹199 one-time prepaid pass valid for 30 calendar days), processed securely via Razorpay.</p>
+    <div class="doc-section" id="tab-storage">
+      <h2>Billing, Digital Delivery, Pro Pass &amp; Refund Policy</h2>
+      <p>JobXApply offers a Free plan (<strong>₹0</strong>) alongside an optional <strong>Pro plan</strong> (<strong>₹199 for 30 days</strong>, one-time prepaid pass), processed via Razorpay.</p>
       <ul>
-        <li><strong>No Auto-Renewal:</strong> Pro Pass does not automatically renew or store recurring card mandates.</li>
+        <li><strong>Digital Delivery:</strong> Pro plan features are activated immediately upon verified payment confirmation.</li>
+        <li><strong>Automatic Renewal:</strong> No. The Pro plan does not automatically renew or store recurring card mandates.</li>
         <li><strong>Refund Eligibility:</strong> Duplicate charges or failed activations where funds were debited are eligible for a full refund within 5–7 business days.</li>
-        <li><strong>How to Request:</strong> Email <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a> with your account email and Razorpay payment ID.</li>
+        <li><strong>How to Request:</strong> Email MissionHouse Support at <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a> (Monday&ndash;Saturday, 10 AM&ndash;6 PM IST; acknowledged within 48 hours) with your account email and Razorpay payment ID.</li>
       </ul>
     </div>
 
     <div class="doc-section">
-      <h2>03 // Clearing Your Browser Data</h2>
+      <h2>Clearing Your Browser Data</h2>
       <p>To remove all JobXApply data from your browser at any time:</p>
       <ul>
-        <li>Go to <code>Settings -&gt; Danger Zone -&gt; Clear All Local Data</code></li>
+        <li>Go to <code>Settings -&gt; Danger Zone -&gt; Erase &amp; Logout</code></li>
         <li>Or clear <code>jxa_*</code> keys via browser DevTools (<code>Application -&gt; Local Storage</code>)</li>
       </ul>
+    </div>
+
+    <div class="doc-section">
+      <h2>Security Vulnerability Disclosure &amp; Open-Source Notices</h2>
+      <p>Report security vulnerabilities responsibly to <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a> prior to public disclosure.</p>
+      <p>JobXApply incorporates open-source dependencies including Node.js (MIT), <code>@supabase/supabase-js</code> (MIT), <code>pg</code> (MIT), <code>pdfjs-dist</code> (Apache-2.0), <code>pdf-parse</code> (MIT), and <code>mammoth</code> (BSD-2-Clause).</p>
     </div>
   </div>
 
   <div class="doc-footer">
-    <div class="doc-footer-text">&copy; 2026 JobXApply. Support: <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a></div>
+    <div class="doc-footer-text">&copy; 2026 JobXApply (MissionHouse) &bull; Independently operated by an individual &bull; Support: <a href="mailto:missionhousehq@gmail.com">missionhousehq@gmail.com</a> (Mon&ndash;Sat, 10 AM&ndash;6 PM IST)</div>
     <div class="doc-footer-links">
       <a href="index.html">Home</a>
       <a href="about.html">About</a>
@@ -351,13 +350,44 @@ code {
   </div>
 </div>
 
+
+</main>
+
+<footer id="pub-ft"><div class="c"><div class="fg">
+  <div><a class="brand" href="index.html" style="margin:0 0 12px"><i class="mk"></i>JobXApply</a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
+  <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker.html">Tracker</a><a href="portals.html">Portals</a></div>
+  <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
+  <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
+</div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
+
 <script>
+if (localStorage.getItem('jxa_token') && typeof renderNav === 'function') {
+  const pubHd = document.getElementById('pub-hd');
+  if (pubHd) pubHd.style.display = 'none';
+  renderNav(document.getElementById('main-nav'), 'privacy-terms.html');
+}
 function switchTab(tab, btn) {
+  const targetId = tab === 'storage' ? 'cookies' : tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  btn.classList.add('active');
+  const panel = document.getElementById('tab-' + targetId);
+  if (panel) panel.classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    const matchBtn = document.querySelector(`.tab-btn[data-tab="${targetId}"]`);
+    if (matchBtn) matchBtn.classList.add('active');
+  }
 }
+document.addEventListener('DOMContentLoaded', () => {
+  const h = (window.location.hash || '').replace('#', '');
+  if (h === 'tab-terms' || h === 'terms') switchTab('terms');
+  else if (h === 'tab-storage' || h === 'tab-cookies' || h === 'refund-policy') switchTab('cookies');
+  else if (h === 'extension-privacy' || h === 'data-rights' || h === 'data-retention' || h === 'tab-privacy') {
+    switchTab('privacy');
+    const el = document.getElementById(h);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+});
 </script>
 </body>
 </html>

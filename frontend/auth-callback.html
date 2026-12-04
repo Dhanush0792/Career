@@ -7,14 +7,14 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 <style>
 body {
   font-family: 'Inter', sans-serif;
-  background: #0B1020;
-  color: #f4f7ff;
+  background: #F5F6F8;
+  color:#0F172A;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -24,8 +24,8 @@ body {
 .loader-card {
   width: 100%;
   max-width: 400px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.12);
+  background: #FFFFFF;
+  border:1px solid #E6E8F0;
   border-radius: 20px;
   padding: 36px 28px;
   text-align: center;
@@ -35,7 +35,7 @@ body {
 .spinner {
   width: 42px;
   height: 42px;
-  border: 3px solid rgba(255,255,255,0.1);
+  border: 3px solid #E3E8EE;
   border-top-color: #5B4FE8;
   border-right-color: #2FDDC4;
   border-radius: 50%;
@@ -45,21 +45,78 @@ body {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+
+/* ── Mockup-Matched Light Editorial SaaS Theme ── */
+body, body.jxa-workspace {
+  background: #F7F8FC !important;
+  color: #0F172A !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body::before, body::after { display: none !important; }
+h1, h2, h3, h4, .page-title {
+  font-family: "Geist", "Inter", sans-serif !important;
+  color: #0F172A !important;
+}
+.page-header { border-bottom: none !important; margin-bottom: 18px !important; }
+.card, .panel, .lab-card, .settings-card, .ext-card, .hero-card, .salary-card, .job-card, .job-detail-card, .sandbox-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E6E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0F172A !important;
+  backdrop-filter: none !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0F172A !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+.btn-primary, button.primary, .cta-btn {
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.btn-primary:hover, button.primary:hover { background: #4338CA !important; }
+.btn-ghost, .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0F172A !important;
+  border-radius: 10px !important;
+}
+.tab-btn.active, .filter-chip.active, .browser-tab.active, .portal-item.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+.callback-card { background: #FFFFFF !important; border: 1px solid #E6E8F0 !important; border-radius: 18px !important; box-shadow: 0 8px 24px rgba(15,23,42,0.06) !important; }
 </style>
+<link rel="stylesheet" href="claude-public.css?v=1">
 </head>
-<body>
+<body class="jxa-workspace">
 
 <div class="loader-card">
   <div class="spinner"></div>
-  <h3 style="font-family: var(--display, 'Barlow Condensed', sans-serif); font-size: 20px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase;">
+  <h3 style="font-family: var(--display, "Geist", sans-serif); font-size: 20px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase;">
     Authenticating Session...
   </h3>
-  <p id="callback-status" style="font-family: var(--mono, monospace); font-size: 11px; color: rgba(244,247,255,0.65); margin-top: 10px;">
+  <p id="callback-status" style="font-family: var(--mono, monospace); font-size: 11px; color:#475569; margin-top: 10px;">
     Connecting to secure sync vault...
   </p>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8/dist/umd/supabase.js" integrity="sha384-b4JKVkST7Jkb2qRVyZEamH2WA+trxThEkVN6z3JXWfUDFNZd14MnE/qRvt/zy2J5" crossorigin="anonymous"></script>
 <script>
 const SUPABASE_URL = "https://fbyjrfrejgzcpqtdwudu.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZieWpyZnJlamd6Y3BxdGR3dWR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODk0NTIsImV4cCI6MjEwMjM2NTQ1Mn0.L_21DGKOHU4HQ05IY9MqvDwklh2knTkjMObHmDIB0Ic";
@@ -157,7 +214,7 @@ async function processSession(token, userEmail = "", refreshToken = "") {
     const urlParams = new URLSearchParams(window.location.search);
     const source = urlParams.get("source") || urlParams.get("origin") || "";
     if (source === "extension") {
-      statusText.innerHTML = '<span style="color:#2fddc4; font-weight:700;">Extension Authenticated & Synced!</span><br><span style="color:rgba(244,247,255,0.7); font-size:10px; margin-top:6px; display:inline-block;">You can close this tab and open the extension.</span>';
+      statusText.innerHTML = '<span style="color:#2fddc4; font-weight:700;">Extension Authenticated & Synced!</span><br><span style="color:#475569; font-size:10px; margin-top:6px; display:inline-block;">You can close this tab and open the extension.</span>';
       sessionStorage.setItem("jxa_welcome_type", isExistingUser ? "back" : "new");
       setTimeout(() => {
         if (isAdmin) window.location.replace("admin/index.html?welcome=admin");
@@ -175,7 +232,16 @@ async function processSession(token, userEmail = "", refreshToken = "") {
       return;
     }
 
-    const nextTarget = urlParams.get("next") || sessionStorage.getItem("jxa_auth_next") || "";
+    const rawNext = urlParams.get("next") || sessionStorage.getItem("jxa_auth_next") || "";
+    let nextTarget = "";
+    if (rawNext && !rawNext.trim().startsWith("//") && !rawNext.includes("\\")) {
+      try {
+        const parsedNext = new URL(rawNext, window.location.origin);
+        if (parsedNext.origin === window.location.origin && (parsedNext.protocol === "http:" || parsedNext.protocol === "https:")) {
+          nextTarget = parsedNext.pathname + parsedNext.search + parsedNext.hash;
+        }
+      } catch (_) {}
+    }
     if (nextTarget) {
       sessionStorage.removeItem("jxa_auth_next");
       statusText.textContent = "Redirecting to your target workspace...";

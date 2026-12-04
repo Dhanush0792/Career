@@ -7,425 +7,295 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght=700;900&family=JetBrains+Mono:wght=400;500;700&family=Inter:wght=400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.8/mammoth.browser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
 <script src="shared-shell.js?v=2"></script>
+<script src="assets/js/parsing/skill-taxonomy.js"></script>
+<script src="assets/js/parsing/layout-normalizer.js"></script>
+<script src="assets/js/parsing/section-classifier.js"></script>
+<script src="assets/js/parsing/resume-parser.js"></script>
+<script src="assets/js/parsing/profile-mapper.js"></script>
 <style>
-body { padding-top: 80px; padding-bottom: 90px; }
-body::after {
-  content:''; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.022;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
+:root {
+  --profile-bg: #F6F9FC;
+  --profile-surface: #FFFFFF;
+  --profile-surface-raised: #FAFBFD;
+  --profile-border: #E3E8EE;
+  --profile-border-hover: #CBD5E1;
+  --profile-text-primary: #0A2540;
+  --profile-text-secondary: #475569;
+  --profile-text-muted: #64748B;
+  --profile-accent: #635BFF;
+  --profile-accent-soft: #EDE9FE;
+  --profile-success: #16A34A;
+}
+body {
+  background: #F6F9FC !important;
+  color: #0A2540;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 14px;
+  margin: 0;
 }
 .profile-full-container {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 0 24px;
-  position: relative;
-  z-index: 10;
+  padding: 0;
   width: 100%;
 }
-
-/* Readiness & Auto-Save Banner */
-.readiness-banner {
-  background: linear-gradient(135deg, rgba(91, 79, 232, 0.16) 0%, rgba(47, 221, 196, 0.08) 100%);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 22px 26px;
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.profile-v2-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
   gap: 20px;
-  backdrop-filter: blur(16px);
+  align-items: start;
 }
-@media (max-width: 850px) { .readiness-banner { flex-direction: column; align-items: stretch; } }
-
-.readiness-info { display: flex; flex-direction: column; gap: 4px; }
-.readiness-title { font-family: var(--display); font-size: 22px; font-weight: 900; text-transform: uppercase; color: var(--white); display: flex; align-items: center; gap: 10px; letter-spacing: 0.02em; }
-.readiness-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
-.readiness-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-
-.meter-track { height: 8px; width: 180px; background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; position: relative; }
-.meter-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #5B4FE8, #2FDDC4); border-radius: 6px; transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-
-/* Quick Action Top Dropzone */
-.top-upload-strip {
-  background: rgba(255,255,255,0.025);
-  border: 1px dashed rgba(47, 221, 196, 0.4);
-  border-radius: 14px;
-  padding: 16px 20px;
-  margin-bottom: 24px;
+@media (max-width: 980px) {
+  .profile-v2-layout { grid-template-columns: 1fr; }
+}
+.profile-v2-tabs {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 14px;
+  padding: 6px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.pv2-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.top-upload-strip:hover {
-  background: rgba(47, 221, 196, 0.06);
-  border-color: var(--success);
-  transform: translateY(-1px);
-}
-
-/* Document Continuous Stream */
-.profile-stream {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-/* Individual Section Cards */
+.pv2-nav-btn:hover { background: #F3F4F9; color: #0A2540; }
+.pv2-nav-btn.active { background: #EDE9FE; color: #5B4FE8; font-weight: 600; }
 .profile-section-card {
-  border: 1px solid var(--glass-border);
-  background: rgba(255,255,255,0.035);
-  padding: 28px;
+  display: none;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
   border-radius: 16px;
-  backdrop-filter: blur(16px);
-  scroll-margin-top: 130px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  padding: 26px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.profile-section-card:hover {
-  border-color: rgba(255,255,255,0.22);
-}
-
+.profile-section-card.pv2-active { display: block; }
 .section-header-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--glass-border);
+  gap: 12px;
+  margin-bottom: 18px;
   padding-bottom: 14px;
-  margin-bottom: 22px;
+  border-bottom: 1px solid #E3E8EE;
 }
 .section-title {
-  font-family: var(--mono);
-  font-size: 13px;
+  font-family: "Geist", system-ui, -apple-system, sans-serif;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--primary);
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  color: #0A2540;
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 .section-status-badge {
-  font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
+  font-weight: 600;
   padding: 4px 10px;
-  border-radius: 12px;
-  text-transform: uppercase;
-  font-weight: 700;
-  background: rgba(255,255,255,0.06);
-  color: var(--dim);
+  border-radius: 999px;
+  background: #EDE9FE;
+  color: #5B4FE8;
 }
 .section-status-badge.complete {
-  background: rgba(47, 221, 196, 0.15);
-  color: var(--success);
-  border: 1px solid rgba(47, 221, 196, 0.3);
+  background: #DCFCE7;
+  color: #15803D;
 }
-
-/* Form Grid */
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-@media (max-width: 650px) { .form-row { grid-template-columns: 1fr; } }
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group.full { grid-column: span 2; }
-@media (max-width: 650px) { .form-group.full { grid-column: span 1; } }
-.form-group label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
-.form-group input, .form-group textarea, .form-group select {
-  background: rgba(7, 10, 24, 0.65);
-  border: 1px solid var(--glass-border);
-  padding: 11px 14px;
-  color: var(--white);
-  font-family: var(--body);
-  font-size: 13px;
-  border-radius: 8px;
-  outline: none;
-  transition: all 0.2s;
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+@media (max-width: 680px) {
+  .form-row { grid-template-columns: 1fr; }
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0A2540;
+}
+.form-group input, .form-group select, .form-group textarea {
   width: 100%;
-}
-.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(91, 79, 232, 0.18);
-  background: rgba(7, 10, 24, 0.85);
-}
-.form-group textarea { resize: vertical; min-height: 100px; }
-
-/* In-Section Document Upload Tile */
-.doc-upload-box {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px dashed rgba(255, 255, 255, 0.18);
+  padding: 10px 13px;
   border-radius: 10px;
-  padding: 12px 16px;
+  border: 1px solid #D2D6E4;
+  background: #FFFFFF;
+  color: #0A2540;
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: #635BFF;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+.form-group textarea { min-height: 92px; resize: vertical; }
+.btn, .pv2-btn-primary {
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #D2D6E4;
+  background: #FFFFFF;
+  color: #0A2540;
+}
+.btn-primary, .pv2-btn-primary {
+  background: #635BFF !important;
+  color: #FFFFFF !important;
+  border-color: #635BFF !important;
+}
+.btn-primary:hover, .pv2-btn-primary:hover { background: #5249F0 !important; }
+.btn-secondary:hover { background: #F3F4F9; }
+.doc-upload-box {
+  background: #FAFBFD;
+  border: 1px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-top: 8px;
-  transition: all 0.2s ease;
 }
-.doc-upload-box:hover {
-  border-color: var(--primary);
-  background: rgba(91, 79, 232, 0.05);
-}
-.doc-info { display: flex; align-items: center; gap: 10px; }
-.doc-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  color: var(--primary);
-}
-.doc-meta-title { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--white); }
-.doc-meta-status { font-size: 11px; color: var(--dim); margin-top: 2px; }
-
-/* Collapsible Containers for PG & PhD */
+.doc-meta-title { font-size: 13.5px; font-weight: 600; color: #0A2540; }
+.doc-meta-status { font-size: 12px; color: #64748B; margin-top: 2px; }
 .collapsible-trigger-btn {
   width: 100%;
   text-align: left;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--glass-border);
-  padding: 12px 16px;
+  background: #FAFBFD;
+  border: 1px solid #E3E8EE;
+  padding: 11px 14px;
   border-radius: 10px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
+  color: #0A2540;
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: all 0.2s ease;
-  margin-bottom: 12px;
-}
-.collapsible-trigger-btn:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--white);
-  border-color: rgba(255, 255, 255, 0.2);
+  margin-bottom: 10px;
 }
 .collapsible-body {
   display: none;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
-}
-.collapsible-body.open { display: block; }
-
-/* Certifications Dynamic Cards */
-.cert-card {
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid var(--glass-border);
+  background: #FAFBFD;
+  border: 1px solid #E3E8EE;
   border-radius: 12px;
   padding: 18px;
   margin-bottom: 14px;
-  position: relative;
-  transition: border-color 0.2s ease;
 }
-.cert-card:hover { border-color: rgba(255, 255, 255, 0.25); }
-
-/* Interactive Skills Tag Builder (Naukri style) */
-.skills-builder-container {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  padding: 16px;
-}
-.skill-chips-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 48px;
-  align-items: center;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 14px;
-}
+.collapsible-body.open { display: block; }
 .skill-chip {
-  background: rgba(91, 79, 232, 0.22);
-  border: 1px solid rgba(91, 79, 232, 0.5);
-  color: var(--white);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 20px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  transition: all 0.15s ease;
-}
-.skill-chip:hover {
-  background: rgba(91, 79, 232, 0.35);
-  border-color: var(--primary);
-}
-.skill-chip-del {
-  cursor: pointer;
-  color: var(--dim);
-  font-size: 13px;
-  line-height: 1;
-  border: none;
-  background: transparent;
-  padding: 0;
-}
-.skill-chip-del:hover { color: #ff7878; }
-
-.skills-suggest-pills {
-  display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  background: #EDE9FE;
+  border: 1px solid #DDD6FE;
+  color: #635BFF;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
-.skill-pill {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 10px;
-  padding: 4px 10px;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.skill-pill:hover {
-  background: rgba(47, 221, 196, 0.15);
-  border-color: rgba(47, 221, 196, 0.4);
-  color: var(--success);
-  transform: translateY(-1px);
-}
-
-/* Bottom Action Card (Full Width Permanent) */
-.bottom-action-card {
-  background: linear-gradient(135deg, rgba(20, 26, 50, 0.95) 0%, rgba(11, 16, 32, 0.98) 100%);
-  border: 1px solid rgba(91, 79, 232, 0.35);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(91, 79, 232, 0.2);
-  border-radius: 16px;
-  padding: 24px 28px;
+.profile-rail-sticky {
+  position: sticky;
+  top: 84px;
   display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.autosave-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #E3E8EE;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-top: 32px;
-  margin-bottom: 60px;
-}
-@media (max-width: 768px) {
-  .bottom-action-card { flex-direction: column; align-items: stretch; text-align: center; }
-  .bottom-action-card > div { justify-content: center; }
+  font-size: 12.5px;
+  color: #16A34A;
+  font-weight: 500;
 }
 
-.status-pulsing-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 10px var(--success);
-  transition: background 0.3s ease;
-}
+body.jxa-workspace .form-row { gap: 20px !important; margin-bottom: 18px !important; }
+body.jxa-workspace .form-group label { font-size: 13.5px !important; font-weight: 600 !important; color: #1E293B !important; margin-bottom: 2px !important; }
+body.jxa-workspace .form-group input,
+body.jxa-workspace .form-group select,
+body.jxa-workspace .form-group textarea { min-height: 42px !important; font-size: 14px !important; padding: 10px 14px !important; }
+body.jxa-workspace .pv2-nav-btn { padding: 10px 16px !important; font-size: 13.5px !important; }
 
-/* General Buttons */
-.btn {
-  padding: 10px 18px;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid transparent;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.btn-primary { background: var(--primary); color: var(--white); border-color: var(--primary); }
-.btn-primary:hover { background: rgba(91, 79, 232, 0.85); transform: translateY(-1px); }
-.btn-secondary { background: rgba(255,255,255,0.06); color: var(--muted); border-color: var(--glass-border); }
-.btn-secondary:hover { background: rgba(255,255,255,0.12); color: var(--white); }
-.btn-danger { background: rgba(255, 78, 78, 0.12); color: #ff7878; border-color: rgba(255, 78, 78, 0.3); }
-.btn-danger:hover { background: rgba(255, 78, 78, 0.25); color: #fff; }
-
-/* Subtle Autofill Flash */
-@keyframes fieldFlash {
-  0% { background: rgba(47, 221, 196, 0.25); border-color: var(--success); }
-  100% { background: rgba(7, 10, 24, 0.65); border-color: var(--glass-border); }
-}
-.field-autofilled {
-  animation: fieldFlash 2.5s ease-out forwards;
-}
 </style>
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
-<body>
+<body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
 
 <div class="profile-full-container">
-  
-  <!-- Readiness & Global Save Header -->
-  <div class="readiness-banner">
-    <div class="readiness-info">
-      <div class="readiness-title">
-        <span>JobXApply Career Profile</span>
-        <span class="section-status-badge complete" id="readiness-badge">Ready for Autofill</span>
-      </div>
-      <div class="readiness-sub">
-        Centralized career profile for 1-click job application autofill across Workday, Greenhouse, Lever, and Naukri.
-      </div>
-      <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
-        <div style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--muted);">COMPLETENESS: <span id="completeness-pct" style="color:var(--success);">0%</span></div>
-        <div class="meter-track"><div class="meter-bar" id="completeness-bar"></div></div>
-      </div>
+  <!-- Hero Banner -->
+  <div class="jxa-hero-banner" style="margin-bottom:18px;">
+    <div style="max-width:560px;">
+      <h1 class="jxa-hero-title" style="font-size:26px;margin-bottom:6px;">Your <span class="accent">Professional Profile</span></h1>
+      <p style="margin:0;font-size:13.5px;color:#475569;">Keep your career information up to date for accurate autofill, resumes, and cover letters.</p>
     </div>
-    
-    <div class="readiness-actions">
-      <!-- Persona Switcher -->
-      <div style="display:flex; align-items:center; gap:8px;">
-        <label for="persona-selector" style="font-family:var(--mono); font-size:10.5px; color:var(--muted); text-transform:uppercase;">Active Persona:</label>
-        <select id="persona-selector" onchange="switchActivePersona(this.value)" style="background:rgba(0,0,0,0.5); border:1px solid var(--glass-border); color:var(--white); font-family:var(--mono); font-size:11px; padding:8px 14px; border-radius:8px; outline:none; cursor:pointer;">
-          <option value="default">Primary Profile</option>
-        </select>
-      </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="jxa-badge jxa-badge-emerald" id="readiness-badge">Ready for Autofill</span>
+      <select id="persona-selector" onchange="switchActivePersona(this.value)" class="jxa-select" style="width:auto;min-width:170px;">
+        <option value="default">Primary Profile</option>
+      </select>
     </div>
   </div>
 
-  <!-- Top 1-Click Resume Autofill Strip -->
-  <div class="top-upload-strip" id="top-dropzone" title="Click or drop your resume (PDF/DOCX) to automatically extract your details">
-    <div style="display: flex; align-items: center; gap: 14px;">
-      <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(47, 221, 196, 0.15); display: flex; align-items: center; justify-content: center; color: var(--success); font-size: 20px; font-weight: bold;">
-        &darr;
-      </div>
-      <div>
-        <div style="font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--white); text-transform: uppercase;">
-          1-Click Instant Setup: Upload Resume (PDF / DOCX)
-        </div>
-        <div style="font-size: 11px; color: var(--dim);" id="top-dropzone-status">
-          Extracts name, college, branch, 10th, 12th, skills, certifications, and work history in 1 second.
-        </div>
-      </div>
-    </div>
-    <button type="button" class="btn btn-secondary" style="pointer-events: none;">
-      Browse Resume
-    </button>
-    <input type="file" id="top-resume-input" accept="application/pdf,.docx" style="display:none;">
+  <!-- Horizontal Pill Tabs -->
+  <div class="profile-v2-tabs" role="tablist" aria-label="Career Profile Sections">
+    <button type="button" class="pv2-nav-btn active" data-route="personal" onclick="navigateProfileSection('personal')">Personal Details</button>
+    <button type="button" class="pv2-nav-btn" data-route="education" onclick="navigateProfileSection('education')">Education</button>
+    <button type="button" class="pv2-nav-btn" data-route="employment" onclick="navigateProfileSection('employment')">Experience</button>
+    <button type="button" class="pv2-nav-btn" data-route="skills" onclick="navigateProfileSection('skills')">Skills</button>
+    <button type="button" class="pv2-nav-btn" data-route="credentials" onclick="navigateProfileSection('credentials')">Certifications</button>
+    <button type="button" class="pv2-nav-btn" data-route="documents" onclick="navigateProfileSection('documents')">Documents</button>
+    <button type="button" class="pv2-nav-btn" data-route="authorization" onclick="navigateProfileSection('authorization')">Preferences &amp; Auth</button>
+    <button type="button" class="pv2-nav-btn" data-route="account" onclick="navigateProfileSection('account')">Account</button>
   </div>
 
-  <!-- Continuous Form Stream -->
-  <form id="profile-form" onsubmit="event.preventDefault();">
+  <!-- Hidden dropzone input preserved for 1-click resume import -->
+  <div id="top-dropzone" style="display:none;"><span id="top-dropzone-status"></span><input type="file" id="top-resume-input" accept="application/pdf,.docx" style="display:none;"></div>
+
+  <div class="profile-v2-layout">
+    <div class="profile-v2-main">
+<form id="profile-form" onsubmit="event.preventDefault();">
     <div class="profile-stream">
 
       <!-- SECTION 01: IDENTITY & CONTACT -->
       <section class="profile-section-card" id="section-basics">
         <div class="section-header-row">
-          <h2 class="section-title">01 / Personal &amp; Contact Details</h2>
+          <h2 class="section-title">Personal details</h2>
           <span class="section-status-badge" id="badge-basics">Required</span>
         </div>
         
@@ -490,36 +360,39 @@ body::after {
         <div class="form-group full" style="margin-top: 8px;">
           <label>Preferred Work Locations (Select all that apply)</label>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;" id="preferred-locations-container">
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Hyderabad" style="width:auto; margin:0;" class="loc-chip-cb"> Hyderabad
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Gurgaon" style="width:auto; margin:0;" class="loc-chip-cb"> Gurgaon / Gurugram
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Chennai" style="width:auto; margin:0;" class="loc-chip-cb"> Chennai
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Bangalore" style="width:auto; margin:0;" class="loc-chip-cb"> Bangalore / Bengaluru
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Pune" style="width:auto; margin:0;" class="loc-chip-cb"> Pune
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Mumbai" style="width:auto; margin:0;" class="loc-chip-cb"> Mumbai
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Noida / Delhi NCR" style="width:auto; margin:0;" class="loc-chip-cb"> Noida / Delhi NCR
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Kolkata" style="width:auto; margin:0;" class="loc-chip-cb"> Kolkata
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background:#F8FAFC; border:1px solid #E3E8EE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#334155;">
               <input type="checkbox" value="Remote" style="width:auto; margin:0;" class="loc-chip-cb"> Remote
             </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(91,79,232,0.16); border: 1px solid rgba(91,79,232,0.45); border-radius: 20px; cursor: pointer; font-size: 13px; color:#334155; font-weight: 600;">
+              <input type="checkbox" value="__OTHER__" id="loc-chip-other" style="width:auto; margin:0;" onchange="toggleOtherLocationInput(this.checked)"> Other
+            </label>
           </div>
-          <div class="form-row" style="margin-top: 10px;">
-            <div class="form-group">
+          <div class="form-row" style="margin-top: 12px;">
+            <div class="form-group" id="preferred-locations-custom-wrap" style="display:none;">
               <label for="f-preferredLocationsCustom">Other Preferred Cities (comma-separated)</label>
               <input type="text" id="f-preferredLocationsCustom" placeholder="e.g. Ahmedabad, Kochi, Jaipur">
             </div>
@@ -556,7 +429,7 @@ body::after {
       <!-- SECTION 02: ACADEMIC HISTORY WITH IN-SECTION UPLOADS -->
       <section class="profile-section-card" id="section-academic">
         <div class="section-header-row">
-          <h2 class="section-title">02 / Academic Qualifications &amp; Marksheets</h2>
+          <h2 class="section-title">Education</h2>
           <span class="section-status-badge" id="badge-academic">Academics</span>
         </div>
 
@@ -811,7 +684,7 @@ body::after {
       <!-- SECTION 03: CERTIFICATIONS & LICENSES -->
       <section class="profile-section-card" id="section-certifications">
         <div class="section-header-row">
-          <h2 class="section-title">03 / Certifications &amp; Licenses</h2>
+          <h2 class="section-title">Certifications &amp; achievements</h2>
           <span class="section-status-badge" id="badge-certifications">Certificates</span>
         </div>
         <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">
@@ -829,7 +702,7 @@ body::after {
       <!-- SECTION 04: SKILLS & CORE COMPETENCIES (NAUKRI STYLE) -->
       <section class="profile-section-card" id="section-skills">
         <div class="section-header-row">
-          <h2 class="section-title">04 / Key Skills &amp; Core Competencies</h2>
+          <h2 class="section-title">Skills</h2>
           <span class="section-status-badge" id="badge-skills">Skills</span>
         </div>
         <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">
@@ -886,7 +759,7 @@ body::after {
       <!-- SECTION 05: EMPLOYMENT, SUMMARY & WORK HISTORY -->
       <section class="profile-section-card" id="section-experience">
         <div class="section-header-row">
-          <h2 class="section-title">05 / Employment, Work History &amp; Projects</h2>
+          <h2 class="section-title">Employment &amp; projects</h2>
           <span class="section-status-badge" id="badge-experience">Career Info</span>
         </div>
         
@@ -952,31 +825,31 @@ body::after {
         <div class="form-group full" style="margin-top: 12px;">
           <label>Target Roles (Select all that apply)</label>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;" id="target-roles-container">
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="SDE" style="width:auto; margin:0;" class="role-chip-cb"> SDE
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Java Developer" style="width:auto; margin:0;" class="role-chip-cb"> Java Developer
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Backend Developer" style="width:auto; margin:0;" class="role-chip-cb"> Backend Developer
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Frontend Developer" style="width:auto; margin:0;" class="role-chip-cb"> Frontend Developer
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Full Stack Developer" style="width:auto; margin:0;" class="role-chip-cb"> Full Stack Developer
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Software Engineer" style="width:auto; margin:0;" class="role-chip-cb"> Software Engineer
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="DevOps Engineer" style="width:auto; margin:0;" class="role-chip-cb"> DevOps Engineer
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="Data Analyst" style="width:auto; margin:0;" class="role-chip-cb"> Data Analyst
             </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
               <input type="checkbox" value="QA Engineer" style="width:auto; margin:0;" class="role-chip-cb"> QA Engineer
             </label>
           </div>
@@ -1043,7 +916,7 @@ body::after {
       <!-- SECTION 06: BEHAVIORAL Q&A VAULT -->
       <section class="profile-section-card" id="section-vault">
         <div class="section-header-row">
-          <h2 class="section-title">06 / Behavioral Q&amp;A Vault &amp; Custom Snippets</h2>
+          <h2 class="section-title">Saved answers</h2>
           <span class="section-status-badge" id="badge-vault">Interview Vault</span>
         </div>
         <p style="font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 20px;">
@@ -1087,7 +960,7 @@ body::after {
       <!-- SECTION 07: MASTER SCREENING VAULT -->
       <section class="profile-section-card" id="section-screening">
         <div class="section-header-row">
-          <h2 class="section-title">07 / Master Job Portal Screening Vault</h2>
+          <h2 class="section-title">Work authorization &amp; screening</h2>
           <span class="section-status-badge" id="badge-screening">Screening</span>
         </div>
         <p style="font-size: 12px; color: var(--muted); margin-bottom: 20px;">
@@ -1232,7 +1105,7 @@ body::after {
       <!-- SECTION 08: SECURITY & CLOUD SYNC -->
       <section class="profile-section-card" id="section-security">
         <div class="section-header-row">
-          <h2 class="section-title">08 / Account, Cloud Sync &amp; Security</h2>
+          <h2 class="section-title">Account &amp; sync</h2>
           <span class="section-status-badge complete" id="badge-security">Synced</span>
         </div>
         <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">
@@ -1281,6 +1154,48 @@ body::after {
     </div>
 
   </form>
+      <div class="autosave-footer">
+        <span>&#10003; All changes are saved automatically</span>
+        <span style="color:#64748B;font-weight:400;" id="top-dropzone-status-mirror"></span>
+      </div>
+    </div>
+
+    <aside class="profile-rail-sticky">
+      <div class="jxa-card" style="text-align:center;">
+        <div class="jxa-card-title" style="justify-content:center;margin-bottom:14px;">Profile readiness</div>
+        <div class="jxa-donut-wrap" style="margin:0 auto 12px;">
+          <svg class="jxa-donut-svg" viewBox="0 0 120 120">
+            <circle class="jxa-donut-track" cx="60" cy="60" r="48"/>
+            <circle class="jxa-donut-fill" id="prof-donut-circle" cx="60" cy="60" r="48" stroke-dasharray="301.59" stroke-dashoffset="301.59"/>
+          </svg>
+          <div class="jxa-donut-center">
+            <div class="jxa-donut-val" id="completeness-pct">0%</div>
+            <div class="jxa-donut-sub">Complete</div>
+          </div>
+        </div>
+        <div class="meter-track" style="height:6px;background:#F1F5F9;border-radius:999px;overflow:hidden;margin-bottom:12px;">
+          <div class="meter-bar" id="completeness-bar" style="height:100%;width:0%;background:#16A34A;border-radius:999px;transition:width 0.4s ease;"></div>
+        </div>
+        <div style="background:#F4F2FF;border-radius:12px;padding:12px;text-align:left;font-size:12.5px;color:#475569;">
+          <strong style="color:#635BFF;display:block;margin-bottom:2px;">Keep sections updated</strong>
+          Complete your skills, documents, and preferences for accurate portal autofill.
+        </div>
+      </div>
+
+      <div class="jxa-card">
+        <div class="jxa-card-title" style="margin-bottom:12px;">Quick actions</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" class="jxa-btn jxa-btn-secondary" style="justify-content:flex-start;" onclick="document.getElementById('top-resume-input').click()">
+            Import from resume (PDF/DOCX)
+          </button>
+          <a href="dashboard.html" class="jxa-btn jxa-btn-soft" style="justify-content:flex-start;">
+            Back to Dashboard &rarr;
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
 </div>
 
 <script>
@@ -1526,7 +1441,10 @@ function handleDocUpload(file, docKey, statusElId) {
       storage: 'indexeddb',
       updatedAt: Date.now()
     };
-    // Keep ONLY lightweight metadata in memory and localStorage (NO .data property)
+    // Keep binary data inline for files <= 1.5MB so extension autofill can attach them directly
+    if (file.size <= 1572864 && typeof binaryData === 'string') {
+      meta.data = binaryData;
+    }
     uploadedDocs[docKey] = meta;
 
     // Decouple full binary into IndexedDB
@@ -1595,11 +1513,11 @@ function renderCustomSnippets() {
     card.style.padding = "12px";
     card.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <input type="text" value="${escapeHtml(snip.title || '')}" placeholder="Snippet Title (e.g. Relocation Willingness)" onchange="currentCustomSnippets[${idx}].title = this.value; triggerAutoSave();" style="background:transparent; border:none; border-bottom:1px solid rgba(255,255,255,0.15); color:var(--primary); font-family:var(--mono); font-size:11px; font-weight:700; width:65%; outline:none;">
+        <input type="text" value="${escapeHtml(snip.title || '')}" placeholder="Snippet Title (e.g. Relocation Willingness)" onchange="currentCustomSnippets[${idx}].title = this.value; triggerAutoSave();" style="background:transparent; border:none; border-bottom:1px solid #E3E8EE; color:var(--primary); font-family:var(--mono); font-size:11px; font-weight:700; width:65%; outline:none;">
         <button type="button" class="btn btn-danger" onclick="currentCustomSnippets.splice(${idx}, 1); renderCustomSnippets(); triggerAutoSave();" style="padding:2px 8px; font-size:10px;">Remove</button>
       </div>
-      <input type="text" value="${escapeHtml(snip.aliases || '')}" placeholder="Match Keywords (comma-separated, e.g. relocate, willing to relocate)" onchange="currentCustomSnippets[${idx}].aliases = this.value; triggerAutoSave();" style="background:rgba(0,0,0,0.2); border:1px solid var(--glass-border); border-radius:4px; color:var(--muted); font-family:var(--mono); font-size:10px; width:100%; padding:6px 8px; margin-bottom:8px; outline:none;">
-      <textarea placeholder="Your pre-written answer..." onchange="currentCustomSnippets[${idx}].body = this.value; triggerAutoSave();" style="min-height:70px; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); border-radius:4px; color:var(--text); font-family:var(--body); font-size:11px; width:100%; padding:8px; outline:none;">${escapeHtml(snip.body || '')}</textarea>
+      <input type="text" value="${escapeHtml(snip.aliases || '')}" placeholder="Match Keywords (comma-separated, e.g. relocate, willing to relocate)" onchange="currentCustomSnippets[${idx}].aliases = this.value; triggerAutoSave();" style="background:#FFFFFF; border:1px solid var(--glass-border); border-radius:4px; color:var(--muted); font-family:var(--mono); font-size:10px; width:100%; padding:6px 8px; margin-bottom:8px; outline:none;">
+      <textarea placeholder="Your pre-written answer..." onchange="currentCustomSnippets[${idx}].body = this.value; triggerAutoSave();" style="min-height:70px; background:#FFFFFF; border:1px solid var(--glass-border); border-radius:4px; color:var(--text); font-family:var(--body); font-size:11px; width:100%; padding:8px; outline:none;">${escapeHtml(snip.body || '')}</textarea>
     `;
     container.appendChild(card);
   });
@@ -1682,15 +1600,18 @@ function extractCurrentFormProfile() {
   });
   profile.targetRoles = activeRoles.join(", ");
 
-  // Synchronize preferred work locations (chips + custom cities)
+  // Synchronize preferred work locations (chips + Other custom cities)
   const activeLocs = [];
   document.querySelectorAll(".loc-chip-cb:checked").forEach(cb => {
     if (!activeLocs.includes(cb.value)) activeLocs.push(cb.value);
   });
+  const otherLocChecked = document.getElementById("loc-chip-other")?.checked;
   const customLocRaw = document.getElementById("f-preferredLocationsCustom")?.value || "";
-  customLocRaw.split(",").map(s => s.trim()).filter(Boolean).forEach(c => {
-    if (!activeLocs.some(x => x.toLowerCase() === c.toLowerCase())) activeLocs.push(c);
-  });
+  if (otherLocChecked || customLocRaw.trim()) {
+    customLocRaw.split(",").map(s => s.trim()).filter(Boolean).forEach(c => {
+      if (!activeLocs.some(x => x.toLowerCase() === c.toLowerCase())) activeLocs.push(c);
+    });
+  }
   profile.preferredLocations = activeLocs.join(", ");
   const hiddenLocEl = document.getElementById("f-preferredLocations");
   if (hiddenLocEl) hiddenLocEl.value = profile.preferredLocations;
@@ -1703,6 +1624,18 @@ function extractCurrentFormProfile() {
 
   profile.profileName = allPersonas[currentPersonaId]?.profileName || profile.targetRole || "Primary Profile";
   return profile;
+}
+
+function toggleOtherLocationInput(show, shouldFocus = true) {
+  const wrap = document.getElementById("preferred-locations-custom-wrap");
+  const input = document.getElementById("f-preferredLocationsCustom");
+  if (wrap) wrap.style.display = show ? "flex" : "none";
+  if (!show && input) {
+    input.value = "";
+    if (typeof triggerAutoSave === "function") triggerAutoSave();
+  } else if (show && shouldFocus && input) {
+    input.focus();
+  }
 }
 
 function syncSalaryPair(kind, source) {
@@ -1793,7 +1726,7 @@ function populateFormFields(p) {
     cb.checked = activeRoles.includes(cb.value);
   });
 
-  // Preferred Locations checkboxes + custom field
+  // Preferred Locations checkboxes + Other custom field
   const rawLocs = Array.isArray(p.preferredLocations)
     ? p.preferredLocations
     : String(p.preferredLocations || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -1804,7 +1737,12 @@ function populateFormFields(p) {
   });
   const customLocs = rawLocs.filter(loc => !chipValues.has(loc.toLowerCase()));
   const customLocEl = document.getElementById("f-preferredLocationsCustom");
+  const otherCbEl = document.getElementById("loc-chip-other");
   if (customLocEl) customLocEl.value = customLocs.join(", ");
+  if (otherCbEl) {
+    otherCbEl.checked = customLocs.length > 0;
+    toggleOtherLocationInput(customLocs.length > 0, false);
+  }
 
   // Populate cross-synced salary & notice fields if only one side was stored
   const expSimple = document.getElementById("f-expectedSalary");
@@ -2008,7 +1946,7 @@ async function saveCloudProfile() {
 }
 
 // ── Deterministic Resume Parser (100% Pure Logic / Regex) ───────────────────
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 const topDropzone = document.getElementById('top-dropzone');
 const topFileInput = document.getElementById('top-resume-input');
@@ -2039,51 +1977,196 @@ async function handleResumeFile(file) {
   reader.onload = async (e) => {
     const arrayBuffer = e.target.result;
     try {
+      const val = (typeof JXA_LayoutNormalizer !== 'undefined')
+        ? JXA_LayoutNormalizer.validateUploadedFileBytes(file.name, arrayBuffer)
+        : { ok: true, format: file.name.toLowerCase().endsWith('.pdf') ? 'pdf' : (file.name.toLowerCase().endsWith('.docx') ? 'docx' : 'txt') };
+      if (!val.ok) {
+        if (statusEl) statusEl.textContent = val.error;
+        showToast(val.error, 'error');
+        return;
+      }
+
       let rawText = '';
-      if (file.name.toLowerCase().endsWith('.pdf')) {
-        const doc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        const pageTexts = [];
+      let extractedLinks = [];
+      if (val.format === 'pdf') {
+        const doc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
+        const pageResults = [];
         for (let i = 1; i <= doc.numPages; i++) {
           const page = await doc.getPage(i);
           const content = await page.getTextContent({ normalizeWhitespace: true });
-          const pageStr = typeof reconstructPdfPageText === 'function' 
-            ? reconstructPdfPageText(content) 
-            : content.items.map(it => it.str).join(' ');
-          if (pageStr && pageStr.trim()) pageTexts.push(pageStr);
+          const annots = await page.getAnnotations().catch(() => []);
+          if (typeof JXA_LayoutNormalizer !== 'undefined') {
+            pageResults.push(JXA_LayoutNormalizer.reconstructPdfPage(content, annots));
+          } else {
+            const pageStr = typeof reconstructPdfPageText === 'function' ? reconstructPdfPageText(content) : content.items.map(it => it.str).join(' ');
+            pageResults.push({ text: pageStr, lines: pageStr.split('\n').map(t => ({ text: t })), links: [], charCount: pageStr.replace(/\s+/g, '').length });
+          }
         }
-        rawText = pageTexts.join('\n\n');
-      } else if (file.name.toLowerCase().endsWith('.docx')) {
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        rawText = result.value || '';
-      } else {
-        if (statusEl) statusEl.textContent = 'Error: Supported formats are PDF or DOCX only.';
+        if (typeof JXA_LayoutNormalizer !== 'undefined') {
+          const multi = JXA_LayoutNormalizer.reconstructMultiPagePdf(pageResults);
+          if (multi.isImageOnly) {
+            const msg = 'Image-only / scanned PDF detected (no selectable text layer). Please upload a text-based PDF, DOCX, TXT, or paste your resume text.';
+            if (statusEl) statusEl.textContent = msg;
+            showToast(msg, 'error');
+            return;
+          }
+          rawText = multi.text;
+          extractedLinks = multi.links || [];
+        } else {
+          rawText = pageResults.map(p => p.text).filter(Boolean).join('\n\n');
+        }
+      } else if (val.format === 'docx') {
+        const htmlRes = await mammoth.convertToHtml({ arrayBuffer }).catch(() => null);
+        const rawRes = await mammoth.extractRawText({ arrayBuffer });
+        if (typeof JXA_LayoutNormalizer !== 'undefined' && htmlRes && htmlRes.value) {
+          const struct = JXA_LayoutNormalizer.extractStructuredTextFromDocxHtml(htmlRes.value, rawRes.value || '');
+          rawText = struct.text;
+          extractedLinks = struct.links || [];
+        } else {
+          rawText = rawRes.value || '';
+        }
+      } else if (val.format === 'txt') {
+        rawText = new TextDecoder('utf-8').decode(arrayBuffer);
+      }
+
+      if (rawText.trim().length < 30) {
+        const msg = 'Document has no selectable text. Please upload a text-based document or fill manually.';
+        if (statusEl) statusEl.textContent = msg;
+        showToast(msg, 'error');
         return;
       }
 
-      if (rawText.trim().length < 40) {
-        if (statusEl) statusEl.textContent = 'Document has no selectable text. Please fill manually.';
-        return;
-      }
-
-      parseResume(rawText, file.name);
+      parseResume(rawText, file.name, extractedLinks);
     } catch(err) {
       console.error("Resume parsing error:", err);
-      if (statusEl) statusEl.textContent = 'Parsing failed: ' + err.message;
+      const errMsg = /password/i.test(String(err?.message || ''))
+        ? 'Password-protected PDF cannot be read. Please upload an unlocked PDF, DOCX, or TXT.'
+        : ('Parsing failed: ' + err.message);
+      if (statusEl) statusEl.textContent = errMsg;
+      showToast(errMsg, 'error');
     }
   };
   reader.readAsArrayBuffer(file);
 }
 
-function parseResume(text, fileName = '') {
+function showResumeImportReviewModal(parsedDoc, mergePlan, fileName) {
+  const existingModal = document.getElementById('jxa-import-review-modal');
+  if (existingModal) existingModal.remove();
+
+  const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const modal = document.createElement('div');
+  modal.id = 'jxa-import-review-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(6,9,20,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;';
+
+  const conflictHtml = parsedDoc.classification?.conflict
+    ? `<div style="background:rgba(245,90,35,0.16);border:1px solid #F55A23;color:#ff9e7d;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:12.5px;">⚠ ${esc(parsedDoc.classification.conflictWarning)}</div>`
+    : '';
+
+  const fieldRows = (mergePlan.fieldProposals || []).map((p, idx) => `
+    <label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid #F6F9FC;font-size:12.5px;cursor:pointer;">
+      <input type="checkbox" data-field-idx="${idx}" ${p.selected ? 'checked' : ''} style="margin-top:3px;">
+      <div style="flex:1;">
+        <div style="font-weight:600;color:#fff;">${esc(p.field)} <span style="font-size:10px;padding:1px 6px;border-radius:10px;background:rgba(47,221,196,0.15);color:#2FDDC4;margin-left:6px;">${esc(p.action)}</span></div>
+        ${p.existingValue ? `<div style="color:#475569;font-size:11.5px;">Current: ${esc(p.existingValue.slice(0, 140))}</div>` : ''}
+        <div style="color:#d6e4ff;margin-top:2px;">Proposed: ${esc(p.proposedValue)}</div>
+      </div>
+    </label>
+  `).join('') || '<div style="padding:10px;color:#475569;font-size:12px;">No scalar field changes proposed.</div>';
+
+  const expRows = (mergePlan.expProposals || []).map((ep, idx) => `
+    <label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid #F6F9FC;font-size:12.5px;cursor:pointer;">
+      <input type="checkbox" data-exp-idx="${idx}" ${ep.selected ? 'checked' : ''} style="margin-top:3px;">
+      <div style="flex:1;">
+        <div style="font-weight:600;color:#fff;">${esc(ep.entry.role || 'Role')} — ${esc(ep.entry.organization || 'Organization')} <span style="font-size:10px;color:#F5A623;">(${esc(ep.action)})</span></div>
+        <div style="color:#475569;font-size:11.5px;margin-top:3px;">${(ep.entry.bullets || []).map(b => '• ' + esc(b)).join('<br>')}</div>
+      </div>
+    </label>
+  `).join('');
+
+  modal.innerHTML = `
+    <div style="width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;background:#0A2540;border:1px solid #E3E8EE;border-radius:14px;overflow:hidden;color:#0A2540;">
+      <div style="padding:16px 20px;border-bottom:1px solid #E3E8EE;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:16px;">Review Deterministic Resume Import</div>
+          <div style="font-size:12px;color:#475569;">File: ${esc(fileName)} • Type: ${esc(parsedDoc.classification?.docType)} (${esc(parsedDoc.classification?.confidence)}) • Skills: ${(parsedDoc.skills || []).length} • Projects: ${(parsedDoc.projects || []).length}</div>
+        </div>
+        <button type="button" id="jxa-imp-cancel-top" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button>
+      </div>
+      <div style="padding:16px 20px;overflow-y:auto;flex:1;">
+        ${conflictHtml}
+        <div style="font-size:11px;font-family:monospace;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">Proposed Field Updates (Existing manual values are protected unless checked)</div>
+        <div style="background:rgba(0,0,0,0.22);border:1px solid #E3E8EE;border-radius:8px;margin-bottom:14px;">${fieldRows}</div>
+        ${expRows ? `<div style="font-size:11px;font-family:monospace;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">Experience Entries</div><div style="background:rgba(0,0,0,0.22);border:1px solid #E3E8EE;border-radius:8px;margin-bottom:14px;">${expRows}</div>` : ''}
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid #E3E8EE;display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="jxa-imp-cancel" style="padding:9px 16px;border-radius:8px;border:1px solid #E3E8EE;background:transparent;color:#475569;cursor:pointer;">Cancel</button>
+        <button type="button" id="jxa-imp-confirm" style="padding:9px 18px;border-radius:8px;border:none;background:#2FDDC4;color:#FFFFFF;font-weight:700;cursor:pointer;">Confirm &amp; Merge Selected</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const close = () => modal.remove();
+  document.getElementById('jxa-imp-cancel').onclick = close;
+  document.getElementById('jxa-imp-cancel-top').onclick = close;
+  document.getElementById('jxa-imp-confirm').onclick = () => {
+    const selectedFields = new Set();
+    modal.querySelectorAll('[data-field-idx]').forEach(cb => {
+      const idx = Number(cb.getAttribute('data-field-idx'));
+      if (cb.checked && mergePlan.fieldProposals[idx]) selectedFields.add(mergePlan.fieldProposals[idx].field);
+    });
+    modal.querySelectorAll('[data-exp-idx]').forEach(cb => {
+      const idx = Number(cb.getAttribute('data-exp-idx'));
+      if (mergePlan.expProposals[idx]) mergePlan.expProposals[idx].selected = cb.checked;
+    });
+
+    const base = typeof extractCurrentFormProfile === 'function' ? extractCurrentFormProfile() : (currentProfile || {});
+    const merged = JXA_ProfileMapper.applyConfirmedMerge(base, mergePlan, selectedFields);
+    currentProfile = merged;
+
+    // Populate form controls for all merged scalar & list fields
+    Object.keys(merged).forEach(k => {
+      const el = document.getElementById('f-' + k);
+      if (el && typeof merged[k] === 'string') {
+        el.value = merged[k];
+      }
+    });
+    if (Array.isArray(merged.skillsList)) {
+      currentSkills = merged.skillsList;
+      if (typeof renderSkillChips === 'function') renderSkillChips();
+      const skEl = document.getElementById('f-skills');
+      if (skEl) skEl.value = currentSkills.join(', ');
+    }
+    if (Array.isArray(merged.certificationsList)) {
+      currentCertifications = merged.certificationsList;
+      if (typeof renderCertChips === 'function') renderCertChips();
+    }
+    if (typeof saveProfile === 'function') saveProfile(merged).catch(() => {});
+    if (typeof updateProfileCompleteness === 'function') updateProfileCompleteness();
+    showToast(`Imported & merged ${selectedFields.size} fields, ${(merged.skillsList || []).length} skills, ${(merged.projectsList || []).length} projects!`, 'success');
+    close();
+  };
+}
+
+function parseResume(text, fileName = '', extractedLinks = []) {
   const statusEl = document.getElementById('top-dropzone-status');
-  if (statusEl) statusEl.textContent = 'Extracting contact, college, branch, certifications, and skills...';
+  if (statusEl) statusEl.textContent = 'Running deterministic layout, section & entity classification...';
+
+  if (typeof JXA_ResumeParser !== 'undefined' && typeof JXA_ProfileMapper !== 'undefined') {
+    const parsedDoc = JXA_ResumeParser.parseResume(text, { destinationHint: 'resume', links: extractedLinks });
+    const existing = typeof extractCurrentFormProfile === 'function' ? extractCurrentFormProfile() : (currentProfile || {});
+    const mergePlan = JXA_ProfileMapper.computeProfileMergePlan(existing, parsedDoc);
+
+    // Show interactive review modal before overwriting any existing profile fields
+    showResumeImportReviewModal(parsedDoc, mergePlan, fileName);
+    if (statusEl) {
+      statusEl.textContent = `Parsed ${fileName || 'resume'} (${parsedDoc.classification.docType}) — review proposed changes in modal.`;
+    }
+    return;
+  }
 
   const cleanText = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-
-  // Leverage centralized, fortified deterministic parser
-  const parsed = typeof parseResumeToStructuredData === 'function' 
-    ? parseResumeToStructuredData(cleanText) 
-    : {};
+  const parsed = typeof parseResumeToStructuredData === 'function' ? parseResumeToStructuredData(cleanText) : {};
 
   // Form field mapping dictionary
   const fieldMapping = {
@@ -2216,6 +2299,8 @@ function updateProfileCompleteness() {
 
   if (bar) bar.style.width = pct + '%';
   if (txt) txt.textContent = pct + '%';
+  const pDonut = document.getElementById('prof-donut-circle');
+  if (pDonut) pDonut.style.strokeDashoffset = (301.59 * (1 - (Math.min(100, Math.max(0, pct)) / 100))).toFixed(2);
 
   if (badge) {
     if (pct >= 80) {
@@ -2330,6 +2415,83 @@ window.addEventListener("jobxapply:populateWebProfile", (e) => {
   updateProfileCompleteness();
   showToast("Profile received and populated from JobXApply extension!", "success");
 });
+</script>
+
+<script>
+(function initProfileV2Router() {
+  const ROUTE_TO_SECTION = {
+    overview: 'section-basics',
+    personal: 'section-basics',
+    education: 'section-academic',
+    employment: 'section-experience',
+    skills: 'section-skills',
+    projects: 'section-experience',
+    credentials: 'section-certifications',
+    documents: 'section-vault',
+    links: 'section-basics',
+    preferences: 'section-basics',
+    authorization: 'section-screening',
+    answers: 'section-vault',
+    account: 'section-security'
+  };
+
+  window.navigateProfileSection = function(route, updateHash = true) {
+    const cleanRoute = ROUTE_TO_SECTION[route] ? route : 'overview';
+    const targetId = ROUTE_TO_SECTION[cleanRoute];
+
+    document.querySelectorAll('.profile-section-card').forEach(sec => {
+      sec.classList.toggle('pv2-active', sec.id === targetId);
+    });
+    document.querySelectorAll('.pv2-nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.route === cleanRoute);
+    });
+    const mobSel = document.getElementById('pv2-mobile-select');
+    if (mobSel && Array.from(mobSel.options).some(o => o.value === cleanRoute)) {
+      mobSel.value = cleanRoute;
+    }
+    if (updateHash && window.location.hash !== '#' + cleanRoute) {
+      try { history.pushState(null, '', '#' + cleanRoute); } catch (_) { window.location.hash = cleanRoute; }
+    }
+    updateOverviewSummary();
+  };
+
+  function updateOverviewSummary() {
+    const name = document.getElementById('f-fullName')?.value?.trim() || 'Complete your profile';
+    const headline = document.getElementById('f-headline')?.value?.trim() || 'Add your headline, education, and skills';
+    const city = document.getElementById('f-city')?.value?.trim() || '';
+    const email = document.getElementById('f-email')?.value?.trim() || '';
+    const college = document.getElementById('f-eduGrad_college')?.value?.trim() || document.getElementById('f-edu12_school')?.value?.trim() || '';
+    const locs = document.getElementById('f-preferredLocations')?.value?.trim() || '';
+
+    const av = document.getElementById('pv2-avatar');
+    if (av) av.textContent = name && name !== 'Complete your profile' ? name.charAt(0).toUpperCase() : 'U';
+    const ovName = document.getElementById('pv2-ov-name');
+    if (ovName) ovName.textContent = name;
+    const ovSub = document.getElementById('pv2-ov-sub');
+    if (ovSub) ovSub.textContent = [headline, city].filter(Boolean).join(' • ');
+
+    const sp = document.getElementById('pv2-sum-personal');
+    if (sp) sp.textContent = email ? email : 'Missing contact email';
+    const se = document.getElementById('pv2-sum-education');
+    if (se) se.textContent = college ? college : 'Add academic record';
+    const ss = document.getElementById('pv2-sum-skills');
+    if (ss && typeof currentSkills !== 'undefined') ss.textContent = currentSkills.length + ' skill(s)';
+    const spr = document.getElementById('pv2-sum-prefs');
+    if (spr) spr.textContent = locs ? locs : 'Set preferred locations';
+  }
+  window.updateOverviewSummary = updateOverviewSummary;
+
+  window.addEventListener('hashchange', () => {
+    const h = (window.location.hash || '#overview').replace('#', '').toLowerCase();
+    window.navigateProfileSection(h, false);
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const initial = (window.location.hash || '#personal').replace('#', '').toLowerCase();
+    window.navigateProfileSection(initial, false);
+    setTimeout(updateOverviewSummary, 400);
+  });
+})();
 </script>
 </body>
 </html>

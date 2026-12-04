@@ -14,13 +14,13 @@
 <meta property="og:url" content="https://jobxapply.netlify.app/cover-letter.html">
 <meta property="og:title" content="AI Cover Letter Generator & Tailored Builder - JobXApply">
 <meta property="og:description" content="Create personalized cover letters aligned with target job requirements in seconds. Real-time live preview and PDF export.">
-<meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta property="og:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Cover Letter Generator - JobXApply">
 <meta name="twitter:description" content="Generate tailored cover letters customized for any job post with live preview.">
-<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
 
 <!-- Structured Data -->
 <script type="application/ld+json">
@@ -46,10 +46,15 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-glass.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=2">
 <!-- HIGH-1: DOMPurify to sanitize rich text HTML before rendering -->
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous"></script>
+<script src="assets/js/parsing/skill-taxonomy.js"></script>
+<script src="assets/js/parsing/layout-normalizer.js"></script>
+<script src="assets/js/parsing/section-classifier.js"></script>
+<script src="assets/js/parsing/jd-parser.js"></script>
+<script src="assets/js/parsing/ats-matcher.js"></script>
 <script src="shared-shell.js?v=2"></script>
 
 <style>
@@ -78,8 +83,8 @@ body::after {
   height: calc(100vh - 56px);
   overflow: hidden;
 }
-.page-label { font-family:var(--mono); font-size:10px; color:var(--primary); letter-spacing:.14em; text-transform:uppercase; margin-bottom:2px; }
-.page-title { font-family:var(--display); font-size:28px; font-weight:900; text-transform:uppercase; color:var(--white); }
+.page-label { font-family: var(--font-body); font-size:10px; color:var(--primary); letter-spacing:.14em; text-transform:uppercase; margin-bottom:2px; }
+.page-title { font-family: var(--font-heading); font-size:28px; font-weight:900; text-transform:uppercase; color:var(--white); }
 .page-title em { font-style:normal; color:var(--primary); }
 
 .grid {
@@ -156,7 +161,7 @@ body::after {
   background: rgba(91,79,232,0.12);
 }
 .accordion-title {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -164,7 +169,7 @@ body::after {
   color: var(--primary);
 }
 .accordion-chevron {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--muted);
   font-weight: 700;
@@ -181,10 +186,10 @@ body::after {
 .text-area {
   width: 100%;
   height: 64px;
-  background: rgba(7,10,24,.6);
+  background: #F8F9FB;
   border: 1px solid var(--glass-border);
   color: var(--white);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   padding: 10px 12px;
   outline: none;
@@ -203,9 +208,9 @@ body::after {
 }
 
 .form-row { display:flex; flex-direction:column; gap:5px; }
-.form-row label { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
-.form-row input, .form-row select { background:rgba(7,10,24,.6); border:1px solid var(--glass-border); padding:8px 12px; font-family:var(--mono); font-size:12.5px; color:var(--white); outline:none; border-radius:8px; }
-.form-row select option { background: #0b1020 !important; color: #f4f7ff !important; font-family: var(--mono) !important; font-size: 12.5px !important; }
+.form-row label { font-family: var(--font-body); font-size:10px; font-weight:700; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+.form-row input, .form-row select { background: #F8F9FB; border:1px solid var(--glass-border); padding:8px 12px; font-family: var(--font-body); font-size:12.5px; color:var(--white); outline:none; border-radius:8px; }
+.form-row select option { background: #FFFFFF !important; color:#0A2540 !important; font-family: var(--font-body) !important; font-size: 12.5px !important; }
 .form-row input:focus, .form-row select:focus { border-color:var(--primary); }
 
 .gen-btn {
@@ -213,7 +218,7 @@ body::after {
   height: 46px;
   background: var(--primary);
   color: var(--white);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .12em;
@@ -231,7 +236,7 @@ body::after {
 
 /* Tabs Layout */
 .tabs-header { display:flex; border-bottom:1px solid var(--glass-border); margin-bottom:8px; }
-.tab-btn { background:transparent; border:none; color:var(--muted); padding:6px 12px; font-family:var(--mono); font-size:10px; cursor:pointer; transition:all .2s; border-bottom:2px solid transparent; }
+.tab-btn { background:transparent; border:none; color:var(--muted); padding:6px 12px; font-family: var(--font-body); font-size:10px; cursor:pointer; transition:all .2s; border-bottom:2px solid transparent; }
 .tab-btn.active { color:var(--white); border-bottom-color:var(--primary); }
 
 .preview-container {
@@ -296,9 +301,9 @@ body::after {
   width: 100%;
   flex: 1;
   min-height: 0 !important;
-  background: #070a18;
+  background: #F6F9FC;
   color: #a2b2c9;
-  font-family: 'JetBrains Mono',monospace;
+  font-family: "Geist Mono",monospace;
   font-size: 11px;
   line-height: 1.5;
   padding: 12px;
@@ -310,18 +315,18 @@ body::after {
 
 /* ATS Panel */
 .ats-panel {
-  border: 1px solid rgba(255,255,255,0.06);
-  background: rgba(255,255,255,0.01);
+  border:1px solid #E3E8EE;
+  background: #FFFFFF;
   padding: 10px;
   border-radius: 8px;
   margin-top: 6px;
 }
 .ats-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
-.ats-title { font-family:var(--mono); font-size:10px; font-weight:700; color:var(--white); }
-.ats-score { font-family:var(--display); font-size:20px; color:var(--primary); font-weight:900; }
-.ats-bar-bg { width:100%; height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; margin-bottom:8px; }
+.ats-title { font-family: var(--font-body); font-size:10px; font-weight:700; color:var(--white); }
+.ats-score { font-family: var(--font-heading); font-size:20px; color:var(--primary); font-weight:900; }
+.ats-bar-bg { width:100%; height:5px; background: #FFFFFF; border-radius:3px; overflow:hidden; margin-bottom:8px; }
 .ats-bar-fill { height:100%; width:0%; background:var(--primary); transition:width 0.4s ease, background-color 0.4s ease; }
-.ats-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:4px; font-size:10px; font-family:var(--mono); }
+.ats-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:4px; font-size:10px; font-family: var(--font-body); }
 
 .console-box { display: none !important; }
 .console-line { margin-bottom:2px; }
@@ -335,7 +340,7 @@ body::after {
   height: 36px;
   background: transparent;
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -351,7 +356,7 @@ body::after {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(0,0,0,0.3);
+  background:#FFFFFF;
   border: 1px solid var(--glass-border);
   border-radius: 6px;
   padding: 2px 6px;
@@ -360,7 +365,7 @@ body::after {
   background: transparent;
   border: none;
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -370,7 +375,7 @@ body::after {
 }
 .zoom-btn:hover { color: var(--primary); background: rgba(0,243,255,0.1); }
 .zoom-val {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 10px;
   color: var(--white);
   min-width: 38px;
@@ -381,7 +386,7 @@ body::after {
   display: block;
   padding: 9px 14px;
   color: var(--white);
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   text-decoration: none;
   text-transform: uppercase;
@@ -419,7 +424,7 @@ body::after {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   color: var(--primary);
@@ -432,7 +437,7 @@ body::after {
   margin-bottom: 10px;
 }
 .cl-intake-title {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 32px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -477,7 +482,7 @@ body::after {
   grid-column: 1 / -1;
 }
 .cl-intake-field label {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
@@ -520,7 +525,7 @@ body::after {
   flex-wrap: wrap;
 }
 .cl-intake-btn-primary {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -543,14 +548,14 @@ body::after {
   transform: translateY(-1px);
 }
 .cl-intake-btn-ghost {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border:1px solid #E3E8EE;
   border-radius: 8px;
   padding: 12px 20px;
   cursor: pointer;
@@ -558,8 +563,8 @@ body::after {
 }
 .cl-intake-btn-ghost:hover {
   color: var(--white);
-  border-color: rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.04);
+  border-color: #E3E6EB;
+  background: #FFFFFF;
 }
 
 /* Guided Generation Loading Modal */
@@ -582,7 +587,7 @@ body::after {
   pointer-events: auto;
 }
 .cl-gen-modal-card {
-  background: #0B1020;
+  background: #F5F6F8;
   border: 1px solid rgba(0, 243, 255, 0.3);
   border-radius: 18px;
   padding: 36px 32px 32px;
@@ -630,7 +635,7 @@ body::after {
   to { transform: rotate(360deg); }
 }
 .cl-loader-step-tag {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   color: var(--primary);
@@ -639,7 +644,7 @@ body::after {
   margin-bottom: 8px;
 }
 .cl-loader-headline {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -650,7 +655,7 @@ body::after {
 .cl-progress-track {
   width: 100%;
   height: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  background: #FFFFFF;
   border-radius: 10px;
   overflow: hidden;
   margin-bottom: 18px;
@@ -665,16 +670,16 @@ body::after {
   box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
 }
 .cl-status-log {
-  font-family: var(--mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--muted);
   min-height: 20px;
   line-height: 1.4;
   text-align: left;
-  background: rgba(0, 0, 0, 0.4);
+  background:#FFFFFF;
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border:1px solid #E3E8EE;
 }
 .cl-status-log span.time {
   color: var(--primary);
@@ -741,15 +746,284 @@ body::after {
     margin: 20mm;
   }
 }
+
+body.jxa-workspace .cl-intake-card,
+body.jxa-workspace .accordion-section,
+body.jxa-workspace #preview-card { background: #FFFFFF !important; border-color: #E3E6EB !important; color: #17191F !important; }
+body.jxa-workspace .accordion-title { color: #17191F !important; }
+body.jxa-workspace .console-box { background: #F8F9FB !important; border-color: #E3E6EB !important; color: #555D6B !important; }
+body.jxa-workspace .preview-toolbar { background: #FFFFFF !important; border-bottom: 1px solid #E3E6EB !important; }
+body.jxa-workspace #letter-preview { background: #FFFFFF !important; color: #17191F !important; border: 1px solid #E3E6EB !important; }
+
+/* ── Mockup-Matched Light Editorial Studio Theme ── */
+body.jxa-workspace {
+  background: #F6F9FC !important;
+  color: #0A2540 !important;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body.jxa-workspace::before,
+body.jxa-workspace::after { display: none !important; }
+body.jxa-workspace .container,
+body.jxa-workspace .studio-container,
+body.jxa-workspace .builder-shell {
+  max-width: 1260px;
+  margin: 0 auto;
+}
+body.jxa-workspace .page-header {
+  border-bottom: none !important;
+  margin-bottom: 18px !important;
+}
+body.jxa-workspace .page-title,
+body.jxa-workspace h1,
+body.jxa-workspace h2,
+body.jxa-workspace h3 {
+  font-family: "Geist", system-ui, -apple-system, sans-serif !important;
+  color: #0A2540 !important;
+}
+body.jxa-workspace .card,
+body.jxa-workspace .panel,
+body.jxa-workspace .intake-card,
+body.jxa-workspace .studio-card,
+body.jxa-workspace .config-panel,
+body.jxa-workspace .ats-card,
+body.jxa-workspace .result-card,
+body.jxa-workspace .cl-panel,
+body.jxa-workspace .accordion-item {
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  color: #0A2540 !important;
+  backdrop-filter: none !important;
+}
+body.jxa-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.jxa-workspace select,
+body.jxa-workspace textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  border-radius: 10px !important;
+  color: #0A2540 !important;
+}
+body.jxa-workspace input:focus,
+body.jxa-workspace select:focus,
+body.jxa-workspace textarea:focus {
+  border-color: #635BFF !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none !important;
+}
+body.jxa-workspace label {
+  color: #0A2540 !important;
+  font-weight: 600 !important;
+}
+body.jxa-workspace .btn-primary,
+body.jxa-workspace .btn-generate,
+body.jxa-workspace button.primary {
+  background: #635BFF !important;
+  border-color: #635BFF !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+body.jxa-workspace .btn-primary:hover,
+body.jxa-workspace .btn-generate:hover {
+  background: #5249F0 !important;
+}
+body.jxa-workspace .btn-ghost,
+body.jxa-workspace .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #D2D6E4 !important;
+  color: #0A2540 !important;
+  border-radius: 10px !important;
+}
+body.jxa-workspace .tab-btn.active,
+body.jxa-workspace .studio-tab.active,
+body.jxa-workspace .nav-pill.active {
+  background: #EDE9FE !important;
+  color: #5B4FE8 !important;
+  border-color: #DDD6FE !important;
+  font-weight: 600 !important;
+}
+
+body.jxa-workspace .output-letter-box,
+body.jxa-workspace #letter-preview-content {
+  background: #FFFFFF !important;
+  color: #0A2540 !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+
+/* Cover Letter Compact Top + 2-Tab Bar */
+body.jxa-workspace { background: #F6F9FC !important; }
+body.jxa-workspace .cl-intake-screen {
+  min-height: auto !important;
+  padding: 0 !important;
+  margin-top: 0 !important;
+  justify-content: flex-start !important;
+}
+body.jxa-workspace .cl-intake-header {
+  margin-bottom: 16px !important;
+  text-align: left !important;
+}
+body.jxa-workspace .cl-intake-title { font-size: 26px !important; margin-bottom: 4px !important; }
+body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !important; }
+.cl-saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.cl-saved-card {
+  background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 16px;
+  padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+
+/* Cover Letter Soft Luxury Polish */
+.cl-intake-card, .cl-editor-panel, .cl-config-panel {
+  background: #FFFFFF !important; border: 1px solid #E3E8EE !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important; border-radius: 16px !important;
+}
+.cl-intake-badge {
+  background: #EDE9FE !important; color: #5249F0 !important; border: 1px solid #C7D2FE !important;
+}
+.cl-intake-title em { color: #635BFF !important; font-style: normal !important; }
+.cl-intake-btn-primary { background: #635BFF !important; color: #FFFFFF !important; border-radius: 10px !important; box-shadow: none !important; }
+.cl-intake-btn-primary:hover { background: #5249F0 !important; }
+.cl-intake-btn-ghost { background: #FFFFFF !important; color: #0A2540 !important; border: 1px solid #C3CCE0 !important; border-radius: 10px !important; }
+
+
+/* Visual Cover Letter Template Gallery */
+.cl-tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.cl-tpl-card {
+  text-align: left;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: #FFFFFF;
+  border: 1.5px solid #E3E8EE;
+  color: #0A2540;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+.cl-tpl-card:hover {
+  border-color: #94A3B8;
+  transform: translateY(-1px);
+}
+.cl-tpl-card.is-selected {
+  border-color: #5B4BFF;
+  box-shadow: 0 0 0 3px rgba(91, 75, 255, 0.14);
+}
+.cl-tpl-thumb {
+  width: 100%;
+  height: 124px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  position: relative;
+  pointer-events: none;
+}
+.cl-tpl-thumb-inner {
+  transform: scale(0.24);
+  transform-origin: top left;
+  width: 620px;
+  padding: 18px 22px;
+}
+.cl-tpl-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cl-tpl-id {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  color: #0A2540;
+}
+.cl-tpl-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+.cl-tpl-badge.free {
+  background: rgba(21, 190, 83, 0.12);
+  color: #0D8A3B;
+}
+.cl-tpl-badge.pro {
+  background: rgba(91, 75, 255, 0.10);
+  color: #5B4BFF;
+}
+.cl-tpl-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1E293B;
+  line-height: 1.25;
+}
+.cl-tpl-sub {
+  font-size: 10.5px;
+  color: #64748B;
+  line-height: 1.25;
+}
+.cl-editor-tpl-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.cl-editor-tpl-pill {
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1px solid #E3E8EE;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cl-editor-tpl-pill:hover {
+  border-color: #94A3B8;
+}
+.cl-editor-tpl-pill.is-selected {
+  border-color: #5B4BFF;
+  background: rgba(91, 75, 255, 0.08);
+  color: #5B4BFF;
+}
 </style>
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=6">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
 </head>
-<body>
+<body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
 
 <div class="container">
 
+
+  <div class="jxa-tabs" id="cl-top-tabs" style="margin-bottom:18px;width:fit-content;">
+    <button type="button" class="jxa-tab active" id="cl-tab-create" onclick="switchClTopTab('create')">Create New Cover Letter</button>
+    <button type="button" class="jxa-tab" id="cl-tab-saved" onclick="switchClTopTab('saved')">Saved Cover Letters</button>
+  </div>
+  <div id="cl-saved-letters-panel" style="display:none;margin-bottom:24px;">
+    <div class="jxa-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="margin:0;font-size:18px;">Saved Cover Letters</h2>
+          <p style="margin:2px 0 0;font-size:13px;color:#64748B;">View, edit, or download cover letters you have created.</p>
+        </div>
+        <button type="button" class="jxa-btn jxa-btn-primary jxa-btn-sm" onclick="switchClTopTab('create')">+ Create New</button>
+      </div>
+      <div id="cl-saved-list" class="cl-saved-grid"></div>
+    </div>
+  </div>
   <!-- 00 Intake / Pre-Generation Screen -->
   <div id="cl-intake-screen" class="cl-intake-screen">
     <div class="cl-intake-header">
@@ -792,7 +1066,7 @@ body::after {
           </select>
         </div>
 
-        <div class="cl-intake-field">
+        <div class="cl-intake-field full">
           <label for="intake-cl-template">Style & Typography <span class="hint">Visual Format</span></label>
           <select id="intake-cl-template">
             <option value="01">Classic Corporate (Palatino Serif)</option>
@@ -806,6 +1080,7 @@ body::after {
             <option value="09">Career Pivot / Transition (Palatino Minimal)</option>
             <option value="10">Referral-Based (Traditional Flush)</option>
           </select>
+          <div id="intake-cl-template-gallery" class="cl-tpl-grid"></div>
         </div>
 
         <div class="cl-intake-field full">
@@ -819,9 +1094,10 @@ body::after {
         </div>
 
         <div class="cl-intake-field full">
-          <label for="intake-cl-jd">Target Job Description Keywords <span class="hint">Optional ATS Alignment</span></label>
-          <textarea id="intake-cl-jd" rows="3" placeholder="Paste job description or requirements to automatically score and align letter content with employer expectations..."></textarea>
-        </div>
+      <div style="padding:12px 14px;border-radius:10px;background:#F6F9FC;border:1px solid #E3E8EE;font-size:13px;color:#33465C;">
+        Want to tailor a cover letter directly to a specific job listing? Open the <strong>JobXApply browser extension</strong> on any supported job portal.
+      </div>
+    </div>
       </div>
 
       <div class="cl-intake-actions">
@@ -867,7 +1143,7 @@ body::after {
       <!-- 01 Target Job Details -->
       <div class="accordion-section open" id="cl-acc-job">
         <div class="accordion-header" onclick="toggleAccordion('cl-acc-job')">
-          <span class="accordion-title">01 // Target Job & Style</span>
+          <span class="accordion-title">Target Job & Style</span>
           <span class="accordion-chevron">[ - ]</span>
         </div>
         <div class="accordion-body">
@@ -923,7 +1199,7 @@ body::after {
       <!-- 02 Recipient Details -->
       <div class="accordion-section" id="cl-acc-recipient">
         <div class="accordion-header" onclick="toggleAccordion('cl-acc-recipient')">
-          <span class="accordion-title">02 // Recipient Details</span>
+          <span class="accordion-title">Recipient Details</span>
           <span class="accordion-chevron">[ + ]</span>
         </div>
         <div class="accordion-body">
@@ -949,7 +1225,7 @@ body::after {
       <!-- 03 Pitch & Formatting Options -->
       <div class="accordion-section" id="cl-acc-options">
         <div class="accordion-header" onclick="toggleAccordion('cl-acc-options')">
-          <span class="accordion-title">03 // Pitch & Formatting</span>
+          <span class="accordion-title">Pitch & Formatting</span>
           <span class="accordion-chevron">[ + ]</span>
         </div>
         <div class="accordion-body">
@@ -988,25 +1264,15 @@ body::after {
         </div>
       </div>
 
-      <!-- 04 Job Requirements & ATS Tailer -->
-      <div class="accordion-section" id="cl-acc-jd">
-        <div class="accordion-header" onclick="toggleAccordion('cl-acc-jd')">
-          <span class="accordion-title">04 // Job Description (ATS Tailer)</span>
-          <span class="accordion-chevron">[ + ]</span>
-        </div>
-        <div class="accordion-body">
-          <div class="form-row">
-            <label>Paste Job Requirements / Description</label>
-            <textarea class="text-area" id="jd-input" style="height:80px;" placeholder="Optional: Paste requirements to compute real-time ATS match rating..." oninput="updateAtsScore()"></textarea>
-          </div>
-        </div>
+      <div style="padding:10px 12px; border-radius:10px; background:#DCFCE7; border:1px solid rgba(47,221,196,0.28); color:#475569; font-size:12px; line-height:1.45; margin-bottom:10px;">
+        Want to tailor your cover letter to a specific job description? Open the <strong style="color:#15803D;">JobXApply browser extension</strong> on a job listing to match and prepare your application.
       </div>
 
       <!-- Main Action Button -->
-      <button class="gen-btn" id="gen-btn">TAILOR COVER LETTER</button>
+      <button class="gen-btn" id="gen-btn">GENERATE COVER LETTER</button>
 
       <div class="console-box" id="console" style="margin-top:4px;">
-        <div class="console-line">[SYS_INIT] Cover Letter builder ready. Fill inputs and trigger tailor.</div>
+        <div class="console-line">[SYS_INIT] Cover Letter builder ready. Fill company/role inputs and click Generate.</div>
       </div>
     </div>
 
@@ -1026,13 +1292,13 @@ body::after {
         </div>
 
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
-          <div class="tabs-header" style="border-bottom:none; margin:0; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); border-radius:8px; padding:2px;">
+          <div class="tabs-header" style="border-bottom:none; margin:0; background:#FFFFFF; border:1px solid var(--glass-border); border-radius:8px; padding:2px;">
             <button class="tab-btn active" onclick="switchTab('rich')" style="border-radius:6px; padding:5px 12px; font-size:11px; font-weight:600;">RICH</button>
             <button class="tab-btn" onclick="switchTab('latex')" style="border-radius:6px; padding:5px 12px; font-size:11px; font-weight:600;">LATEX</button>
           </div>
 
           <!-- Zoom Controls -->
-          <div class="zoom-controls" style="background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); border-radius:8px; padding:3px 8px; height:32px;">
+          <div class="zoom-controls" style="background:#FFFFFF; border:1px solid var(--glass-border); border-radius:8px; padding:3px 8px; height:32px;">
             <button class="zoom-btn" onclick="changeZoom(-0.05)" title="Zoom Out" style="font-size:13px; padding:2px 8px;">-</button>
             <span class="zoom-val" id="cl-zoom-display" style="font-size:11px; font-weight:600; min-width:42px;">100%</span>
             <button class="zoom-btn" onclick="changeZoom(0.05)" title="Zoom In" style="font-size:13px; padding:2px 8px;">+</button>
@@ -1047,9 +1313,9 @@ body::after {
             </button>
             <div id="cl-export-menu" style="display:none;position:absolute;right:0;top:38px;background:#0b1022;border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.6);z-index:200;min-width:160px;padding:6px 0;overflow:hidden;">
               <a href="#" class="dropdown-item" onclick="copyLatexCode();return false;">Copy LaTeX</a>
-              <a href="#" class="dropdown-item" onclick="downloadLatexFile();return false;" style="border-top:1px solid rgba(255,255,255,0.06);">Download .tex</a>
-              <a href="#" class="dropdown-item" onclick="exportText();return false;" style="border-top:1px solid rgba(255,255,255,0.06);">Download .txt</a>
-              <a href="#" class="dropdown-item" onclick="window.print();return false;" style="border-top:1px solid rgba(255,255,255,0.06);">Print / PDF</a>
+              <a href="#" class="dropdown-item" onclick="downloadLatexFile();return false;" style="border-top:1px solid #F6F9FC;">Download .tex</a>
+              <a href="#" class="dropdown-item" onclick="exportText();return false;" style="border-top:1px solid #F6F9FC;">Download .txt</a>
+              <a href="#" class="dropdown-item" onclick="window.print();return false;" style="border-top:1px solid #F6F9FC;">Print / PDF</a>
             </div>
           </div>
         </div>
@@ -1539,7 +1805,7 @@ function triggerAutoSave() {
       includeEnclosure: document.getElementById('opt-enclosure').checked,
       enclosureText: document.getElementById('enclosure-input').value.trim(),
       summarySelect: activeSummarySelect,
-      jdText: document.getElementById('jd-input').value.trim(),
+      jdText: '',
       richText: richPreview.innerHTML,
       latexCode: generatedLatex,
       customRoleSummary: PREDEFINED_SUMMARIES["custom_role"] || ""
@@ -1976,71 +2242,210 @@ genBtn.addEventListener('click', async () => {
   }
 });
 
-function renderRichPreview(data) {
-  let fontStyle = "font-family:'Inter', sans-serif;";
-  if (data.templateId === '01' || data.templateId === '03' || data.templateId === '04' || data.templateId === '07' || data.templateId === '09') {
-    fontStyle = "font-family: Georgia, 'Times New Roman', serif;";
-  } else if (data.templateId === '05') {
-    fontStyle = "font-family: 'JetBrains Mono', Courier, monospace;";
+const CL_TEMPLATE_CATALOG = [
+  { id: '01', name: 'Classic Corporate', sub: 'Palatino Serif · Right Header', free: true },
+  { id: '02', name: 'Modern Minimalist', sub: 'Sans-Serif · Indigo Accent', free: false },
+  { id: '03', name: 'Narrative Storyteller', sub: 'Charter Serif · Centered', free: false },
+  { id: '04', name: 'Executive Strategist', sub: 'Serif · Split Header', free: false },
+  { id: '05', name: 'Technical Developer', sub: 'Mono Header · Structured', free: false },
+  { id: '06', name: 'Bold & Impactful', sub: 'Heavy Rule · High Contrast', free: false },
+  { id: '07', name: 'Academic Formal', sub: 'Traditional Serif · Compact', free: false },
+  { id: '08', name: 'Startup Builder', sub: 'Clean Sans · Role Pill', free: false },
+  { id: '09', name: 'Career Transition', sub: 'Serif · Full-Width Rule', free: false },
+  { id: '10', name: 'Executive Referral', sub: 'Right Header · Salutation Callout', free: false }
+];
+
+function buildCoverLetterHtml(data) {
+  const id = String(data.templateId || '01');
+  const serif = "font-family: Georgia, 'Times New Roman', serif;";
+  const sans = "font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;";
+  const mono = "font-family: 'Geist Mono', ui-monospace, monospace;";
+  const fontStyle = ['01', '03', '04', '07', '09', '10'].includes(id) ? serif : sans;
+
+  const links = [data.email, data.phone, data.linkedinUrl, data.portfolioUrl].filter(Boolean).join(' · ');
+  let headerHtml = '';
+
+  if (id === '02') {
+    headerHtml = `<div style="border-left:4px solid #5B4BFF; padding-left:14px; margin-bottom:22px;">
+      <div style="font-size:18px; font-weight:700; color:#0A1630; letter-spacing:-0.02em;">${data.fullName}</div>
+      <div style="font-size:11.5px; color:#5B6478; margin-top:3px;">${links}</div>
+    </div>`;
+  } else if (id === '03' || id === '07') {
+    headerHtml = `<div style="text-align:center; margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid #CBD5E1;">
+      <div style="font-size:18px; font-weight:700; color:#0F172A; letter-spacing:0.02em;">${data.fullName}</div>
+      <div style="font-size:11.5px; color:#475569; margin-top:4px;">${links}</div>
+    </div>`;
+  } else if (id === '04') {
+    headerHtml = `<div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:3px solid #0A1630; border-bottom:1px solid #CBD5E1; padding:12px 0; margin-bottom:22px;">
+      <div>
+        <div style="font-size:18px; font-weight:700; color:#0A1630;">${data.fullName}</div>
+        <div style="font-size:11.5px; color:#475569;">${data.email} · ${data.phone}</div>
+      </div>
+      <div style="text-align:right; font-size:11px; color:#64748B;">
+        ${data.linkedinUrl ? `<div>${data.linkedinUrl}</div>` : ''}
+        ${data.portfolioUrl ? `<div>${data.portfolioUrl}</div>` : ''}
+      </div>
+    </div>`;
+  } else if (id === '05') {
+    headerHtml = `<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px; padding:12px 14px; margin-bottom:20px; ${mono}">
+      <div style="font-size:15px; font-weight:700; color:#0F172A;">${data.fullName}</div>
+      <div style="font-size:11px; color:#475569; margin-top:3px;">${links}</div>
+    </div>`;
+  } else if (id === '06') {
+    headerHtml = `<div style="border-top:4px solid #0F172A; padding-top:12px; margin-bottom:22px;">
+      <div style="font-size:19px; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:#0F172A;">${data.fullName}</div>
+      <div style="font-size:11.5px; font-weight:600; color:#334155; margin-top:4px;">${links}</div>
+    </div>`;
+  } else if (id === '08') {
+    headerHtml = `<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:12px; margin-bottom:20px;">
+      <div>
+        <div style="font-size:17px; font-weight:700; color:#0A1630;">${data.fullName}</div>
+        <div style="font-size:11.5px; color:#64748B;">${data.email} · ${data.phone}</div>
+      </div>
+      <span style="font-size:10.5px; font-weight:600; color:#5B4BFF; background:#EEF2FF; padding:4px 9px; border-radius:999px;">Candidate Application</span>
+    </div>`;
+  } else if (id === '09') {
+    headerHtml = `<div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:18px; font-weight:700; color:#0A2540;">${data.fullName}</div>
+      <div style="font-size:11.5px; color:#475569; margin:4px 0 10px;">${links}</div>
+      <div style="height:2px; background:linear-gradient(90deg, transparent, #0A2540, transparent);"></div>
+    </div>`;
+  } else {
+    headerHtml = `<div style="text-align:right; margin-bottom:20px; border-bottom:1.5px solid #e2e8f0; padding-bottom:12px;">
+      <strong style="font-size:16px; letter-spacing:0.02em; color:#0A2540;">${data.fullName}</strong><br>
+      <span style="font-size:12px; color:#475569;">${data.email} | ${data.phone}</span><br>
+      ${data.linkedinUrl ? `<span style="font-size:11px; color:#64748b;">${data.linkedinUrl}</span><br>` : ''}
+      ${data.portfolioUrl ? `<span style="font-size:11px; color:#64748b;">${data.portfolioUrl}</span>` : ''}
+    </div>`;
   }
 
-  let html = `
-    <div style="${fontStyle} line-height:1.65; color:#1a1a1a;">
-      <div style="text-align:right; margin-bottom:20px; border-bottom:1.5px solid #e2e8f0; padding-bottom:12px;">
-        <strong style="font-size:16px; letter-spacing:0.02em; color:#0f172a;">${data.fullName}</strong><br>
-        <span style="font-size:12px; color:#475569;">${data.email} | ${data.phone}</span><br>
-        ${data.linkedinUrl ? `<span style="font-size:11px; color:#64748b;">${data.linkedinUrl}</span><br>` : ''}
-        ${data.portfolioUrl ? `<span style="font-size:11px; color:#64748b;">${data.portfolioUrl}</span>` : ''}
-      </div>
+  const subjectAccent = id === '02' || id === '08' ? '#5B4BFF' : (id === '10' ? '#0D8A3B' : '#0A2540');
+  const compact = id === '07' ? 'line-height:1.52; font-size:12.5px;' : 'line-height:1.65; font-size:13px;';
 
-      <div style="margin-bottom:14px; font-size:12.5px; color:#475569;">
-        ${data.date}
-      </div>
-
-      <div style="margin-bottom:18px; font-size:13px; color:#1e293b;">
+  return `
+    <div style="${fontStyle} ${compact} color:#1a1a1a;">
+      ${headerHtml}
+      <div style="margin-bottom:12px; font-size:12px; color:#475569;">${data.date}</div>
+      <div style="margin-bottom:16px; font-size:12.5px; color:#1e293b;">
         <strong>${data.recipientName}</strong><br>
         ${data.recipientTitle}<br>
         <strong>${data.companyName}</strong><br>
         ${data.companyAddress}
       </div>
-  `;
-
-  if (data.subjectLine) {
-    html += `
-      <div style="margin-bottom:16px; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:0.04em; color:#0f172a; border-left:3px solid #00f3ff; padding-left:8px;">
-        Subject: ${data.subjectLine}
-      </div>
-    `;
-  }
-
-  html += `
-      <div style="margin-bottom:14px; font-weight:600; color:#1e293b;">
-        ${data.salutation}
-      </div>
-
-      <p style="margin-bottom:14px; font-size:13px; line-height:1.65; color:#334155; text-align:justify;">${data.openingParagraph}</p>
-      <p style="margin-bottom:14px; font-size:13px; line-height:1.65; color:#334155; text-align:justify;">${data.bodyParagraph1}</p>
-      <p style="margin-bottom:14px; font-size:13px; line-height:1.65; color:#334155; text-align:justify;">${data.bodyParagraph2}</p>
-      <p style="margin-bottom:14px; font-size:13px; line-height:1.65; color:#334155; text-align:justify;">${data.closingParagraph}</p>
-
-      <div style="margin-top:22px; margin-bottom:20px; font-size:13px; color:#1e293b;">
+      ${data.subjectLine ? `
+        <div style="margin-bottom:14px; font-weight:700; font-size:12.5px; letter-spacing:0.02em; color:#0A2540; border-left:3px solid ${subjectAccent}; padding-left:9px;">
+          Subject: ${data.subjectLine}
+        </div>` : ''}
+      <div style="margin-bottom:12px; font-weight:600; color:#1e293b;">${data.salutation}</div>
+      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.openingParagraph}</p>
+      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph1}</p>
+      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph2}</p>
+      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.closingParagraph}</p>
+      <div style="margin-top:20px; margin-bottom:16px; font-size:13px; color:#1e293b;">
         ${data.signOff}<br><br>
-        <strong style="font-size:14px; color:#0f172a;">${data.fullName}</strong>
+        <strong style="font-size:14px; color:#0A2540;">${data.fullName}</strong>
       </div>
+      ${data.enclosureLine ? `
+        <div style="font-size:11px; color:#64748b; border-top:1px dashed #cbd5e1; padding-top:8px; margin-top:14px;">
+          Enclosures: ${data.enclosureLine}
+        </div>` : ''}
+    </div>
   `;
+}
 
-  if (data.enclosureLine) {
-    html += `
-      <div style="font-size:11px; color:#64748b; border-top:1px dashed #cbd5e1; padding-top:8px; margin-top:16px;">
-        Enclosures: ${data.enclosureLine}
-      </div>
-    `;
-  }
-
-  html += `</div>`;
+function renderRichPreview(data) {
+  const html = buildCoverLetterHtml(data);
   richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(html) : html);
   setTimeout(fitPreview, 10);
 }
+
+function renderCoverLetterTemplateGalleries() {
+  const intakeSel = document.getElementById('intake-cl-template');
+  const editorSel = document.getElementById('template-select');
+  const activeId = (editorSel && editorSel.value) || (intakeSel && intakeSel.value) || '01';
+
+  const sampleData = {
+    fullName: (userProfile && userProfile.fullName) || 'Arjun Sharma',
+    email: (userProfile && userProfile.email) || 'arjun@example.com',
+    phone: (userProfile && userProfile.phone) || '+91 98765 43210',
+    linkedinUrl: 'linkedin.com/in/arjun-sharma',
+    portfolioUrl: 'github.com/arjunsharma',
+    date: 'December 4, 2026',
+    recipientName: 'Hiring Committee',
+    recipientTitle: 'Engineering Leadership',
+    companyName: 'Acme Systems',
+    companyAddress: 'Bengaluru, India',
+    subjectLine: 'Application for Software Engineer',
+    salutation: 'Dear Hiring Team,',
+    openingParagraph: 'I am writing to express my strong interest in the Software Engineer role at Acme Systems.',
+    bodyParagraph1: 'Across recent product engineering work, I built reliable TypeScript APIs and reduced form latency.',
+    bodyParagraph2: 'I would welcome the opportunity to contribute to your platform team.',
+    closingParagraph: 'Thank you for your time and consideration.',
+    signOff: 'Sincerely,'
+  };
+
+  const intakeGal = document.getElementById('intake-cl-template-gallery');
+  if (intakeGal) {
+    intakeGal.innerHTML = '';
+    CL_TEMPLATE_CATALOG.forEach((tpl) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'cl-tpl-card' + (tpl.id === activeId ? ' is-selected' : '');
+      const thumbHtml = buildCoverLetterHtml({ ...sampleData, templateId: tpl.id });
+      card.innerHTML = `
+        <div class="cl-tpl-thumb"><div class="cl-tpl-thumb-inner">${thumbHtml}</div></div>
+        <div class="cl-tpl-meta">
+          <span class="cl-tpl-id">${tpl.id}</span>
+          <span class="cl-tpl-badge ${tpl.free ? 'free' : 'pro'}">${tpl.free ? 'FREE' : 'PRO'}</span>
+        </div>
+        <div class="cl-tpl-name">${tpl.name}</div>
+        <div class="cl-tpl-sub">${tpl.sub}</div>
+      `;
+      card.onclick = () => {
+        if (intakeSel) intakeSel.value = tpl.id;
+        if (editorSel) editorSel.value = tpl.id;
+        renderCoverLetterTemplateGalleries();
+        if (typeof updateLivePreview === 'function') updateLivePreview();
+      };
+      intakeGal.appendChild(card);
+    });
+  }
+
+  const editorStrip = document.getElementById('editor-cl-template-strip');
+  if (editorStrip) {
+    editorStrip.innerHTML = '';
+    CL_TEMPLATE_CATALOG.forEach((tpl) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cl-editor-tpl-pill' + (tpl.id === activeId ? ' is-selected' : '');
+      btn.title = tpl.name + ' (' + tpl.sub + ')';
+      btn.textContent = tpl.id + (tpl.free ? ' · Free' : '');
+      btn.onclick = () => {
+        if (editorSel) editorSel.value = tpl.id;
+        if (intakeSel) intakeSel.value = tpl.id;
+        renderCoverLetterTemplateGalleries();
+        if (typeof updateLivePreview === 'function') updateLivePreview();
+        if (typeof triggerAutoSave === 'function') triggerAutoSave();
+      };
+      editorStrip.appendChild(btn);
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const intakeSel = document.getElementById('intake-cl-template');
+  const editorSel = document.getElementById('template-select');
+  if (intakeSel) intakeSel.addEventListener('change', () => {
+    if (editorSel) editorSel.value = intakeSel.value;
+    renderCoverLetterTemplateGalleries();
+  });
+  if (editorSel) editorSel.addEventListener('change', () => {
+    if (intakeSel) intakeSel.value = editorSel.value;
+    renderCoverLetterTemplateGalleries();
+    if (typeof updateLivePreview === 'function') updateLivePreview();
+  });
+  setTimeout(renderCoverLetterTemplateGalleries, 40);
+});
 
 // Tabs Switcher
 function switchTab(tab) {
@@ -2175,8 +2580,10 @@ function exportText() {
 
 // Live ATS Score Matching
 function updateAtsScore() {
-  const jdText = document.getElementById('jd-input').value.toLowerCase().trim();
-  const letterText = richPreview.innerText.toLowerCase().trim();
+  const jdRaw = '';
+  const jdText = jdRaw.toLowerCase();
+  const letterRaw = richPreview.innerText.trim();
+  const letterText = letterRaw.toLowerCase();
   
   if (!jdText) {
     document.getElementById('ats-score-badge').innerText = '0%';
@@ -2185,18 +2592,30 @@ function updateAtsScore() {
     return;
   }
   
-  const jdWords = jdText.match(/\b[a-z]{4,15}\b/g) || [];
-  const uniqueJdKeywords = [...new Set(jdWords)];
-  
+  let uniqueJdKeywords = [];
   let matched = 0;
   const missingKeywords = [];
-  uniqueJdKeywords.slice(0, 15).forEach(word => {
-    if (letterText.includes(word)) {
-      matched++;
-    } else {
-      missingKeywords.push(word);
-    }
-  });
+  if (window.JXA_JdParser && window.JXA_SkillTaxonomy && window.JXA_AtsMatcher) {
+    const parsedJd = window.JXA_JdParser.parseJobDescription(jdRaw);
+    const letterSkills = window.JXA_SkillTaxonomy.extractSkillsFromText(letterRaw).map(s => s.canonical);
+    const matchRes = window.JXA_AtsMatcher.matchResumeToJd({
+      rawText: letterRaw,
+      skills: letterSkills
+    }, parsedJd);
+    uniqueJdKeywords = [...new Set([...(parsedJd.requiredSkills || []), ...(parsedJd.preferredSkills || []), ...(parsedJd.unspecifiedSkills || [])])];
+    matched = (matchRes.matchedRequired || []).length + (matchRes.matchedPreferred || []).length;
+    missingKeywords.push(...(matchRes.missingRequired || []), ...(matchRes.missingPreferred || []));
+  } else {
+    const jdWords = jdText.match(/\b[a-z]{4,15}\b/g) || [];
+    uniqueJdKeywords = [...new Set(jdWords)];
+    uniqueJdKeywords.slice(0, 15).forEach(word => {
+      if (letterText.includes(word)) {
+        matched++;
+      } else {
+        missingKeywords.push(word);
+      }
+    });
+  }
   
   const checks = [];
   let structurePoints = 0;
@@ -2207,7 +2626,8 @@ function updateAtsScore() {
   if (letterText.length > 300) { structurePoints += 20; } else { checks.push('Extend body paragraph details'); }
   if (letterText.includes('sincerely') || letterText.includes('regards')) { structurePoints += 10; } else { checks.push('Add formal sign-off (Sincerely)'); }
   
-  const keywordWeight = uniqueJdKeywords.length > 0 ? (matched / Math.min(uniqueJdKeywords.length, 15)) * 30 : 30;
+  const denom = Math.max(1, Math.min(uniqueJdKeywords.length, 15));
+  const keywordWeight = uniqueJdKeywords.length > 0 ? Math.min(30, (matched / denom) * 30) : 30;
   const totalScore = Math.round(structurePoints + keywordWeight);
   const finalScore = Math.min(Math.max(totalScore, 5), 100);
   
@@ -2237,6 +2657,102 @@ function updateAtsScore() {
   document.getElementById('ats-suggestions').innerHTML = html;
 }
 </script>
+
+<script>
+function getSavedClList() {
+  try { return JSON.parse(localStorage.getItem('jxa_saved_cover_letters') || '[]'); } catch (_) { return []; }
+}
+function saveCurrentClToList() {
+  const company = document.getElementById('intake-cl-company')?.value?.trim() || document.getElementById('cl-company')?.value?.trim() || 'Target Company';
+  const role = document.getElementById('intake-cl-role')?.value?.trim() || document.getElementById('cl-role')?.value?.trim() || 'Role';
+  const html = document.getElementById('letter-preview-content')?.innerHTML || '';
+  if (!html || html.length < 30) return;
+  const list = getSavedClList();
+  list.unshift({ id: 'cl_' + Date.now(), company, role, html, updatedAt: new Date().toISOString() });
+  localStorage.setItem('jxa_saved_cover_letters', JSON.stringify(list.slice(0, 25)));
+}
+function renderSavedClList() {
+  const host = document.getElementById('cl-saved-list');
+  if (!host) return;
+  const list = getSavedClList();
+  if (!list.length) {
+    host.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;color:#64748B;font-size:13.5px;">No saved cover letters yet. Create one to see it here.</div>';
+    return;
+  }
+  host.innerHTML = list.map((item, idx) => `
+    <div class="cl-saved-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div style="font-weight:700;font-size:15px;color:#0A2540;">${item.role}</div>
+          <div style="font-size:13px;color:#635BFF;font-weight:600;">${item.company}</div>
+        </div>
+        <span class="jxa-badge jxa-badge-neutral">${new Date(item.updatedAt).toLocaleDateString()}</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;">
+        <button type="button" class="jxa-btn jxa-btn-primary jxa-btn-sm" onclick="loadSavedCl(${idx})">Edit</button>
+        <button type="button" class="jxa-btn jxa-btn-secondary jxa-btn-sm" onclick="downloadSavedCl(${idx})">Download</button>
+        <button type="button" class="jxa-btn jxa-btn-secondary jxa-btn-sm" style="color:#DC2626;" onclick="deleteSavedCl(${idx})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+function loadSavedCl(idx) {
+  const item = getSavedClList()[idx];
+  if (!item) return;
+  const box = document.getElementById('letter-preview-content');
+  if (box) box.innerHTML = item.html;
+  switchClTopTab('create');
+  if (typeof showCoverLetterEditor === 'function') showCoverLetterEditor(false);
+}
+function downloadSavedCl(idx) {
+  const item = getSavedClList()[idx];
+  if (!item) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = item.html;
+  const blob = new Blob([tmp.innerText], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (item.company + '_' + item.role + '_Cover_Letter.txt').replace(/[^a-zA-Z0-9_-]/g, '_');
+  a.click();
+}
+function deleteSavedCl(idx) {
+  const list = getSavedClList();
+  list.splice(idx, 1);
+  localStorage.setItem('jxa_saved_cover_letters', JSON.stringify(list));
+  renderSavedClList();
+}
+function switchClTopTab(mode) {
+  const tCreate = document.getElementById('cl-tab-create');
+  const tSaved = document.getElementById('cl-tab-saved');
+  const pSaved = document.getElementById('cl-saved-letters-panel');
+  const intake = document.getElementById('cl-intake-screen');
+  const app = document.getElementById('cl-editor-workspace') || document.querySelector('.workspace-grid');
+  if (mode === 'saved') {
+    tCreate?.classList.remove('active');
+    tSaved?.classList.add('active');
+    if (pSaved) pSaved.style.display = 'block';
+    if (intake) intake.style.display = 'none';
+    if (app) app.style.display = 'none';
+    renderSavedClList();
+  } else {
+    tSaved?.classList.remove('active');
+    tCreate?.classList.add('active');
+    if (pSaved) pSaved.style.display = 'none';
+    if (intake) intake.style.display = 'block';
+  }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const origTrigger = window.triggerCoverLetterGeneration;
+  if (typeof origTrigger === 'function') {
+    window.triggerCoverLetterGeneration = function() {
+      const res = origTrigger.apply(this, arguments);
+      setTimeout(saveCurrentClToList, 1800);
+      return res;
+    };
+  }
+});
+</script>
+
 </body>
 </html>
 

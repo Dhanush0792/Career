@@ -1,0 +1,265 @@
+{
+  "auditDate": "2026-11-26",
+  "environment": "local-isolated-http-server",
+  "summary": {
+    "total": 23,
+    "passed": 22,
+    "failed": 0,
+    "notApplicable": 1
+  },
+  "scenarios": [
+    {
+      "id": "SEC-A01-INIT",
+      "category": "Unauthenticated Init",
+      "endpoint": "GET/POST /api/profile",
+      "role": "Unauthenticated",
+      "expected": "401/403 when INITIAL_SETUP_TOKEN unset",
+      "actual": "GET=401, POST=401",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "Verified unauthenticated server initialization is blocked"
+    },
+    {
+      "id": "SEC-A08-GOOGLE-ONLY",
+      "category": "Google-Only Auth Enforcement",
+      "endpoint": "POST /api/auth/register, /api/auth/login",
+      "role": "Unauthenticated",
+      "expected": "Both return 410 Gone (password auth disabled)",
+      "actual": "reg=410, login=410",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "Public password-based registration and login are disabled"
+    },
+    {
+      "id": "SEC-A08-SIGNUP",
+      "category": "Signup Privilege Escalation",
+      "endpoint": "GET /api/profile (OAuth auto-provision)",
+      "role": "Google OAuth User",
+      "expected": "role!=admin and tier=free even when user_metadata has role:admin, tier:pro",
+      "actual": "role=user, tier=free, escalated=false",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "OAuth provisioning ignores user_metadata role/tier/email_confirmed"
+    },
+    {
+      "id": "SEC-A01",
+      "category": "Direct Admin Access",
+      "endpoint": "/api/admin/users",
+      "role": "Unauth / Free / Expired / alg:none",
+      "expected": "401/403 on all unauthorized attempts",
+      "actual": "unauth=401, user=403, exp=401, algNone=401",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "All 4 unauthorized admin access attempts denied"
+    },
+    {
+      "id": "SEC-A02",
+      "category": "IDOR / BOLA",
+      "endpoint": "/api/profile, /api/profile/export, /api/admin/users/:id/profile",
+      "role": "Authenticated User A",
+      "expected": "Cannot read, export, update, or delete Victim B",
+      "actual": "leaked=false, victimIntact=true, adminProfile=403, upd=200, del=400",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "User A cannot read, export, overwrite, or delete User B"
+    },
+    {
+      "id": "SEC-A03",
+      "category": "Secret Exposure",
+      "endpoint": "/api/status, /health",
+      "role": "Unauthenticated",
+      "expected": "Zero secrets in public responses",
+      "actual": "hasSecret=false",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "Public status/health endpoints expose zero secrets"
+    },
+    {
+      "id": "SEC-A04",
+      "category": "Price Manipulation",
+      "endpoint": "POST /api/create-order",
+      "role": "Free User",
+      "expected": "400 Bad Request on tampered amount/currency",
+      "actual": "amt=400, cur=400",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "Server rejects client price and currency tampering"
+    },
+    {
+      "id": "SEC-A05",
+      "category": "Invalid Numeric Inputs",
+      "endpoint": "POST /api/create-order, /api/analytics/event",
+      "role": "Free User",
+      "expected": "400 on negative/zero/huge numeric amounts",
+      "actual": "neg=400, zero=400, nan=400, meta=200",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "Negative, zero, and oversized numbers rejected safely"
+    },
+    {
+      "id": "SEC-A06",
+      "category": "Fake Payment Activation",
+      "endpoint": "POST /api/verify-payment",
+      "role": "Free User",
+      "expected": "404/400 & tier remains free",
+      "actual": "verify=404, tier=free",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "Forged payment verification rejected and tier remains free"
+    },
+    {
+      "id": "SEC-A07",
+      "category": "Webhook Replay & Forgery",
+      "endpoint": "POST /api/payment/webhook",
+      "role": "Unauthenticated",
+      "expected": "400 on forged webhook signature",
+      "actual": "status=400",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "Invalid webhook signature rejected; concurrency tested in payment-test-suite.js (41/41)"
+    },
+    {
+      "id": "SEC-A08",
+      "category": "Mass Assignment",
+      "endpoint": "POST /api/profile",
+      "role": "Free User",
+      "expected": "tier remains free, role remains user",
+      "actual": "tier=free, admin=403",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "Protected tier/role fields stripped cleanly"
+    },
+    {
+      "id": "SEC-A09-RESET",
+      "category": "Token & Reset Abuse",
+      "endpoint": "/api/auth/forgot-password, /api/auth/reset-password",
+      "role": "Unauthenticated",
+      "expected": "Disabled reset endpoints return 410 safely",
+      "actual": "forgot=410, reset=410",
+      "status": "PASS",
+      "severity": "MEDIUM",
+      "evidence": "Password recovery endpoints safely disabled (410)"
+    },
+    {
+      "id": "SEC-A09",
+      "category": "Brute Force & Suspension",
+      "endpoint": "POST /api/auth/login, GET /api/profile",
+      "role": "Suspended / Unauth",
+      "expected": "Suspended JWT rejected (401) & auth route rate-limited (429)",
+      "actual": "suspended=401, brute=429",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "Suspended user JWT immediately rejected and auth brute force rate-limited"
+    },
+    {
+      "id": "SEC-A10",
+      "category": "AI Prompt Injection",
+      "endpoint": "N/A (No live LLM prompt execution)",
+      "role": "N/A",
+      "expected": "No server-side LLM prompt execution exists",
+      "actual": "Algorithmic keyword/regex ATS & template engine only",
+      "status": "NOT APPLICABLE",
+      "severity": "INFO",
+      "evidence": "Verified zero LLM API calls in backend/frontend"
+    },
+    {
+      "id": "SEC-A11",
+      "category": "XSS Input Handling",
+      "endpoint": "POST /api/report, /api/ats/analyze",
+      "role": "Unauthenticated",
+      "expected": "Stored/processed safely as JSON; UI uses escHtml/escapeHtml",
+      "actual": "report=200, ats=200",
+      "status": "PASS",
+      "severity": "MEDIUM",
+      "evidence": "JSON API returns text; verified escapeHtml/escHtml in ats-checker.html & admin/*.html"
+    },
+    {
+      "id": "SEC-A12",
+      "category": "Malicious Upload & Traversal",
+      "endpoint": "POST /api/feedback, /api/resume/generate",
+      "role": "Authenticated / Unauth",
+      "expected": "SVG rejected (400), path traversal rejected (400), LaTeX backslash escaped",
+      "actual": "svg=400, trav=400, latexEsc=true",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "Non-PNG/JPEG/WebP screenshots rejected, traversal blocked, LaTeX commands escaped"
+    },
+    {
+      "id": "SEC-A13",
+      "category": "Git & Dependency Secrets",
+      "endpoint": "Git history + backend/.env + npm audit",
+      "role": "Public Repo",
+      "expected": "0 .env commits, 0 npm vulnerabilities",
+      "actual": "git ls-files backend/.env=0, npm audit=0",
+      "status": "PASS",
+      "severity": "INFO",
+      "evidence": "Verified zero .env commits in git log and 0 npm audit issues"
+    },
+    {
+      "id": "SEC-A15",
+      "category": "Preview Bypass & Anon Full Export",
+      "endpoint": "/api/resume/generate, /api/cover-letter/generate",
+      "role": "Unauth & Auth",
+      "expected": "Anon full export=401, preview returns truncated non-equivalent output",
+      "actual": "anonRes=401, anonCov=401, previewTruncated=true",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "F-05 & F-16 closed: full generation requires auth+quota; preview is truncated"
+    },
+    {
+      "id": "SEC-A14",
+      "category": "Database Injection & Resource Limits",
+      "endpoint": "GET /api/jobs/search, POST /api/resume/generate",
+      "role": "Unauthenticated",
+      "expected": "SQLi safe (200) and anonymous resume preview rate-limited (429 after 10/hr)",
+      "actual": "sqli=200, resumeRateLimit=429",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "evidence": "Parameterized SQL in db.js and anonymous resource rate limits enforced"
+    },
+    {
+      "id": "SEC-A16",
+      "category": "Malformed Host Header DoS (F-12)",
+      "endpoint": "Raw TCP Host: bad host",
+      "role": "Unauthenticated",
+      "expected": "Returns 400 Bad Request and server remains healthy",
+      "actual": "statusLine=HTTP/1.1 400 Bad Request, healthAfter=200",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "Malformed Host header safely returns 400 without crashing process"
+    },
+    {
+      "id": "SEC-A17",
+      "category": "Maintenance Mode Auth (F-13)",
+      "endpoint": "GET /api/profile during maintenance",
+      "role": "User vs Admin",
+      "expected": "Regular user=503, Admin=200 (no ReferenceError)",
+      "actual": "user=503, admin=200",
+      "status": "PASS",
+      "severity": "MEDIUM",
+      "evidence": "Maintenance mode blocks non-admins (503) and permits verified admin"
+    },
+    {
+      "id": "SEC-A18",
+      "category": "Per-User Payment Rate Limits (F-28)",
+      "endpoint": "/api/create-order, /api/payment/reconcile",
+      "role": "Authenticated User",
+      "expected": "Both endpoints enforce 429 after 10/hr per user",
+      "actual": "createOrder=429, reconcile=429",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": "Per-user & IP rate limits prevent payment order/reconcile abuse"
+    },
+    {
+      "id": "SEC-A19",
+      "category": "Prod Fail-Closed, Status, CORS & Mock Jobs (F-04/27/31)",
+      "endpoint": "/health, /api/profile, /api/jobs/search",
+      "role": "NODE_ENV=production + Dead PG",
+      "expected": "health=503 (no dbError), profile=503, no localhost CORS, no mock jobs",
+      "actual": "noDbErr=true, failClosed=true, noLocalCors=true, noMockJobs=true",
+      "status": "PASS",
+      "severity": "HIGH",
+      "evidence": "Production fails closed (503) without JSON fallback, dbError leak, localhost CORS, or mock jobs"
+    }
+  ]
+}
