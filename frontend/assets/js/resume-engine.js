@@ -417,6 +417,7 @@ function normalizeExperience(profile) {
   }
 
   if (typeof raw === "string" && raw.trim()) {
+    if (/\[object\s+Object\]/i.test(raw)) return list;
     const blocks = raw.replace(/\r\n/g, "\n").split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
     blocks.forEach((blk, idx) => {
       const lines = blk.split("\n").map(l => l.trim()).filter(Boolean);
@@ -454,7 +455,12 @@ function normalizeExperience(profile) {
 
 function normalizeProjects(profile) {
   const list = [];
-  const raw = profile.projects || profile.projectsList;
+  const raw = (Array.isArray(profile.projectsList) && profile.projectsList.length)
+    ? profile.projectsList
+    : ((Array.isArray(profile.projects) && profile.projects.length)
+        ? profile.projects
+        : (typeof profile.projects === "string" && profile.projects.trim() ? profile.projects : profile.projectsList));
+  if (typeof raw === "string" && /\[object\s+Object\]/i.test(raw)) return list;
   if (Array.isArray(raw)) {
     raw.forEach((p, idx) => {
       if (!p) return;
@@ -707,7 +713,8 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
     if (safeProfile.willingToRelocate === true || String(safeProfile.willingToRelocate).toLowerCase() === "yes") {
       additionalInformation.push("Open to relocation.");
     }
-    const np = cleanStr(safeProfile.noticePeriod || (safeProfile.noticePeriodDays ? `${safeProfile.noticePeriodDays} days notice period` : ""), 80);
+    const rawNp = cleanStr(safeProfile.noticePeriod || safeProfile.noticePeriodDays || "", 80);
+    const np = rawNp ? (/^\d+$/.test(rawNp) ? `${rawNp} days` : rawNp) : "";
     if (np) additionalInformation.push(`Notice Period: ${np}`);
     const extraNotes = splitBullets(overrides.additional || safeProfile.additionalInformation || "");
     extraNotes.forEach(n => additionalInformation.push(n));
