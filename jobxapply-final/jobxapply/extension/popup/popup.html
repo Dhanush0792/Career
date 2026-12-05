@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <span class="logo"><i class="mk"></i>JobXApply</span>
+    <nav class="tabs" role="tablist">
+      <button data-t="fill" aria-selected="true">Autofill</button>
+      <button data-t="profile" aria-selected="false">Profile</button>
+    </nav>
+  </header>
+  <main>
+    <section id="fill">
+      <p class="site" id="site"></p>
+      <div class="stat" id="stat">Scanning this page</div>
+      <button class="btn" id="go" type="button">Autofill this form</button>
+      <ul class="rows" id="rows"></ul>
+      <p class="foot">Nothing is submitted for you. Review every field before you apply.</p>
+    </section>
+    <section id="profile" hidden>
+      <form id="pf" autocomplete="off"></form>
+      <div class="rs"><span id="rname">No resume saved</span><label class="lnk" for="rfile">Upload</label><input id="rfile" type="file" accept=".pdf,.doc,.docx" hidden><button class="lnk" id="rdel" type="button" hidden>Remove</button></div>
+      <div class="pfoot"><span id="saved">Stored on this device only</span><button class="lnk" id="clear" type="button">Clear profile</button></div>
+    </section>
+  </main>
+  <script src="../lib/runner.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

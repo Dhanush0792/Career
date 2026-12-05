@@ -1,0 +1,91 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [10 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3187 >>
+stream
+BT /F2 18.50 Tf 0 0 0 rg 1 0 0 1 43.20 798.69 Tm (Sneha Reddy) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 43.20 781.11 Tm (sneha.reddy@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 157.87 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 165.38 781.11 Tm (+91 91234 56789) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 237.25 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 244.75 781.11 Tm (Hyderabad, India) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 314.81 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 322.32 781.11 Tm (linkedin.com/in/snehareddy) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 433.79 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 441.29 781.11 Tm (github.com/snehareddy) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 756.61 Tm (Summary) Tj ET
+BT /F1 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 742.11 Tm (Computer Science graduate skilled in React, TypeScript, Node.js, and PostgreSQL with internship experience) Tj ET
+BT /F1 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 729.51 Tm (building accessible web applications.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 708.91 Tm (Education) Tj ET
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 694.41 Tm (B.E. in Information Technology) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 500.31 694.41 Tm (2022 - 2026) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 681.81 Tm (Osmania University) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 492.23 681.81 Tm (CGPA: 8.9/10) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 656.71 Tm (Projects) Tj ET
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 642.21 Tm (Campus Placement Portal \(React, TypeScript, Node.js, PostgreSQL\)) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 55.20 629.61 Tm (\225) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 64.20 629.61 Tm (Built full-stack placement tracker with role-based access control and real-time analytics.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 605.51 Tm (Experience) Tj ET
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 591.01 Tm (Software Engineering Intern \226 BrightWave Labs) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 462.29 591.01 Tm (May 2025 \226 Jul 2025) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 53.20 578.41 Tm (\225) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 62.20 578.41 Tm (Developed 6 reusable React components and integrated REST endpoints with Node.js and Express.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 553.31 Tm (Skills) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 538.81 Tm (Programming: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 110.67 538.81 Tm (JavaScript, TypeScript) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 526.21 Tm (Frontend: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 90.10 526.21 Tm (React) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 513.61 Tm (Backend: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 88.96 513.61 Tm (Node.js) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 501.01 Tm (Databases: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 98.11 501.01 Tm (PostgreSQL) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 488.41 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 125.55 488.41 Tm (Docker) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 475.81 Tm (Tools: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 74.08 475.81 Tm (Git) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [43.20 779.11 157.87 790.31] /Border [0 0 0] /A << /S /URI /URI (mailto:sneha.reddy@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [322.32 779.11 433.79 790.31] /Border [0 0 0] /A << /S /URI /URI (https://linkedin.com/in/snehareddy) >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [441.29 779.11 536.92 790.31] /Border [0 0 0] /A << /S /URI /URI (https://github.com/snehareddy) >> >>
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R 9 0 R] >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000116 00000 n 
+0000000213 00000 n 
+0000000315 00000 n 
+0000000420 00000 n 
+0000003659 00000 n 
+0000003814 00000 n 
+0000003974 00000 n 
+0000004129 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+4310
+%%EOF

@@ -1,0 +1,63 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 1632 >>
+stream
+BT /F2 19.50 Tf 0 0 0 rg 1 0 0 1 46.80 745.20 Tm (Arjun Malhotra) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 46.80 726.68 Tm (arjun.malhotra@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 169.64 726.68 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 177.15 726.68 Tm (+91 98100 33445) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 249.02 726.68 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 256.52 726.68 Tm (New Delhi, India) Tj ET
+BT /F2 12.00 Tf 0.059 0.298 0.506 rg 1 0 0 1 46.80 700.68 Tm (Summary) Tj ET
+BT /F1 10.50 Tf 0 0 0 rg 1 0 0 1 46.80 685.68 Tm (Cloud Infrastructure Architect specializing in multi-cloud networking and security automation.) Tj ET
+BT /F2 12.00 Tf 0.059 0.298 0.506 rg 1 0 0 1 46.80 662.32 Tm (Experience) Tj ET
+BT /F2 10.50 Tf 0 0 0 rg 1 0 0 1 46.80 647.32 Tm (Cloud Architect \226 Stratosphere Cloud) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 480.42 647.32 Tm (Jul 2021 \226 Present) Tj ET
+BT /F1 10.30 Tf 0 0 0 rg 1 0 0 1 56.80 633.46 Tm (\225) Tj ET
+BT /F1 10.30 Tf 0 0 0 rg 1 0 0 1 65.80 633.46 Tm (Automated VPC peering and IAM guardrails in Terraform.) Tj ET
+BT /F2 12.00 Tf 0.059 0.298 0.506 rg 1 0 0 1 46.80 604.60 Tm (Skills) Tj ET
+BT /F2 10.30 Tf 0 0 0 rg 1 0 0 1 46.80 589.60 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 10.30 Tf 0 0 0 rg 1 0 0 1 133.35 589.60 Tm (AWS, Terraform, Kubernetes, Linux) Tj ET
+BT /F2 12.00 Tf 0.059 0.298 0.506 rg 1 0 0 1 46.80 566.24 Tm (Education) Tj ET
+BT /F2 10.50 Tf 0 0 0 rg 1 0 0 1 46.80 551.24 Tm (B.Tech in Information Technology) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 510.76 551.24 Tm (2017 - 2021) Tj ET
+BT /F1 10.30 Tf 0 0 0 rg 1 0 0 1 46.80 537.38 Tm (NSUT Delhi) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [46.80 724.68 169.64 735.88] /Border [0 0 0] /A << /S /URI /URI (mailto:arjun.malhotra@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R] >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000419 00000 n 
+0000002103 00000 n 
+0000002261 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+2423
+%%EOF

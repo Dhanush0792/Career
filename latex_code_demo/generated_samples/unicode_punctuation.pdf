@@ -1,0 +1,80 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 2595 >>
+stream
+BT /F2 19.50 Tf 0 0 0 rg 1 0 0 1 214.44 795.09 Tm (José García-Müller) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 127.30 776.57 Tm (jose.garcia@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 229.31 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 236.36 776.57 Tm (+34 600 123 456) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 301.52 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 308.58 776.57 Tm (Madrid, Spain) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 361.92 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 368.98 776.57 Tm (linkedin.com/in/josegarcia) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 750.57 Tm (Summary) Tj ET
+0.000 0.000 0.000 RG 0.7 w 46.80 747.57 m 548.48 747.57 l S
+BT /F1 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 734.57 Tm (Experienced engineer specializing in high-availability systems, multi-currency ledgers \(EUR  / INR  / $\), and strict data) Tj ET
+BT /F1 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 720.84 Tm (integrity.) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 697.61 Tm (Experience) Tj ET
+0.000 0.000 0.000 RG 0.7 w 46.80 694.61 m 548.48 694.61 l S
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 681.61 Tm (Staff Reliability Engineer \226 EuroLedger GmbH) Tj ET
+BT /F1 10.10 Tf 0 0 0 rg 1 0 0 1 465.34 681.61 Tm (Feb 2019 \226 Present) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 56.80 667.88 Tm (\225) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 65.80 667.88 Tm (Designed cross-border settlement pipelines processing EUR 4.2M and INR 120M daily with deterministic reconciliation.) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 639.15 Tm (Skills) Tj ET
+0.000 0.000 0.000 RG 0.7 w 46.80 636.15 m 548.48 636.15 l S
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 623.15 Tm (Programming: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 112.81 623.15 Tm (Java) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 609.43 Tm (Databases: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 100.52 609.43 Tm (PostgreSQL) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 595.70 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 127.37 595.70 Tm (Docker, Kubernetes) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 581.97 Tm (Domain & Professional: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 154.78 581.97 Tm (Kafka) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 558.74 Tm (Education) Tj ET
+0.000 0.000 0.000 RG 0.7 w 46.80 555.74 m 548.48 555.74 l S
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 542.74 Tm (M.Sc. in Distributed Systems) Tj ET
+BT /F1 10.10 Tf 0 0 0 rg 1 0 0 1 497.81 542.74 Tm (2016 - 2018) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 529.01 Tm (Universidad Politécnica) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [127.30 774.57 229.31 785.77] /Border [0 0 0] /A << /S /URI /URI (mailto:jose.garcia@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [368.98 774.57 467.98 785.77] /Border [0 0 0] /A << /S /URI /URI (https://linkedin.com/in/josegarcia) >> >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R] >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000214 00000 n 
+0000000312 00000 n 
+0000000412 00000 n 
+0000003059 00000 n 
+0000003215 00000 n 
+0000003375 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+3549
+%%EOF

@@ -1,0 +1,85 @@
+% Fictional demonstration data; not a real resume.
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper,margin=0.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{0.6em}{0.4em}
+\setlist[itemize]{leftmargin=0.15in, itemsep=0.2em}
+\begin{document}
+\begin{center}
+  {\LARGE\textbf{Alex Morgan}}\\[4pt]
+  {\small
+    \href{mailto:alex.morgan@example.com}{alex.morgan@example.com} \,|\, +91-00000-00000 \,|\,
+    \href{https://example.com/linkedin}{linkedin.com/in/alex-demo} \,|\,
+    \href{https://example.com/github}{github.com/alex-demo}
+  }
+\end{center}
+\section*{Summary}
+Backend developer with five years of experience designing reliable APIs, relational databases and cloud-based services. Skilled in Java, Python and SQL, with a focus on maintainability, testing and measurable operational improvements.
+\section*{Experience}
+\begin{tabularx}{\linewidth}{X r}
+\textbf{Backend Developer -- Example Systems} & Jul 2023 -- Present \\
+\end{tabularx}
+\begin{itemize}
+  \item Designed REST APIs for account and transaction workflows using Java and PostgreSQL.
+  \item Reduced average query latency by 25\% in a sample reporting workflow through indexing and query optimization.
+  \item Introduced integration tests and documented deployment procedures.
+\end{itemize}
+\begin{tabularx}{\linewidth}{X r}
+\textbf{Junior Software Developer -- Example Labs} & Jul 2021 -- Jun 2023 \\
+\end{tabularx}
+\begin{itemize}
+  \item Implemented validation and error handling for internal services.
+  \item Collaborated with engineers to resolve defects and maintain API documentation.
+\end{itemize}
+
+\section*{Skills}
+\begin{itemize}
+  \item \textbf{Programming:} Java, Python, SQL
+  \item \textbf{Backend:} Spring Boot, FastAPI, REST APIs
+  \item \textbf{Databases:} PostgreSQL, MySQL
+  \item \textbf{Tools:} Git, Postman, Docker
+  \item \textbf{Concepts:} OOP, Data Structures, Unit Testing
+\end{itemize}
+
+\section*{Projects}
+\begin{itemize}
+  \item \textbf{Task Manager -- REST API} \hfill \href{https://example.com/task-manager}{Demo}
+    \begin{itemize}
+      \item Built a Java and PostgreSQL service for creating and organizing tasks.
+      \item Implemented authentication, input validation and automated tests.
+    \end{itemize}
+  \item \textbf{Expense Tracker -- Web Application} \hfill \href{https://example.com/expense-tracker}{Demo}
+    \begin{itemize}
+      \item Developed transaction tracking and category-based reporting.
+      \item Designed database schemas and tested invalid input scenarios.
+    \end{itemize}
+\end{itemize}
+\section*{Education}
+\begin{tabularx}{\linewidth}{X r}
+\textbf{B.Tech, Computer Science and Engineering} & 2017 -- 2021 \\
+Example Institute of Technology & CGPA: 8.7/10 \\[4pt]
+\end{tabularx}
+
+\section*{Certifications}
+\begin{itemize}
+  \item Example Cloud Foundations Certificate
+  \item Example SQL Fundamentals Certificate
+\end{itemize}
+
+\section*{Additional Information}
+\begin{itemize}
+  \item Open to relocation.
+\end{itemize}
+
+\section*{Languages}
+\begin{itemize}
+  \item English (C1), Hindi (B2)
+\end{itemize}
+
+\end{document}

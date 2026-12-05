@@ -47,8 +47,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="workspace-design.css?v=2">
-<script src="shared-shell.js?v=2"></script>
+<link rel="stylesheet" href="workspace-design.css?v=3">
+<script src="shared-shell.js?v=3"></script>
 <style>
   body.jxa-workspace {
     background: #F6F9FC;
@@ -419,26 +419,25 @@
   .console-box { display: none !important; }
   .console-line { font-family: 'Geist Mono', monospace; font-size: 11px; }
 </style>
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
 </head>
 <body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
 
-<div class="setup-container">
-  <div class="jxa-hero">
+<main class="jxa-main setup-container">
+  <header class="jxa-hd">
     <div>
-      <div class="jxa-hero__eyebrow">Cross-Portal Browser Assistant</div>
-      <h1 class="jxa-hero__title">Install <em>Autofill Engine</em></h1>
-      <p class="jxa-hero__sub">One-click job application autofill compatible with Chrome, Edge, Brave, Opera, Arc, and Firefox.</p>
+      <h1>Browser Extension</h1>
+      <p class="jxa-hd-sub">One-click job application autofill compatible with Chrome, Edge, Brave, Opera, Arc, and Firefox.</p>
     </div>
-    <div class="jxa-hero__actions">
-      <a href="extension-landing.html" class="dl-btn">Overview</a>
-      <button class="dl-btn dl-btn--primary" id="download-btn" onclick="downloadExtension()">
+    <div class="jxa-hd-actions">
+      <a href="extension-landing.html" class="jxa-btn-pill jxa-btn-secondary">Overview</a>
+      <button class="jxa-btn-pill jxa-btn-primary" id="download-btn" onclick="downloadExtension()">
         Download ZIP
       </button>
     </div>
-  </div>
+  </header>
 
   <div class="setup-grid">
 
@@ -826,7 +825,7 @@
     </div>
 
   </div>
-</div>
+</main>
 
 <script>
 requireAuth();

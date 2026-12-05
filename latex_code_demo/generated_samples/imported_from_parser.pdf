@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 1751 >>
+stream
+BT /F2 19.50 Tf 0 0 0 rg 1 0 0 1 46.80 795.09 Tm (DIVYA MENON) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 46.80 776.57 Tm (divya.menon@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 163.00 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 170.50 776.57 Tm (+91-9845099887) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 240.32 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 247.83 776.57 Tm (Kochi, India) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 750.57 Tm (Summary) Tj ET
+BT /F1 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 735.57 Tm (Frontend Engineer building accessible React & TypeScript design systems.) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 712.34 Tm (Experience) Tj ET
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 697.34 Tm (Frontend Engineer \226 PixelForge Studio) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 56.80 678.11 Tm (\225) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 65.80 678.11 Tm (Built accessible design system components in React, TypeScript, and Tailwind CSS.) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 649.38 Tm (Skills) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 634.38 Tm (Web Development: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 140.84 634.38 Tm (React, Next.js, Tailwind CSS) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 620.65 Tm (Programming Languages: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 173.00 620.65 Tm (TypeScript) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 606.93 Tm (Testing: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 87.87 606.93 Tm (Jest) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 583.70 Tm (Education) Tj ET
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 568.70 Tm (B.Tech in Computer Science) Tj ET
+BT /F1 10.10 Tf 0 0 0 rg 1 0 0 1 492.59 568.70 Tm (2019 \226 2023) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [46.80 774.57 163.00 785.77] /Border [0 0 0] /A << /S /URI /URI (mailto:divya.menon@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R] >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000419 00000 n 
+0000002222 00000 n 
+0000002377 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+2545
+%%EOF

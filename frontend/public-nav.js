@@ -162,10 +162,8 @@
   <div class="ch-nav__inner">
 
     <a href="index.html" class="ch-nav__logo" aria-label="JobXApply Home">
-      <div class="ch-nav__logo-icon">
-        <img src="assets/app-logo.png?v=7" alt="JobXApply Logo">
-      </div>
-      <span>Job<span style="background:linear-gradient(135deg,#5B4FE8,#2FDDC4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">X</span>Apply</span>
+      <img src="assets/brand/app-icon.svg?v=8" alt="" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;">
+      <img src="assets/brand/logo-primary-dark.svg?v=8" alt="JobXApply" width="110" height="25" style="height:25px;width:auto;display:block;">
     </a>
 
     <div class="ch-nav__groups">

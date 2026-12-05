@@ -1,0 +1,195 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R 11 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 12159 >>
+stream
+BT /F2 18.00 Tf 0 0 0 rg 1 0 0 1 248.26 804.45 Tm (Pooja Gupta) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 117.90 787.35 Tm (pooja.gupta@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 223.29 787.35 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 230.35 787.35 Tm (+91 98222 88990) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 297.91 787.35 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 304.96 787.35 Tm (Bengaluru, India) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 367.94 787.35 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 375.00 787.35 Tm (linkedin.com/in/poojagupta) Tj ET
+BT /F2 11.20 Tf 0.000 0.000 0.000 rg 1 0 0 1 37.44 764.35 Tm (Summary) Tj ET
+0.000 0.000 0.000 RG 0.7 w 37.44 761.35 m 557.84 761.35 l S
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 749.15 Tm (Staff Platform Engineer with deep experience in multi-region storage, service meshes, and observability.) Tj ET
+BT /F2 11.20 Tf 0.000 0.000 0.000 rg 1 0 0 1 37.44 731.20 Tm (Experience) Tj ET
+0.000 0.000 0.000 RG 0.7 w 37.44 728.20 m 557.84 728.20 l S
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 716.00 Tm (Platform Engineer Stage 1 \226 CloudScale Corp 1) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 716.00 Tm (Jan 2010 \226 Dec 2011) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 704.56 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 704.56 Tm (Architected multi-region distributed services handling 10M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 693.11 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 693.11 Tm (Mentored 6 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 681.67 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 681.67 Tm (Reduced cloud infrastructure expenditure by 18% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 666.72 Tm (Platform Engineer Stage 2 \226 CloudScale Corp 2) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 666.72 Tm (Jan 2011 \226 Dec 2012) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 655.27 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 655.27 Tm (Architected multi-region distributed services handling 15M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 643.83 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 643.83 Tm (Mentored 7 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 632.38 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 632.38 Tm (Reduced cloud infrastructure expenditure by 20% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 617.44 Tm (Platform Engineer Stage 3 \226 CloudScale Corp 3) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 617.44 Tm (Jan 2012 \226 Dec 2013) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 605.99 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 605.99 Tm (Architected multi-region distributed services handling 20M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 594.54 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 594.54 Tm (Mentored 8 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 583.10 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 583.10 Tm (Reduced cloud infrastructure expenditure by 22% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 568.15 Tm (Platform Engineer Stage 4 \226 CloudScale Corp 4) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 568.15 Tm (Jan 2013 \226 Dec 2014) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 556.71 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 556.71 Tm (Architected multi-region distributed services handling 25M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 545.26 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 545.26 Tm (Mentored 9 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 533.81 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 533.81 Tm (Reduced cloud infrastructure expenditure by 24% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 518.87 Tm (Platform Engineer Stage 5 \226 CloudScale Corp 5) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 518.87 Tm (Jan 2014 \226 Dec 2015) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 507.42 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 507.42 Tm (Architected multi-region distributed services handling 30M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 495.98 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 495.98 Tm (Mentored 10 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 484.53 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 484.53 Tm (Reduced cloud infrastructure expenditure by 26% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 469.58 Tm (Platform Engineer Stage 6 \226 CloudScale Corp 6) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 469.58 Tm (Jan 2015 \226 Dec 2016) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 458.14 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 458.14 Tm (Architected multi-region distributed services handling 35M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 446.69 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 446.69 Tm (Mentored 11 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 435.25 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 435.25 Tm (Reduced cloud infrastructure expenditure by 28% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 420.30 Tm (Platform Engineer Stage 7 \226 CloudScale Corp 7) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 420.30 Tm (Jan 2016 \226 Dec 2017) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 408.85 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 408.85 Tm (Architected multi-region distributed services handling 40M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 397.41 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 397.41 Tm (Mentored 12 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 385.96 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 385.96 Tm (Reduced cloud infrastructure expenditure by 30% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 371.02 Tm (Platform Engineer Stage 8 \226 CloudScale Corp 8) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 371.02 Tm (Jan 2017 \226 Dec 2018) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 359.57 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 359.57 Tm (Architected multi-region distributed services handling 45M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 348.12 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 348.12 Tm (Mentored 13 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 336.68 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 336.68 Tm (Reduced cloud infrastructure expenditure by 32% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 321.73 Tm (Platform Engineer Stage 9 \226 CloudScale Corp 9) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 321.73 Tm (Jan 2018 \226 Dec 2019) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 310.29 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 310.29 Tm (Architected multi-region distributed services handling 50M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 298.84 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 298.84 Tm (Mentored 14 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 287.39 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 287.39 Tm (Reduced cloud infrastructure expenditure by 34% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 272.45 Tm (Platform Engineer Stage 10 \226 CloudScale Corp 10) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 272.45 Tm (Jan 2019 \226 Dec 2020) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 261.00 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 261.00 Tm (Architected multi-region distributed services handling 55M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 249.56 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 249.56 Tm (Mentored 15 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 238.11 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 238.11 Tm (Reduced cloud infrastructure expenditure by 36% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 223.16 Tm (Platform Engineer Stage 11 \226 CloudScale Corp 11) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 223.16 Tm (Jan 2020 \226 Dec 2021) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 211.72 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 211.72 Tm (Architected multi-region distributed services handling 60M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 200.27 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 200.27 Tm (Mentored 16 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 188.83 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 188.83 Tm (Reduced cloud infrastructure expenditure by 38% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 173.88 Tm (Platform Engineer Stage 12 \226 CloudScale Corp 12) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 173.88 Tm (Jan 2021 \226 Dec 2022) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 162.43 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 162.43 Tm (Architected multi-region distributed services handling 65M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 150.99 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 150.99 Tm (Mentored 17 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 139.54 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 139.54 Tm (Reduced cloud infrastructure expenditure by 40% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 124.60 Tm (Platform Engineer Stage 13 \226 CloudScale Corp 13) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 124.60 Tm (Jan 2022 \226 Dec 2023) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 113.15 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 113.15 Tm (Architected multi-region distributed services handling 70M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 101.70 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 101.70 Tm (Mentored 18 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 90.26 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 90.26 Tm (Reduced cloud infrastructure expenditure by 42% through query optimization and autoscaling.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 75.31 Tm (Platform Engineer Stage 14 \226 CloudScale Corp 14) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 75.31 Tm (Jan 2023 \226 Dec 2024) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 63.87 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 63.87 Tm (Architected multi-region distributed services handling 75M daily events with deterministic failover.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 52.42 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 52.42 Tm (Mentored 19 engineers and standardized CI/CD pipelines across Kubernetes clusters.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [117.90 785.35 223.29 796.55] /Border [0 0 0] /A << /S /URI /URI (mailto:pooja.gupta@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [375.00 785.35 477.38 796.55] /Border [0 0 0] /A << /S /URI /URI (https://linkedin.com/in/poojagupta) >> >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R] >>
+endobj
+10 0 obj
+<< /Length 1152 >>
+stream
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 804.45 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 804.45 Tm (Reduced cloud infrastructure expenditure by 44% through query optimization and autoscaling.) Tj ET
+BT /F2 11.20 Tf 0.000 0.000 0.000 rg 1 0 0 1 37.44 783.00 Tm (Skills) Tj ET
+0.000 0.000 0.000 RG 0.7 w 37.44 780.00 m 557.84 780.00 l S
+BT /F2 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 767.80 Tm (Programming: ) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 98.92 767.80 Tm (Go, Rust) Tj ET
+BT /F2 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 756.36 Tm (Databases: ) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 87.47 756.36 Tm (PostgreSQL) Tj ET
+BT /F2 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 744.91 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 112.48 744.91 Tm (Kubernetes, Terraform, Linux, Docker) Tj ET
+BT /F2 11.20 Tf 0.000 0.000 0.000 rg 1 0 0 1 37.44 726.97 Tm (Education) Tj ET
+0.000 0.000 0.000 RG 0.7 w 37.44 723.97 m 557.84 723.97 l S
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 711.77 Tm (B.E. in Computer Science) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 510.68 711.77 Tm (2008 - 2012) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 700.32 Tm (RV College of Engineering) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000122 00000 n 
+0000000221 00000 n 
+0000000319 00000 n 
+0000000419 00000 n 
+0000012631 00000 n 
+0000012787 00000 n 
+0000012947 00000 n 
+0000013121 00000 n 
+0000014326 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+14480
+%%EOF

@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="workspace-design.css?v=2">
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
-<script src="shared-shell.js?v=2"></script>
+<link rel="stylesheet" href="workspace-design.css?v=3">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
+<script src="shared-shell.js?v=3"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
 body.jxa-workspace {
@@ -355,19 +355,21 @@ body.jxa-workspace {
 
 <nav class="nav" id="main-nav"></nav>
 
-<div class="container">
-  <div class="jxa-hero">
+<main class="jxa-main container">
+  <header class="jxa-hd">
     <div>
-      <div class="jxa-hero-eyebrow">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Workspace Configuration
-      </div>
-      <h1 class="jxa-hero-title">Settings &amp; Vault</h1>
-      <p class="jxa-hero-sub">Manage your subscription, monthly usage quotas, zero-knowledge sync key, backups, and privacy controls.</p>
+      <h1>Settings &amp; Vault</h1>
+      <p class="jxa-hd-sub">Manage your subscription, monthly usage quotas, zero-knowledge sync key, backups, and privacy controls.</p>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;">
-      <a href="extension-setup.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">Extension Pairing &rarr;</a>
+    <div class="jxa-hd-actions">
+      <a href="extension-setup.html" class="jxa-btn-pill jxa-btn-secondary">Extension Pairing &rarr;</a>
     </div>
+  </header>
+  <div class="jxa-seg" id="settings-cat-tabs" role="tablist" aria-label="Settings categories" style="margin-bottom:16px;">
+    <button type="button" role="tab" aria-selected="true" class="on" onclick="filterSettingsCards('all', this)">All Settings</button>
+    <button type="button" role="tab" aria-selected="false" onclick="filterSettingsCards('plan', this)">Subscription &amp; Quotas</button>
+    <button type="button" role="tab" aria-selected="false" onclick="filterSettingsCards('sync', this)">Sync &amp; Encryption</button>
+    <button type="button" role="tab" aria-selected="false" onclick="filterSettingsCards('privacy', this)">Privacy &amp; Danger Zone</button>
   </div>
 
   <div class="settings-grid">
@@ -634,7 +636,24 @@ body.jxa-workspace {
       </div>
     </div>
   </div>
-</div>
+</main>
+<script>
+function filterSettingsCards(cat, btn) {
+  document.querySelectorAll('#settings-cat-tabs button').forEach(b => {
+    b.classList.remove('on');
+    b.setAttribute('aria-selected', 'false');
+  });
+  if (btn) { btn.classList.add('on'); btn.setAttribute('aria-selected', 'true'); }
+  document.querySelectorAll('.settings-card').forEach(card => {
+    const txt = (card.textContent || '').toLowerCase();
+    let show = cat === 'all';
+    if (!show && cat === 'plan') show = txt.includes('subscription') || txt.includes('quota') || txt.includes('usage');
+    if (!show && cat === 'sync') show = txt.includes('sync') || txt.includes('passcode') || txt.includes('encryption') || txt.includes('extension');
+    if (!show && cat === 'privacy') show = txt.includes('export') || txt.includes('delete') || txt.includes('danger') || txt.includes('privacy');
+    card.style.display = show ? '' : 'none';
+  });
+}
+</script>
 
 <div class="toast-container" id="toast-container"></div>
 

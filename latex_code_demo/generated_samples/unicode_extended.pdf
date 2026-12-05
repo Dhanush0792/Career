@@ -1,0 +1,77 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 2409 >>
+stream
+BT /F2 19.50 Tf 0 0 0 rg 1 0 0 1 46.80 795.09 Tm (Elena Petrova) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 46.80 776.57 Tm (elena.petrova@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 166.58 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 174.09 776.57 Tm (+34 600 123 456) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 243.40 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 250.91 776.57 Tm (Madrid, Spain) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 307.67 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 315.17 776.57 Tm (linkedin.com/in/elenapetrova) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 750.57 Tm (Summary) Tj ET
+BT /F1 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 735.57 Tm (Experienced engineer specializing in high-availability systems, multi-currency ledgers \(EUR  / INR  / $\), and strict) Tj ET
+BT /F1 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 721.84 Tm (data integrity.) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 698.61 Tm (Education) Tj ET
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 683.61 Tm (M.Sc. in Distributed Systems) Tj ET
+BT /F1 10.10 Tf 0 0 0 rg 1 0 0 1 494.58 683.61 Tm (2016 - 2018) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 669.88 Tm (Universidad Politécnica) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 641.15 Tm (Experience) Tj ET
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 626.15 Tm (Staff Reliability Engineer \226 EuroLedger GmbH) Tj ET
+BT /F1 10.10 Tf 0 0 0 rg 1 0 0 1 460.03 626.15 Tm (Feb 2019 \226 Present) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 56.80 612.43 Tm (\225) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 65.80 612.43 Tm (Designed cross-border settlement pipelines processing EUR 4.2M and INR 120M daily with deterministic) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 65.80 598.70 Tm (reconciliation.) Tj ET
+BT /F2 12.00 Tf 0.000 0.000 0.000 rg 1 0 0 1 46.80 569.97 Tm (Skills) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 554.97 Tm (Programming: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 117.03 554.97 Tm (Java) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 541.24 Tm (Databases: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 103.95 541.24 Tm (PostgreSQL) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 527.51 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 132.51 527.51 Tm (Docker, Kubernetes) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 513.79 Tm (Domain & Professional: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 161.68 513.79 Tm (Kafka) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [46.80 774.57 166.58 785.77] /Border [0 0 0] /A << /S /URI /URI (mailto:elena.petrova@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [315.17 774.57 431.76 785.77] /Border [0 0 0] /A << /S /URI /URI (https://linkedin.com/in/elenapetrova) >> >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R] >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000419 00000 n 
+0000002880 00000 n 
+0000003037 00000 n 
+0000003199 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+3373
+%%EOF

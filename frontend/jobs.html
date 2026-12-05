@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="workspace-design.css?v=2">
-<script src="shared-shell.js?v=2"></script>
+<link rel="stylesheet" href="workspace-design.css?v=3">
+<script src="shared-shell.js?v=3"></script>
 <style>
 body.jxa-workspace {
   background: #F6F9FC;
@@ -342,29 +342,22 @@ body.jxa-workspace {
   margin: 0 auto;
 }
 </style>
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
 </head>
 <body class="jxa-workspace">
 <nav class="nav" id="main-nav"></nav>
 
-<div class="container">
-  <div class="jxa-hero">
+<main class="jxa-main container">
+  <header class="jxa-hd">
     <div>
-      <div class="jxa-hero-eyebrow">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        Opportunity Feed
-      </div>
-      <h1 class="jxa-hero-title">
-        Job Discovery
-        <span class="sample-pill">SAMPLE PREVIEW</span>
-      </h1>
-      <p class="jxa-hero-sub">Demonstration feed showing ATS match previews with 3 sample listings. Live multi-portal job aggregation is scheduled for a future release.</p>
+      <h1 style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">Job Discovery <span class="sample-pill">SAMPLE PREVIEW</span></h1>
+      <p class="jxa-hd-sub">Demonstration feed showing ATS match previews with 3 sample listings.</p>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <a href="tracker.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">Open Tracker &rarr;</a>
-      <a href="portals.html" class="jxa-btn jxa-btn-primary jxa-btn-sm">Supported Portals</a>
+    <div class="jxa-hd-actions">
+      <a href="tracker.html" class="jxa-btn-pill jxa-btn-secondary">Open Tracker &rarr;</a>
+      <a href="portals.html" class="jxa-btn-pill jxa-btn-primary">Supported Portals</a>
     </div>
-  </div>
+  </header>
 
   <form class="search-box" id="search-form" onsubmit="event.preventDefault(); searchJobs();">
     <div class="search-group">
@@ -417,7 +410,7 @@ body.jxa-workspace {
       <div class="empty-state__hint">Enter keywords to query JobXApply's global job search pipeline.</div>
     </div>
   </div>
-</div>
+</main>
 
 <script>
 if(typeof requireAuth === 'function') requireAuth();

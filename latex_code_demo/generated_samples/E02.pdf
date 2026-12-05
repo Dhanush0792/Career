@@ -1,0 +1,96 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [10 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3789 >>
+stream
+BT /F2 18.50 Tf 0 0 0 rg 1 0 0 1 43.20 798.69 Tm (Aarav Patel) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 43.20 781.11 Tm (aarav.patel@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 152.75 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 160.26 781.11 Tm (+91 98765 11111) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 232.13 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 239.64 781.11 Tm (Bengaluru, India) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 306.63 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 314.14 781.11 Tm (linkedin.com/in/aaravpatel) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 420.49 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 428.00 781.11 Tm (github.com/aaravpatel) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 756.61 Tm (Summary) Tj ET
+BT /F1 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 742.11 Tm (Backend engineer with 5+ years designing distributed APIs, event-driven microservices, and high-throughput) Tj ET
+BT /F1 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 729.51 Tm (PostgreSQL systems.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 708.91 Tm (Experience) Tj ET
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 694.41 Tm (Senior Software Engineer \226 NexaCloud Systems) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 468.21 694.41 Tm (Jan 2023 \226 Present) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 53.20 681.81 Tm (\225) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 62.20 681.81 Tm (Designed and scaled payment ledger APIs handling 12,000 requests per minute with 99.98% uptime.) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 53.20 669.21 Tm (\225) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 62.20 669.21 Tm (Reduced PostgreSQL p95 query latency by 45% via composite indexing and connection pooling.) Tj ET
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 652.11 Tm (Software Engineer \226 FinPulse Tech) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 463.36 652.11 Tm (Jul 2020 \226 Dec 2022) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 53.20 639.51 Tm (\225) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 62.20 639.51 Tm (Built automated reconciliation pipelines in Java and Kafka processing 2M daily transactions.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 614.41 Tm (Skills) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 599.91 Tm (Programming: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 110.67 599.91 Tm (Java, Go, SQL) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 587.31 Tm (Backend: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 88.96 587.31 Tm (Spring Boot) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 574.71 Tm (Databases: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 98.11 574.71 Tm (PostgreSQL, Redis) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 562.11 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 125.55 562.11 Tm (Docker, Kubernetes, AWS) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 541.51 Tm (Projects) Tj ET
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 527.01 Tm (Distributed Rate Limiter \(Go, Redis, Docker\)) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 55.20 514.41 Tm (\225) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 64.20 514.41 Tm (Implemented token-bucket rate limiter supporting 50k RPS across 8 cluster nodes.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 490.31 Tm (Education) Tj ET
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 475.81 Tm (B.Tech in Computer Science and Engineering) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 500.31 475.81 Tm (2016 - 2020) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 463.21 Tm (NIT Surathkal) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 492.23 463.21 Tm (CGPA: 8.6/10) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 438.11 Tm (Certifications) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 51.20 423.61 Tm (\225) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 60.20 423.61 Tm (AWS Certified Solutions Architect \226 Associate \226 Amazon Web Services \226 2024) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [43.20 779.11 152.75 790.31] /Border [0 0 0] /A << /S /URI /URI (mailto:aarav.patel@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [314.14 779.11 420.49 790.31] /Border [0 0 0] /A << /S /URI /URI (https://linkedin.com/in/aaravpatel) >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [428.00 779.11 518.51 790.31] /Border [0 0 0] /A << /S /URI /URI (https://github.com/aaravpatel) >> >>
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R 9 0 R] >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000116 00000 n 
+0000000213 00000 n 
+0000000315 00000 n 
+0000000420 00000 n 
+0000004261 00000 n 
+0000004416 00000 n 
+0000004576 00000 n 
+0000004731 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+4912
+%%EOF

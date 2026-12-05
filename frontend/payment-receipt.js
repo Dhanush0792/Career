@@ -94,7 +94,7 @@
         .test{color:#b45309;font-weight:800;text-align:center;margin-bottom:8px;font-size:12px}
       </style></head><body><div class="box">
       ${isTest ? '<div class="test">[TEST MODE — NO REAL CHARGE]</div>' : ""}
-      <h2>JOBXAPPLY</h2>
+      <img src="assets/brand/logo-mono-black.svg?v=8" alt="JobXApply" style="height:20px;width:auto;margin:0 auto 6px;display:block;">
       <div class="sub">OFFICIAL PAYMENT RECEIPT</div>
       <div class="row"><span>Receipt ID</span><span>${esc(receipt.receiptId)}</span></div>
       <div class="row"><span>Plan</span><span>${esc(receipt.planName || "Pro (30 Days)")}</span></div>
@@ -141,7 +141,7 @@
           <div class="jxa-rcpt-paper" id="jxa-rcpt-paper">
             ${isTest ? '<div class="jxa-rcpt-watermark">TEST MODE</div>' : ""}
             <div class="jxa-rcpt-head">
-              <div class="jxa-rcpt-brand" id="jxa-rcpt-title">JOBXAPPLY &middot; MISSIONHOUSE</div>
+              <img src="assets/brand/logo-mono-black.svg?v=8" alt="JobXApply" style="height:20px;width:auto;margin:0 auto 6px;display:block;"><div class="jxa-rcpt-brand" id="jxa-rcpt-title" style="font-size:11px;letter-spacing:0.08em;color:#475569;">MISSIONHOUSE</div>
               <div class="jxa-rcpt-sub">PAYMENT RECEIPT &bull; ${esc(receipt.receiptId || "PRO-PASS")}</div>
             </div>
             <div class="jxa-rcpt-rows">

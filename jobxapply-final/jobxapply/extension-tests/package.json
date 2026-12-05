@@ -1,0 +1,6 @@
+{
+  "name": "jobxapply-extension-tests",
+  "private": true,
+  "scripts": { "test": "node matcher.test.js && node portals-and-resume.test.js" },
+  "devDependencies": { "jsdom": "^31.0.1" }
+}

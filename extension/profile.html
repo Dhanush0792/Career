@@ -7,184 +7,99 @@
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
-        font-family: Inter, system-ui, sans-serif;
-        background: #0b1020;
-        color: #f4f7ff;
-        padding: 20px;
+        font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background: #F6F9FC;
+        color: #0A2540;
+        padding: 24px;
         min-height: 100vh;
       }
       .wrap {
-        max-width: 660px;
+        max-width: 680px;
         margin: 0 auto;
-        background: rgba(255,255,255,0.05);
+        background: #FFFFFF;
         padding: 28px;
-        border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 16px;
+        border: 1px solid #E3E8EE;
+        box-shadow: 0 14px 30px -24px rgba(50, 50, 93, 0.35);
       }
-      h2 {
-        font-size: 20px;
-        font-weight: 700;
-        margin-bottom: 4px;
-      }
-      .sub {
-        color: rgba(244,247,255,0.55);
-        font-size: 12px;
-        margin-bottom: 24px;
-        line-height: 1.5;
-      }
+      h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; margin-bottom: 4px; color: #0A2540; }
+      .sub { color: #5F7089; font-size: 13px; margin-bottom: 20px; line-height: 1.5; }
 
       /* Cloud sync box */
       .sync-box {
-        background: rgba(91,79,232,0.07);
-        border: 1px solid rgba(91,79,232,0.22);
+        background: #F6F9FC;
+        border: 1px solid #E3E8EE;
         border-radius: 12px;
         padding: 14px 16px;
         margin-bottom: 20px;
       }
       .sync-box label {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: rgba(244,247,255,0.65);
-        display: block;
-        margin-bottom: 8px;
+        font-size: 11px; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.05em; color: #33465C; display: block; margin-bottom: 8px;
       }
-      .sync-row {
-        display: flex;
-        gap: 8px;
-      }
-      .sync-row input {
-        flex: 1;
-      }
-      .sync-note {
-        font-size: 10px;
-        color: rgba(244,247,255,0.45);
-        margin-top: 6px;
-        line-height: 1.5;
-      }
+      .sync-row { display: flex; gap: 8px; }
+      .sync-row input { flex: 1; }
+      .sync-note { font-size: 11px; color: #5F7089; margin-top: 6px; line-height: 1.5; }
 
       /* Section labels */
       .section-label {
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: rgba(91,79,232,0.9);
-        border-bottom: 1px solid rgba(91,79,232,0.2);
-        padding-bottom: 6px;
-        margin-bottom: 12px;
-        margin-top: 20px;
+        font-size: 11px; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.06em; color: #635BFF;
+        border-bottom: 1px solid #E3E8EE;
+        padding-bottom: 6px; margin-bottom: 12px; margin-top: 20px;
       }
 
       /* Fields */
       label {
-        display: block;
-        font-size: 11px;
-        color: rgba(244,247,255,0.6);
-        margin-bottom: 4px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        display: block; font-size: 11.5px; font-weight: 500;
+        color: #33465C; margin-bottom: 5px;
       }
       input, textarea {
-        width: 100%;
-        padding: 9px 12px;
-        border-radius: 8px;
-        border: 1px solid rgba(255,255,255,0.12);
-        background: rgba(7,10,24,0.6);
-        color: #f4f7ff;
-        font-size: 13px;
-        outline: none;
-        font-family: inherit;
+        width: 100%; padding: 9px 12px; border-radius: 9px;
+        border: 1px solid #E3E8EE; background: #FFFFFF;
+        color: #0A2540; font-size: 13.5px; outline: none; font-family: inherit;
       }
-      input:focus, textarea:focus {
-        border-color: #5b4fe8;
-      }
-      textarea {
-        min-height: 90px;
-        resize: vertical;
-      }
-      .row2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
+      input:focus, textarea:focus { border-color: #635BFF; box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.14); }
+      textarea { min-height: 90px; resize: vertical; }
+      .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       .field { margin-bottom: 12px; }
 
       /* Buttons */
-      .btn-row {
-        display: flex;
-        gap: 10px;
-        margin-top: 24px;
-        flex-wrap: wrap;
-      }
+      .btn-row { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
       .btn-save {
-        flex: 1;
-        padding: 11px;
-        background: linear-gradient(135deg, #5b4fe8, #796df0);
-        border: none;
-        border-radius: 10px;
-        color: white;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        min-width: 140px;
+        flex: 1; padding: 10px 18px; background: #635BFF; border: none;
+        border-radius: 999px; color: #FFFFFF; font-size: 13.5px; font-weight: 600;
+        cursor: pointer; min-width: 140px;
       }
-      .btn-save:hover { opacity: 0.85; }
+      .btn-save:hover { background: #5249F0; }
       .btn-sync-cloud {
-        padding: 11px 16px;
-        background: rgba(47,221,196,0.12);
-        border: 1px solid rgba(47,221,196,0.35);
-        border-radius: 10px;
-        color: #2fddc4;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
+        padding: 10px 16px; background: #EDEBFF; border: 1px solid #DDD6FE;
+        border-radius: 999px; color: #635BFF; font-size: 13px; font-weight: 600; cursor: pointer;
       }
-      .btn-sync-cloud:hover { background: rgba(47,221,196,0.2); }
+      .btn-sync-cloud:hover { background: #E4E0FF; }
       .btn-close {
-        padding: 11px 16px;
-        background: transparent;
-        border: 1px solid rgba(255,255,255,0.12);
-        border-radius: 10px;
-        color: rgba(244,247,255,0.6);
-        font-size: 13px;
-        cursor: pointer;
+        padding: 10px 16px; background: #FFFFFF; border: 1px solid #E3E8EE;
+        border-radius: 999px; color: #33465C; font-size: 13px; font-weight: 500; cursor: pointer;
       }
-      .btn-close:hover { border-color: rgba(255,255,255,0.3); color: #f4f7ff; }
+      .btn-close:hover { background: #F6F9FC; color: #0A2540; }
 
       /* Status */
-      #status {
-        margin-top: 14px;
-        font-size: 12px;
-        font-weight: 600;
-        min-height: 18px;
-        line-height: 1.4;
-      }
-      #status.ok { color: #2fddc4; }
-      #status.err { color: #e8547b; }
-      #status.warn { color: #ff9800; }
+      #status { margin-top: 14px; font-size: 12.5px; font-weight: 600; min-height: 18px; line-height: 1.4; }
+      #status.ok { color: #15BE53; }
+      #status.err { color: #DC2626; }
+      #status.warn { color: #D97706; }
 
       /* Conflict UI */
       #conflictUI {
-        display: none;
-        margin-top: 16px;
-        padding: 14px;
-        background: rgba(255,100,100,0.07);
-        border-radius: 12px;
-        border: 1px solid rgba(255,100,100,0.25);
+        display: none; margin-top: 16px; padding: 14px;
+        background: #FEF2F2; border-radius: 12px; border: 1px solid #FECACA;
       }
-      #conflictUI h3 { margin-bottom: 6px; font-size: 14px; }
-      #conflictUI p { color: rgba(244,247,255,0.6); font-size: 12px; margin-bottom: 10px; }
+      #conflictUI h3 { margin-bottom: 6px; font-size: 14px; color: #991B1B; }
+      #conflictUI p { color: #7F1D1D; font-size: 12px; margin-bottom: 10px; }
       .conflict-btns { display: flex; gap: 8px; flex-wrap: wrap; }
       .conflict-btns button {
-        padding: 8px 14px;
-        border: none;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 12px;
-        cursor: pointer;
-        color: white;
+        padding: 8px 14px; border: none; border-radius: 999px;
+        font-weight: 600; font-size: 12px; cursor: pointer; color: #FFFFFF;
       }
     </style>
   </head>

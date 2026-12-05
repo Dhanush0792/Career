@@ -1,0 +1,292 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R 11 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 12033 >>
+stream
+BT /F2 18.00 Tf 0 0 0 rg 1 0 0 1 231.98 804.45 Tm (Suresh Krishnan) Tj ET
+BT /F1 10.20 Tf 0.18 0.18 0.18 rg 1 0 0 1 248.08 789.15 Tm (Staff Platform Engineer) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 102.06 776.15 Tm (suresh.krishnan@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 223.29 776.15 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 230.35 776.15 Tm (+91 98400 77889) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 297.91 776.15 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 304.96 776.15 Tm (Bengaluru, India) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 367.94 776.15 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 375.00 776.15 Tm (linkedin.com/in/sureshkrishnan) Tj ET
+BT /F2 11.20 Tf 0.141 0.231 0.325 rg 1 0 0 1 37.44 753.15 Tm (SUMMARY) Tj ET
+0.141 0.231 0.325 RG 0.7 w 37.44 750.15 m 557.84 750.15 l S
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 737.95 Tm (Staff Platform Engineer with deep experience in multi-region storage, service meshes, and observability.) Tj ET
+BT /F2 11.20 Tf 0.141 0.231 0.325 rg 1 0 0 1 37.44 720.00 Tm (EXPERIENCE) Tj ET
+0.141 0.231 0.325 RG 0.7 w 37.44 717.00 m 557.84 717.00 l S
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 704.80 Tm (Senior Engineering Lead 1 \226 Global Systems 1) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 704.80 Tm (Jan 2010 \226 Dec 2010) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 693.36 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 693.36 Tm (Delivered enterprise platform module 1 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 681.91 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 681.91 Tm (Improved API throughput by 20% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 670.47 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 670.47 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 655.52 Tm (Senior Engineering Lead 2 \226 Global Systems 2) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 655.52 Tm (Jan 2011 \226 Dec 2011) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 644.07 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 644.07 Tm (Delivered enterprise platform module 2 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 632.63 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 632.63 Tm (Improved API throughput by 21% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 621.18 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 621.18 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 606.24 Tm (Senior Engineering Lead 3 \226 Global Systems 3) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 606.24 Tm (Jan 2012 \226 Dec 2012) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 594.79 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 594.79 Tm (Delivered enterprise platform module 3 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 583.34 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 583.34 Tm (Improved API throughput by 22% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 571.90 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 571.90 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 556.95 Tm (Senior Engineering Lead 4 \226 Global Systems 4) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 556.95 Tm (Jan 2013 \226 Dec 2013) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 545.51 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 545.51 Tm (Delivered enterprise platform module 4 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 534.06 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 534.06 Tm (Improved API throughput by 23% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 522.61 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 522.61 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 507.67 Tm (Senior Engineering Lead 5 \226 Global Systems 5) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 507.67 Tm (Jan 2014 \226 Dec 2014) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 496.22 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 496.22 Tm (Delivered enterprise platform module 5 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 484.78 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 484.78 Tm (Improved API throughput by 24% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 473.33 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 473.33 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 458.38 Tm (Senior Engineering Lead 6 \226 Global Systems 6) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 458.38 Tm (Jan 2015 \226 Dec 2015) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 446.94 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 446.94 Tm (Delivered enterprise platform module 6 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 435.49 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 435.49 Tm (Improved API throughput by 25% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 424.05 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 424.05 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 409.10 Tm (Senior Engineering Lead 7 \226 Global Systems 7) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 409.10 Tm (Jan 2016 \226 Dec 2016) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 397.65 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 397.65 Tm (Delivered enterprise platform module 7 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 386.21 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 386.21 Tm (Improved API throughput by 26% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 374.76 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 374.76 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 359.82 Tm (Senior Engineering Lead 8 \226 Global Systems 8) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 359.82 Tm (Jan 2017 \226 Dec 2017) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 348.37 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 348.37 Tm (Delivered enterprise platform module 8 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 336.92 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 336.92 Tm (Improved API throughput by 27% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 325.48 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 325.48 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 310.53 Tm (Senior Engineering Lead 9 \226 Global Systems 9) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 310.53 Tm (Jan 2018 \226 Dec 2018) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 299.09 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 299.09 Tm (Delivered enterprise platform module 9 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 287.64 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 287.64 Tm (Improved API throughput by 28% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 276.19 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 276.19 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 261.25 Tm (Senior Engineering Lead 10 \226 Global Systems 10) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 261.25 Tm (Jan 2019 \226 Dec 2019) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 249.80 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 249.80 Tm (Delivered enterprise platform module 10 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 238.36 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 238.36 Tm (Improved API throughput by 29% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 226.91 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 226.91 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 211.96 Tm (Senior Engineering Lead 11 \226 Global Systems 11) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 211.96 Tm (Jan 2020 \226 Dec 2020) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 200.52 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 200.52 Tm (Delivered enterprise platform module 11 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 189.07 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 189.07 Tm (Improved API throughput by 30% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 177.63 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 177.63 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 162.68 Tm (Senior Engineering Lead 12 \226 Global Systems 12) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 162.68 Tm (Jan 2021 \226 Dec 2021) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 151.23 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 151.23 Tm (Delivered enterprise platform module 12 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 139.79 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 139.79 Tm (Improved API throughput by 31% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 128.34 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 128.34 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 113.40 Tm (Senior Engineering Lead 13 \226 Global Systems 13) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 113.40 Tm (Jan 2022 \226 Dec 2022) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 101.95 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 101.95 Tm (Delivered enterprise platform module 13 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 90.50 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 90.50 Tm (Improved API throughput by 32% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 79.06 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 79.06 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 64.11 Tm (Senior Engineering Lead 14 \226 Global Systems 14) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 64.11 Tm (Jan 2023 \226 Dec 2023) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 52.67 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 52.67 Tm (Delivered enterprise platform module 14 with zero-downtime migration and automated integration testing.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [102.06 774.15 223.29 785.35] /Border [0 0 0] /A << /S /URI /URI (mailto:suresh.krishnan@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [375.00 774.15 493.22 785.35] /Border [0 0 0] /A << /S /URI /URI (https://linkedin.com/in/sureshkrishnan) >> >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R] >>
+endobj
+10 0 obj
+<< /Length 11091 >>
+stream
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 804.45 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 804.45 Tm (Improved API throughput by 33% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 793.00 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 793.00 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 778.06 Tm (Senior Engineering Lead 15 \226 Global Systems 15) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 778.06 Tm (Jan 2024 \226 Dec 2024) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 766.61 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 766.61 Tm (Delivered enterprise platform module 15 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 755.17 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 755.17 Tm (Improved API throughput by 34% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 743.72 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 743.72 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 728.77 Tm (Senior Engineering Lead 16 \226 Global Systems 16) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 728.77 Tm (Jan 2025 \226 Dec 2025) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 717.33 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 717.33 Tm (Delivered enterprise platform module 16 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 705.88 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 705.88 Tm (Improved API throughput by 35% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 694.44 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 694.44 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 679.49 Tm (Senior Engineering Lead 17 \226 Global Systems 17) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 679.49 Tm (Jan 2026 \226 Dec 2026) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 668.04 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 668.04 Tm (Delivered enterprise platform module 17 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 656.60 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 656.60 Tm (Improved API throughput by 36% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 645.15 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 645.15 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 630.21 Tm (Senior Engineering Lead 18 \226 Global Systems 18) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 630.21 Tm (Jan 2027 \226 Dec 2027) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 618.76 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 618.76 Tm (Delivered enterprise platform module 18 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 607.31 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 607.31 Tm (Improved API throughput by 37% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 595.87 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 595.87 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 580.92 Tm (Senior Engineering Lead 19 \226 Global Systems 19) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 580.92 Tm (Jan 2028 \226 Dec 2028) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 569.48 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 569.48 Tm (Delivered enterprise platform module 19 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 558.03 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 558.03 Tm (Improved API throughput by 38% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 546.58 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 546.58 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 531.64 Tm (Senior Engineering Lead 20 \226 Global Systems 20) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 531.64 Tm (Jan 2029 \226 Dec 2029) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 520.19 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 520.19 Tm (Delivered enterprise platform module 20 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 508.75 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 508.75 Tm (Improved API throughput by 39% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 497.30 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 497.30 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 482.35 Tm (Senior Engineering Lead 21 \226 Global Systems 21) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 482.35 Tm (Jan 2030 \226 Dec 2030) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 470.91 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 470.91 Tm (Delivered enterprise platform module 21 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 459.46 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 459.46 Tm (Improved API throughput by 40% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 448.02 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 448.02 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 433.07 Tm (Senior Engineering Lead 22 \226 Global Systems 22) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 433.07 Tm (Jan 2031 \226 Dec 2031) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 421.62 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 421.62 Tm (Delivered enterprise platform module 22 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 410.18 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 410.18 Tm (Improved API throughput by 41% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 398.73 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 398.73 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 383.79 Tm (Senior Engineering Lead 23 \226 Global Systems 23) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 383.79 Tm (Jan 2032 \226 Dec 2032) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 372.34 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 372.34 Tm (Delivered enterprise platform module 23 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 360.89 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 360.89 Tm (Improved API throughput by 42% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 349.45 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 349.45 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 334.50 Tm (Senior Engineering Lead 24 \226 Global Systems 24) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 334.50 Tm (Jan 2033 \226 Dec 2033) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 323.06 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 323.06 Tm (Delivered enterprise platform module 24 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 311.61 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 311.61 Tm (Improved API throughput by 43% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 300.16 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 300.16 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 285.22 Tm (Senior Engineering Lead 25 \226 Global Systems 25) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 285.22 Tm (Jan 2034 \226 Dec 2034) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 273.77 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 273.77 Tm (Delivered enterprise platform module 25 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 262.33 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 262.33 Tm (Improved API throughput by 44% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 250.88 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 250.88 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 235.93 Tm (Senior Engineering Lead 26 \226 Global Systems 26) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 474.07 235.93 Tm (Jan 2035 \226 Dec 2035) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 224.49 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 224.49 Tm (Delivered enterprise platform module 26 with zero-downtime migration and automated integration testing.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 213.04 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 213.04 Tm (Improved API throughput by 45% and reduced database lock contention across 16 shards.) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 47.44 201.60 Tm (\225) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 56.44 201.60 Tm (Coordinated cross-functional architecture reviews and production incident playbooks.) Tj ET
+BT /F2 11.20 Tf 0.141 0.231 0.325 rg 1 0 0 1 37.44 180.15 Tm (SKILLS) Tj ET
+0.141 0.231 0.325 RG 0.7 w 37.44 177.15 m 557.84 177.15 l S
+BT /F2 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 164.95 Tm (Programming: ) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 98.92 164.95 Tm (Go, Rust) Tj ET
+BT /F2 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 153.50 Tm (Databases: ) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 87.47 153.50 Tm (PostgreSQL) Tj ET
+BT /F2 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 142.06 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 112.48 142.06 Tm (Kubernetes, Terraform, Linux, Docker) Tj ET
+BT /F2 11.20 Tf 0.141 0.231 0.325 rg 1 0 0 1 37.44 124.11 Tm (EDUCATION) Tj ET
+0.141 0.231 0.325 RG 0.7 w 37.44 121.11 m 557.84 121.11 l S
+BT /F2 9.70 Tf 0 0 0 rg 1 0 0 1 37.44 108.91 Tm (B.E. in Computer Science) Tj ET
+BT /F1 9.40 Tf 0 0 0 rg 1 0 0 1 510.68 108.91 Tm (2008 - 2012) Tj ET
+BT /F1 9.50 Tf 0 0 0 rg 1 0 0 1 37.44 97.47 Tm (RV College of Engineering) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000122 00000 n 
+0000000221 00000 n 
+0000000319 00000 n 
+0000000419 00000 n 
+0000012505 00000 n 
+0000012665 00000 n 
+0000012829 00000 n 
+0000013003 00000 n 
+0000024148 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+24302
+%%EOF

@@ -1,0 +1,96 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [10 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3488 >>
+stream
+BT /F2 18.50 Tf 0 0 0 rg 1 0 0 1 242.32 798.69 Tm (Sneha Reddy) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 65.59 781.11 Tm (sneha.reddy@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 173.38 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 180.44 781.11 Tm (+91 91234 56789) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 248.00 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 255.05 781.11 Tm (Hyderabad, India) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 320.91 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 327.96 781.11 Tm (linkedin.com/in/snehareddy) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 432.74 781.11 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 439.80 781.11 Tm (github.com/snehareddy) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 756.61 Tm (Summary) Tj ET
+0.000 0.000 0.000 RG 0.7 w 43.20 753.61 m 552.08 753.61 l S
+BT /F1 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 741.11 Tm (Computer Science graduate skilled in React, TypeScript, Node.js, and PostgreSQL with internship experience building) Tj ET
+BT /F1 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 728.51 Tm (accessible web applications.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 707.91 Tm (Education) Tj ET
+0.000 0.000 0.000 RG 0.7 w 43.20 704.91 m 552.08 704.91 l S
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 692.41 Tm (B.E. in Information Technology) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 503.42 692.41 Tm (2022 - 2026) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 679.81 Tm (Osmania University) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 495.82 679.81 Tm (CGPA: 8.9/10) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 654.71 Tm (Experience) Tj ET
+0.000 0.000 0.000 RG 0.7 w 43.20 651.71 m 552.08 651.71 l S
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 639.21 Tm (Software Engineering Intern \226 BrightWave Labs) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 467.67 639.21 Tm (May 2025 \226 Jul 2025) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 53.20 626.61 Tm (\225) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 62.20 626.61 Tm (Developed 6 reusable React components and integrated REST endpoints with Node.js and Express.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 601.51 Tm (Projects) Tj ET
+0.000 0.000 0.000 RG 0.7 w 43.20 598.51 m 552.08 598.51 l S
+BT /F2 10.00 Tf 0 0 0 rg 1 0 0 1 43.20 586.01 Tm (Campus Placement Portal \(React, TypeScript, Node.js, PostgreSQL\)) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 55.20 573.41 Tm (\225) Tj ET
+BT /F1 9.70 Tf 0 0 0 rg 1 0 0 1 64.20 573.41 Tm (Built full-stack placement tracker with role-based access control and real-time analytics.) Tj ET
+BT /F2 11.50 Tf 0.000 0.000 0.000 rg 1 0 0 1 43.20 549.31 Tm (Skills) Tj ET
+0.000 0.000 0.000 RG 0.7 w 43.20 546.31 m 552.08 546.31 l S
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 533.81 Tm (Programming: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 106.62 533.81 Tm (JavaScript, TypeScript) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 521.21 Tm (Frontend: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 87.29 521.21 Tm (React) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 508.61 Tm (Backend: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 86.21 508.61 Tm (Node.js) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 496.01 Tm (Databases: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 94.81 496.01 Tm (PostgreSQL) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 483.41 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 120.61 483.41 Tm (Docker) Tj ET
+BT /F2 9.80 Tf 0 0 0 rg 1 0 0 1 43.20 470.81 Tm (Tools: ) Tj ET
+BT /F1 9.80 Tf 0 0 0 rg 1 0 0 1 72.23 470.81 Tm (Git) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [65.59 779.11 173.38 790.31] /Border [0 0 0] /A << /S /URI /URI (mailto:sneha.reddy@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [327.96 779.11 432.74 790.31] /Border [0 0 0] /A << /S /URI /URI (https://linkedin.com/in/snehareddy) >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [439.80 779.11 529.69 790.31] /Border [0 0 0] /A << /S /URI /URI (https://github.com/snehareddy) >> >>
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R 9 0 R] >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000116 00000 n 
+0000000215 00000 n 
+0000000313 00000 n 
+0000000413 00000 n 
+0000003953 00000 n 
+0000004108 00000 n 
+0000004268 00000 n 
+0000004423 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+4604
+%%EOF

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="workspace-design.css?v=2">
-<script src="shared-shell.js?v=2"></script>
+<link rel="stylesheet" href="workspace-design.css?v=3">
+<script src="shared-shell.js?v=3"></script>
 <style>
   body.jxa-workspace {
     background: #F6F9FC;
@@ -370,26 +370,25 @@
   .console-box { display: none !important; }
   .console-line { font-family: 'Geist Mono', monospace; font-size: 11px; color: #5F7089; }
 </style>
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
 </head>
 <body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
 
-<div class="lab-container">
-  <div class="jxa-hero">
+<main class="jxa-main lab-container">
+  <header class="jxa-hd">
     <div>
-      <div class="jxa-hero__eyebrow">Autofill Field Mapping Laboratory</div>
-      <h1 class="jxa-hero__title">Portal <em>Coverage</em> Lab</h1>
-      <p class="jxa-hero__sub">Preview CSS selector mappings across supported ATS portals and verify how your canonical profile data fills every field.</p>
+      <h1>Portal Coverage Lab</h1>
+      <p class="jxa-hd-sub">Preview CSS selector mappings across supported ATS portals and verify profile field coverage.</p>
     </div>
-    <div class="jxa-hero__meta">
+    <div class="jxa-hd-actions">
       <div class="hero-stat-pill">
         <span class="hero-stat-dot"></span>
         <span id="hero-coverage-pill">Select a portal</span>
       </div>
     </div>
-  </div>
+  </header>
 
   <div class="lab-grid">
 
@@ -447,7 +446,7 @@
     </div>
 
   </div>
-</div>
+</main>
 
 <script>
 requireAuth();

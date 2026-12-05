@@ -1,0 +1,69 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 1981 >>
+stream
+BT /F2 19.50 Tf 0 0 0 rg 1 0 0 1 237.75 795.09 Tm (Nikhil Sharma) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 178.16 776.57 Tm (nikhil.sharma@example.com) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 289.30 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 296.36 776.57 Tm (+91 98711 22334) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 363.91 776.57 Tm ( | ) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 370.97 776.57 Tm (Noida, India) Tj ET
+BT /F2 12.00 Tf 0.141 0.231 0.325 rg 1 0 0 1 46.80 750.57 Tm (SUMMARY) Tj ET
+0.141 0.231 0.325 RG 0.7 w 46.80 747.57 m 548.48 747.57 l S
+BT /F1 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 734.57 Tm (Targeted Backend Developer focusing on Java, Spring Boot, and PostgreSQL.) Tj ET
+BT /F2 12.00 Tf 0.141 0.231 0.325 rg 1 0 0 1 46.80 711.34 Tm (EXPERIENCE) Tj ET
+0.141 0.231 0.325 RG 0.7 w 46.80 708.34 m 548.48 708.34 l S
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 695.34 Tm (Backend Developer \226 DataFlow Labs) Tj ET
+BT /F1 10.10 Tf 0 0 0 rg 1 0 0 1 464.81 695.34 Tm (Aug 2023 \226 Present) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 56.80 681.61 Tm (\225) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 65.80 681.61 Tm (Built Spring Boot microservices and optimized SQL queries.) Tj ET
+BT /F2 12.00 Tf 0.141 0.231 0.325 rg 1 0 0 1 46.80 652.88 Tm (SKILLS) Tj ET
+0.141 0.231 0.325 RG 0.7 w 46.80 649.88 m 548.48 649.88 l S
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 636.88 Tm (Programming Languages: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 165.42 636.88 Tm (Java) Tj ET
+BT /F2 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 623.15 Tm (Databases & DevOps: ) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 149.20 623.15 Tm (PostgreSQL, Docker) Tj ET
+BT /F2 12.00 Tf 0.141 0.231 0.325 rg 1 0 0 1 46.80 599.93 Tm (EDUCATION) Tj ET
+0.141 0.231 0.325 RG 0.7 w 46.80 596.93 m 548.48 596.93 l S
+BT /F2 10.40 Tf 0 0 0 rg 1 0 0 1 46.80 583.93 Tm (B.Tech in Computer Science) Tj ET
+BT /F1 10.10 Tf 0 0 0 rg 1 0 0 1 497.81 583.93 Tm (2019 - 2023) Tj ET
+BT /F1 10.20 Tf 0 0 0 rg 1 0 0 1 46.80 570.20 Tm (Jaypee Institute) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [178.16 774.57 289.30 785.77] /Border [0 0 0] /A << /S /URI /URI (mailto:nikhil.sharma@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R] >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000214 00000 n 
+0000000312 00000 n 
+0000000412 00000 n 
+0000002445 00000 n 
+0000002603 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+2771
+%%EOF

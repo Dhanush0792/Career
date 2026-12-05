@@ -1711,7 +1711,7 @@ function renderNav(container, activePage) {
       <aside class="jxa-ws-sidebar" id="jxa-ws-sidebar" aria-label="Workspace navigation">
         <div class="jxa-ws-brand">
           <a href="dashboard.html" class="jxa-ws-brand-link">
-            <img src="assets/app-logo.png?v=7" alt="JobXApply">
+            <img src="assets/brand/app-icon.svg?v=8" alt="JobXApply" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;">
             <span class="jxa-ws-label">JobXApply</span>
           </a>
           <button type="button" class="jxa-ws-collapse-btn" id="jxa-ws-collapse-btn" title="Toggle sidebar" aria-label="Toggle sidebar">&#8249;</button>
@@ -1731,12 +1731,13 @@ function renderNav(container, activePage) {
             <span class="jxa-ws-label">Settings</span>
           </a>
           ${isAdmin ? `<a href="admin/index.html" class="jxa-ws-link" title="Admin Console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="jxa-ws-label">Admin</span></a>` : ''}
-          <a href="${tier === 'Pro' ? 'settings.html' : 'pricing.html'}" class="jxa-ws-upgrade-card">
-            <div class="jxa-ws-label">
-              <div class="jxa-ws-upgrade-title">&#9813; ${tier} Plan</div>
-              <div class="jxa-ws-upgrade-sub">${tier === 'Pro' ? 'Unlimited access active.' : 'Upgrade to Pro for unlimited access.'}</div>
+          <a href="${tier === 'Pro' ? 'settings.html' : 'pricing.html'}" class="jxa-ws-pl">
+            <div class="jxa-ws-pl-head">
+              <span>${tier} Plan</span>
+              <span style="font-size:11px;color:var(--ind);font-weight:600;">${tier === 'Pro' ? 'Manage' : 'Upgrade →'}</span>
             </div>
-            <span class="jxa-ws-upgrade-arrow">&rarr;</span>
+            <div class="jxa-ws-pl-sub">${tier === 'Pro' ? 'Unlimited ATS, resumes & sync active.' : 'Unlock unlimited resumes & AI tools.'}</div>
+            <div class="jxa-bar3"><i style="width:${tier === 'Pro' ? '100%' : '45%'}"></i></div>
           </a>
         </div>
       </aside>
@@ -1744,8 +1745,17 @@ function renderNav(container, activePage) {
         <div style="display:flex;align-items:center;gap:12px;">
           <button type="button" class="jxa-ws-mobile-btn" id="jxa-ws-mobile-btn" aria-label="Open menu">&#9776;</button>
           <span class="jxa-ws-breadcrumb">${PAGE_TITLES[activePage] || 'Workspace'}</span>
+          <button type="button" class="jxa-srch" id="jxa-open-cp" title="Quick jump (Ctrl+K)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Jump to...</span>
+            <kbd>Ctrl K</kbd>
+          </button>
         </div>
         <div class="jxa-ws-topbar-right">
+          <span class="jxa-sync-pill" id="jxa-ws-sync-pill" title="PostgreSQL sync status">
+            <span class="jxa-sync-dot"></span>
+            <span>Synced</span>
+          </span>
           <div class="jxa-dropdown" id="jxa-quick-create-dd">
             <button type="button" class="jxa-dropdown-trigger primary" aria-haspopup="true" aria-expanded="false">+ Create &#9662;</button>
             <div class="jxa-dropdown-menu" role="menu">
@@ -1757,7 +1767,10 @@ function renderNav(container, activePage) {
           </div>
           <span class="jxa-ws-tier-badge">${tier}</span>
           <div class="jxa-dropdown" id="jxa-account-dd">
-            <button type="button" class="jxa-dropdown-trigger" aria-haspopup="true" aria-expanded="false">${userInitial} &#9662;</button>
+            <button type="button" class="jxa-dropdown-trigger jxa-ws-av-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+              <span class="jxa-ws-av">${userInitial}</span>
+              <span>&#9662;</span>
+            </button>
             <div class="jxa-dropdown-menu" role="menu">
               <div style="padding:8px 12px 6px;font-size:12px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${userEmail}</div>
               <div class="jxa-dropdown-divider"></div>
@@ -1771,6 +1784,12 @@ function renderNav(container, activePage) {
           </div>
         </div>
       </header>
+      <div class="jxa-cp-overlay" id="jxa-cp" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="jxa-cp-box">
+          <input type="text" class="jxa-cp-input" id="jxa-cp-input" placeholder="Jump to page or action (e.g. Profile, Tracker, ATS)...">
+          <div class="jxa-cp-list" id="jxa-cp-list"></div>
+        </div>
+      </div>
     `;
 
     container.querySelectorAll('.jxa-dropdown').forEach(dd => {
@@ -1802,6 +1821,57 @@ function renderNav(container, activePage) {
     }
     if (backdrop) {
       backdrop.addEventListener('click', () => document.body.classList.remove('jxa-sidebar-mobile-open'));
+    }
+
+    // Command Palette (Ctrl+K)
+    const cp = document.getElementById('jxa-cp');
+    const cpInput = document.getElementById('jxa-cp-input');
+    const cpList = document.getElementById('jxa-cp-list');
+    const openCpBtn = document.getElementById('jxa-open-cp');
+    const cpRoutes = Object.entries(PAGE_TITLES).map(([href, label]) => ({ href, label }));
+    const renderCp = (q = '') => {
+      if (!cpList) return;
+      const term = q.trim().toLowerCase();
+      const matches = cpRoutes.filter(r => !term || r.label.toLowerCase().includes(term) || r.href.toLowerCase().includes(term));
+      cpList.innerHTML = matches.length
+        ? matches.map((r, idx) => `<a href="${r.href}" class="jxa-cp-item${idx === 0 ? ' sel' : ''}"><span>${r.label}</span><span style="font-size:11px;color:var(--jxa-text-muted);">${r.href}</span></a>`).join('')
+        : '<div style="padding:14px;text-align:center;font-size:12.5px;color:var(--jxa-text-muted);">No matching workspace page.</div>';
+    };
+    const openCp = () => {
+      if (!cp) return;
+      cp.classList.add('open');
+      renderCp('');
+      if (cpInput) { cpInput.value = ''; setTimeout(() => cpInput.focus(), 20); }
+    };
+    const closeCp = () => { if (cp) cp.classList.remove('open'); };
+    if (openCpBtn) openCpBtn.addEventListener('click', openCp);
+    if (cp) cp.addEventListener('click', (e) => { if (e.target === cp) closeCp(); });
+    if (cpInput) {
+      cpInput.addEventListener('input', () => renderCp(cpInput.value));
+      cpInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCp();
+        if (e.key === 'Enter') {
+          const first = cpList && cpList.querySelector('.jxa-cp-item');
+          if (first) window.location.href = first.getAttribute('href');
+        }
+      });
+    }
+    if (!window._jxaCpBound) {
+      window._jxaCpBound = true;
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const modal = document.getElementById('jxa-cp');
+          if (modal && modal.classList.contains('open')) modal.classList.remove('open');
+          else {
+            const btn = document.getElementById('jxa-open-cp');
+            if (btn) btn.click();
+          }
+        } else if (e.key === 'Escape') {
+          const modal = document.getElementById('jxa-cp');
+          if (modal) modal.classList.remove('open');
+        }
+      });
     }
     return;
   }

@@ -95,7 +95,7 @@
     if (!target.id) target.id = 'pub-hd';
     target.innerHTML = `
       <div class="jxa-bar">
-        <a class="jxa-brand" href="index.html"><i class="jxa-mk"></i>JobXApply</a>
+        <a class="jxa-brand" href="index.html"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a>
         <nav class="jxa-lk" id="jxa-lk" aria-label="Primary">
           <button type="button" data-p="product" aria-expanded="false">Product <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
           <button type="button" data-p="tools" aria-expanded="false">Free tools <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>

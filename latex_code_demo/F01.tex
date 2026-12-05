@@ -1,0 +1,81 @@
+% Fictional demonstration data; not a real resume.
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper,margin=0.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{0.6em}{0.4em}
+\setlist[itemize]{leftmargin=0.15in, itemsep=0.2em}
+\begin{document}
+\begin{center}
+  {\LARGE\textbf{Alex Morgan}}\\[4pt]
+  {\small
+    \href{mailto:alex.morgan@example.com}{alex.morgan@example.com} \,|\, +91-00000-00000 \,|\,
+    \href{https://example.com/linkedin}{linkedin.com/in/alex-demo} \,|\,
+    \href{https://example.com/github}{github.com/alex-demo}
+  }
+\end{center}
+\section*{Summary}
+Computer science graduate with hands-on experience building backend applications, REST APIs and relational databases. Strong foundation in Java, Python and SQL, with an interest in reliable software and practical problem solving.
+\section*{Education}
+\begin{tabularx}{\linewidth}{X r}
+\textbf{B.Tech, Computer Science and Engineering} & 2022 -- 2026 \\
+Example Institute of Technology & CGPA: 8.7/10 \\[4pt]
+\textbf{Intermediate (Class 12)} & 2020 -- 2022 \\
+Example Junior College & 91\% \\[4pt]
+\textbf{SSC (Class 10)} & 2020 \\
+Example High School & CGPA: 9.5/10 \\
+\end{tabularx}
+
+\section*{Experience}
+\begin{tabularx}{\linewidth}{X r}
+\textbf{Software Development Intern -- Example Labs} & May 2025 -- Jul 2025 \\
+\end{tabularx}
+\begin{itemize}
+  \item Implemented REST endpoints and validated API responses using Postman.
+  \item Wrote unit tests and documented database workflows.
+\end{itemize}
+
+\section*{Projects}
+\begin{itemize}
+  \item \textbf{Task Manager -- REST API} \hfill \href{https://example.com/task-manager}{Demo}
+    \begin{itemize}
+      \item Built a Java and PostgreSQL service for creating and organizing tasks.
+      \item Implemented authentication, input validation and automated tests.
+    \end{itemize}
+  \item \textbf{Expense Tracker -- Web Application} \hfill \href{https://example.com/expense-tracker}{Demo}
+    \begin{itemize}
+      \item Developed transaction tracking and category-based reporting.
+      \item Designed database schemas and tested invalid input scenarios.
+    \end{itemize}
+\end{itemize}
+\section*{Skills}
+\begin{itemize}
+  \item \textbf{Programming:} Java, Python, SQL
+  \item \textbf{Backend:} Spring Boot, FastAPI, REST APIs
+  \item \textbf{Databases:} PostgreSQL, MySQL
+  \item \textbf{Tools:} Git, Postman, Docker
+  \item \textbf{Concepts:} OOP, Data Structures, Unit Testing
+\end{itemize}
+
+\section*{Certifications}
+\begin{itemize}
+  \item Example Cloud Foundations Certificate
+  \item Example SQL Fundamentals Certificate
+\end{itemize}
+
+\section*{Additional Information}
+\begin{itemize}
+  \item Open to relocation.
+\end{itemize}
+
+\section*{Languages}
+\begin{itemize}
+  \item English (C1), Hindi (B2)
+\end{itemize}
+
+\end{document}

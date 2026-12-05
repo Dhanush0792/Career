@@ -1,0 +1,50 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 536 >>
+stream
+BT /F2 21.00 Tf 0 0 0 rg 1 0 0 1 51.84 790.05 Tm (Rohan Deshmukh) Tj ET
+BT /F1 9.20 Tf 0 0 0 rg 1 0 0 1 51.84 770.10 Tm (rohan.deshmukh@example.com) Tj ET
+BT /F2 12.20 Tf 0.000 0.000 0.000 rg 1 0 0 1 51.84 742.10 Tm (Summary) Tj ET
+BT /F1 10.80 Tf 0 0 0 rg 1 0 0 1 51.84 726.90 Tm (skilled in Linux, Docker.) Tj ET
+BT /F2 12.20 Tf 0.000 0.000 0.000 rg 1 0 0 1 51.84 700.71 Tm (Skills) Tj ET
+BT /F2 10.60 Tf 0 0 0 rg 1 0 0 1 51.84 685.51 Tm (Cloud & DevOps: ) Tj ET
+BT /F1 10.60 Tf 0 0 0 rg 1 0 0 1 140.91 685.51 Tm (Linux, Docker) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [51.84 768.10 184.40 779.30] /Border [0 0 0] /A << /S /URI /URI (mailto:rohan.deshmukh@example.com) >> >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R] >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000419 00000 n 
+0000001006 00000 n 
+0000001164 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+1332
+%%EOF

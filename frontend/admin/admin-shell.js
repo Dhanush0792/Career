@@ -194,7 +194,7 @@ function renderAdminNav(activePage) {
 
   sidebar.innerHTML = `
     <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;padding:4px 8px 16px;border-bottom:1px solid #E3E8EE;margin-bottom:16px;">
-      <img src="../assets/app-logo.png?v=7" alt="JobXApply" style="width:28px;height:28px;border-radius:8px;background:#F6F9FC;padding:2px;object-fit:contain;border:1px solid #E3E8EE;">
+      <img src="../assets/brand/app-icon.svg?v=8" alt="JobXApply" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;">
       <span style="font-family:'Geist',sans-serif;font-size:16px;font-weight:600;letter-spacing:-0.02em;color:#0A2540;">JobXApply <span style="font-family:'Geist Mono',monospace;font-size:10px;color:#635BFF;background:#EDEBFF;padding:2px 7px;border-radius:99px;margin-left:2px;">OWNER</span></span>
     </a>
     <div style="flex:1;">${groupsHtml}</div>

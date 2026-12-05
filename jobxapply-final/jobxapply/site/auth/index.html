@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Sign in to JobXApply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A2540;--mut:#33465C;--cream:#FFF8EF;--hair:#EADFCF;--acc:#F2672A;--ok:#15BE53;--f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--out:cubic-bezier(.2,1,.2,1);box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100svh;background:#EEF1F6;color:var(--ink);font:400 17px/1.6 var(--f);display:grid;place-items:center;padding:clamp(12px,3vw,40px)}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:10px}
+.card{width:min(1180px,100%);min-height:min(720px,calc(100svh - 24px));display:grid;grid-template-columns:1fr 1.1fr;border-radius:32px;overflow:hidden;background:var(--cream);box-shadow:0 60px 120px -40px rgba(60,40,20,.35),0 20px 40px -20px rgba(10,37,64,.2)}
+.lp{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px clamp(24px,5vw,64px);text-align:center}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:20px;letter-spacing:-.03em;text-decoration:none;margin-bottom:46px}
+.mk{display:inline-block;width:24px;height:24px;border-radius:7px;background:var(--ink);position:relative}.mk::before,.mk::after{content:"";position:absolute;left:6px;right:6px;height:2px;border-radius:2px;background:#fff}.mk::before{top:8px}.mk::after{top:13px;right:11px}
+h1{margin:0 0 12px;font-weight:400;font-size:clamp(34px,3.8vw,48px);letter-spacing:-.04em;line-height:1.08}h1 em{font-style:normal;color:var(--acc)}
+.lead{margin:0 0 34px;color:var(--mut);font-size:17.5px;max-width:34ch}
+.sw{animation:sw .6s var(--out) both}@keyframes sw{from{opacity:0;transform:translateY(8px)}}
+.gbtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:380px;height:58px;border-radius:16px;background:#fff;border:1px solid var(--hair);font-weight:500;font-size:16.5px;color:#1F1F1F;cursor:pointer;transition:box-shadow .35s var(--out),transform .35s var(--out)}
+.gbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,178,120,.25) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s var(--out)}
+.gbtn:hover{box-shadow:0 16px 34px -16px rgba(242,103,42,.55);transform:translateY(-2px)}.gbtn:hover::after{transform:translateX(120%)}
+.gbtn svg{width:22px;height:22px;position:relative}.gbtn span{position:relative}.gbtn.ld svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.gbtn:disabled{cursor:progress}
+.proto{max-width:380px;background:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#7A4A12;margin-top:14px;text-align:left;box-shadow:inset 0 0 0 1px #F3D9B6}.proto[hidden]{display:none}
+.pts{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:10px;font-size:15px;color:var(--mut);text-align:left}.pts li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:12px}
+.sw2{margin:30px 0 0;font-size:15px;color:var(--mut)}.sw2 button{border:0;background:none;padding:0;color:var(--acc);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.legal{margin:18px 0 0;font-size:13px;color:var(--mut);max-width:38ch}.legal a{color:var(--acc)}
+/* art */
+.art{position:relative;overflow:hidden;margin:12px;border-radius:24px;background:radial-gradient(70% 70% at 50% 46%,#FFE2BE 0%,#FFB278 30%,#F78B51 60%,#E8563F 86%,#C93A52 100%)}
+.art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.art::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(120,20,40,.35) 100%)}
+.cap{position:absolute;left:34px;bottom:32px;z-index:2;color:#FFF8EF}.cap b{display:block;font-weight:400;font-size:clamp(28px,3vw,40px);letter-spacing:-.04em;line-height:1.08}.cap span{font-size:13.5px;opacity:.85}
+.pill{position:absolute;right:22px;top:22px;z-index:2;color:#FFF8EF;font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:99px;background:rgba(255,248,239,.18);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,248,239,.35)}
+@media(max-width:900px){body{padding:0;display:block}.card{grid-template-columns:1fr;border-radius:0;min-height:100svh}.art{order:-1;height:210px;margin:12px 12px 0;border-radius:22px}.cap{left:20px;bottom:18px}.cap b{font-size:24px}.cap span,.pill{display:none}.lp{padding:30px 24px 36px}.logo{margin-bottom:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+<section class="lp">
+<a class="logo" href="../home/index.html" target="_blank" rel="noopener"><i class="mk"></i>JobXApply</a>
+<h1 id="h"></h1><p class="lead" id="p"></p>
+<button class="gbtn" id="gb" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span id="gt">Continue with Google</span></button>
+<div class="proto" id="nt" hidden>Prototype note: this button is not connected to Google yet. Wire it to your sign-in provider in the click handler.</div>
+<ul class="pts"><li>Your profile is encrypted and stored in your browser.</li><li>Free to start. No credit card required.</li><li>Fill any job form with one click.</li></ul>
+<p class="sw2" id="sw2"></p>
+<p class="legal">By continuing, you agree to the <a href="https://jobxapply.netlify.app/privacy-terms" target="_blank" rel="noopener">Terms and Privacy Policy</a>.</p>
+</section>
+<section class="art" id="art" aria-hidden="true"><canvas id="cv"></canvas><div class="pill">Free to start. No credit card.</div><div class="cap"><b>Every form,<br>one profile.</b><span>Move your cursor to steer</span></div></section>
+</main>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* sign in / sign up copy */
+var T=[["Welcome <em>back</em>","Sign in to pick up your applications where you left off.","New here? <button type=\"button\">Create an account</button>"],["Create your <em>account</em>","One profile for every application. It takes one click.","Already have an account? <button type=\"button\">Sign in</button>"]],mode=1;
+function show(){var t=T[mode],h=$("#h"),p=$("#p"),s=$("#sw2");h.innerHTML=t[0];p.textContent=t[1];s.innerHTML=t[2];[h,p].forEach(function(e){e.classList.remove("sw");void e.offsetWidth;e.classList.add("sw")});s.querySelector("button").onclick=function(){mode=1-mode;show()}}
+show();
+/* google button */
+var gb=$("#gb");gb.onclick=function(){gb.classList.add("ld");gb.disabled=true;$("#gt").textContent="Connecting";
+/* TODO: replace this timer with your provider call, e.g. signInWithPopup(auth, new GoogleAuthProvider()) */
+setTimeout(function(){gb.classList.remove("ld");gb.disabled=false;$("#gt").textContent="Continue with Google";$("#nt").hidden=false},1100)};
+/* art: a tunnel of application forms that converge on one point */
+var art=$("#art"),cv=$("#cv"),x=cv.getContext("2d"),W=0,H=0,vx=0,vy=0,px=.5,py=.5,hp=false,vis=true,last=performance.now(),N=26,SPEED=.065,roll=0,L=[];
+function seed(d){return{d:d,ox:(Math.random()-.5)*110,oy:(Math.random()-.5)*80,rot:(Math.random()-.5)*.55,f:[Math.random()<.85,Math.random()<.65,Math.random()<.5,Math.random()<.35],w:[.5+Math.random()*.4,.4+Math.random()*.5,.5+Math.random()*.4,.3+Math.random()*.5]}}
+for(var i=0;i<N;i++)L.push(seed(i/N));
+function rs(){var dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);vx=W/2;vy=H*.46;if(RM)draw(0)}
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function draw(t){x.clearRect(0,0,W,H);
+var g=x.createRadialGradient(vx,vy,0,vx,vy,H*.55);g.addColorStop(0,"rgba(255,250,240,.75)");g.addColorStop(.35,"rgba(255,226,190,.28)");g.addColorStop(1,"rgba(255,226,190,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+var p=(t%3.4)/3.4;x.strokeStyle="rgba(255,250,242,"+((1-p)*.4).toFixed(3)+")";x.lineWidth=1.2;x.beginPath();x.arc(vx,vy,p*H*.34+6,0,6.2832);x.stroke();
+L.slice().sort(function(a,b){return b.d-a.d}).forEach(function(l){var s=1/(l.d*3.2+.22),a=Math.min(1,(1-l.d)*3.2)*Math.min(1,l.d/.12);if(a<=.01)return;
+var w=300,h=380,lw=Math.min(2.2,Math.max(.8,1.4*Math.sqrt(s)))/s;
+x.save();x.translate(vx+l.ox*s*.25,vy+l.oy*s*.25);x.rotate((l.rot+roll)*(1-l.d));x.scale(s,s);x.lineWidth=lw;
+x.strokeStyle="rgba(255,250,242,"+(a*.85).toFixed(3)+")";x.fillStyle="rgba(255,255,255,"+(a*.07).toFixed(3)+")";rr(-w/2,-h/2,w,h,16);x.fill();x.stroke();
+x.fillStyle="rgba(255,250,242,"+(a*.5).toFixed(3)+")";rr(-w/2+22,-h/2+24,w*.4,10,5);x.fill();
+for(var k=0;k<4;k++){var y=-h/2+64+k*72;x.fillStyle="rgba(255,250,242,"+(a*.35).toFixed(3)+")";rr(-w/2+22,y,w*.22,7,3.5);x.fill();
+x.strokeStyle="rgba(255,250,242,"+(a*.75).toFixed(3)+")";rr(-w/2+22,y+16,w-44,34,9);x.stroke();
+if(l.f[k]){x.fillStyle="rgba(255,250,242,"+(a*.6).toFixed(3)+")";rr(-w/2+34,y+29,(w-100)*l.w[k],8,4);x.fill();
+if(l.d<.55){x.fillStyle="rgba(255,255,255,"+(a*.95).toFixed(3)+")";x.beginPath();x.arc(w/2-38,y+33,8,0,6.2832);x.fill();x.strokeStyle="rgba(242,103,42,"+a.toFixed(3)+")";x.lineWidth=1.8/s;x.beginPath();x.moveTo(w/2-42,y+33);x.lineTo(w/2-39,y+36);x.lineTo(w/2-33,y+30);x.stroke();x.lineWidth=lw}}}
+x.restore()});
+var c=x.createRadialGradient(vx,vy,0,vx,vy,34);c.addColorStop(0,"rgba(255,255,255,.95)");c.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=c;x.beginPath();x.arc(vx,vy,34,0,6.2832);x.fill()}
+function frame(now){requestAnimationFrame(frame);if(!vis||document.hidden){last=now;return}var dt=Math.min(.05,(now-last)/1000);last=now;var t=now/1000;
+var tx=hp?px:.5+Math.sin(t*.25)*.1,ty=hp?py:.5+Math.cos(t*.2)*.08;vx+=(W/2+(tx-.5)*W*.3-vx)*.06;vy+=(H*.46+(ty-.5)*H*.22-vy)*.06;roll+=((tx-.5)*.6-roll)*.05;
+L.forEach(function(l){l.d-=SPEED*dt;if(l.d<=.015){var n=seed(1);Object.assign(l,n)}});draw(t)}
+rs();addEventListener("resize",rs);
+art.addEventListener("pointermove",function(e){var r=art.getBoundingClientRect();px=(e.clientX-r.left)/r.width;py=(e.clientY-r.top)/r.height;hp=true});art.addEventListener("pointerleave",function(){hp=false});
+new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(art);
+if(RM)draw(0);else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

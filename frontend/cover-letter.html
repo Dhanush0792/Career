@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="workspace-design.css?v=2">
+<link rel="stylesheet" href="workspace-design.css?v=3">
 <!-- HIGH-1: DOMPurify to sanitize rich text HTML before rendering -->
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous"></script>
 <script src="assets/js/parsing/skill-taxonomy.js"></script>
@@ -55,7 +55,7 @@
 <script src="assets/js/parsing/section-classifier.js"></script>
 <script src="assets/js/parsing/jd-parser.js"></script>
 <script src="assets/js/parsing/ats-matcher.js"></script>
-<script src="shared-shell.js?v=2"></script>
+<script src="shared-shell.js?v=3"></script>
 
 <style>
 body {
@@ -1059,24 +1059,21 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
   border-color: #E3E8EE !important;
 }
 </style>
-<link rel="icon" type="image/png" href="assets/app-logo.png?v=7">
+<link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
 </head>
 <body class="jxa-workspace">
 
 <nav class="nav" id="main-nav"></nav>
 
-<div class="container">
-
-
-  <header class="jxa-hero">
+<main class="jxa-main container">
+  <header class="jxa-hd">
     <div>
-      <div class="jxa-hero-eyebrow">Cover Letter Studio</div>
-      <h1 class="jxa-hero-heading">Tailored Cover Letters</h1>
-      <p class="jxa-hero-sub">Craft recruiter-ready letters matched to your resume and target role.</p>
+      <h1>Cover Letters</h1>
+      <p class="jxa-hd-sub">Craft recruiter-ready letters matched to your resume and target role.</p>
     </div>
-    <div class="jxa-tabs" id="cl-top-tabs" role="tablist" aria-label="Cover letter mode">
-      <button type="button" class="jxa-tab active" id="cl-tab-create" onclick="switchClTopTab('create')">Create New</button>
-      <button type="button" class="jxa-tab" id="cl-tab-saved" onclick="switchClTopTab('saved')">Saved Cover Letters</button>
+    <div class="jxa-seg" id="cl-top-tabs" role="tablist" aria-label="Cover letter mode">
+      <button type="button" class="on active" id="cl-tab-create" onclick="switchClTopTab('create')">Create New</button>
+      <button type="button" id="cl-tab-saved" onclick="switchClTopTab('saved')">Saved Cover Letters</button>
     </div>
   </header>
   <div id="cl-saved-letters-panel" style="display:none;margin-bottom:24px;">
@@ -1093,14 +1090,6 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
   </div>
   <!-- 00 Intake / Pre-Generation Screen -->
   <div id="cl-intake-screen" class="cl-intake-screen">
-    <div class="cl-intake-header">
-      <div class="cl-intake-badge">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        <span>Tailored Cover Letter Engine</span>
-      </div>
-      <h1 class="cl-intake-title">Target Your <em>Cover Letter</em></h1>
-      <p class="cl-intake-subtitle">Specify your target company and role. Our engine synthesizes an impactful, recruiter-tailored narrative customized to your background and job requirements.</p>
-    </div>
 
     <div class="cl-intake-card">
       <div class="cl-intake-grid">
@@ -1407,7 +1396,7 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
       </div>
     </div>
   </div>
-</div>
+</main>
 
 <script>
 requireAuth();
