@@ -1843,6 +1843,12 @@ function renderNav(container, activePage) {
     const openCpBtn = document.getElementById('jxa-open-cp');
     const cpRoutes = [
       ...Object.entries(PAGE_TITLES).map(([href, label]) => ({ href, label, kind: 'Page' })),
+      { href: 'profile-setup.html?section=personal', label: 'Profile: Personal Details', kind: 'Section' },
+      { href: 'profile-setup.html?section=education', label: 'Profile: Education', kind: 'Section' },
+      { href: 'profile-setup.html?section=employment', label: 'Profile: Experience & Projects', kind: 'Section' },
+      { href: 'profile-setup.html?section=skills', label: 'Profile: Technical Skills', kind: 'Section' },
+      { href: 'profile-setup.html?section=documents', label: 'Profile: Documents & Answers', kind: 'Section' },
+      { href: 'profile-setup.html?section=authorization', label: 'Profile: Preferences & Auth', kind: 'Section' },
       { href: 'tracker.html#new', label: 'Add Application', kind: 'Action' },
       { href: 'tracker.html?export=csv', label: 'Export Applications CSV', kind: 'Action' }
     ];

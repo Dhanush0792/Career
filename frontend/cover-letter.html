@@ -1785,62 +1785,9 @@ async function triggerCoverLetterGeneration() {
     return;
   }
 
-  const modal = document.getElementById("cl-gen-loading-modal");
-  const stepTag = document.getElementById("cl-gen-step-tag");
-  const stepHeadline = document.getElementById("cl-gen-step-headline");
-  const fill = document.getElementById("cl-gen-progress-fill");
-  const statusLog = document.getElementById("cl-gen-status-log");
-
-  if (!modal) {
-    showCoverLetterEditor(true);
-    return;
-  }
-
-  modal.classList.add("active");
-
-  const stages = [
-    {
-      pct: 25,
-      tag: "Step 1 of 4",
-      headline: "Analyzing Recipient Context",
-      log: `[AI_ALIGN] Reviewing target company profile and ${role || "job"} alignment...`
-    },
-    {
-      pct: 55,
-      tag: "Step 2 of 4",
-      headline: "Crafting Narrative Hook & Body",
-      log: "[SYNTHESIS] Structuring value proposition, technical achievements, and motivation..."
-    },
-    {
-      pct: 82,
-      tag: "Step 3 of 4",
-      headline: "Formatting Recruiter Typography",
-      log: "[TYPESET] Applying selected visual style and ATS formatting parameters..."
-    },
-    {
-      pct: 100,
-      tag: "Step 4 of 4",
-      headline: "Finalizing Live Workspace",
-      log: "[SYNC] Document compiled and synced to JobXApply Vault..."
-    }
-  ];
-
-  for (let i = 0; i < stages.length; i++) {
-    const s = stages[i];
-    if (stepTag) stepTag.textContent = s.tag;
-    if (stepHeadline) stepHeadline.textContent = s.headline;
-    if (fill) fill.style.width = s.pct + "%";
-    if (statusLog) statusLog.innerHTML = `<span class="time">[SYS]</span> ${s.log}`;
-    await new Promise(r => setTimeout(r, 420));
-  }
-
-  // Update live preview & auto-save
   updateLivePreview();
   triggerAutoSave();
-
-  // Brief moment on 100% completion then show workspace
-  await new Promise(r => setTimeout(r, 260));
-  modal.classList.remove("active");
+  if (modal) modal.classList.remove("active");
   showCoverLetterEditor(true);
 }
 

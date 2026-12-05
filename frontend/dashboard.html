@@ -293,7 +293,7 @@ renderNav(document.getElementById('main-nav'), 'dashboard.html');
     if (RM || hasAnimatedOnce) { el.textContent = to + suffix; return; }
     const t0 = performance.now();
     (function step(now) {
-      const p = Math.min(1, (now - t0) / 900);
+      const p = Math.min(1, (now - t0) / 450);
       const ease = 1 - Math.pow(1 - p, 3);
       el.textContent = Math.round(to * ease) + suffix;
       if (p < 1) requestAnimationFrame(step);
@@ -423,9 +423,9 @@ renderNav(document.getElementById('main-nav'), 'dashboard.html');
     document.querySelectorAll('#dash-grid .cd').forEach((c, idx) => {
       if (!hasAnimatedOnce) {
         c.classList.add('rev');
-        c.style.animationDelay = `${idx * 45}ms`;
+        c.style.animationDelay = `${Math.min(140, idx * 18)}ms`;
       }
-      setTimeout(() => c.classList.add('in'), RM ? 0 : 40);
+      setTimeout(() => c.classList.add('in'), RM ? 0 : 20);
     });
     hasAnimatedOnce = true;
   }

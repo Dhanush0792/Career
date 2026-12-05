@@ -55,11 +55,15 @@ body {
   .profile-v2-layout { grid-template-columns: 1fr; }
 }
 .profile-v2-tabs {
+  position: sticky;
+  top: calc(var(--jxa-topbar-h) + 8px);
+  z-index: 15;
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
   border: 1px solid #E3E8EE;
   border-radius: 14px;
   padding: 5px;
@@ -1885,7 +1889,7 @@ function renamePersona() {
 function deletePersona() {
   const keys = Object.keys(allPersonas);
   if (keys.length <= 1) {
-    alert("At least one persona profile must remain.");
+    if (typeof showToast === 'function') showToast("At least one persona profile must remain.", "error");
     return;
   }
   if (!confirm(`Delete persona "${allPersonas[currentPersonaId]?.profileName || currentPersonaId}"?`)) return;
