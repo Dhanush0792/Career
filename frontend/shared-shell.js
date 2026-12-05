@@ -1606,7 +1606,7 @@ function ensureWorkspaceDesignLoaded() {
     const link = document.createElement('link');
     link.id = 'jxa-workspace-css';
     link.rel = 'stylesheet';
-    link.href = 'workspace-design.css?v=1';
+    link.href = 'workspace-design.css?v=3';
     document.head.appendChild(link);
   }
   if (!document.getElementById('jxa-geist-font')) {
@@ -1706,7 +1706,7 @@ function renderNav(container, activePage) {
     const groupsHtml = GROUPS.map(g => {
       const linksHtml = g.items.map(it => {
         const activeCls = it.href === activePage ? ' active' : '';
-        return `<a href="${it.href}" class="jxa-ws-link${activeCls}" title="${it.label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg><span class="jxa-ws-label">${it.label}</span></a>`;
+        return `<a href="${it.href}" class="jxa-ws-link${activeCls}" title="${it.label}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg><span class="jxa-ws-label">${it.label}</span></a>`;
       }).join('');
       return `<div class="jxa-ws-group"><div class="jxa-ws-group-title">${g.title}</div>${linksHtml}</div>`;
     }).join('');
@@ -1732,18 +1732,18 @@ function renderNav(container, activePage) {
         ${groupsHtml}
         <div class="jxa-ws-footer">
           <a href="contact.html" class="jxa-ws-link${activePage === 'contact.html' ? ' active' : ''}" title="Help &amp; Support">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span class="jxa-ws-label">Help &amp; Support</span>
           </a>
           <a href="privacy-terms.html" class="jxa-ws-link${activePage === 'privacy-terms.html' ? ' active' : ''}" title="Privacy &amp; Terms">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span class="jxa-ws-label">Privacy &amp; Terms</span>
           </a>
           <a href="settings.html" class="jxa-ws-link${activePage === 'settings.html' ? ' active' : ''}" title="Settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span class="jxa-ws-label">Settings</span>
           </a>
-          ${isAdmin ? `<a href="admin/index.html" class="jxa-ws-link" title="Admin Console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="jxa-ws-label">Admin</span></a>` : ''}
+          ${isAdmin ? `<a href="admin/index.html" class="jxa-ws-link" title="Admin Console"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="jxa-ws-label">Admin</span></a>` : ''}
           <a href="${tier === 'Pro' ? 'settings.html' : 'pricing.html'}" class="jxa-ws-pl" id="jxa-ws-plan-card">
             <div class="jxa-ws-pl-head">
               <span id="jxa-ws-plan-title">${tier} Plan</span>
