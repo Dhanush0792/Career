@@ -439,15 +439,26 @@ function requireAuth() {
     }
     return false;
   } else {
-    // Non-admin trying to access admin pages
+    // Non-admin trying to access admin pages: allow backend-verified Google OAuth admins (jxa_role === 'admin') and double-check via /api/admin/stats
+    const storedRole = typeof localStorage !== 'undefined' ? localStorage.getItem('jxa_role') : '';
     if (tokenRole !== 'admin' && isInAdmin) {
-      if (typeof document !== 'undefined' && document.documentElement) {
-        document.documentElement.style.display = 'none';
+      if (storedRole !== 'admin') {
+        if (typeof document !== 'undefined' && document.documentElement) {
+          document.documentElement.style.display = 'none';
+        }
+        if (typeof window !== 'undefined' && window.location) {
+          window.location.replace('../dashboard.html');
+        }
+        return false;
+      } else if (typeof SYNC_API !== 'undefined' && typeof fetch === 'function') {
+        fetch(`${SYNC_API}/admin/stats`, { headers: { 'Authorization': `Bearer ${token}` } })
+          .then(res => {
+            if (res.status === 401 || res.status === 403) {
+              localStorage.setItem('jxa_role', 'user');
+              window.location.replace('../dashboard.html');
+            }
+          }).catch(() => {});
       }
-      if (typeof window !== 'undefined' && window.location) {
-        window.location.replace('../dashboard.html');
-      }
-      return false;
     }
     // Background pull tracker data from server on startup
     pullApplicationsFromServer().catch(() => {});
@@ -1610,7 +1621,7 @@ function ensureWorkspaceDesignLoaded() {
 function renderNav(container, activePage) {
   const token = localStorage.getItem('jxa_token');
   const payload = parseJwtPayload(token);
-  const isAdmin = Boolean(payload && (payload.role === 'admin' || payload.app_metadata?.role === 'admin'));
+  const isAdmin = Boolean((payload && (payload.role === 'admin' || payload.app_metadata?.role === 'admin')) || (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_role') === 'admin'));
 
   // Authenticated Workspace Shell (Persistent Collapsible Sidebar + Top Header)
   const WORKSPACE_PAGES = new Set([

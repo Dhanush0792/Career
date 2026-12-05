@@ -1185,7 +1185,24 @@ body.jxa-workspace .accordion-section {
           <h1>Resume Studio</h1>
           <p class="jxa-hd-sub">Edit structured fields, visual layout, or LaTeX source with instant ATS-safe PDF export.</p>
         </div>
+        <div class="jxa-seg" id="res-top-tabs" role="tablist" aria-label="Resume Studio mode">
+          <button type="button" class="on" id="res-tab-create" onclick="switchResumeTopTab('create')">Create New</button>
+          <button type="button" id="res-tab-saved" onclick="switchResumeTopTab('saved')">Generated Resumes</button>
+        </div>
       </header>
+
+      <div id="saved-resumes-panel" style="display:none; margin-bottom:20px;">
+        <div class="cd">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid #E3E8EE; padding-bottom:12px;">
+            <div>
+              <h2 style="margin:0; font-size:18px; font-weight:600; color:#0A2540;">Your Generated Resumes</h2>
+              <p style="margin:4px 0 0; font-size:13px; color:#5F7089;">Open any saved resume to edit or download again.</p>
+            </div>
+            <button type="button" class="jxa-btn-pill jxa-btn-primary" onclick="switchResumeTopTab('create'); if(typeof createNewResumeDraft==='function')createNewResumeDraft();">+ Create New Resume</button>
+          </div>
+          <div id="generated-resumes-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;"></div>
+        </div>
+      </div>
 
 
       <!-- 00 Intake / Pre-Generation Screen -->
@@ -1254,18 +1271,29 @@ body.jxa-workspace .accordion-section {
           </div>
         </div>
 
-        <!-- Generated Resumes History (Below Builder) -->
-        <div class="intake-card" id="generated-resumes-section" style="margin-top: 24px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid #E3E8EE; padding-bottom:12px;">
-            <div>
-              <h2 style="margin:0; font-size:1.15rem; font-weight:700; color:#f8fafc;">Your Generated Resumes</h2>
-              <p style="margin:4px 0 0; font-size:0.85rem; color:#5F7089;">Edit any resume you generated earlier or create a fresh tailored version above.</p>
-            </div>
-            <button type="button" class="intake-btn-ghost" onclick="createNewResumeDraft()" style="padding:8px 14px; font-size:0.85rem;">+ Create New Resume</button>
-          </div>
-          <div id="generated-resumes-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;"></div>
-        </div>
       </div>
+<script>
+function switchResumeTopTab(mode) {
+  const tCreate = document.getElementById('res-tab-create');
+  const tSaved = document.getElementById('res-tab-saved');
+  const pSaved = document.getElementById('saved-resumes-panel');
+  const intake = document.getElementById('resume-intake-screen');
+  const ws = document.getElementById('resume-workspace-grid') || document.querySelector('.workspace-grid');
+  if (mode === 'saved') {
+    tCreate?.classList.remove('on');
+    tSaved?.classList.add('on');
+    if (pSaved) pSaved.style.display = 'block';
+    if (intake) intake.style.display = 'none';
+    if (ws) ws.style.display = 'none';
+    if (typeof renderGeneratedResumesList === 'function') renderGeneratedResumesList();
+  } else {
+    tSaved?.classList.remove('on');
+    tCreate?.classList.add('on');
+    if (pSaved) pSaved.style.display = 'none';
+    if (intake) intake.style.display = 'flex';
+  }
+}
+</script>
 
       <!-- Generation Loading Modal -->
       <div id="gen-loading-modal" class="gen-modal-overlay">

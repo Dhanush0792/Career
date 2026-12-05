@@ -1016,6 +1016,10 @@ function handleAddToBrowser() {
 
 // Download Extension
 function downloadExtension() {
+  if (!localStorage.getItem('jxa_token')) {
+    window.location.href = 'auth.html?redirect=extension-setup.html#signup';
+    return;
+  }
   addLog('[DOWNLOAD] Fetching extension package...', 'info');
 
   const staticUrl = 'jobxapply-extension.zip';
