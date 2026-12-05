@@ -2337,9 +2337,32 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     // Rate limit admin reads to prevent enumeration scraping
-    if (isRateLimited(activeUser.id, 30, 60000, userRateLimits)) {
+    if (isRateLimited(activeUser.id, 120, 60000, userRateLimits)) {
       sendJson(res, 429, { ok: false, error: "Too many admin requests. Please slow down." });
       return;
+    }
+    if (!global.__adminReadCache) global.__adminReadCache = new Map();
+    const skipAdminCache = urlObj.pathname === "/api/admin/exports" || urlObj.pathname === "/api/admin/database/backup" || urlObj.pathname === "/api/admin/system/health";
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      global.__adminReadCache.clear();
+    } else if (req.method === "GET" && !skipAdminCache) {
+      const cacheKey = urlObj.pathname + urlObj.search;
+      const hit = global.__adminReadCache.get(cacheKey);
+      if (hit && (Date.now() - hit.ts) < 15000) {
+        res.writeHead(200, { "Content-Type": "application/json", "X-Admin-Cache": "HIT" });
+        res.end(hit.body);
+        return;
+      }
+      const origEnd = res.end.bind(res);
+      res.end = function (chunk, encoding, cb) {
+        try {
+          if (res.statusCode === 200 && typeof chunk === "string" && chunk.startsWith("{")) {
+            if (global.__adminReadCache.size > 100) global.__adminReadCache.clear();
+            global.__adminReadCache.set(cacheKey, { ts: Date.now(), body: chunk });
+          }
+        } catch (_) {}
+        return origEnd(chunk, encoding, cb);
+      };
     }
   }
 

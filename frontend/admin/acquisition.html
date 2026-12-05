@@ -219,10 +219,15 @@ function renderAll(data) {
 
 async function loadAcquisition() {
   try {
-    const res = await adminFetch(`/admin/acquisition?${buildQueryParams()}`);
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || 'Failed to load acquisition');
-    renderAll(data);
+    const endpoint = `/admin/acquisition?${buildQueryParams()}`;
+    if (typeof adminSWR === 'function') {
+      await adminSWR(endpoint, (data) => renderAll(data));
+    } else {
+      const res = await adminFetch(endpoint);
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Failed to load acquisition');
+      renderAll(data);
+    }
   } catch (err) {
     showToast(err.message, 'error');
   }

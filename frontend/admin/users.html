@@ -155,28 +155,34 @@ let allUsers = [];
 
 async function loadUsers() {
   try {
-    const res = await adminFetch('/admin/users');
-    if (!res.ok) throw new Error('Failed to load users');
-    const data = await res.json();
-    allUsers = data.users || [];
+    const renderUsersData = (data) => {
+      allUsers = data.users || [];
 
-    const proCount = allUsers.filter(u => ['pro', 'paid', 'premium', 'operative', 'command'].includes(u.tier)).length;
-    const freeCount = allUsers.length - proCount;
-    const suspCount = allUsers.filter(u => u.status === 'suspended').length;
-    const activeCount = allUsers.length - suspCount;
+      const proCount = allUsers.filter(u => ['pro', 'paid', 'premium', 'operative', 'command'].includes(u.tier)).length;
+      const freeCount = allUsers.length - proCount;
+      const suspCount = allUsers.filter(u => u.status === 'suspended').length;
+      const activeCount = allUsers.length - suspCount;
 
-    document.getElementById('kpi-u-total').textContent = fmtNum(allUsers.length);
-    document.getElementById('kpi-u-pro').textContent = fmtNum(proCount);
-    document.getElementById('kpi-u-active').textContent = fmtNum(activeCount);
-    document.getElementById('kpi-u-suspended').textContent = fmtNum(suspCount);
+      document.getElementById('kpi-u-total').textContent = fmtNum(allUsers.length);
+      document.getElementById('kpi-u-pro').textContent = fmtNum(proCount);
+      document.getElementById('kpi-u-active').textContent = fmtNum(activeCount);
+      document.getElementById('kpi-u-suspended').textContent = fmtNum(suspCount);
 
-    AdminCharts.donut('chart-users-donut', [
-      { label: 'Free Tier', value: freeCount, color: '#635BFF' },
-      { label: 'Pro Pass', value: proCount, color: '#15BE53' },
-      { label: 'Suspended', value: suspCount, color: '#DC2626' }
-    ], { centerValue: fmtNum(allUsers.length), centerLabel: 'Users' });
+      AdminCharts.donut('chart-users-donut', [
+        { label: 'Free Tier', value: freeCount, color: '#635BFF' },
+        { label: 'Pro Pass', value: proCount, color: '#15BE53' },
+        { label: 'Suspended', value: suspCount, color: '#DC2626' }
+      ], { centerValue: fmtNum(allUsers.length), centerLabel: 'Users' });
 
-    applyFilters();
+      applyFilters();
+    };
+    if (typeof adminSWR === 'function') {
+      await adminSWR('/admin/users', renderUsersData);
+    } else {
+      const res = await adminFetch('/admin/users');
+      if (!res.ok) throw new Error('Failed to load users');
+      renderUsersData(await res.json());
+    }
   } catch (e) {
     document.getElementById('users-tbody').innerHTML = `<tr><td colspan="6" class="empty-state" style="color:var(--rose);">${escHtml(e.message)}</td></tr>`;
   }

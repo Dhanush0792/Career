@@ -1122,21 +1122,21 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
           </select>
         </div>
 
-        <div class="cl-intake-field full">
-          <label for="intake-cl-template">Style & Typography <span class="hint">Visual Format</span></label>
+        <div class="cl-intake-field">
+          <label for="intake-cl-template">Style &amp; Typography <span class="hint" id="intake-cl-tpl-hint">Auto: 02</span></label>
           <select id="intake-cl-template">
-            <option value="01">Classic Corporate (Palatino Serif)</option>
-            <option value="02">Modern Minimalist (Helvetica Sans)</option>
-            <option value="03">Narrative / Storyteller (Charter Serif)</option>
-            <option value="04">Executive Strategist (Times Serif)</option>
-            <option value="05">Technical / Developer (Monospace Headers)</option>
-            <option value="06">Bold & Impactful (Helvetica Bold)</option>
-            <option value="07">Academic Formal (Times Traditional)</option>
-            <option value="08">Startup Builder (Helvetica Compact)</option>
-            <option value="09">Career Pivot / Transition (Palatino Minimal)</option>
-            <option value="10">Referral-Based (Traditional Flush)</option>
+            <option value="auto" selected>Default — Auto-select by experience level</option>
+            <option value="01">01 — Classic Corporate (Palatino Serif · Free)</option>
+            <option value="02">02 — Modern Minimalist (Helvetica Sans · Free)</option>
+            <option value="03">03 — Narrative / Storyteller (Charter Serif · Pro)</option>
+            <option value="04">04 — Executive Strategist (Times Serif · Pro)</option>
+            <option value="05">05 — Technical / Developer (Monospace Headers · Pro)</option>
+            <option value="06">06 — Bold &amp; Impactful (Helvetica Bold · Pro)</option>
+            <option value="07">07 — Academic Formal (Times Traditional · Pro)</option>
+            <option value="08">08 — Startup Builder (Helvetica Compact · Pro)</option>
+            <option value="09">09 — Career Pivot / Transition (Palatino Minimal · Pro)</option>
+            <option value="10">10 — Referral-Based (Traditional Flush · Pro)</option>
           </select>
-          <div id="intake-cl-template-gallery" class="cl-tpl-grid"></div>
         </div>
 
         <div class="cl-intake-field full">
@@ -1692,7 +1692,7 @@ function showCoverLetterIntake() {
   const companyVal = document.getElementById("company-input")?.value || "";
   const roleVal = document.getElementById("role-input")?.value || userProfile?.targetRole || "";
   const expVal = document.getElementById("cl-experience-level")?.value || "Fresher";
-  const tmplVal = document.getElementById("template-select")?.value || "01";
+  const tmplVal = "auto";
   const pitchVal = document.getElementById("summary-select")?.value || "technical";
   const jdVal = document.getElementById("jd-input")?.value || "";
 
@@ -1710,6 +1710,7 @@ function showCoverLetterIntake() {
   }
   if (document.getElementById("intake-cl-experience")) document.getElementById("intake-cl-experience").value = expVal;
   if (document.getElementById("intake-cl-template")) document.getElementById("intake-cl-template").value = tmplVal;
+  if (typeof updateCoverLetterTemplateHint === "function") updateCoverLetterTemplateHint();
   if (document.getElementById("intake-cl-pitch")) document.getElementById("intake-cl-pitch").value = pitchVal;
   if (document.getElementById("intake-cl-jd")) document.getElementById("intake-cl-jd").value = jdVal;
 
@@ -1733,13 +1734,31 @@ function showCoverLetterEditor(shouldFit = true) {
   } catch(e) {}
 }
 
+function resolveCoverLetterTemplateId() {
+  const raw = document.getElementById("intake-cl-template")?.value || "auto";
+  const exp = document.getElementById("intake-cl-experience")?.value || "Fresher";
+  if (raw === "auto") {
+    return exp === "Experienced" ? "01" : "02";
+  }
+  return raw;
+}
+
+function updateCoverLetterTemplateHint() {
+  const sel = document.getElementById("intake-cl-template");
+  const hint = document.getElementById("intake-cl-tpl-hint");
+  if (!sel || !hint) return;
+  const resolved = resolveCoverLetterTemplateId();
+  hint.textContent = sel.value === "auto" ? `Auto: ${resolved}` : `Template ${resolved}`;
+}
+
 function syncCoverLetterIntake() {
   const company = document.getElementById("intake-cl-company")?.value?.trim() || "";
   const role = document.getElementById("intake-cl-role")?.value?.trim() || "";
   const exp = document.getElementById("intake-cl-experience")?.value || "Fresher";
-  const template = document.getElementById("intake-cl-template")?.value || "01";
+  const template = resolveCoverLetterTemplateId();
   const pitch = document.getElementById("intake-cl-pitch")?.value || "";
   const jd = document.getElementById("intake-cl-jd")?.value?.trim() || "";
+  updateCoverLetterTemplateHint();
 
   if (company && document.getElementById("company-input")) {
     document.getElementById("company-input").value = company;
@@ -2365,54 +2384,9 @@ function renderRichPreview(data) {
 function renderCoverLetterTemplateGalleries() {
   const intakeSel = document.getElementById('intake-cl-template');
   const editorSel = document.getElementById('template-select');
-  const activeId = (editorSel && editorSel.value) || (intakeSel && intakeSel.value) || '01';
-
-  const sampleData = {
-    fullName: (userProfile && userProfile.fullName) || 'Arjun Sharma',
-    email: (userProfile && userProfile.email) || 'arjun@example.com',
-    phone: (userProfile && userProfile.phone) || '+91 98765 43210',
-    linkedinUrl: 'linkedin.com/in/arjun-sharma',
-    portfolioUrl: 'github.com/arjunsharma',
-    date: 'December 4, 2026',
-    recipientName: 'Hiring Committee',
-    recipientTitle: 'Engineering Leadership',
-    companyName: 'Acme Systems',
-    companyAddress: 'Bengaluru, India',
-    subjectLine: 'Application for Software Engineer',
-    salutation: 'Dear Hiring Team,',
-    openingParagraph: 'I am writing to express my strong interest in the Software Engineer role at Acme Systems.',
-    bodyParagraph1: 'Across recent product engineering work, I built reliable TypeScript APIs and reduced form latency.',
-    bodyParagraph2: 'I would welcome the opportunity to contribute to your platform team.',
-    closingParagraph: 'Thank you for your time and consideration.',
-    signOff: 'Sincerely,'
-  };
-
-  const intakeGal = document.getElementById('intake-cl-template-gallery');
-  if (intakeGal) {
-    intakeGal.innerHTML = '';
-    CL_TEMPLATE_CATALOG.forEach((tpl) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'cl-tpl-card' + (tpl.id === activeId ? ' is-selected' : '');
-      const thumbHtml = buildCoverLetterHtml({ ...sampleData, templateId: tpl.id });
-      card.innerHTML = `
-        <div class="cl-tpl-thumb"><div class="cl-tpl-thumb-inner">${thumbHtml}</div></div>
-        <div class="cl-tpl-meta">
-          <span class="cl-tpl-id">${tpl.id}</span>
-          <span class="cl-tpl-badge ${tpl.free ? 'free' : 'pro'}">${tpl.free ? 'FREE' : 'PRO'}</span>
-        </div>
-        <div class="cl-tpl-name">${tpl.name}</div>
-        <div class="cl-tpl-sub">${tpl.sub}</div>
-      `;
-      card.onclick = () => {
-        if (intakeSel) intakeSel.value = tpl.id;
-        if (editorSel) editorSel.value = tpl.id;
-        renderCoverLetterTemplateGalleries();
-        if (typeof updateLivePreview === 'function') updateLivePreview();
-      };
-      intakeGal.appendChild(card);
-    });
-  }
+  const resolvedIntake = typeof resolveCoverLetterTemplateId === 'function' ? resolveCoverLetterTemplateId() : '01';
+  const activeId = (editorSel && editorSel.value) || resolvedIntake || '01';
+  if (typeof updateCoverLetterTemplateHint === 'function') updateCoverLetterTemplateHint();
 
   const editorStrip = document.getElementById('editor-cl-template-strip');
   if (editorStrip) {
@@ -2439,15 +2413,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const intakeSel = document.getElementById('intake-cl-template');
   const editorSel = document.getElementById('template-select');
   if (intakeSel) intakeSel.addEventListener('change', () => {
-    if (editorSel) editorSel.value = intakeSel.value;
+    const resolved = typeof resolveCoverLetterTemplateId === 'function' ? resolveCoverLetterTemplateId() : (intakeSel.value === 'auto' ? '02' : intakeSel.value);
+    if (editorSel) editorSel.value = resolved;
     renderCoverLetterTemplateGalleries();
   });
   if (editorSel) editorSel.addEventListener('change', () => {
-    if (intakeSel) intakeSel.value = editorSel.value;
+    if (intakeSel && intakeSel.value !== 'auto') intakeSel.value = editorSel.value;
     renderCoverLetterTemplateGalleries();
     if (typeof updateLivePreview === 'function') updateLivePreview();
   });
-  setTimeout(renderCoverLetterTemplateGalleries, 40);
+  renderCoverLetterTemplateGalleries();
 });
 
 // Tabs Switcher

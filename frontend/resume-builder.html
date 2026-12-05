@@ -1247,10 +1247,17 @@ body.jxa-workspace .accordion-section {
               <input type="text" id="intake-company" placeholder="e.g. Example Systems, Stripe" maxlength="100">
             </div>
 
-            <div class="intake-field full">
-              <label>Choose Template (<span id="intake-tpl-selected-label">F01 — Classic Professional (Fresher)</span>)</label>
-              <div id="intake-template-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:4px;"></div>
-              <input type="hidden" id="intake-template" value="F01">
+            <div class="intake-field">
+              <label for="intake-template">Template <span class="hint" id="intake-tpl-resolved-hint">Auto: F01</span></label>
+              <select id="intake-template" onchange="onIntakeTemplateChange()">
+                <option value="auto" selected>Default — Auto-select by experience level</option>
+                <option value="F01">F01 — Classic Professional (Fresher · Free)</option>
+                <option value="E01">E01 — Classic Professional (Experienced · Free)</option>
+                <option value="F02">F02 — Modern Minimal (Fresher · Pro)</option>
+                <option value="E02">E02 — Modern Minimal (Experienced · Pro)</option>
+                <option value="F03">F03 — Technical / ATS (Fresher · Pro)</option>
+                <option value="E03">E03 — Technical / ATS (Experienced · Pro)</option>
+              </select>
             </div>
 
             <div class="intake-field full">
@@ -2570,41 +2577,57 @@ function switchResumeTopTab(mode) {
       return { sampleFresher, sampleExp };
     }
 
+    function resolveIntakeTemplateId() {
+      const raw = document.getElementById("intake-template")?.value || "auto";
+      const lvl = document.getElementById("intake-experience")?.value || "fresher";
+      const variant = (lvl === "experienced") ? "experienced" : "fresher";
+      if (raw === "auto") {
+        if (Engine && typeof Engine.routeTemplate === "function") {
+          return Engine.routeTemplate({ designFamily: "classic", careerVariant: variant }).id;
+        }
+        return variant === "experienced" ? "E01" : "F01";
+      }
+      return raw;
+    }
+
+    function updateIntakeTemplateHint() {
+      const sel = document.getElementById("intake-template");
+      const hint = document.getElementById("intake-tpl-resolved-hint");
+      if (!sel || !hint) return;
+      const resolvedId = resolveIntakeTemplateId();
+      if (sel.value === "auto") {
+        hint.textContent = `Auto: ${resolvedId}`;
+      } else {
+        const isFree = FREE_RESUME_TPLS.has(resolvedId);
+        hint.textContent = `${resolvedId} · ${isFree ? "Free" : "Pro"}`;
+      }
+    }
+
     function renderIntakeTemplateGallery() {
-      const gal = document.getElementById("intake-template-gallery");
-      if (!gal || !Engine) return;
-      const { sampleFresher, sampleExp } = getSampleResumeModels();
-      const selected = document.getElementById("intake-template").value || "F01";
-      gal.innerHTML = "";
+      const sel = document.getElementById("intake-template");
+      if (!sel || !Engine || !Engine.TEMPLATE_REGISTRY) {
+        updateIntakeTemplateHint();
+        return;
+      }
+      const prev = sel.value || "auto";
+      const opts = ['<option value="auto">Default — Auto-select by experience level</option>'];
       Object.values(Engine.TEMPLATE_REGISTRY).forEach(tpl => {
-        const isSel = selected === tpl.id;
         const isFree = FREE_RESUME_TPLS.has(tpl.id);
-        const card = document.createElement("button");
-        card.type = "button";
-        card.style.cssText = `text-align:left;padding:10px;border-radius:10px;cursor:pointer;background:#FFFFFF;border:1.5px solid ${isSel ? "#5B4BFF" : "#E3E8EE"};box-shadow:${isSel ? "0 0 0 3px rgba(91,75,255,0.14)" : "0 1px 2px rgba(10,22,48,0.04)"};color:#0A1630;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s;`;
-        const sample = tpl.careerVariant === "experienced" ? sampleExp : sampleFresher;
-        const thumbHtml = Engine.renderResumeHtml(sample, tpl.id);
-        card.innerHTML = `
-          <div style="width:100%;height:132px;overflow:hidden;border-radius:6px;background:#fff;border:1px solid #E2E8F0;position:relative;pointer-events:none;">
-            <div style="transform:scale(0.22);transform-origin:top left;width:210mm;">${thumbHtml}</div>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:${isSel ? "#5B4BFF" : "#0A1630"};">${tpl.id} &bull; ${Engine.escHtml(tpl.designFamily.toUpperCase())}</span>
-            <span style="font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:${isFree ? "rgba(21,190,83,0.12)" : "rgba(91,75,255,0.10)"};color:${isFree ? "#0D8A3B" : "#5B4BFF"};">${isFree ? "FREE" : "PRO"}</span>
-          </div>
-          <div style="font-size:11px;color:#5B6478;">${Engine.escHtml(tpl.careerVariant === "experienced" ? "Experienced" : "Fresher")}</div>
-        `;
-        card.onclick = () => {
-          document.getElementById("intake-template").value = tpl.id;
-          document.getElementById("intake-tpl-selected-label").textContent = `${tpl.id} — ${tpl.name}`;
-          const edSel = document.getElementById("res-template-id");
-          if (edSel) edSel.value = tpl.id;
-          renderIntakeTemplateGallery();
-      renderEditorTemplateGallery();
-          renderEditorTemplateGallery();
-        };
-        gal.appendChild(card);
+        const variantLabel = tpl.careerVariant === "experienced" ? "Experienced" : "Fresher";
+        opts.push(`<option value="${tpl.id}">${tpl.id} — ${Engine.escHtml(tpl.name)} (${variantLabel} · ${isFree ? "Free" : "Pro"})</option>`);
       });
+      sel.innerHTML = opts.join("");
+      sel.value = prev;
+      if (!sel.value) sel.value = "auto";
+      updateIntakeTemplateHint();
+    }
+
+    function onIntakeTemplateChange() {
+      const resolvedId = resolveIntakeTemplateId();
+      const edSel = document.getElementById("res-template-id");
+      if (edSel) edSel.value = resolvedId;
+      updateIntakeTemplateHint();
+      renderEditorTemplateGallery();
     }
 
     function renderEditorTemplateGallery() {
@@ -2642,14 +2665,22 @@ function switchResumeTopTab(mode) {
     }
 
     function onIntakeCareerChange() {
-      if (!Engine) return;
+      if (!Engine) {
+        updateIntakeTemplateHint();
+        return;
+      }
+      const sel = document.getElementById("intake-template");
       const lvl = document.getElementById("intake-experience").value;
-      const curTpl = Engine.routeTemplate({ explicitTemplateId: document.getElementById("intake-template").value });
       const variant = (lvl === "experienced") ? "experienced" : "fresher";
-      const routed = Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
-      document.getElementById("intake-template").value = routed.id;
-      document.getElementById("intake-tpl-selected-label").textContent = `${routed.id} — ${routed.name}`;
-      renderIntakeTemplateGallery();
+      if (sel && sel.value !== "auto") {
+        const curTpl = Engine.routeTemplate({ explicitTemplateId: sel.value });
+        const routed = Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
+        sel.value = routed.id;
+      }
+      const resolvedId = resolveIntakeTemplateId();
+      const edSel = document.getElementById("res-template-id");
+      if (edSel) edSel.value = resolvedId;
+      updateIntakeTemplateHint();
       renderEditorTemplateGallery();
     }
 
@@ -2666,7 +2697,7 @@ function switchResumeTopTab(mode) {
     }
 
     async function triggerResumeGeneration() {
-      const tplId = document.getElementById("intake-template").value || "F01";
+      const tplId = resolveIntakeTemplateId();
       const lvl = document.getElementById("intake-experience").value || "";
       const role = document.getElementById("intake-role").value.trim();
       document.getElementById("res-template-id").value = tplId;
@@ -2857,8 +2888,8 @@ function switchResumeTopTab(mode) {
         document.getElementById("intake-experience").value = tplMeta.careerVariant === "experienced" ? "experienced" : "fresher";
         if (rec) document.getElementById("intake-level-rec").textContent = `Recommended: ${rec.recommendedLevel}`;
         document.getElementById("intake-template").value = tplMeta.id;
-        document.getElementById("intake-tpl-selected-label").textContent = `${tplMeta.id} — ${tplMeta.name}`;
         document.getElementById("res-template-id").value = tplMeta.id;
+        updateIntakeTemplateHint();
       } else if (rec) {
         document.getElementById("intake-experience").value = rec.recommendedLevel;
         document.getElementById("intake-level-rec").textContent = `Recommended: ${rec.recommendedLevel}`;

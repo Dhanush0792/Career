@@ -153,9 +153,7 @@ async function loadDashboardData() {
   }
 
   try {
-    const sRes = await adminFetch('/admin/stats');
-    if (sRes.ok) {
-      const data = await sRes.json();
+    const renderStats = (data) => {
       const s = data.stats || {};
       document.getElementById('stat-total-users').textContent = fmtNum(s.totalUsers);
       document.getElementById('stat-tier-ratio').textContent = `${fmtNum(s.freeUsers)} Free / ${fmtNum(s.paidUsers)} Pro`;
@@ -169,6 +167,12 @@ async function loadDashboardData() {
         { label: 'Free Tier', value: Number(s.freeUsers || 0), color: '#635BFF' },
         { label: 'Pro Pass', value: Number(s.paidUsers || 0), color: '#15BE53' }
       ], { centerValue: fmtNum(s.totalUsers), centerLabel: 'Users' });
+    };
+    if (typeof adminSWR === 'function') {
+      await adminSWR('/admin/stats', renderStats);
+    } else {
+      const sRes = await adminFetch('/admin/stats');
+      if (sRes.ok) renderStats(await sRes.json());
     }
   } catch (e) {
     showToast('Failed to load stats: ' + e.message, 'error');

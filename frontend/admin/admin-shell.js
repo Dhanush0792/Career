@@ -1,8 +1,55 @@
 // admin-shell.js — Light Editorial Admin Shell, Grouped Sidebar, Auth Gate & Safe Helpers
+function _adminTokenSync() {
+  try {
+    if (typeof getEffectiveAuthToken === "function") {
+      return getEffectiveAuthToken() || localStorage.getItem("jxa_token") || "";
+    }
+    return localStorage.getItem("jxa_token") || "";
+  } catch (_) { return ""; }
+}
+
+function _isAdminSessionCached(tok) {
+  if (!tok) return false;
+  try {
+    const raw = sessionStorage.getItem("jxa_admin_verified");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.p === tok.slice(0, 24) && (Date.now() - parsed.t) < 15 * 60 * 1000) {
+        return true;
+      }
+    }
+    const uRaw = localStorage.getItem("jxa_user");
+    if (uRaw) {
+      const u = JSON.parse(uRaw);
+      const role = String(u?.role || "").toLowerCase();
+      if (role === "admin" || role === "owner" || u?.is_admin === true) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function _markAdminVerified(tok) {
+  if (!tok) return;
+  try {
+    sessionStorage.setItem("jxa_admin_verified", JSON.stringify({ p: tok.slice(0, 24), t: Date.now() }));
+  } catch (_) {}
+}
+
+function _clearAdminVerified() {
+  try { sessionStorage.removeItem("jxa_admin_verified"); } catch (_) {}
+}
+
 (function enforceAdminPreRenderGate() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   const path = (window.location && window.location.pathname || "").toLowerCase();
   if (path.endsWith("/login.html") || path.endsWith("/login")) return;
+  const tok = _adminTokenSync();
+  if (!tok) {
+    window.location.replace("login.html");
+    return;
+  }
+  // If admin session is already verified or cached locally, render immediately (0ms white-screen)
+  if (_isAdminSessionCached(tok)) return;
   if (!document.getElementById("jxa-admin-auth-gate")) {
     const gate = document.createElement("style");
     gate.id = "jxa-admin-auth-gate";
@@ -48,19 +95,76 @@ function adminToken() {
   return localStorage.getItem("jxa_token") || "";
 }
 
+function _jwtNeedsRefresh(tok) {
+  try {
+    const parts = tok.split(".");
+    if (parts.length !== 3) return false;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (!payload || !payload.exp) return false;
+    return (payload.exp * 1000 - Date.now()) < 60000;
+  } catch (_) { return false; }
+}
+
+function adminCacheGet(key, maxAgeMs = 120000) {
+  try {
+    const raw = sessionStorage.getItem("jxa_adm_c:" + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || (Date.now() - parsed.t) > maxAgeMs) return null;
+    return parsed.d;
+  } catch (_) { return null; }
+}
+
+function adminCacheSet(key, data) {
+  try {
+    sessionStorage.setItem("jxa_adm_c:" + key, JSON.stringify({ t: Date.now(), d: data }));
+  } catch (_) {}
+}
+
+function adminCacheClear() {
+  try {
+    Object.keys(sessionStorage).forEach(k => {
+      if (k.startsWith("jxa_adm_c:")) sessionStorage.removeItem(k);
+    });
+  } catch (_) {}
+}
+
+async function adminSWR(path, onData, options = {}) {
+  const cached = adminCacheGet(path, options.maxAgeMs || 180000);
+  if (cached !== null) {
+    try { onData(cached, { fromCache: true }); } catch (_) {}
+  }
+  const res = await adminFetch(path, options);
+  const data = await res.json();
+  if (!res.ok || data?.ok === false) throw new Error(data?.error || "Request failed");
+  adminCacheSet(path, data);
+  onData(data, { fromCache: false });
+  return data;
+}
+
 async function adminFetch(path, options = {}) {
   let token = adminToken();
-  if (typeof ensureFreshAuthToken === "function") {
+  // Only await async token refresh when JWT is near expiry (avoids 200-800ms overhead per call)
+  if ((!token || _jwtNeedsRefresh(token)) && typeof ensureFreshAuthToken === "function") {
     try {
       const fresh = await ensureFreshAuthToken();
       if (fresh) token = fresh;
     } catch (_) {}
   }
+  const method = String(options.method || "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") {
+    adminCacheClear();
+  }
   const headers = Object.assign(
     { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
     options.headers || {}
   );
-  return fetch(ADMIN_API + path, Object.assign({}, options, { headers }));
+  const res = await fetch(ADMIN_API + path, Object.assign({}, options, { headers }));
+  if ((res.status === 401 || res.status === 403) && path.startsWith("/admin/")) {
+    _clearAdminVerified();
+    window.location.replace(res.status === 401 ? "login.html" : "../dashboard.html");
+  }
+  return res;
 }
 
 function showToast(msg, type = "info") {
@@ -208,6 +312,18 @@ function renderAdminNav(activePage) {
   if (toggle) {
     toggle.onclick = () => sidebar.classList.toggle("open");
   }
+
+  // Prefetch sibling admin HTML pages on hover for instant navigation
+  sidebar.querySelectorAll("a.jxa-sb-link").forEach(link => {
+    link.addEventListener("mouseenter", () => {
+      const href = link.getAttribute("href");
+      if (!href || href === activePage || document.querySelector(`link[rel="prefetch"][href="${href}"]`)) return;
+      const pf = document.createElement("link");
+      pf.rel = "prefetch";
+      pf.href = href;
+      document.head.appendChild(pf);
+    }, { passive: true, once: true });
+  });
 }
 
 function adminLogout() {
@@ -233,14 +349,25 @@ async function verifyAdminAccess(onSuccess) {
     window.location.replace("login.html");
     return;
   }
+
+  // Fast path: already verified in this browser session or cached admin role -> 0ms unlock + immediate data load
+  if (_isAdminSessionCached(token)) {
+    unlockAdminPageRender();
+    if (typeof onSuccess === "function") onSuccess();
+    return;
+  }
+
+  // Cold tab: unlock & run data load in parallel with lightweight stats check, redirecting if 401/403
   try {
     const res = await adminFetch("/admin/stats");
     if (res.ok) {
+      _markAdminVerified(token);
       unlockAdminPageRender();
       if (typeof onSuccess === "function") onSuccess();
       return;
     }
     if (res.status === 401 || res.status === 403) {
+      _clearAdminVerified();
       window.location.replace("../dashboard.html");
       return;
     }
