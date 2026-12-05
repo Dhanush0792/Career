@@ -105,9 +105,9 @@ function _jwtNeedsRefresh(tok) {
   } catch (_) { return false; }
 }
 
-function adminCacheGet(key, maxAgeMs = 120000) {
+function adminCacheGet(key, maxAgeMs = 900000) {
   try {
-    const raw = sessionStorage.getItem("jxa_adm_c:" + key);
+    const raw = localStorage.getItem("jxa_adm_c:" + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || (Date.now() - parsed.t) > maxAgeMs) return null;
@@ -117,20 +117,20 @@ function adminCacheGet(key, maxAgeMs = 120000) {
 
 function adminCacheSet(key, data) {
   try {
-    sessionStorage.setItem("jxa_adm_c:" + key, JSON.stringify({ t: Date.now(), d: data }));
+    localStorage.setItem("jxa_adm_c:" + key, JSON.stringify({ t: Date.now(), d: data }));
   } catch (_) {}
 }
 
 function adminCacheClear() {
   try {
-    Object.keys(sessionStorage).forEach(k => {
-      if (k.startsWith("jxa_adm_c:")) sessionStorage.removeItem(k);
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("jxa_adm_c:")) localStorage.removeItem(k);
     });
   } catch (_) {}
 }
 
 async function adminSWR(path, onData, options = {}) {
-  const cached = adminCacheGet(path, options.maxAgeMs || 180000);
+  const cached = adminCacheGet(path, options.maxAgeMs || 900000);
   if (cached !== null) {
     try { onData(cached, { fromCache: true }); } catch (_) {}
   }
@@ -162,6 +162,7 @@ async function adminFetch(path, options = {}) {
   const res = await fetch(ADMIN_API + path, Object.assign({}, options, { headers }));
   if ((res.status === 401 || res.status === 403) && path.startsWith("/admin/")) {
     _clearAdminVerified();
+    adminCacheClear();
     window.location.replace(res.status === 401 ? "login.html" : "../dashboard.html");
   }
   return res;
@@ -327,6 +328,8 @@ function renderAdminNav(activePage) {
 }
 
 function adminLogout() {
+  _clearAdminVerified();
+  adminCacheClear();
   if (typeof triggerSessionLogout === "function") {
     triggerSessionLogout("logged_out", true);
     return;

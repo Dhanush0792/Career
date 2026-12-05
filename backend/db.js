@@ -1560,24 +1560,40 @@ module.exports = {
   // Telemetry Stats
   async getStats() {
     if (usePg) {
-      const userCountRes = await pool.query("SELECT COUNT(*) FROM users");
-      const reportCountRes = await pool.query("SELECT COUNT(*) FROM reports");
-      const pendingReportRes = await pool.query("SELECT COUNT(*) FROM reports WHERE status = 'pending'");
-      
-      const freeUsersRes = await pool.query("SELECT COUNT(*) FROM users WHERE tier NOT IN ('paid', 'pro', 'operative', 'command')");
-      const paidUsersRes = await pool.query("SELECT COUNT(*) FROM users WHERE tier IN ('paid', 'pro', 'operative', 'command')");
+      const [
+        userAggRes,
+        reportAggRes,
+        telemetryRes,
+        userdataRes
+      ] = await Promise.all([
+        pool.query(`
+          SELECT
+            COUNT(*)::int AS total_users,
+            COUNT(*) FILTER (WHERE tier NOT IN ('paid', 'pro', 'operative', 'command'))::int AS free_users,
+            COUNT(*) FILTER (WHERE tier IN ('paid', 'pro', 'operative', 'command'))::int AS paid_users
+          FROM users
+        `),
+        pool.query(`
+          SELECT
+            COUNT(*)::int AS total_reports,
+            COUNT(*) FILTER (WHERE status = 'pending')::int AS pending_reports
+          FROM reports
+        `),
+        pool.query("SELECT metric_key, metric_value FROM telemetry"),
+        pool.query("SELECT (profile IS NOT NULL) AS has_profile, applications FROM userdata")
+      ]);
 
-      const telemetryRes = await pool.query("SELECT metric_key, metric_value FROM telemetry");
+      const uAgg = userAggRes.rows[0] || {};
+      const rAgg = reportAggRes.rows[0] || {};
       const tel = {};
       telemetryRes.rows.forEach(r => {
         tel[r.metric_key] = r.metric_value;
       });
 
-      const userdataRes = await pool.query("SELECT profile, applications FROM userdata");
       let totalApps = 0;
       let profilesCount = 0;
       userdataRes.rows.forEach(d => {
-        if (d.profile) profilesCount++;
+        if (d.has_profile) profilesCount++;
         let apps = [];
         try {
           apps = typeof d.applications === "string" ? (d.applications.trim() ? JSON.parse(d.applications) : []) : d.applications;
@@ -1586,13 +1602,13 @@ module.exports = {
       });
 
       return {
-        totalUsers: Number(userCountRes.rows[0].count),
+        totalUsers: Number(uAgg.total_users || 0),
         totalProfiles: profilesCount,
         totalApplications: totalApps,
-        totalReports: Number(reportCountRes.rows[0].count),
-        pendingReports: Number(pendingReportRes.rows[0].count),
-        freeUsers: Number(freeUsersRes.rows[0].count),
-        paidUsers: Number(paidUsersRes.rows[0].count),
+        totalReports: Number(rAgg.total_reports || 0),
+        pendingReports: Number(rAgg.pending_reports || 0),
+        freeUsers: Number(uAgg.free_users || 0),
+        paidUsers: Number(uAgg.paid_users || 0),
         pageViews: tel.pageViews || 0,
         apiRequests: tel.apiRequests || 0,
         atsScans: tel.atsScans || 0,
@@ -3246,9 +3262,17 @@ module.exports = {
     const activeEventUserSet = new Set();
 
     if (usePg && pool) {
-      const uRes = await pool.query(
-        "SELECT id, role, tier, created_at, last_active_at, last_sync, extension_connected_at FROM users WHERE role != 'admin'"
-      );
+      const [uRes, aRes, pRes, entRes, payRes, refRes, evRes, ucRes] = await Promise.all([
+        pool.query("SELECT id, role, tier, created_at, last_active_at, last_sync, extension_connected_at FROM users WHERE role != 'admin'"),
+        pool.query("SELECT user_id, reported_source, reported_source_details, response_status, observed_source, utm_source, utm_medium, utm_campaign, utm_content, referrer_domain FROM user_acquisition"),
+        pool.query("SELECT user_id, profile FROM userdata"),
+        pool.query("SELECT user_id, status, expires_at FROM subscription_entitlements WHERE environment = $1", [environment]),
+        pool.query("SELECT user_id, amount FROM payments WHERE environment = $1 AND payment_status = 'captured' AND user_id IS NOT NULL", [environment]),
+        pool.query("SELECT user_id, amount FROM refunds WHERE environment = $1 AND refund_status IN ('processed','confirmed') AND user_id IS NOT NULL", [environment]),
+        pool.query("SELECT user_id, event_name, created_at FROM analytics_events WHERE user_id IS NOT NULL AND (created_at >= $1 OR event_name = ANY($2))", [activeCutoff, Array.from(ACTIVATION_EVENTS)]),
+        pool.query("SELECT user_id, used_count FROM usage_counters WHERE environment = $1 AND used_count > 0", [environment])
+      ]);
+
       rawUsers = uRes.rows.map(r => ({
         id: r.id,
         tier: r.tier || "free",
@@ -3257,7 +3281,6 @@ module.exports = {
         extensionConnected: Boolean(r.extension_connected_at)
       }));
 
-      const aRes = await pool.query("SELECT * FROM user_acquisition");
       for (const r of aRes.rows) {
         acqMap.set(r.user_id, {
           reportedSource: r.reported_source || null,
@@ -3272,7 +3295,6 @@ module.exports = {
         });
       }
 
-      const pRes = await pool.query("SELECT user_id, profile FROM userdata");
       for (const r of pRes.rows) {
         const p = r.profile || {};
         const hasName = Boolean(p.fullName && String(p.fullName).trim());
@@ -3283,20 +3305,12 @@ module.exports = {
         if (hasName && hasEmail && hasBody) profileCompletedSet.add(r.user_id);
       }
 
-      const entRes = await pool.query(
-        "SELECT user_id, status, expires_at FROM subscription_entitlements WHERE environment = $1",
-        [environment]
-      );
       for (const e of entRes.rows) {
         if (e.status === "active" && (!e.expires_at || Number(e.expires_at) > now)) {
           proEntitlementSet.add(e.user_id);
         }
       }
 
-      const payRes = await pool.query(
-        "SELECT user_id, amount FROM payments WHERE environment = $1 AND payment_status = 'captured' AND user_id IS NOT NULL",
-        [environment]
-      );
       for (const p of payRes.rows) {
         const prev = paidByUser.get(p.user_id) || { count: 0, grossPaise: 0 };
         prev.count += 1;
@@ -3304,26 +3318,15 @@ module.exports = {
         paidByUser.set(p.user_id, prev);
       }
 
-      const refRes = await pool.query(
-        "SELECT user_id, amount FROM refunds WHERE environment = $1 AND refund_status IN ('processed','confirmed') AND user_id IS NOT NULL",
-        [environment]
-      );
       for (const rf of refRes.rows) {
         refundByUser.set(rf.user_id, (refundByUser.get(rf.user_id) || 0) + Number(rf.amount || 0));
       }
 
-      const evRes = await pool.query(
-        "SELECT user_id, event_name, created_at FROM analytics_events WHERE user_id IS NOT NULL"
-      );
       for (const ev of evRes.rows) {
         if (ACTIVATION_EVENTS.has(ev.event_name)) activatedUserSet.add(ev.user_id);
         if (Number(ev.created_at || 0) >= activeCutoff) activeEventUserSet.add(ev.user_id);
       }
 
-      const ucRes = await pool.query(
-        "SELECT user_id, used_count FROM usage_counters WHERE environment = $1 AND used_count > 0",
-        [environment]
-      );
       for (const uc of ucRes.rows) {
         activatedUserSet.add(uc.user_id);
       }
