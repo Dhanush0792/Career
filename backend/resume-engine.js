@@ -213,7 +213,7 @@ function parseMonthYearToMonths(str) {
 
 const SKILL_CATEGORIES = [
   { name: "Programming", rx: /^(java|python|javascript|typescript|c\+\+|c#|c|go|golang|rust|ruby|php|swift|kotlin|scala|r|sql|bash|shell|perl|matlab|dart)$/i },
-  { name: "Frontend", rx: /^(html|html5|css|css3|react|reactjs|next\.js|nextjs|vue|vuejs|angular|svelte|tailwind|tailwindcss|bootstrap|redux|webpack|vite|sass|scss)$/i },
+  { name: "Frontend", rx: /^(html|html5|css|css3|html\/css|html\s*&\s*css|html5\/css3|react|reactjs|next\.js|nextjs|vue|vuejs|angular|svelte|tailwind|tailwindcss|tailwind css|bootstrap|redux|webpack|vite|sass|scss|jquery)$/i },
   { name: "Backend", rx: /^(node\.js|nodejs|express|expressjs|spring|spring boot|django|flask|fastapi|rails|laravel|asp\.net|\.net|graphql|rest|rest api|rest apis|microservices|grpc)$/i },
   { name: "Databases", rx: /^(postgresql|postgres|mysql|sqlite|mongodb|redis|oracle|mssql|sql server|dynamodb|cassandra|firebase|supabase|elasticsearch|mariadb)$/i },
   { name: "Cloud & DevOps", rx: /^(aws|azure|gcp|google cloud|docker|kubernetes|k8s|terraform|ansible|jenkins|github actions|ci\/cd|linux|nginx|netlify|render|heroku|vercel)$/i },
@@ -353,10 +353,17 @@ function normalizeEducation(profile) {
     }
 
     let grade = rawGrade;
-    if (grade && !/%|cgpa|gpa|grade/i.test(grade)) {
-      const num = parseFloat(grade);
-      if (Number.isFinite(num)) {
-        grade = num <= 10 ? `CGPA: ${grade}/10` : `${grade}%`;
+    if (grade) {
+      if (/\//.test(grade)) {
+        if (!/cgpa|gpa|grade|%/i.test(grade)) {
+          const num = parseFloat(grade);
+          if (Number.isFinite(num) && num <= 10) grade = `CGPA: ${grade}`;
+        }
+      } else if (!/%|cgpa|gpa|grade/i.test(grade)) {
+        const num = parseFloat(grade);
+        if (Number.isFinite(num)) {
+          grade = num <= 10 ? `CGPA: ${grade}/10` : `${grade}%`;
+        }
       }
     }
 
@@ -508,6 +515,14 @@ function normalizeProjects(profile) {
   return list;
 }
 
+function isNonCertNoise(str) {
+  const s = cleanStr(str, 200);
+  if (!s || /\[object\s+Object\]/i.test(s)) return true;
+  if (/^(additional\s+information|certifications?|skills?|projects?|experience|education|summary|languages?|achievements?|references?)\s*:?$/i.test(s)) return true;
+  if (/\b(open\s+to\s+relocat|willing\s+to\s+relocat|rotational\s+shift|notice\s+period|available\s+immediately|immediate\s+joiner)\b/i.test(s)) return true;
+  return false;
+}
+
 function normalizeCertifications(profile) {
   const raw = (Array.isArray(profile.certificationsList) && profile.certificationsList.length) ? profile.certificationsList : profile.certifications;
   const list = [];
@@ -516,7 +531,7 @@ function normalizeCertifications(profile) {
       if (!c) return;
       if (typeof c === "string") {
         const name = cleanStr(c, 180);
-        if (name) list.push({ id: `cert_${idx + 1}`, name, issuer: "", issueDate: "", expiryDate: "", credentialId: "", credentialUrl: "", selected: true });
+        if (name && !isNonCertNoise(name)) list.push({ id: `cert_${idx + 1}`, name, issuer: "", issueDate: "", expiryDate: "", credentialId: "", credentialUrl: "", selected: true });
         return;
       }
       if (typeof c === "object") {
@@ -526,7 +541,7 @@ function normalizeCertifications(profile) {
         const expiryDate = cleanStr(c.expiryDate || "", 40);
         const credentialId = cleanStr(c.credentialId || c.idNumber || "", 80);
         const credentialUrl = sanitizeUrl(c.credentialUrl || c.url || "");
-        if (!name && !issuer) return;
+        if ((!name && !issuer) || isNonCertNoise(name || issuer)) return;
         list.push({
           id: cleanStr(c.id || `cert_${idx + 1}`, 64),
           name: name || issuer,
@@ -540,7 +555,7 @@ function normalizeCertifications(profile) {
       }
     });
   } else if (typeof raw === "string" && raw.trim()) {
-    raw.split(/\n|;/).map(s => cleanStr(s, 180)).filter(Boolean).forEach((name, idx) => {
+    raw.split(/\n|;/).map(s => cleanStr(s, 180)).filter(s => s && !isNonCertNoise(s)).forEach((name, idx) => {
       list.push({ id: `cert_txt_${idx + 1}`, name, issuer: "", issueDate: "", expiryDate: "", credentialId: "", credentialUrl: "", selected: true });
     });
   }
@@ -714,8 +729,14 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
       additionalInformation.push("Open to relocation.");
     }
     const rawNp = cleanStr(safeProfile.noticePeriod || safeProfile.noticePeriodDays || "", 80);
-    const np = rawNp ? (/^\d+$/.test(rawNp) ? `${rawNp} days` : rawNp) : "";
-    if (np) additionalInformation.push(`Notice Period: ${np}`);
+    if (rawNp) {
+      if (/^(immediately|immediate|0\s*days?)$/i.test(rawNp)) {
+        additionalInformation.push("Available immediately.");
+      } else {
+        const np = /^\d+$/.test(rawNp) ? `${rawNp} days` : rawNp;
+        additionalInformation.push(`Notice period: ${np}`);
+      }
+    }
     const extraNotes = splitBullets(overrides.additional || safeProfile.additionalInformation || "");
     extraNotes.forEach(n => additionalInformation.push(n));
   }

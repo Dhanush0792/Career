@@ -1657,6 +1657,14 @@ function extractCurrentFormProfile() {
   profile.skillsList = currentSkills;
   profile.uploadedDocs = uploadedDocs;
 
+  // Preserve structured arrays from existing persona so profile saves never silently drop projects/experienceList
+  const existingPersona = (allPersonas && allPersonas[currentPersonaId]) || {};
+  ['projects', 'projectsList', 'experienceList', 'achievements', 'languages'].forEach(k => {
+    if (existingPersona[k] !== undefined && profile[k] === undefined) {
+      profile[k] = existingPersona[k];
+    }
+  });
+
   // Synchronize target roles
   const activeRoles = [];
   document.querySelectorAll(".role-chip-cb:checked").forEach(cb => {
@@ -1731,7 +1739,26 @@ function populateFormFields(p) {
   if (!p) return;
   FIELDS.forEach(f => {
     const el = document.getElementById('f-' + f);
-    if (el && p[f] !== undefined) el.value = p[f];
+    if (!el || p[f] === undefined) return;
+    if (f === 'experience') {
+      const expArr = Array.isArray(p.experience) ? p.experience : (typeof p.experience === 'string' && /\[object\s+Object\]/i.test(p.experience) && Array.isArray(p.experienceList) ? p.experienceList : null);
+      if (expArr) {
+        el.value = expArr.map(e => {
+          if (typeof e === 'string') return e;
+          if (!e || typeof e !== 'object') return '';
+          const head = `${e.role || e.position || e.title || ''} @ ${e.organization || e.company || ''}`.replace(/^\s*@\s*|\s*@\s*$/g, '').trim();
+          const dates = [e.startDate, e.endDate || (e.current ? 'Present' : '')].filter(Boolean).join(' - ');
+          const body = Array.isArray(e.bullets) ? e.bullets.join('\n') : (e.summary || e.description || '');
+          return [dates ? `${head} (${dates})` : head, body].filter(Boolean).join('\n');
+        }).filter(Boolean).join('\n\n');
+        return;
+      }
+      if (typeof p.experience === 'string' && /\[object\s+Object\]/i.test(p.experience)) {
+        el.value = '';
+        return;
+      }
+    }
+    el.value = p[f];
   });
 
   // Checkboxes

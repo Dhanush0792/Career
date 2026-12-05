@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
+  <link rel="apple-touch-icon" href="assets/app-logo.png?v=8">
   <title>Free ATS Resume Builder & Live PDF Generator (2026) - JobXApply</title>
   <meta name="description" content="Build an ATS-optimized resume with real-time live A4 preview. Formatted specifically to pass applicant tracking systems (Workday, Taleo, Greenhouse, Lever). Free PDF download.">
   <meta name="keywords" content="ATS resume builder, free resume builder, ATS friendly resume template, live resume builder, resume maker online, download ATS resume PDF, JobXApply resume">
@@ -1319,44 +1321,43 @@ function switchResumeTopTab(mode) {
       <div id="resume-builder-app" class="builder-grid" style="display:none;">
         <!-- Left: Compact Accordion Editor -->
         <div class="editor-col">
-          <!-- Sync & Draft Control Bar -->
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:#FFFFFF;border:1px solid #E3E8EE;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span id="sync-status-badge" style="font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.15);color:#15803D;border:1px solid rgba(16,185,129,0.3);">Synced with Profile</span>
-              <span id="career-rec-badge" style="font-family:var(--mono);font-size:10px;color:#5F7089;"></span>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <button type="button" onclick="refreshFromProfile()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:6px;cursor:pointer;" title="Pull latest profile updates while preserving manual edits">Refresh from Profile</button>
-              <button type="button" onclick="saveResumeDraft(true)" style="background:#EDEBFF;border:1px solid #C7D2FE;color:#635BFF;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;cursor:pointer;">Save Draft</button>
-            </div>
-          </div>
-
-          <div id="resume-warnings-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#B45309;font-size:11.5px;line-height:1.45;"></div>
-
-          <!-- Multi-Draft & History Bar -->
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:#F6F9FC;border:1px solid #E3E8EE;">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <select id="draft-selector" onchange="onSwitchDraft(this.value)" aria-label="Select Resume Draft" style="background:#FFFFFF;color:#0A2540;border:1px solid #E3E8EE;border-radius:5px;padding:3px 7px;font-size:11px;font-family:var(--mono);"></select>
-              <button type="button" onclick="createNewDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">+ New</button>
-              <button type="button" onclick="duplicateCurrentDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Duplicate</button>
-              <button type="button" onclick="renameCurrentDraft()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Rename</button>
-              <button type="button" onclick="deleteCurrentDraft()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.28);color:#B91C1C;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Delete</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <button type="button" onclick="studioUndo()" title="Undo" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Undo</button>
-              <button type="button" onclick="studioRedo()" title="Redo" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;">Redo</button>
-              <button type="button" onclick="saveSelectedToMasterProfile()" style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#15803D;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;cursor:pointer;">Save to Profile</button>
+          <!-- Consolidated Sync & Draft Toolbar -->
+          <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin-bottom:10px;border-radius:14px;background:#FFFFFF;border:1px solid #E3E8EE;box-shadow:0 1px 2px rgba(10,37,64,0.04);">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select id="draft-selector" onchange="onSwitchDraft(this.value)" aria-label="Select Resume Draft" style="background:#F6F9FC;color:#0A2540;border:1px solid #E3E8EE;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:500;height:34px;max-width:190px;"></select>
+                <span id="sync-status-badge" style="font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:#E3F7EA;color:#15803D;border:1px solid #BBF7D0;">Synced</span>
+                <span id="career-rec-badge" style="font-family:var(--mono);font-size:11px;color:#5F7089;"></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button type="button" onclick="saveResumeDraft(true)" style="background:#635BFF;border:1px solid #635BFF;color:#FFFFFF;font-size:12.5px;font-weight:500;height:32px;padding:0 14px;border-radius:999px;cursor:pointer;">Save Draft</button>
+                <button type="button" onclick="refreshFromProfile()" style="background:#FFFFFF;border:1px solid #E3E8EE;color:#0A2540;font-size:12.5px;font-weight:500;height:32px;padding:0 12px;border-radius:999px;cursor:pointer;" title="Pull latest profile updates while preserving manual edits">Refresh Profile</button>
+                <button type="button" onclick="saveSelectedToMasterProfile()" style="background:#E3F7EA;border:1px solid #BBF7D0;color:#15803D;font-size:12.5px;font-weight:600;height:32px;padding:0 12px;border-radius:999px;cursor:pointer;">Save to Profile</button>
+                <div style="position:relative;">
+                  <button type="button" onclick="const m=document.getElementById('draft-more-menu');m.style.display=m.style.display==='block'?'none':'block';" style="background:#F6F9FC;border:1px solid #E3E8EE;color:#33465C;font-size:12.5px;font-weight:500;height:32px;padding:0 11px;border-radius:999px;cursor:pointer;" title="Draft & History Actions">Actions &#9662;</button>
+                  <div id="draft-more-menu" style="display:none;position:absolute;right:0;top:36px;background:#FFFFFF;border:1px solid #E3E8EE;border-radius:12px;box-shadow:0 12px 28px rgba(10,37,64,0.12);z-index:120;min-width:165px;padding:6px;">
+                    <button type="button" onclick="createNewDraft();document.getElementById('draft-more-menu').style.display='none';" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">+ New Draft</button>
+                    <button type="button" onclick="duplicateCurrentDraft();document.getElementById('draft-more-menu').style.display='none';" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">Duplicate Draft</button>
+                    <button type="button" onclick="renameCurrentDraft();document.getElementById('draft-more-menu').style.display='none';" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">Rename Draft</button>
+                    <button type="button" onclick="studioUndo();document.getElementById('draft-more-menu').style.display='none';" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">Undo</button>
+                    <button type="button" onclick="studioRedo();document.getElementById('draft-more-menu').style.display='none';" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">Redo</button>
+                    <button type="button" onclick="deleteCurrentDraft();document.getElementById('draft-more-menu').style.display='none';" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#DC2626;cursor:pointer;">Delete Draft</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- 3 Editing Mode Tabs -->
-          <div role="tablist" aria-label="Editor Modes" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:4px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid #635BFF;">
+          <div id="resume-warnings-banner" style="display:none;margin-bottom:10px;padding:10px 14px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:12.5px;line-height:1.45;"></div>
+
+          <!-- 3 Editing Mode Tabs (Clean Light Segmented Control) -->
+          <div role="tablist" aria-label="Editor Modes" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:4px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E8EE;">
             <div style="display:flex;gap:4px;">
-              <button type="button" role="tab" id="tab-mode-fields" aria-selected="true" onclick="switchEditorMode('fields')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:#635BFF;color:#FFFFFF;">Fields</button>
-              <button type="button" role="tab" id="tab-mode-visual" aria-selected="false" onclick="switchEditorMode('visual')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#5F7089;">Visual</button>
-              <button type="button" role="tab" id="tab-mode-latex" aria-selected="false" onclick="switchEditorMode('latex')" style="padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;background:transparent;color:#5F7089;">LaTeX</button>
+              <button type="button" role="tab" id="tab-mode-fields" aria-selected="true" onclick="switchEditorMode('fields')" style="padding:6px 14px;border-radius:999px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:#EDEBFF;color:#635BFF;">Fields</button>
+              <button type="button" role="tab" id="tab-mode-visual" aria-selected="false" onclick="switchEditorMode('visual')" style="padding:6px 14px;border-radius:999px;border:none;cursor:pointer;font-size:13px;font-weight:500;background:transparent;color:#5F7089;">Visual</button>
+              <button type="button" role="tab" id="tab-mode-latex" aria-selected="false" onclick="switchEditorMode('latex')" style="padding:6px 14px;border-radius:999px;border:none;cursor:pointer;font-size:13px;font-weight:500;background:transparent;color:#5F7089;">LaTeX</button>
             </div>
-            <span id="preview-density-pill" style="font-family:var(--mono);font-size:10px;color:#5F7089;padding-right:6px;">Balanced</span>
+            <span id="preview-density-pill" style="font-family:var(--mono);font-size:11px;color:#5F7089;padding-right:10px;">Balanced</span>
           </div>
 
           <!-- Fresher Completeness Assistant -->
@@ -1632,12 +1633,12 @@ function switchResumeTopTab(mode) {
               <input type="text" id="latex-replace-input" placeholder="Replace..." style="flex:1;background:#FFFFFF;color:#0A2540;border:1px solid #E3E8EE;border-radius:4px;padding:4px 7px;font-size:11px;font-family:var(--mono);">
               <button type="button" onclick="latexFindAndReplace()" style="padding:4px 9px;font-size:10px;font-family:var(--mono);background:#F8FAFC;color:#334155;border:none;border-radius:4px;cursor:pointer;">Replace All</button>
             </div>
-            <div style="padding:7px 10px;margin-bottom:8px;border-radius:6px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);color:#fde68a;font-size:11px;line-height:1.4;">
+            <div style="padding:9px 12px;margin-bottom:8px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:12px;line-height:1.45;">
               Arbitrary LaTeX source compilation is unavailable in this zero-budget serverless environment. Edit &amp; download <code>.tex</code> for Overleaf or local TeX Live; structured preview/PDF export reflects Fields/Visual modes.
             </div>
-            <div style="display:flex;border:1px solid #E3E8EE;border-radius:8px;overflow:hidden;background:#090d16;">
-              <pre id="latex-line-numbers" style="margin:0;padding:10px 8px;background:#0A2540;color:#64748b;font-family:var(--mono);font-size:11.5px;line-height:1.5;text-align:right;user-select:none;min-width:34px;overflow:hidden;">1</pre>
-              <textarea id="latex-source-editor" spellcheck="false" oninput="onLatexSourceInput()" onscroll="document.getElementById('latex-line-numbers').scrollTop=this.scrollTop" style="flex:1;min-height:400px;background:transparent;color:#334155;border:none;outline:none;padding:10px;font-family:var(--mono);font-size:11.5px;line-height:1.5;resize:vertical;"></textarea>
+            <div style="display:flex;border:1px solid #E3E8EE;border-radius:10px;overflow:hidden;background:#0A2540;">
+              <pre id="latex-line-numbers" style="margin:0;padding:10px 8px;background:#06182B;color:#94A3B8;font-family:var(--mono);font-size:12px;line-height:1.5;text-align:right;user-select:none;min-width:34px;overflow:hidden;">1</pre>
+              <textarea id="latex-source-editor" spellcheck="false" oninput="onLatexSourceInput()" onscroll="document.getElementById('latex-line-numbers').scrollTop=this.scrollTop" style="flex:1;min-height:400px;background:transparent;color:#E2E8F0;border:none;outline:none;padding:10px;font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical;"></textarea>
             </div>
           </div>
         </div>
@@ -1648,8 +1649,8 @@ function switchResumeTopTab(mode) {
             <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px 8px; flex-shrink:0; border-bottom:1px solid var(--border-color); margin-bottom:6px; flex-wrap:wrap; gap:8px;">
               <div style="display:flex; align-items:center; gap:10px;">
                 <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.08em;text-transform:uppercase;">Live A4 Preview (<span id="preview-tpl-pill">F01</span>)</span>
-                <button type="button" onclick="showIntakeScreen()" style="background:#F4F2FF;border:1px solid rgba(0,243,255,0.25);color:var(--primary);font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;letter-spacing:0.06em;">
-                  RECONFIGURE
+                <button type="button" onclick="showIntakeScreen()" style="background:#EDEBFF;border:1px solid #DCD7FE;color:#635BFF;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;">
+                  Reconfigure
                 </button>
               </div>
 
@@ -1669,11 +1670,11 @@ function switchResumeTopTab(mode) {
                   <button type="button" onclick="toggleMenuDropdown(event)" style="background:#F8FAFC; border: 1px solid var(--border-color); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; padding: 2px 9px; border-radius: 6px; height: 28px; display: inline-flex; align-items: center; justify-content: center;" title="More Export Formats">
                     &#8942;
                   </button>
-                  <div id="dropdown-content" style="display:none;position:absolute;right:0;top:34px;background:#0A2540;border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.5);z-index:100;min-width:170px;padding:4px 0;overflow:hidden;">
-                    <a href="#" class="dropdown-item" onclick="exportPDF();return false;">Download Vector PDF</a>
-                    <a href="#" class="dropdown-item" onclick="copyLatexCode();return false;" style="border-top:1px solid #F6F9FC;">Copy LaTeX (.tex)</a>
-                    <a href="#" class="dropdown-item" onclick="downloadLatexFile();return false;" style="border-top:1px solid #F6F9FC;">Download .tex</a>
-                    <a href="#" class="dropdown-item" onclick="exportJSON();return false;" style="border-top:1px solid #F6F9FC;">Export Normalized JSON</a>
+                  <div id="dropdown-content" style="display:none;position:absolute;right:0;top:34px;background:#FFFFFF;border:1px solid #E3E8EE;border-radius:12px;box-shadow:0 12px 28px rgba(10,37,64,0.14);z-index:100;min-width:190px;padding:6px;overflow:hidden;">
+                    <a href="#" class="dropdown-item" onclick="exportPDF();return false;" style="display:block;color:#0A2540;text-decoration:none;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:500;">Download Vector PDF</a>
+                    <a href="#" class="dropdown-item" onclick="copyLatexCode();return false;" style="display:block;color:#0A2540;text-decoration:none;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:500;">Copy LaTeX (.tex)</a>
+                    <a href="#" class="dropdown-item" onclick="downloadLatexFile();return false;" style="display:block;color:#0A2540;text-decoration:none;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:500;">Download .tex</a>
+                    <a href="#" class="dropdown-item" onclick="exportJSON();return false;" style="display:block;color:#0A2540;text-decoration:none;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:500;">Export Normalized JSON</a>
                   </div>
                 </div>
               </div>
@@ -1690,8 +1691,8 @@ function switchResumeTopTab(mode) {
   </div>
 
 
-  <script src="shared-shell.js?v=3"></script>
-  <script src="assets/js/resume-engine.js?v=1"></script>
+  <script src="shared-shell.js?v=4"></script>
+  <script src="assets/js/resume-engine.js?v=2"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
   <script>
     if (typeof requireAuth === "function") {
@@ -1798,8 +1799,9 @@ function switchResumeTopTab(mode) {
         if (pane) pane.style.display = (m === mode) ? "block" : "none";
         if (tab) {
           tab.setAttribute("aria-selected", String(m === mode));
-          tab.style.background = (m === mode) ? "#635BFF" : "transparent";
-          tab.style.color = (m === mode) ? "#FFFFFF" : "#5F7089";
+          tab.style.background = (m === mode) ? "#EDEBFF" : "transparent";
+          tab.style.color = (m === mode) ? "#635BFF" : "#5F7089";
+          tab.style.fontWeight = (m === mode) ? "600" : "500";
         }
       });
       if (mode === "visual" && window.JobXApplyResumeStudio) {
@@ -2757,7 +2759,10 @@ function switchResumeTopTab(mode) {
       try {
         const draft = collectEditorDraft();
         const apiBase = window.CareerBridgeSync?.SYNC_API || (typeof SYNC_API !== "undefined" ? SYNC_API : "/api");
-        const token = (typeof getEffectiveAuthToken === "function" ? getEffectiveAuthToken() : null) || localStorage.getItem("jxa_token") || "";
+        let token = (typeof getEffectiveAuthToken === "function" ? getEffectiveAuthToken() : null) || localStorage.getItem("jxa_token") || "";
+        if (typeof ensureFreshAuthToken === "function") {
+          try { const fresh = await ensureFreshAuthToken(); if (fresh) token = fresh; } catch (_) {}
+        }
         const res = await fetch(`${apiBase}/resume/generate`, {
           method: "POST",
           headers: {

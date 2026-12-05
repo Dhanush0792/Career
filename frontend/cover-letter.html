@@ -1806,7 +1806,7 @@ async function triggerCoverLetterGeneration() {
 
   updateLivePreview();
   triggerAutoSave();
-  if (modal) modal.classList.remove("active");
+  if (typeof modal !== "undefined" && modal) modal.classList.remove("active");
   showCoverLetterEditor(true);
 }
 

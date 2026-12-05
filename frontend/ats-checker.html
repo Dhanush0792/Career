@@ -693,12 +693,15 @@ body .chip-miss {
 
 
 /* ATS Checker Full-Width Top Input + Results Below */
-body { background: #F6F9FC !important; }
+body { background: #F6F9FC !important; height: auto !important; }
+body .container { height: auto !important; min-height: 0 !important; }
 body:not(.jxa-workspace) .container { padding-top: 28px !important; }
 body .grid {
   display: flex !important;
   flex-direction: column !important;
   gap: 22px !important;
+  height: auto !important;
+  min-height: 0 !important;
 }
 body .left-col {
   display: grid !important;
@@ -706,11 +709,12 @@ body .left-col {
   gap: 20px !important;
   align-items: stretch !important;
   width: 100% !important;
+  flex-shrink: 0 !important;
 }
 @media (max-width: 900px) {
   body .left-col { grid-template-columns: 1fr !important; }
 }
-body .right-col { width: 100% !important; }
+body .right-col { width: 100% !important; flex-shrink: 0 !important; }
 body #results-placeholder { display: none !important; }
 body .results-panel { width: 100% !important; }
 
