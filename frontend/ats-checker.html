@@ -172,22 +172,22 @@ body::after {
 }
 
 .card {
-  border: 1px solid var(--glass-border);
-  background: rgba(255,255,255,.03);
-  padding: 14px 16px;
-  border-radius: 12px;
-  backdrop-filter: blur(16px);
+  border: 1px solid #E3E8EE;
+  background: #FFFFFF;
+  padding: 20px 22px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(227, 232, 238, 0.5), 0 14px 30px -24px rgba(50, 50, 93, 0.35);
 }
 .card__title {
-  font-family: 'Geist', system-ui, sans-serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #635BFF;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 6px;
-  margin-bottom: 10px;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0A2540;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  border-bottom: 1px solid #E3E8EE;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 /* Input styling */
@@ -742,16 +742,58 @@ body .results-panel {
 .pub-ft .fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid #E3E8EE;color:#33465C}
 @media(max-width:860px){.hd .lk,.hd .cta .g{display:none}.hd .bar,.pub-ft .c{padding:0 18px}.pub-ft .fg{grid-template-columns:1fr 1fr}}
 
-.action-bar-container { grid-column: 1 / -1 !important; }
+.action-bar-container {
+  grid-column: 1 / -1 !important;
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 16px;
+  padding: 14px 20px;
+  box-shadow: 0 10px 24px -20px rgba(50, 50, 93, 0.25);
+}
+.action-bar-container .analyze-btn {
+  width: auto !important;
+  min-width: 220px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 999px !important;
+  background: #635BFF !important;
+  font-family: 'Geist', system-ui, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  box-shadow: 0 6px 18px -6px rgba(99, 91, 255, 0.55) !important;
+}
+.action-bar-container .analyze-btn:hover { background: #5249F0 !important; }
+.action-bar-container .status-indicator-pill {
+  flex: 1;
+  min-width: 240px;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between !important;
+  gap: 16px;
+  background: #F6F9FC !important;
+  border: 1px solid #E3E8EE !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+}
+#ws-header { background: transparent !important; border-bottom: none !important; padding: 0 !important; margin-bottom: 18px !important; }
 .left-col > .card { display: flex; flex-direction: column; }
-#resume-dropzone { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 210px; background: #F6F9FC !important; border: 1.5px dashed #CBD5E1 !important; border-radius: 14px !important; }
+#resume-dropzone { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 220px; background: #F6F9FC !important; border: 1.5px dashed #CBD5E1 !important; border-radius: 14px !important; transition: all 0.18s ease; }
 #resume-dropzone:hover { border-color: #635BFF !important; background: #F4F2FF !important; }
-.ph-ats { position: relative; padding: 52px 0 32px; overflow: hidden; border-bottom: 1px solid #E3E8EE; background: #fff; margin-bottom: 24px; }
-.ph-ats .rib { position: absolute; top: -140px; right: -4%; width: 54%; height: 360px; transform: skewY(-10deg); transform-origin: 100% 0; -webkit-mask-image: linear-gradient(100deg, transparent 6%, #000 46%); mask-image: linear-gradient(100deg, transparent 6%, #000 46%); background: linear-gradient(120deg, #FDEBD6, #FF8A3D 35%, #F2467C 60%, #7A3CFF); opacity: .72; }
+.ph-ats { position: relative; padding: 72px 0 28px; overflow: hidden; border-bottom: 1px solid #E3E8EE; background: #fff; margin-bottom: 20px; }
+.ph-ats .rib { position: absolute; top: -110px; right: -4%; width: 54%; height: 340px; transform: skewY(-10deg); transform-origin: 100% 0; -webkit-mask-image: linear-gradient(100deg, transparent 6%, #000 46%); mask-image: linear-gradient(100deg, transparent 6%, #000 46%); background: linear-gradient(120deg, #FDEBD6, #FF8A3D 35%, #F2467C 60%, #7A3CFF); opacity: .72; }
 .ph-ats .rib::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #fff 95%); }
 .ph-ats .c { max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
-.ph-ats h1 { margin: 0; font-family: "Geist", system-ui, sans-serif; font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1.08; letter-spacing: -0.04em; color: #0A2540; }
-.ph-ats .eyebrow { font: 500 12px "Geist Mono", monospace; color: #635BFF; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+.ph-ats h1 { margin: 0; font-family: "Geist", system-ui, sans-serif; font-weight: 400; font-size: clamp(28px, 3.5vw, 40px); line-height: 1.1; letter-spacing: -0.035em; color: #0A2540; }
+.ph-ats .eyebrow { font: 500 12px "Geist", system-ui, sans-serif; color: #635BFF; letter-spacing: .01em; margin-bottom: 6px; }
+.ph-ats .sub { margin: 6px 0 0; font-size: 14.5px; color: #33465C; }
 
 
 /* Soft Gradient Hero Banner in Workspace Mode */
@@ -800,22 +842,23 @@ body .results-panel {
     <div>
       <div class="eyebrow">ATS Score Analysis &amp; Keyword Gap Detector</div>
       <h1>Resume Compatibility Testing</h1>
+      <p class="sub">Compare your resume against any job description for keyword gaps, role fit, and ATS formatting.</p>
     </div>
     <div style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:999px; padding:7px 15px;">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; font-weight:600; color:#059669; letter-spacing:0.06em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span style="font-family:'Geist', system-ui, sans-serif; font-size:12px; font-weight:600; color:#059669;">100% Free &bull; No Sign-Up Required</span>
     </div>
   </div>
 </div>
 <main class="jxa-main container">
-  <header class="jxa-hd">
+  <header class="jxa-hd page-header" id="ws-header">
     <div>
       <h1>Resume Compatibility Testing</h1>
       <p class="jxa-hd-sub">Compare your resume against any job description for ATS keyword &amp; format gaps.</p>
     </div>
-    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#DCFCE7; border:1px solid #86EFAC; border-radius:20px; padding:6px 14px;">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span id="signup-badge-text" style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; font-weight:700; color:#15803D; letter-spacing:0.08em; text-transform:uppercase;">100% Free &bull; No Sign-Up Required</span>
+    <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:999px; padding:6px 14px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="signup-badge-text" style="font-family:'Geist', system-ui, sans-serif; font-size:12px; font-weight:600; color:#059669;">100% Free &bull; No Sign-Up Required</span>
     </div>
   </header>
 
@@ -824,15 +867,15 @@ body .results-panel {
     <div class="left-col">
       <!-- Target Job details -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div class="card__title" style="margin:0;">TARGET ROLE &amp; JOB DESCRIPTION</div>
-          <button type="button" class="btn btn-secondary" onclick="extractJdDetails()" style="font-size:9.5px; padding:4px 10px; border-radius:6px; cursor:pointer;" title="Extract role title and keywords from the job description">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #E3E8EE;">
+          <div class="card__title" style="margin:0; border:none; padding:0;">Target Role &amp; Job Description</div>
+          <button type="button" class="btn btn-secondary" onclick="extractJdDetails()" style="font-size:12px; font-weight:500; padding:5px 12px; border-radius:999px; cursor:pointer;" title="Extract role title and keywords from the job description">
             &darr; Extract JD Details
           </button>
         </div>
 
-        <div style="margin-bottom: 10px;">
-          <label style="display:block; font-family:'Geist Mono', ui-monospace, monospace; font-size:9.5px; color:#5F7089; margin-bottom:4px; text-transform:uppercase;">Select or Detected Target Role</label>
+        <div style="margin-bottom: 12px;">
+          <label for="select-role" style="display:block; font-family:'Geist', system-ui, sans-serif; font-size:12.5px; font-weight:500; color:#33465C; margin-bottom:6px;">Select or detected target role</label>
           <select class="select-input" id="select-role">
             <option value="default">Default / General Role</option>
             <option value="sde">Software Development Engineer (SDE)</option>
@@ -849,11 +892,11 @@ body .results-panel {
         </div>
 
         <!-- JD Input Mode Tabs: Paste Text vs Upload File -->
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <button type="button" id="tab-jd-text" class="btn btn-primary" onclick="switchJdMode('text')" style="flex:1; justify-content:center; padding:7px 12px; font-size:10.5px;">
+        <div style="display:flex; gap:6px; margin-bottom:12px; background:#F1F4F8; padding:4px; border-radius:999px; border:1px solid #E3E8EE;">
+          <button type="button" id="tab-jd-text" class="btn btn-primary" onclick="switchJdMode('text')" style="flex:1; justify-content:center; padding:7px 14px; font-size:12.5px; font-weight:600; border-radius:999px;">
             Paste JD Text
           </button>
-          <button type="button" id="tab-jd-file" class="btn btn-secondary" onclick="switchJdMode('file')" style="flex:1; justify-content:center; padding:7px 12px; font-size:10.5px;">
+          <button type="button" id="tab-jd-file" class="btn btn-secondary" onclick="switchJdMode('file')" style="flex:1; justify-content:center; padding:7px 14px; font-size:12.5px; font-weight:500; border-radius:999px; border:none !important; background:transparent !important;">
             Upload JD (PDF / DOCX)
           </button>
         </div>
@@ -892,11 +935,13 @@ body .results-panel {
 
       <!-- Resume Uploader (Merged PDF/DOCX) -->
       <div class="card">
-        <div class="card__title">YOUR RESUME (PDF / DOCX)</div>
+        <div class="card__title">Your Resume (PDF / DOCX)</div>
         <div id="resume-dropzone" class="dropzone">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2" style="margin-bottom:2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; color: #0A2540; font-weight: 600; text-transform: uppercase;">Click to Browse or Drag & Drop</span>
-          <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9px; color: var(--dim);">Supports PDF and DOCX up to 10MB</span>
+          <div style="width:42px; height:42px; border-radius:12px; background:#EDEBFF; display:flex; align-items:center; justify-content:center; margin-bottom:4px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <span style="font-family: 'Geist', system-ui, sans-serif; font-size: 13.5px; color: #0A2540; font-weight: 600;">Click to browse or drag &amp; drop your resume</span>
+          <span style="font-family: 'Geist', system-ui, sans-serif; font-size: 12px; color: #5F7089;">Supports PDF and DOCX up to 10 MB</span>
           <input type="file" id="resume-file-input" accept="application/pdf,.docx" style="display: none;">
         </div>
         <div id="file-pill" class="file-pill">
@@ -1133,7 +1178,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
   const navEl = document.getElementById('main-nav');
   const pubHd = document.getElementById('pub-hd');
   const pubHero = document.getElementById('pub-hero');
-  const wsHeader = document.querySelector('.page-header');
+  const wsHeader = document.getElementById('ws-header');
   const pubFt = document.getElementById('pub-ft');
   if (localStorage.getItem('jxa_token')) {
     if (pubHd) pubHd.style.display = 'none';

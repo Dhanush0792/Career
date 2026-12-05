@@ -270,7 +270,7 @@ body.jxa-workspace .pv2-nav-btn { padding: 7px 12px !important; font-size: 13px 
       <select id="persona-selector" aria-label="Select profile persona" onchange="switchActivePersona(this.value)" class="jxa-select" style="width:auto;min-width:165px;height:36px;padding:6px 12px;border-radius:999px;">
         <option value="default">Primary Profile</option>
       </select>
-      <button type="button" class="jxa-btn-pill jxa-btn-primary" onclick="document.getElementById('top-resume-input').click()">Import Resume</button>
+      <button type="button" id="import-resume-btn" class="jxa-btn-pill jxa-btn-primary" onclick="document.getElementById('top-resume-input').click()">Import Resume</button>
     </div>
   </header>
 
@@ -1691,7 +1691,7 @@ function populateFormFields(p) {
   if (Array.isArray(p.skillsList) && p.skillsList.length > 0) {
     currentSkills = [...p.skillsList];
   } else if (p.skills) {
-    currentSkills = p.skills.split(',').map(s => s.trim()).filter(Boolean);
+    currentSkills = Array.isArray(p.skills) ? p.skills.map(s => String(s).trim()).filter(Boolean) : String(p.skills || '').split(',').map(s => s.trim()).filter(Boolean);
   } else {
     currentSkills = [];
   }
@@ -2487,11 +2487,41 @@ window.addEventListener("jobxapply:populateWebProfile", (e) => {
     window.navigateProfileSection(h, false);
   });
 
+  function applyProfileDeepLink() {
+    const params = new URLSearchParams(window.location.search);
+    const sec = (params.get('section') || '').trim().toLowerCase();
+    const fieldId = (params.get('field') || '').trim();
+    if (sec && ROUTE_TO_SECTION[sec]) {
+      window.navigateProfileSection(sec, false);
+    }
+    if (fieldId) {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(fieldId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof target.focus === 'function') target.focus({ preventScroll: true });
+          const prevShadow = target.style.boxShadow;
+          const prevBorder = target.style.borderColor;
+          target.style.borderColor = '#635BFF';
+          target.style.boxShadow = '0 0 0 4px rgba(99, 91, 255, 0.28)';
+          setTimeout(() => {
+            target.style.boxShadow = prevShadow;
+            target.style.borderColor = prevBorder;
+          }, 2400);
+        }
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    const initial = (window.location.hash || '#personal').replace('#', '').toLowerCase();
+    const params = new URLSearchParams(window.location.search);
+    const qSection = (params.get('section') || '').trim().toLowerCase();
+    const initial = qSection || (window.location.hash || '#personal').replace('#', '').toLowerCase();
     window.navigateProfileSection(initial, false);
+    applyProfileDeepLink();
     setTimeout(updateOverviewSummary, 400);
   });
+  document.addEventListener('jobxapply:profile', () => applyProfileDeepLink());
 })();
 </script>
 </body>

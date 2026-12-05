@@ -1642,7 +1642,7 @@ document.getElementById('opt-enclosure').addEventListener('change', (e) => {
   const mode = urlParams.get('mode');
   const hasSavedLetter = userProfile?.coverLetter && (userProfile.coverLetter.companyName || userProfile.coverLetter.role || userProfile.coverLetter.richText);
 
-  if (mode === 'edit' || (hasSavedLetter && mode !== 'new')) {
+  if (mode === 'edit') {
     showCoverLetterEditor(false);
   } else {
     showCoverLetterIntake();

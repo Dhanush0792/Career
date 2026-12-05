@@ -1701,7 +1701,9 @@ function renderNav(container, activePage) {
     }).join('');
 
     const userEmail = localStorage.getItem('jxa_user_email') || payload?.email || 'Member';
-    const userInitial = String(userEmail).charAt(0).toUpperCase();
+    const userName = localStorage.getItem('jxa_user_name') || payload?.user_metadata?.full_name || userEmail.split('@')[0] || 'Member';
+    const parts = String(userName).trim().split(/\s+/);
+    const userInitial = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(userName).slice(0, 2).toUpperCase();
     const tier = (localStorage.getItem('jxa_tier') || 'free').toLowerCase() === 'pro' ? 'Pro' : 'Free';
 
     container.className = '';
@@ -1731,13 +1733,13 @@ function renderNav(container, activePage) {
             <span class="jxa-ws-label">Settings</span>
           </a>
           ${isAdmin ? `<a href="admin/index.html" class="jxa-ws-link" title="Admin Console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="jxa-ws-label">Admin</span></a>` : ''}
-          <a href="${tier === 'Pro' ? 'settings.html' : 'pricing.html'}" class="jxa-ws-pl">
+          <a href="${tier === 'Pro' ? 'settings.html' : 'pricing.html'}" class="jxa-ws-pl" id="jxa-ws-plan-card">
             <div class="jxa-ws-pl-head">
-              <span>${tier} Plan</span>
-              <span style="font-size:11px;color:var(--ind);font-weight:600;">${tier === 'Pro' ? 'Manage' : 'Upgrade →'}</span>
+              <span id="jxa-ws-plan-title">${tier} Plan</span>
+              <span style="font-size:11px;color:var(--ind);font-weight:600;" id="jxa-ws-plan-cta">${tier === 'Pro' ? 'Manage' : 'Upgrade →'}</span>
             </div>
-            <div class="jxa-ws-pl-sub">${tier === 'Pro' ? 'Unlimited ATS, resumes & sync active.' : 'Unlock unlimited resumes & AI tools.'}</div>
-            <div class="jxa-bar3"><i style="width:${tier === 'Pro' ? '100%' : '45%'}"></i></div>
+            <div class="jxa-ws-pl-sub" id="jxa-ws-plan-sub">${tier === 'Pro' ? 'Unlimited access active.' : 'ATS analyses this period'}</div>
+            <div class="jxa-bar3"><i id="jxa-ws-plan-bar" style="width:${tier === 'Pro' ? '100%' : '0%'}"></i></div>
           </a>
         </div>
       </aside>
@@ -1752,9 +1754,9 @@ function renderNav(container, activePage) {
           </button>
         </div>
         <div class="jxa-ws-topbar-right">
-          <span class="jxa-sync-pill" id="jxa-ws-sync-pill" title="PostgreSQL sync status">
-            <span class="jxa-sync-dot"></span>
-            <span>Synced</span>
+          <span class="jxa-sync-pill" id="jxa-ws-sync-pill" title="Cloud sync status">
+            <span class="jxa-sync-dot" id="jxa-ws-sync-dot" style="background:#9AA7B8;animation:none;box-shadow:none;"></span>
+            <span id="jxa-ws-sync-text">Checking...</span>
           </span>
           <div class="jxa-dropdown" id="jxa-quick-create-dd">
             <button type="button" class="jxa-dropdown-trigger primary" aria-haspopup="true" aria-expanded="false">+ Create &#9662;</button>
@@ -1828,13 +1830,18 @@ function renderNav(container, activePage) {
     const cpInput = document.getElementById('jxa-cp-input');
     const cpList = document.getElementById('jxa-cp-list');
     const openCpBtn = document.getElementById('jxa-open-cp');
-    const cpRoutes = Object.entries(PAGE_TITLES).map(([href, label]) => ({ href, label }));
+    const cpRoutes = [
+      ...Object.entries(PAGE_TITLES).map(([href, label]) => ({ href, label, kind: 'Page' })),
+      { href: 'tracker.html#new', label: 'Add Application', kind: 'Action' },
+      { href: 'tracker.html?export=csv', label: 'Export Applications CSV', kind: 'Action' }
+    ];
+    if (isAdmin) cpRoutes.push({ href: 'admin/index.html', label: 'Admin Console', kind: 'Admin' });
     const renderCp = (q = '') => {
       if (!cpList) return;
       const term = q.trim().toLowerCase();
       const matches = cpRoutes.filter(r => !term || r.label.toLowerCase().includes(term) || r.href.toLowerCase().includes(term));
       cpList.innerHTML = matches.length
-        ? matches.map((r, idx) => `<a href="${r.href}" class="jxa-cp-item${idx === 0 ? ' sel' : ''}"><span>${r.label}</span><span style="font-size:11px;color:var(--jxa-text-muted);">${r.href}</span></a>`).join('')
+        ? matches.map((r, idx) => `<a href="${r.href}" class="jxa-cp-item${idx === 0 ? ' sel' : ''}"><span>${r.label}</span><span style="font-size:11px;color:var(--jxa-text-muted);">${r.kind}</span></a>`).join('')
         : '<div style="padding:14px;text-align:center;font-size:12.5px;color:var(--jxa-text-muted);">No matching workspace page.</div>';
     };
     const openCp = () => {
@@ -1872,6 +1879,65 @@ function renderNav(container, activePage) {
           if (modal) modal.classList.remove('open');
         }
       });
+    }
+
+    // Real Sync & Subscription Hydration for Topbar Pill & Sidebar Plan Card
+    const setTopbarSyncState = (state, text) => {
+      const dot = document.getElementById('jxa-ws-sync-dot');
+      const txt = document.getElementById('jxa-ws-sync-text');
+      if (!dot || !txt) return;
+      txt.textContent = text;
+      if (state === 'synced') {
+        dot.style.background = '#15BE53';
+        dot.style.animation = 'jxaPulse 2.4s ease-in-out infinite';
+        dot.style.boxShadow = '0 0 0 3px rgba(21,190,83,.18)';
+      } else if (state === 'syncing') {
+        dot.style.background = '#635BFF';
+        dot.style.animation = 'none';
+        dot.style.boxShadow = 'none';
+      } else if (state === 'error' || state === 'offline') {
+        dot.style.background = '#FF8A3D';
+        dot.style.animation = 'none';
+        dot.style.boxShadow = 'none';
+      } else {
+        dot.style.background = '#9AA7B8';
+        dot.style.animation = 'none';
+        dot.style.boxShadow = 'none';
+      }
+    };
+    window.setTopbarSyncState = setTopbarSyncState;
+    document.addEventListener('jobxapply:profile', () => setTopbarSyncState('synced', 'Synced'));
+    document.addEventListener('jobxapply:tracker', () => setTopbarSyncState('synced', 'Synced'));
+    document.addEventListener('jobxapply:offline', () => setTopbarSyncState('offline', 'Offline'));
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setTopbarSyncState('offline', 'Offline');
+    } else if (token && typeof SYNC_API !== 'undefined') {
+      setTopbarSyncState('syncing', 'Syncing...');
+      fetch(`${SYNC_API}/subscription`, { headers: { 'Authorization': `Bearer ${token}` } })
+        .then(r => r.ok ? r.json() : null)
+        .then(sub => {
+          if (!sub) { setTopbarSyncState('offline', 'Local mode'); return; }
+          setTopbarSyncState('synced', 'Synced');
+          window._jxaSubscription = sub;
+          document.dispatchEvent(new CustomEvent('jobxapply:subscription', { detail: sub }));
+          const t = String(sub.tier || 'free').toLowerCase() === 'pro' ? 'Pro' : 'Free';
+          localStorage.setItem('jxa_tier', t.toLowerCase());
+          const pTitle = document.getElementById('jxa-ws-plan-title');
+          const pSub = document.getElementById('jxa-ws-plan-sub');
+          const pBar = document.getElementById('jxa-ws-plan-bar');
+          if (pTitle) pTitle.textContent = `${t} Plan`;
+          if (t === 'Pro') {
+            if (pSub) pSub.textContent = 'Unlimited Pro access active';
+            if (pBar) pBar.style.width = '100%';
+          } else {
+            const atsUsed = Number(sub.usage?.atsChecks ?? sub.atsUsed ?? 0);
+            const atsLimit = Number(sub.limits?.atsChecks ?? sub.atsLimit ?? 10);
+            if (pSub) pSub.textContent = `${atsUsed} / ${atsLimit} ATS analyses this period`;
+            if (pBar) pBar.style.width = `${Math.min(100, Math.round((atsUsed / Math.max(1, atsLimit)) * 100))}%`;
+          }
+        })
+        .catch(() => setTopbarSyncState('offline', 'Offline'));
     }
     return;
   }

@@ -3,1464 +3,553 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Job Application Tracker & Pipeline Management (2026) - JobXApply</title>
-<meta name="description" content="Track your job applications, interview timelines, recruiter contacts, and offers in one centralized pipeline. Syncs seamlessly with the JobXApply autofill extension.">
-<meta name="keywords" content="job application tracker, job tracker, career pipeline, track job applications, interview tracker, JobXApply tracker">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://jobxapply.netlify.app/tracker.html">
-
-<!-- Open Graph -->
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://jobxapply.netlify.app/tracker.html">
-<meta property="og:title" content="Job Application Tracker & Pipeline - JobXApply">
-<meta property="og:description" content="Organize every job application, interview, and offer in one real-time dashboard.">
-<meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
-
-<!-- Twitter -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Job Application Tracker - JobXApply">
-<meta name="twitter:description" content="Track and manage all your job applications effortlessly.">
-<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
-
-<!-- Structured Data -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "JobXApply Application Tracker",
-  "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Web",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "description": "Comprehensive job application tracker and career pipeline organizer with stage tracking and recruiter notes."
-}
-</script>
+<title>JobXApply // Application Tracker</title>
+<meta name="description" content="Track job applications, interview stages, follow-up reminders, and portal analytics in one workspace.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="workspace-design.css?v=3">
-<script src="shared-shell.js?v=3"></script>
-<style>
-body.jxa-workspace {
-  background: #F6F9FC;
-  color: #0A2540;
-  font-family: var(--jxa-font-sans);
-  margin: 0;
-}
-.container {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 0 56px;
-  position: relative;
-  z-index: 10;
-}
-
-/* Soft Gradient Hero Banner */
-.jxa-hero {
-  position: relative;
-  border-radius: 20px;
-  padding: 26px 28px;
-  margin-bottom: 18px;
-  background: linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 52%, #FCE7D8 100%);
-  border: 1px solid #E8EAF4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.jxa-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #635BFF;
-  margin-bottom: 6px;
-}
-.jxa-hero-title {
-  font-family: var(--jxa-font-display);
-  font-size: 28px;
-  font-weight: 700;
-  color: #0A2540;
-  margin: 0 0 6px;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
-}
-.jxa-hero-sub {
-  font-size: 14px;
-  color: #33465C;
-  margin: 0;
-}
-
-/* 4 Pastel KPI Cards */
-.kpi-wave-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
-}
-@media (max-width: 900px) { .kpi-wave-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .kpi-wave-grid { grid-template-columns: 1fr; } }
-
-.kpi-wave-card {
-  border-radius: 20px;
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid transparent;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-}
-.kpi-wave-card.ind { background: linear-gradient(180deg, #F4F2FF 0%, #EAE5FF 100%); border-color: #DDD6FE; }
-.kpi-wave-card.ok { background: linear-gradient(180deg, #F1FCF6 0%, #D9F7E6 100%); border-color: #C7EED9; }
-.kpi-wave-card.or { background: linear-gradient(180deg, #FFF9F0 0%, #FDEBD0 100%); border-color: #FADCB3; }
-.kpi-wave-card.sky { background: linear-gradient(180deg, #F3F7FF 0%, #E0EAFF 100%); border-color: #D5E2FF; }
-.kpi-wave-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.9);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-}
-.kpi-wave-lbl { font-size: 12.5px; font-weight: 600; color: #33465C; margin-bottom: 2px; }
-.kpi-wave-val { font-family: var(--jxa-font-display); font-size: 28px; font-weight: 700; color: #0A2540; line-height: 1.1; }
-
-/* Interactive Pipeline Stage Chart Card */
-.pipeline-chart-card {
-  background: #FFFFFF;
-  border: 1px solid #E3E8EE;
-  border-radius: 20px;
-  padding: 20px 24px;
-  margin-bottom: 18px;
-  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
-}
-.pipeline-chart-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.pipeline-chart-title {
-  font-family: var(--jxa-font-display);
-  font-size: 16px;
-  font-weight: 700;
-  color: #0A2540;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pipeline-meta-pills {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.mini-metric-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: #F6F9FC;
-  border: 1px solid #E3E8EE;
-  font-size: 12px;
-  font-weight: 600;
-  color: #33465C;
-}
-.mini-metric-pill strong { font-family: var(--jxa-font-mono); color: #0A2540; }
-.mini-metric-pill.rose { background: #FEF2F2; border-color: #FECACA; color: #DC2626; }
-.mini-metric-pill.rose strong { color: #DC2626; }
-.mini-metric-pill.ok { background: #E3F7EA; border-color: #BBF7D0; color: #15803D; }
-.mini-metric-pill.ok strong { color: #15803D; }
-
-.pipeline-chart-body {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 24px;
-  align-items: center;
-}
-.pipeline-chart-body.bar-mode {
-  grid-template-columns: 1fr;
-}
-@media (max-width: 720px) {
-  .pipeline-chart-body { grid-template-columns: 1fr; justify-items: center; }
-}
-
-.stage-legend-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  width: 100%;
-}
-.stage-legend-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 13px;
-  border-radius: 12px;
-  background: #F6F9FC;
-  border: 1px solid #E3E8EE;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-  text-align: left;
-  font-family: var(--jxa-font-sans);
-}
-.stage-legend-chip:hover { border-color: #635BFF; background: #F4F2FF; }
-.stage-legend-chip.active { border-color: #635BFF; background: #EDEBFF; }
-.stage-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
-.stage-name { font-size: 12.5px; font-weight: 600; color: #0A2540; }
-.stage-count { font-family: var(--jxa-font-mono); font-size: 12px; font-weight: 600; color: #33465C; }
-
-/* Toolbar */
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #FFFFFF;
-  border: 1px solid #E3E8EE;
-  border-radius: 16px;
-  padding: 12px 16px;
-  margin-bottom: 18px;
-}
-.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.filter-select {
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid #CBD5E1;
-  background: #FFFFFF;
-  color: #0A2540;
-  font-family: var(--jxa-font-sans);
-  font-size: 13.5px;
-  outline: none;
-}
-.filter-select:focus { border-color: #635BFF; box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12); }
-
-.view-toggle {
-  display: inline-flex;
-  background: #EEF2F7;
-  border-radius: 999px;
-  padding: 3px;
-  gap: 3px;
-}
-.view-toggle-btn {
-  border: none;
-  background: transparent;
-  color: #33465C;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-family: var(--jxa-font-sans);
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.view-toggle-btn.active {
-  background: #FFFFFF;
-  color: #635BFF;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(10, 37, 64, 0.08);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  font-family: var(--jxa-font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid #CBD5E1;
-  background: #FFFFFF;
-  color: #0A2540;
-  transition: all 0.15s ease;
-}
-.btn-primary { background: #635BFF !important; color: #FFFFFF !important; border-color: #635BFF !important; }
-.btn-primary:hover { background: #5249F0 !important; }
-.btn-ghost:hover { background: #F6F9FC; }
-
-/* Table */
-.table-container {
-  background: #FFFFFF;
-  border: 1px solid #E3E8EE;
-  border-radius: 20px;
-  overflow-x: auto;
-  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
-}
-.table-container table { width: 100%; border-collapse: collapse; text-align: left; }
-.table-container th {
-  font-size: 12px;
-  font-weight: 600;
-  color: #5F7089;
-  padding: 13px 16px;
-  border-bottom: 1px solid #E3E8EE;
-  background: #FAFBFD;
-  white-space: nowrap;
-}
-.table-container td {
-  padding: 14px 16px;
-  border-bottom: 1px solid #E3E8EE;
-  font-size: 13.5px;
-  color: #0A2540;
-  vertical-align: middle;
-}
-.table-container tr:hover td { background: #FAFBFD; }
-.company-name { font-weight: 700; color: #0A2540; }
-.role-name { font-size: 12.5px; color: #5F7089; margin-top: 2px; }
-.portal-lbl { font-size: 12px; font-weight: 500; color: #33465C; background: #F6F9FC; border: 1px solid #E3E8EE; padding: 3px 9px; border-radius: 999px; }
-.date-lbl { font-family: var(--jxa-font-mono); font-size: 12px; color: #5F7089; }
-
-.status-pill {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: capitalize;
-  background: #EEF2F7;
-  color: #33465C;
-}
-.status-pill.applied { background: #EDEBFF; color: #635BFF; }
-.status-pill.screening { background: #E0F2FE; color: #0284C7; }
-.status-pill.interview { background: #FFF0D9; color: #B45309; }
-.status-pill.offer { background: #E3F7EA; color: #15803D; }
-.status-pill.rejected { background: #FEE2E2; color: #DC2626; }
-.stalled-badge {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  background: #FEE2E2;
-  color: #DC2626;
-}
-
-.row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.row-actions select {
-  padding: 5px 8px;
-  border-radius: 8px;
-  border: 1px solid #CBD5E1;
-  background: #FFFFFF;
-  color: #0A2540;
-  font-size: 12px;
-  font-family: var(--jxa-font-sans);
-}
-.btn-icon {
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid #E3E8EE;
-  background: #FFFFFF;
-  color: #33465C;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn-icon:hover { background: #F6F9FC; color: #0A2540; }
-.btn-icon.outreach { background: #F4F2FF; color: #635BFF; border-color: #DDD6FE; }
-.btn-icon.del { color: #DC2626; border-color: #FECACA; background: #FEF2F2; }
-
-.empty-state {
-  display: none;
-  background: #FFFFFF;
-  border: 1px dashed #CBD5E1;
-  border-radius: 20px;
-  padding: 48px 24px;
-  text-align: center;
-  margin-bottom: 18px;
-}
-.empty-state-title { font-family: var(--jxa-font-display); font-size: 18px; font-weight: 700; color: #0A2540; margin-bottom: 6px; }
-.empty-state-desc { font-size: 13.5px; color: #5F7089; max-width: 460px; margin: 0 auto; }
-
-/* Kanban */
-.kanban-board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 10px; }
-.kanban-col { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 18px; padding: 14px; min-height: 280px; }
-.kanban-col-head { font-size: 13px; font-weight: 700; color: #0A2540; padding: 6px 8px 10px; border-bottom: 1px solid #E3E8EE; margin-bottom: 10px; display: flex; justify-content: space-between; }
-.kanban-card { background: #F6F9FC; border: 1px solid #E3E8EE; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: grab; }
-.kanban-card-title { font-size: 13.5px; font-weight: 700; color: #0A2540; }
-.kanban-card-role { font-size: 12.5px; color: #33465C; margin: 3px 0 6px; }
-.kanban-card-footer { display: flex; justify-content: space-between; font-size: 11px; color: #5F7089; margin-top: 8px; padding-top: 6px; border-top: 1px solid #E3E8EE; }
-
-/* Analytics */
-.analytics-view { display: none; flex-direction: column; }
-.analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 4px; width: 100%; }
-@media (max-width: 820px) { .analytics-grid { grid-template-columns: 1fr; } }
-.analytics-card { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 20px; padding: 22px; box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25); }
-.analytics-title { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; color: #0A2540; margin-bottom: 16px; }
-.funnel-stage { display: flex; flex-direction: column; gap: 6px; }
-.funnel-bar-wrap { height: 8px; background: #EEF2F7; border-radius: 999px; overflow: hidden; }
-.funnel-bar { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
-.portal-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: #F6F9FC; border: 1px solid #E3E8EE; }
-
-/* Modals */
-.modal-overlay { position: fixed; inset: 0; background: rgba(10, 37, 64, 0.45); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
-.modal-overlay.open, .modal-overlay.show { display: flex; }
-.modal-box, .modal-card { background: #FFFFFF; border: 1px solid #E3E8EE; border-radius: 20px; padding: 26px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 48px -20px rgba(10, 37, 64, 0.28); }
-.modal-title { font-family: var(--jxa-font-display); font-size: 18px; font-weight: 700; color: #0A2540; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-.app-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group.full { grid-column: span 2; }
-.form-group label { font-size: 12.5px; font-weight: 600; color: #0A2540; }
-.form-input { padding: 10px 12px; border-radius: 10px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0A2540; font-family: var(--jxa-font-sans); font-size: 13.5px; outline: none; }
-.form-input:focus { border-color: #635BFF; box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.12); }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace-design.css?v=4">
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
+<script src="shared-shell.js?v=4"></script>
+<script src="workspace-analytics.js?v=1"></script>
+<style>
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:0 16px; border-radius:99px; border:0; background:var(--ind); color:#fff; font-weight:500; font-size:14px; cursor:pointer; text-decoration:none; transition:background .2s, transform .3s var(--out); }
+.btn:hover { background:#5249F0; }
+.btn.o { background:#fff; color:var(--ink); box-shadow:inset 0 0 0 1px var(--hair); }
+.btn.o:hover { background:var(--l); }
+.btn.sm { height:30px; padding:0 12px; font-size:13px; }
+.seg { display:inline-flex; background:var(--l); border-radius:99px; padding:3px; }
+.seg button { border:0; background:none; padding:5px 14px; border-radius:99px; font-size:13px; font-weight:500; color:var(--mut); cursor:pointer; }
+.seg button[aria-pressed="true"] { background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(10,37,64,.15); }
+.tb { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 16px; }
+.tb input, .tb select { height:38px; border:0; border-radius:99px; padding:0 16px; background:#fff; box-shadow:inset 0 0 0 1px var(--hair); font-size:14px; color:var(--ink); }
+.tb input { min-width:240px; }
+.tb input:focus, .tb select:focus { outline:0; box-shadow:inset 0 0 0 1.5px var(--ind), 0 0 0 3px rgba(99,91,255,.14); }
+.tbl { width:100%; border-collapse:collapse; font-size:14px; }
+.tbl th { text-align:left; font:500 12px var(--jxa-font-mono); color:var(--jxa-text-muted); padding:10px 14px; border-bottom:1px solid var(--hair); white-space:nowrap; }
+.tbl td { padding:12px 14px; border-bottom:1px solid var(--hair); white-space:nowrap; vertical-align:middle; }
+.tbl tr:last-child td { border:0; }
+.tbl tbody tr { transition:background .2s; }
+.tbl tbody tr:hover { background:#FAFBFE; }
+.tbl tbody tr.focused { background:#EDEBFF; }
+.co { display:flex; align-items:center; gap:11px; min-width:0; }
+.co b { display:block; font-weight:500; max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+.co span { font-size:12.5px; color:var(--jxa-text-muted); display:block; max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+.stp { display:inline-block; font-size:12px; font-weight:500; padding:2px 10px; border-radius:99px; text-transform:capitalize; }
+.stl { color:#B4234F; font-size:12px; font-weight:500; }
+.row-act-btn { border:1px solid var(--hair); background:#fff; color:var(--mut); border-radius:99px; padding:4px 10px; font-size:12px; cursor:pointer; }
+.row-act-btn:hover { background:var(--l); color:var(--ink); }
+.kbn { display:grid; grid-template-columns:repeat(5, minmax(220px, 1fr)); gap:14px; overflow-x:auto; padding-bottom:10px; }
+.col { background:#fff; border-radius:16px; padding:12px; min-height:300px; box-shadow:0 0 0 1px var(--hair); transition:background .2s; }
+.col.ov { background:#F3F1FF; }
+.col::before { content:""; display:block; height:3px; border-radius:3px; margin:2px 4px 10px; background:var(--ac); }
+.col h4 { display:flex; justify-content:space-between; margin:0 6px 10px; font-size:13px; font-weight:500; color:var(--mut); }
+.jc { background:#fff; border-radius:11px; padding:11px 12px; margin-bottom:8px; box-shadow:0 0 0 1px var(--hair), 0 8px 16px -12px rgba(50,50,93,.4); cursor:grab; font-size:13.5px; display:flex; flex-direction:column; gap:8px; transition:box-shadow .2s; }
+.jc:hover { box-shadow:0 0 0 1px #C9C4FF, 0 12px 22px -12px rgba(50,50,93,.4); }
+.jc.dg { opacity:.4; }
+.jc-top { display:flex; gap:10px; align-items:center; }
+.jc small { display:block; color:var(--jxa-text-muted); font-size:12px; }
+.jc-move { width:100%; height:28px; border-radius:8px; border:1px solid var(--hair); background:var(--l); font-size:12px; padding:0 8px; color:var(--mut); }
+.roi { display:grid; gap:12px; }
+.roi .r { display:grid; grid-template-columns:110px 1fr 90px; align-items:center; gap:12px; font-size:13px; }
+.roi .t { height:10px; border-radius:6px; background:var(--l); overflow:hidden; }
+.roi .t i { display:block; height:100%; border-radius:6px; background:var(--ind); width:0; transition:width 1.1s var(--out); }
+.in .roi .t i { width:var(--w); }
+.roi small { color:var(--mut); text-align:right; }
+</style>
 </head>
 <body class="jxa-workspace">
-
 <nav class="nav" id="main-nav"></nav>
 
-<!-- Add/Edit Application Modal -->
-<div class="modal-overlay" id="app-modal">
-  <div class="modal-box">
-    <div class="modal-title" id="modal-title">Log Application</div>
-    <form id="app-form" onsubmit="saveApp(event)">
-      <input type="hidden" id="entry-id">
-      <div class="app-form-grid">
-        <div class="form-group">
-          <label>Company Name *</label>
-          <input type="text" class="form-input" id="f-company" required placeholder="e.g. Google">
+<main class="jxa-main">
+  <header class="jxa-hd">
+    <div>
+      <h1>Application Tracker</h1>
+      <p class="jxa-hd-sub">Every application, stage, and follow-up in one pipeline.</p>
+    </div>
+    <div class="jxa-hd-actions">
+      <button type="button" class="btn o" id="exp-csv-btn">Export CSV</button>
+      <button type="button" class="btn" id="open-add-btn">Add application</button>
+    </div>
+  </header>
+
+  <!-- 6 Reference Stat Cards -->
+  <div class="jxa-g" style="margin-bottom:16px">
+    <div class="cd mt s4" style="padding:16px 18px"><div class="lbl">Total</div><div class="num" id="stat-total">0</div></div>
+    <div class="cd mt s4" style="padding:16px 18px"><div class="lbl">Active</div><div class="num" id="stat-active">0</div></div>
+    <div class="cd mt s4" style="padding:16px 18px"><div class="lbl">Interview</div><div class="num" id="stat-interview">0</div></div>
+    <div class="cd mt s4" style="padding:16px 18px"><div class="lbl">Offer</div><div class="num" id="stat-offer">0</div></div>
+    <div class="cd mt s4" style="padding:16px 18px"><div class="lbl">Stalled 14d+</div><div class="num" id="stat-stalled">0</div></div>
+    <div class="cd mt s4" style="padding:16px 18px"><div class="lbl">Response rate</div><div class="num" id="stat-rate">0%</div></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="tb">
+    <input id="search-input" placeholder="Search role, company or portal" aria-label="Search applications">
+    <select id="filter-status" aria-label="Filter by stage">
+      <option value="">All stages</option>
+      <option value="saved">Saved</option>
+      <option value="prepared">Prepared</option>
+      <option value="autofilled">Autofilled</option>
+      <option value="applied">Applied</option>
+      <option value="screening">Screening</option>
+      <option value="interview">Interview</option>
+      <option value="offer">Offer</option>
+      <option value="rejected">Rejected</option>
+      <option value="withdrawn">Withdrawn</option>
+      <option value="stalled">Stalled 14d+</option>
+    </select>
+    <span style="flex:1"></span>
+    <div class="seg" id="vw" role="group" aria-label="Tracker view">
+      <button type="button" data-v="t" aria-pressed="true">Table</button>
+      <button type="button" data-v="k" aria-pressed="false">Kanban</button>
+      <button type="button" data-v="a" aria-pressed="false">Analytics</button>
+    </div>
+  </div>
+
+  <!-- Active View Output -->
+  <div id="tv"></div>
+</main>
+
+<!-- Add / Edit Application Modal -->
+<div class="modal-overlay" id="app-modal" role="dialog" aria-modal="true" aria-label="Application details">
+  <div class="modal" style="max-width:520px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h3 id="modal-title" style="margin:0;font-size:18px;font-weight:600;">Add application</h3>
+      <button type="button" onclick="closeAppModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--jxa-text-muted);" aria-label="Close modal">&times;</button>
+    </div>
+    <form id="app-form" style="display:grid;gap:12px;">
+      <input type="hidden" id="f-id">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-role">Role *</label>
+          <input class="jxa-input" id="f-role" required placeholder="Backend Engineer">
         </div>
-        <div class="form-group">
-          <label>Role / Job Title *</label>
-          <input type="text" class="form-input" id="f-role" required placeholder="e.g. SDE 1">
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-company">Company *</label>
+          <input class="jxa-input" id="f-company" required placeholder="Company name">
         </div>
-        <div class="form-group">
-          <label>Portal / Source</label>
-          <input type="text" class="form-input" id="f-portal" placeholder="e.g. LinkedIn">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-portal">Portal</label>
+          <select class="jxa-select" id="f-portal">
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Naukri">Naukri</option>
+            <option value="Workday">Workday</option>
+            <option value="Greenhouse">Greenhouse</option>
+            <option value="Lever">Lever</option>
+            <option value="Indeed">Indeed</option>
+            <option value="Company Site">Company Site</option>
+          </select>
         </div>
-        <div class="form-group">
-          <label>Status</label>
-          <select class="form-input" id="f-status">
-            <option value="applied">Applied</option>
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-status">Stage</label>
+          <select class="jxa-select" id="f-status">
+            <option value="saved">Saved</option>
+            <option value="prepared">Prepared</option>
+            <option value="autofilled">Autofilled (Not Submitted)</option>
+            <option value="applied" selected>Applied</option>
             <option value="screening">Screening</option>
             <option value="interview">Interview</option>
             <option value="offer">Offer</option>
             <option value="rejected">Rejected</option>
+            <option value="withdrawn">Withdrawn</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Date Applied</label>
-          <input type="date" class="form-input" id="f-date">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-location">Location</label>
+          <input class="jxa-input" id="f-location" placeholder="Bengaluru / Remote">
         </div>
-        <div class="form-group">
-          <label>Follow-Up Date</label>
-          <input type="date" class="form-input" id="f-followup">
-        </div>
-        <div class="form-group">
-          <label>Target / Offered Salary (e.g. $120k, 18 LPA)</label>
-          <input type="text" class="form-input" id="f-salary" placeholder="e.g. $125,000 or 15-20 LPA">
-        </div>
-        <div class="form-group">
-          <label>Location / Remote</label>
-          <input type="text" class="form-input" id="f-location" placeholder="e.g. Remote, San Francisco, Bangalore">
-        </div>
-        <div class="form-group full">
-          <label>Job URL</label>
-          <input type="url" class="form-input" id="f-url" placeholder="https://...">
-        </div>
-        <div class="form-group full">
-          <label>Notes</label>
-          <textarea class="form-input" id="f-notes" placeholder="Salary, interviewer details, next steps..."></textarea>
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-salary">Compensation</label>
+          <input class="jxa-input" id="f-salary" placeholder="e.g. 12 LPA">
         </div>
       </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Application</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-date">Applied / Saved Date</label>
+          <input class="jxa-input" id="f-date" type="date">
+        </div>
+        <div class="jxa-field-group">
+          <label class="jxa-label" for="f-followUp">Follow-up Date</label>
+          <input class="jxa-input" id="f-followUp" type="date">
+        </div>
+      </div>
+      <div class="jxa-field-group">
+        <label class="jxa-label" for="f-url">Job URL</label>
+        <input class="jxa-input" id="f-url" type="url" placeholder="https://...">
+      </div>
+      <div class="jxa-field-group">
+        <label class="jxa-label" for="f-notes">Notes</label>
+        <textarea class="jxa-textarea" id="f-notes" rows="2" placeholder="Recruiter contact, interview rounds, or prep notes"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+        <button type="button" class="btn o" onclick="closeAppModal()">Cancel</button>
+        <button type="submit" class="btn" id="modal-save-btn">Save</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Snapshot Proof Modal -->
-<div id="snapshot-modal" class="modal-overlay" style="display: none;">
-  <div class="modal-card" style="padding:0; overflow:hidden;">
-    <div style="padding: 16px 20px; border-bottom: 1px solid #E3E8EE; display: flex; justify-content: space-between; align-items: center; background: #FFFFFF;">
-      <span id="modal-title-text" style="font-family: var(--jxa-font-display); font-size: 16px; font-weight: 700; color: #0A2540;">Application Proof</span>
-      <button onclick="closeSnapshotModal()" style="background: none; border: none; color:#5F7089; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
-    </div>
-    <div style="padding: 20px; overflow: auto; display: flex; justify-content: center; align-items: center; background:#F6F9FC;">
-      <img id="modal-image" src="" alt="Application Snapshot" style="max-width:100%; border-radius:10px;">
-    </div>
-    <div style="padding: 16px 20px; border-top: 1px solid #E3E8EE; display: flex; justify-content: flex-end; gap: 12px; background: #FFFFFF;">
-      <a id="download-snapshot" class="btn btn-primary" download style="text-decoration: none;">Download Proof</a>
-      <button class="btn btn-ghost" onclick="closeSnapshotModal()">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- Cold Outreach & Recruiter Follow-up Modal -->
-<div id="outreach-modal" class="modal-overlay" style="display:none;">
-  <div class="modal-box" style="max-width: 600px;">
-    <div class="modal-title">
-      <span>Recruiter Outreach &amp; Follow-up Drafts</span>
-      <button onclick="closeOutreachModal()" style="background:none; border:none; color:#5F7089; font-size:22px; cursor:pointer;">&times;</button>
-    </div>
-    
-    <div style="margin-bottom: 14px;">
-      <label style="font-size:12px; font-weight:600; color:#5F7089; display:block; margin-bottom:8px;">Select Template Strategy</label>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="view-toggle-btn active" id="tab-draft-followup" onclick="setOutreachTemplate('followup')">7-Day Follow-Up</button>
-        <button type="button" class="view-toggle-btn" id="tab-draft-linkedin" onclick="setOutreachTemplate('linkedin')">LinkedIn Connection</button>
-        <button type="button" class="view-toggle-btn" id="tab-draft-postinterview" onclick="setOutreachTemplate('postinterview')">Post-Interview Thank You</button>
-        <button type="button" class="view-toggle-btn" id="tab-draft-cold" onclick="setOutreachTemplate('cold')">Cold Intro to Hiring Manager</button>
-      </div>
-    </div>
-
-    <div class="form-group" style="margin-bottom:12px;">
-      <label>Subject Line (for Emails)</label>
-      <input type="text" id="outreach-subject" class="form-input" readonly>
-    </div>
-
-    <div class="form-group" style="margin-bottom:16px;">
-      <label>Message Draft</label>
-      <textarea id="outreach-body" class="form-input" style="min-height: 160px; font-family: var(--jxa-font-sans); font-size: 13px; line-height: 1.5;"></textarea>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span id="outreach-copy-status" style="font-family:var(--jxa-font-mono); font-size:11.5px; color:#15BE53; font-weight:600;"></span>
-      <div style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-primary" onclick="copyOutreachDraft()">Copy to Clipboard</button>
-        <button type="button" class="btn btn-ghost" onclick="closeOutreachModal()">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<main class="jxa-main container">
-  <header class="jxa-hd">
-    <div>
-      <h1>Application Tracker</h1>
-      <p class="jxa-hd-sub">Track every submission, interview stage, follow-up reminder, and recruiter outreach.</p>
-    </div>
-    <div class="jxa-hd-actions">
-      <button class="jxa-btn-pill jxa-btn-primary" onclick="openAddModal()">+ Log Application</button>
-    </div>
-  </header>
-
-  <!-- 4 Pastel KPI Cards -->
-  <div class="kpi-wave-grid">
-    <div class="kpi-wave-card sky">
-      <div class="kpi-wave-icon" style="color:#0284C7;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-      </div>
-      <div>
-        <div class="kpi-wave-lbl">Total Applied</div>
-        <div class="kpi-wave-val" id="stat-total">0</div>
-      </div>
-    </div>
-    <div class="kpi-wave-card ind">
-      <div class="kpi-wave-icon" style="color:#635BFF;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-      </div>
-      <div>
-        <div class="kpi-wave-lbl">Active Pipeline</div>
-        <div class="kpi-wave-val" id="stat-active">0</div>
-      </div>
-    </div>
-    <div class="kpi-wave-card or">
-      <div class="kpi-wave-icon" style="color:#FF8A3D;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <div>
-        <div class="kpi-wave-lbl">Interviews</div>
-        <div class="kpi-wave-val" id="stat-interview">0</div>
-      </div>
-    </div>
-    <div class="kpi-wave-card ok">
-      <div class="kpi-wave-icon" style="color:#15BE53;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
-      </div>
-      <div>
-        <div class="kpi-wave-lbl">Offers</div>
-        <div class="kpi-wave-val" id="stat-offer">0</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Filter Toolbar & View Switcher -->
-  <div class="toolbar">
-    <div class="filters">
-      <input type="text" id="search-input" oninput="renderActiveView()" placeholder="Search company, title, or portal..." class="filter-select" style="min-width: 240px;">
-      <select class="filter-select" id="filter-status" onchange="renderActiveView()">
-        <option value="all">All Statuses</option>
-        <option value="applied">Applied</option>
-        <option value="screening">Screening</option>
-        <option value="interview">Interview</option>
-        <option value="offer">Offer</option>
-        <option value="rejected">Rejected</option>
-        <option value="stalled">Ghosted / 14d+ Stalled</option>
-        <option value="followup">Follow-Up Due</option>
-      </select>
-    </div>
-    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-      <div class="view-toggle">
-        <button class="view-toggle-btn active" id="btn-view-table" onclick="switchView('table')">Table</button>
-        <button class="view-toggle-btn" id="btn-view-kanban" onclick="switchView('kanban')">Kanban</button>
-        <button class="view-toggle-btn" id="btn-view-analytics" onclick="switchView('analytics')">Analytics</button>
-      </div>
-      <button class="btn btn-ghost" onclick="exportCSV()">Export CSV</button>
-    </div>
-  </div>
-
-  <!-- Empty State -->
-  <div class="empty-state" id="empty-state">
-    <div class="empty-state-title">No Applications Found</div>
-    <div class="empty-state-desc">You have not logged any job applications yet, or no applications match the active search and filter. Click "+ Log Application" to add one.</div>
-  </div>
-
-  <!-- Table View Container -->
-  <div class="table-container" id="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Company &amp; Role</th>
-          <th>Source / Portal</th>
-          <th>Salary &amp; Location</th>
-          <th>Status</th>
-          <th>Applied Date</th>
-          <th>Follow-up</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="apps-body">
-        <!-- Rendered by JS -->
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Analytics View Container -->
-  <div class="analytics-view" id="analytics-container">
-    <div class="pipeline-chart-card" style="margin-bottom:16px;">
-      <div class="pipeline-chart-head">
-        <h2 class="pipeline-chart-title">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#635BFF" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-          Pipeline Stage Breakdown
-        </h2>
-        <div class="pipeline-meta-pills">
-          <span class="mini-metric-pill ok">Response Rate <strong id="stat-rate">0%</strong></span>
-          <span class="mini-metric-pill rose">14d+ Stalled <strong id="stat-stalled">0</strong></span>
-          <div class="view-toggle" aria-label="Chart mode">
-            <button type="button" class="view-toggle-btn active" id="btn-chart-donut" onclick="setPipelineChartMode('donut')">Donut</button>
-            <button type="button" class="view-toggle-btn" id="btn-chart-bar" onclick="setPipelineChartMode('bar')">Bar</button>
-          </div>
-        </div>
-      </div>
-      <div class="pipeline-chart-body" id="pipeline-chart-body">
-        <div id="pipeline-svg-wrap" style="display:flex;align-items:center;justify-content:center;min-height:160px;"></div>
-        <div class="stage-legend-grid" id="pipeline-stage-legend"></div>
-      </div>
-    </div>
-    <div class="analytics-grid">
-      <!-- Funnel Card -->
-      <div class="analytics-card">
-        <div class="analytics-title">
-          <span>Application Funnel Conversion</span>
-          <span id="funnel-total-badge" style="color:#5F7089; font-weight:500; font-size:12px;">0 Submissions</span>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:12px;" id="funnel-stages-wrap">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-
-      <!-- Channel & Portal Performance -->
-      <div class="analytics-card">
-        <div class="analytics-title">
-          <span>Portal &amp; Source Response Rate</span>
-          <span style="color:#5F7089; font-weight:500; font-size:12px;">Channel ROI</span>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:8px;" id="portal-roi-wrap">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Kanban Board View Container -->
-  <div class="kanban-board" id="kanban-container" style="display:none;">
-    <div class="kanban-col" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'applied')">
-      <div class="kanban-col-head applied">
-        <span>Applied</span>
-        <span id="col-count-applied">0</span>
-      </div>
-      <div id="col-items-applied" style="display:flex; flex-direction:column; gap:10px; min-height:100px;"></div>
-    </div>
-
-    <div class="kanban-col" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'screening')">
-      <div class="kanban-col-head screening">
-        <span>Screening</span>
-        <span id="col-count-screening">0</span>
-      </div>
-      <div id="col-items-screening" style="display:flex; flex-direction:column; gap:10px; min-height:100px;"></div>
-    </div>
-
-    <div class="kanban-col" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'interview')">
-      <div class="kanban-col-head interview">
-        <span>Interview</span>
-        <span id="col-count-interview">0</span>
-      </div>
-      <div id="col-items-interview" style="display:flex; flex-direction:column; gap:10px; min-height:100px;"></div>
-    </div>
-
-    <div class="kanban-col" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'offer')">
-      <div class="kanban-col-head offer">
-        <span>Offer</span>
-        <span id="col-count-offer">0</span>
-      </div>
-      <div id="col-items-offer" style="display:flex; flex-direction:column; gap:10px; min-height:100px;"></div>
-    </div>
-
-    <div class="kanban-col" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'rejected')">
-      <div class="kanban-col-head rejected">
-        <span>Rejected</span>
-        <span id="col-count-rejected">0</span>
-      </div>
-      <div id="col-items-rejected" style="display:flex; flex-direction:column; gap:10px; min-height:100px;"></div>
-    </div>
-  </div>
-</main>
-
+<div id="jxa-tip" role="tooltip"></div>
 
 <script>
 requireAuth();
 renderNav(document.getElementById('main-nav'), 'tracker.html');
 
-let apps = [];
-let activeView = localStorage.getItem('jxa_tracker_view') || 'table';
-let pipelineChartMode = localStorage.getItem('jxa_pipeline_chart_mode') || 'donut';
-
-function setPipelineChartMode(mode) {
-  pipelineChartMode = mode === 'bar' ? 'bar' : 'donut';
-  localStorage.setItem('jxa_pipeline_chart_mode', pipelineChartMode);
-  document.getElementById('btn-chart-donut')?.classList.toggle('active', pipelineChartMode === 'donut');
-  document.getElementById('btn-chart-bar')?.classList.toggle('active', pipelineChartMode === 'bar');
-  renderPipelineChart();
-}
-
-function filterByStageChip(stageKey) {
-  const sel = document.getElementById('filter-status');
-  if (!sel) return;
-  sel.value = sel.value === stageKey ? 'all' : stageKey;
-  renderActiveView();
-}
-
-function renderPipelineChart() {
-  const svgWrap = document.getElementById('pipeline-svg-wrap');
-  const legendWrap = document.getElementById('pipeline-stage-legend');
-  const bodyEl = document.getElementById('pipeline-chart-body');
-  if (!svgWrap || !legendWrap || !bodyEl) return;
-
-  const stages = [
-    { key: 'applied', label: 'Applied', color: '#635BFF' },
-    { key: 'screening', label: 'Screening', color: '#0284C7' },
-    { key: 'interview', label: 'Interview', color: '#FF8A3D' },
-    { key: 'offer', label: 'Offer', color: '#15BE53' },
-    { key: 'rejected', label: 'Rejected', color: '#94A3B8' }
-  ];
-
-  const counts = stages.map(s => ({
-    ...s,
-    count: apps.filter(a => (a.status || 'applied') === s.key).length
-  }));
-  const total = apps.length;
-  const activeFilter = document.getElementById('filter-status')?.value || 'all';
-
-  bodyEl.classList.toggle('bar-mode', pipelineChartMode === 'bar');
-
-  if (pipelineChartMode === 'donut') {
-    const r = 62;
-    const circ = 2 * Math.PI * r;
-    let offset = 0;
-    const segments = total > 0
-      ? counts.filter(s => s.count > 0).map(s => {
-          const dash = (s.count / total) * circ;
-          const seg = `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" style="cursor:pointer;transition:opacity .15s;" onclick="filterByStageChip('${s.key}')"><title>${s.label}: ${s.count}</title></circle>`;
-          offset += dash;
-          return seg;
-        }).join('')
-      : '';
-
-    svgWrap.style.display = 'flex';
-    svgWrap.innerHTML = `
-      <div style="position:relative;width:160px;height:160px;">
-        <svg viewBox="0 0 160 160" width="160" height="160" style="transform:rotate(-90deg);">
-          <circle cx="80" cy="80" r="${r}" fill="none" stroke="#EEF2F7" stroke-width="18"/>
-          ${segments}
-        </svg>
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
-          <span style="font-family:var(--jxa-font-display);font-size:24px;font-weight:700;color:#0A2540;line-height:1;">${total}</span>
-          <span style="font-size:11px;font-weight:500;color:#5F7089;margin-top:3px;">Total</span>
-        </div>
-      </div>
-    `;
-  } else {
-    const maxCount = Math.max(1, ...counts.map(s => s.count));
-    const bars = counts.map((s, idx) => {
-      const y = idx * 32 + 6;
-      const w = total > 0 ? Math.max(4, Math.round((s.count / maxCount) * 320)) : 0;
-      return `
-        <g style="cursor:pointer;" onclick="filterByStageChip('${s.key}')">
-          <text x="0" y="${y + 14}" font-size="12" font-weight="600" fill="#0A2540" font-family="Geist, system-ui, sans-serif">${s.label}</text>
-          <rect x="92" y="${y + 2}" width="320" height="14" rx="7" fill="#EEF2F7"/>
-          <rect x="92" y="${y + 2}" width="${w}" height="14" rx="7" fill="${s.color}"/>
-          <text x="422" y="${y + 14}" font-size="12" font-weight="600" fill="#33465C" font-family="Geist Mono, monospace">${s.count}</text>
-        </g>
-      `;
-    }).join('');
-    svgWrap.style.display = 'flex';
-    svgWrap.innerHTML = `<svg viewBox="0 0 460 ${counts.length * 32 + 8}" width="100%" height="${counts.length * 32 + 8}" style="max-width:520px;">${bars}</svg>`;
-  }
-
-  legendWrap.innerHTML = counts.map(s => {
-    const pct = total > 0 ? Math.round((s.count / total) * 100) : 0;
-    return `
-      <button type="button" class="stage-legend-chip ${activeFilter === s.key ? 'active' : ''}" onclick="filterByStageChip('${s.key}')">
-        <span style="display:flex;align-items:center;gap:8px;">
-          <span class="stage-dot" style="background:${s.color};"></span>
-          <span class="stage-name">${s.label}</span>
-        </span>
-        <span class="stage-count">${s.count} (${pct}%)</span>
-      </button>
-    `;
-  }).join('');
-}
-
-function switchView(mode) {
-  activeView = mode;
-  localStorage.setItem('jxa_tracker_view', mode);
-  
-  document.getElementById('btn-view-table').classList.toggle('active', mode === 'table');
-  document.getElementById('btn-view-kanban').classList.toggle('active', mode === 'kanban');
-  document.getElementById('btn-view-analytics').classList.toggle('active', mode === 'analytics');
-  
-  renderActiveView();
-}
-
-async function loadData() {
-  apps = loadApplications() || [];
-
-  try {
-    const token = typeof getEffectiveAuthToken === "function" ? getEffectiveAuthToken() : localStorage.getItem("jxa_token");
-    if (token && typeof SYNC_API !== "undefined") {
-      const res = await fetch(`${SYNC_API}/tracker`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const serverApps = Array.isArray(data.applications) ? data.applications : [];
-        let changed = false;
-        serverApps.forEach(sa => {
-          if (!apps.some(ma => String(ma.id) === String(sa.id) || (ma.url && sa.url && ma.url === sa.url))) {
-            apps.push(sa);
-            changed = true;
-          }
-        });
-        if (changed) {
-          saveApplications(apps);
-          updateStats();
-          renderActiveView();
-        }
-      }
-    }
-  } catch (_) {}
-  
-  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+(function () {
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fd = ms => {
+    if (!ms) return '—';
+    const d = new Date(ms);
+    return `${d.getDate()} ${MO[d.getMonth()]}`;
+  };
+  const safeHref = u => {
     try {
-      chrome.storage.local.get(["jobxapplyApplications"], (res) => {
-        if (res?.jobxapplyApplications && Array.isArray(res.jobxapplyApplications)) {
-          const extApps = res.jobxapplyApplications;
-          let changed = false;
-          extApps.forEach(ea => {
-            if (!apps.some(ma => (ma.url && ea.url && ma.url === ea.url) || String(ma.id) === String(ea.id))) {
-              apps.unshift(ea);
-              changed = true;
-            }
-          });
-          if (changed) {
-            saveApplications(apps);
-            updateStats();
-            renderActiveView();
-          }
-        }
-      });
-    } catch (e) {}
-  }
-}
-
-function isStalledApp(app) {
-  if (!app || !app.date) return false;
-  if (['offer', 'rejected'].includes(app.status)) return false;
-  const appliedDate = new Date(app.date);
-  const diffDays = (new Date() - appliedDate) / (1000 * 60 * 60 * 24);
-  return diffDays >= 14 && ['applied', 'screening'].includes(app.status);
-}
-
-function updateStats() {
-  const total = apps.length;
-  const active = apps.filter(a => a.status !== 'rejected').length;
-  const interview = apps.filter(a => a.status === 'interview').length;
-  const offer = apps.filter(a => a.status === 'offer').length;
-  const stalled = apps.filter(a => isStalledApp(a)).length;
-  const responses = apps.filter(a => ['screening', 'interview', 'offer'].includes(a.status)).length;
-  const rate = total > 0 ? Math.round((responses / total) * 100) : 0;
-
-  document.getElementById('stat-total').textContent = total;
-  document.getElementById('stat-active').textContent = active;
-  document.getElementById('stat-interview').textContent = interview;
-  document.getElementById('stat-offer').textContent = offer;
-  document.getElementById('stat-stalled').textContent = stalled;
-  document.getElementById('stat-rate').textContent = rate + '%';
-
-  renderPipelineChart();
-}
-
-function isFollowUpDue(app) {
-  if (app.status === 'offer' || app.status === 'rejected') return false;
-  if (app.followUp) {
-    const targetDate = new Date(app.followUp);
-    return targetDate <= new Date();
-  }
-  if (app.date) {
-    const appliedDate = new Date(app.date);
-    const diffDays = (new Date() - appliedDate) / (1000 * 60 * 60 * 24);
-    return diffDays >= 7 && app.status === 'applied';
-  }
-  return false;
-}
-
-function exportCSV() {
-  if (!apps.length) {
-    alert("No applications to export.");
-    return;
-  }
-  const headers = ["Company", "Role", "Portal", "Status", "Salary", "Location", "Applied Date", "Follow Up", "URL", "Notes"];
-  const rows = apps.map(a => [
-    `"${(a.company || '').replace(/"/g, '""')}"`,
-    `"${(a.role || '').replace(/"/g, '""')}"`,
-    `"${(a.portal || '').replace(/"/g, '""')}"`,
-    `"${(a.status || '').replace(/"/g, '""')}"`,
-    `"${(a.salary || '').replace(/"/g, '""')}"`,
-    `"${(a.location || '').replace(/"/g, '""')}"`,
-    `"${a.date || ''}"`,
-    `"${a.followUp || ''}"`,
-    `"${(a.url || '').replace(/"/g, '""')}"`,
-    `"${(a.notes || '').replace(/"/g, '""')}"`
-  ]);
-
-  const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a");
-  link.setAttribute("href", encodedUri);
-  link.setAttribute("download", `jobxapply_applications_${new Date().toISOString().split('T')[0]}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-}
-
-function getFilteredApps() {
-  const filter = document.getElementById('filter-status').value;
-  const search = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
-  
-  let filtered = [...apps];
-  
-  if (filter === 'followup') {
-    filtered = filtered.filter(a => isFollowUpDue(a));
-  } else if (filter === 'stalled') {
-    filtered = filtered.filter(a => isStalledApp(a));
-  } else if (filter !== 'all') {
-    filtered = filtered.filter(a => a.status === filter);
-  }
-
-  if (search) {
-    filtered = filtered.filter(a => 
-      (a.company || '').toLowerCase().includes(search) ||
-      (a.role || '').toLowerCase().includes(search) ||
-      (a.portal || '').toLowerCase().includes(search) ||
-      (a.salary || '').toLowerCase().includes(search) ||
-      (a.location || '').toLowerCase().includes(search) ||
-      (a.notes || '').toLowerCase().includes(search)
-    );
-  }
-  
-  filtered.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-  return filtered;
-}
-
-function renderActiveView() {
-  loadData();
-  updateStats();
-
-  const filtered = getFilteredApps();
-  const hasApps = apps.length > 0;
-  const tableContainer = document.getElementById('table-container');
-  const kanbanContainer = document.getElementById('kanban-container');
-  const analyticsContainer = document.getElementById('analytics-container');
-  const emptyState = document.getElementById('empty-state');
-
-  if (!hasApps) {
-    tableContainer.style.display = 'none';
-    kanbanContainer.style.display = 'none';
-    analyticsContainer.style.display = 'none';
-    emptyState.style.display = 'block';
-    return;
-  }
-
-  emptyState.style.display = 'none';
-
-  if (activeView === 'kanban') {
-    tableContainer.style.display = 'none';
-    analyticsContainer.style.display = 'none';
-    kanbanContainer.style.display = 'grid';
-    renderKanban(filtered);
-  } else if (activeView === 'analytics') {
-    tableContainer.style.display = 'none';
-    kanbanContainer.style.display = 'none';
-    analyticsContainer.style.display = 'flex';
-    renderAnalytics();
-  } else {
-    tableContainer.style.display = 'block';
-    kanbanContainer.style.display = 'none';
-    analyticsContainer.style.display = 'none';
-    renderTable(filtered);
-  }
-}
-
-function renderTable(filtered) {
-  const tbody = document.getElementById('apps-body');
-  tbody.innerHTML = '';
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#5F7089;padding:40px;font-family:var(--jxa-font-mono);">No applications match the search or filter criteria.</td></tr>`;
-    return;
-  }
-
-  filtered.forEach(app => {
-    const tr = document.createElement('tr');
-    const due = isFollowUpDue(app);
-    const stalled = isStalledApp(app);
-    
-    const compRole = `
-      <div class="company-name">${safeUrl(app.url) ? `<a href="${safeUrl(app.url)}" target="_blank" rel="noopener noreferrer" style="color:#635BFF;text-decoration:none;">${esc(app.company)} &rarr;</a>` : esc(app.company)}</div>
-      <div class="role-name">${esc(app.role)}</div>
-    `;
-    
-    const statusSelect = `
-      <select onchange="changeStatus('${app.id}', this.value)">
-        <option value="applied" ${app.status==='applied'?'selected':''}>Applied</option>
-        <option value="screening" ${app.status==='screening'?'selected':''}>Screening</option>
-        <option value="interview" ${app.status==='interview'?'selected':''}>Interview</option>
-        <option value="offer" ${app.status==='offer'?'selected':''}>Offer</option>
-        <option value="rejected" ${app.status==='rejected'?'selected':''}>Rejected</option>
-      </select>
-    `;
-
-    const followUpHtml = due
-      ? `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#FFF0D9; color:#B45309; font-family:var(--jxa-font-mono); font-size:11px; font-weight:600;">Action Due</span>`
-      : `<span class="date-lbl">${app.followUp || '-'}</span>`;
-
-    const statusBadgeHtml = stalled
-      ? `<div><span class="status-pill ${app.status}">${app.status}</span> <span class="stalled-badge">14d+ Stalled</span></div>`
-      : `<span class="status-pill ${app.status}">${app.status}</span>`;
-
-    const compDetails = `
-      <div style="font-family:var(--jxa-font-mono); font-size:12px; color:#0A2540; font-weight:600;">${esc(app.salary) || '-'}</div>
-      <div style="font-size:12px; color:#5F7089;">${esc(app.location) || ''}</div>
-    `;
-
-    tr.innerHTML = `
-      <td>${compRole}</td>
-      <td><span class="portal-lbl">${esc(app.portal) || '-'}</span></td>
-      <td>${compDetails}</td>
-      <td>${statusBadgeHtml}</td>
-      <td><span class="date-lbl">${app.date || '-'}</span></td>
-      <td>${followUpHtml}</td>
-      <td class="row-actions">
-        ${statusSelect}
-        <button class="btn-icon outreach" onclick="openOutreachModal('${app.id}')" title="Generate Follow-up / Outreach Draft">Outreach</button>
-        ${app.snapshot ? `<button class="btn-icon" onclick="viewSnapshot('${app.id}')" title="View Proof">Proof</button>` : ''}
-        <button class="btn-icon" onclick="editApp('${app.id}')" title="Edit">Edit</button>
-        <button class="btn-icon del" onclick="deleteApp('${app.id}')" title="Delete">Delete</button>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-function renderKanban(filtered) {
-  const columns = ['applied', 'screening', 'interview', 'offer', 'rejected'];
-  
-  columns.forEach(col => {
-    const colItems = filtered.filter(a => (a.status || 'applied') === col);
-    document.getElementById(`col-count-${col}`).textContent = colItems.length;
-    const container = document.getElementById(`col-items-${col}`);
-    container.innerHTML = '';
-
-    colItems.forEach(app => {
-      const card = document.createElement('div');
-      card.className = 'kanban-card';
-      card.draggable = true;
-      card.id = `card-${app.id}`;
-      card.ondragstart = (e) => handleDragStart(e, app.id);
-      card.ondragend = handleDragEnd;
-
-      const stalled = isStalledApp(app);
-
-      card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
-          <div class="kanban-card-title">${safeUrl(app.url) ? `<a href="${safeUrl(app.url)}" target="_blank" rel="noopener noreferrer" style="color:#0A2540; text-decoration:none;">${esc(app.company)} &rarr;</a>` : esc(app.company)}</div>
-          <div style="display:flex; gap:4px;">
-            <button class="btn-icon outreach" onclick="openOutreachModal('${app.id}')" style="padding:2px 6px; font-size:10px;">Draft</button>
-            <button class="btn-icon" onclick="editApp('${app.id}')" style="padding:2px 6px; font-size:10px;">Edit</button>
-          </div>
-        </div>
-        <div class="kanban-card-role">${esc(app.role)}</div>
-        ${app.salary || app.location ? `<div style="font-family:var(--jxa-font-mono); font-size:11px; color:#15803D;">${esc(app.salary || '')} ${app.location ? '- ' + esc(app.location) : ''}</div>` : ''}
-        ${stalled ? `<div><span class="stalled-badge">14d+ Stalled (Ghosting Risk)</span></div>` : ''}
-        <div class="kanban-card-footer">
-          <span>${esc(app.portal) || 'Direct'}</span>
-          <span>${app.date || ''}</span>
-        </div>
-      `;
-      container.appendChild(card);
-    });
-  });
-}
-
-function renderAnalytics() {
-  const total = apps.length;
-  document.getElementById('funnel-total-badge').textContent = `${total} Submissions`;
-
-  const screening = apps.filter(a => ['screening', 'interview', 'offer'].includes(a.status)).length;
-  const interviews = apps.filter(a => ['interview', 'offer'].includes(a.status)).length;
-  const offers = apps.filter(a => a.status === 'offer').length;
-
-  const pctScreening = total > 0 ? Math.round((screening / total) * 100) : 0;
-  const pctInterview = total > 0 ? Math.round((interviews / total) * 100) : 0;
-  const pctOffer = total > 0 ? Math.round((offers / total) * 100) : 0;
-
-  const funnelWrap = document.getElementById('funnel-stages-wrap');
-  funnelWrap.innerHTML = `
-    <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
-        <span style="color:#0A2540; font-weight:600;">1. Applied Submissions</span>
-        <span style="color:#33465C;">${total} (100%)</span>
-      </div>
-      <div class="funnel-bar-wrap">
-        <div class="funnel-bar" style="width: 100%; background: #64748b;"></div>
-      </div>
-    </div>
-
-    <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
-        <span style="color:#635BFF; font-weight:600;">2. Passed Screening</span>
-        <span style="color:#33465C;">${screening} (${pctScreening}%)</span>
-      </div>
-      <div class="funnel-bar-wrap">
-        <div class="funnel-bar" style="width: ${pctScreening}%; background: #635BFF;"></div>
-      </div>
-    </div>
-
-    <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
-        <span style="color:#FF8A3D; font-weight:600;">3. Technical &amp; Onsite Interviews</span>
-        <span style="color:#33465C;">${interviews} (${pctInterview}%)</span>
-      </div>
-      <div class="funnel-bar-wrap">
-        <div class="funnel-bar" style="width: ${pctInterview}%; background: #FF8A3D;"></div>
-      </div>
-    </div>
-
-    <div class="funnel-stage">
-      <div style="display:flex; justify-content:space-between; font-family:var(--jxa-font-mono); font-size:12px;">
-        <span style="color:#15BE53; font-weight:600;">4. Formal Offers</span>
-        <span style="color:#15BE53; font-weight:700;">${offers} (${pctOffer}%)</span>
-      </div>
-      <div class="funnel-bar-wrap">
-        <div class="funnel-bar" style="width: ${pctOffer}%; background: #15BE53;"></div>
-      </div>
-    </div>
-  `;
-
-  const portalMap = {};
-  apps.forEach(a => {
-    const portal = (a.portal || 'Direct / Other').trim();
-    if (!portalMap[portal]) {
-      portalMap[portal] = { total: 0, positive: 0 };
-    }
-    portalMap[portal].total++;
-    if (['screening', 'interview', 'offer'].includes(a.status)) {
-      portalMap[portal].positive++;
-    }
-  });
-
-  const portalRoiWrap = document.getElementById('portal-roi-wrap');
-  portalRoiWrap.innerHTML = '';
-  
-  const portalEntries = Object.entries(portalMap).sort((a, b) => b[1].total - a[1].total);
-  if (portalEntries.length === 0) {
-    portalRoiWrap.innerHTML = `<div style="font-family:var(--jxa-font-mono); font-size:12px; color:#5F7089; text-align:center; padding:20px;">No portal data available yet.</div>`;
-    return;
-  }
-
-  portalEntries.forEach(([portal, stat]) => {
-    const rate = Math.round((stat.positive / stat.total) * 100);
-    const row = document.createElement('div');
-    row.className = 'portal-row';
-    row.innerHTML = `
-      <div style="display:flex; flex-direction:column;">
-        <span style="font-weight:600; color:#0A2540;">${esc(portal)}</span>
-        <span style="font-family:var(--jxa-font-mono); font-size:11px; color:#5F7089;">${stat.total} applied - ${stat.positive} responses</span>
-      </div>
-      <div style="text-align:right;">
-        <span style="font-family:var(--jxa-font-mono); font-size:13px; font-weight:700; color:${rate >= 20 ? '#15BE53' : '#5F7089'};">${rate}%</span>
-        <div style="font-size:10.5px; color:#5F7089;">Response Rate</div>
-      </div>
-    `;
-    portalRoiWrap.appendChild(row);
-  });
-}
-
-let draggedAppId = null;
-
-function handleDragStart(e, appId) {
-  draggedAppId = appId;
-  e.target.classList.add('dragging');
-  e.dataTransfer.setData('text/plain', appId);
-}
-
-function handleDragEnd(e) {
-  e.target.classList.remove('dragging');
-  draggedAppId = null;
-}
-
-function allowDrop(e) {
-  e.preventDefault();
-}
-
-function handleDrop(e, targetStatus) {
-  e.preventDefault();
-  const id = e.dataTransfer.getData('text/plain') || draggedAppId;
-  if (!id) return;
-
-  updateApplicationStatus(id, targetStatus);
-  showToast(`Moved to ${targetStatus}`);
-  setTimeout(renderActiveView, 150);
-}
-
-let currentOutreachApp = null;
-let currentOutreachStrategy = 'followup';
-
-function openOutreachModal(id) {
-  const app = apps.find(a => String(a.id) === String(id));
-  if (!app) return;
-  currentOutreachApp = app;
-  document.getElementById('outreach-copy-status').textContent = '';
-  setOutreachTemplate('followup');
-  document.getElementById('outreach-modal').style.display = 'flex';
-}
-
-function closeOutreachModal() {
-  document.getElementById('outreach-modal').style.display = 'none';
-}
-
-function setOutreachTemplate(strategy) {
-  currentOutreachStrategy = strategy;
-  ['followup', 'linkedin', 'postinterview', 'cold'].forEach(s => {
-    const btn = document.getElementById(`tab-draft-${s}`);
-    if (btn) btn.classList.toggle('active', s === strategy);
-  });
-
-  if (!currentOutreachApp) return;
-
-  const candidateProfile = JSON.parse(localStorage.getItem('jxa_local_profile') || '{}');
-  const candidateName = candidateProfile.fullName || 'Candidate';
-  const company = currentOutreachApp.company || 'Company';
-  const role = currentOutreachApp.role || 'the position';
-
-  let subject = '';
-  let body = '';
-
-  if (strategy === 'followup') {
-    subject = `Following Up on Application: ${role} - ${candidateName}`;
-    body = `Hi Hiring Team at ${company},\n\nI hope you are having a productive week.\n\nI recently submitted my application for the ${role} position at ${company}. I wanted to follow up and reiterate my strong enthusiasm for the role.\n\nWith my background in engineering and hands-on problem solving, I am confident I can make an immediate positive impact on your team. Please let me know if you need any additional portfolio links or work samples from my end.\n\nThank you for your time and consideration.\n\nBest regards,\n${candidateName}`;
-  } else if (strategy === 'linkedin') {
-    subject = `N/A (LinkedIn Connection Note - under 300 characters)`;
-    body = `Hi [Name], I saw the ${role} opening at ${company} and recently applied. Given my relevant engineering background, I would love to connect and follow ${company}'s journey. Thank you! - ${candidateName}`;
-  } else if (strategy === 'postinterview') {
-    subject = `Thank You: Interview for ${role} - ${candidateName}`;
-    body = `Hi [Interviewer Name],\n\nThank you for taking the time to speak with me today about the ${role} opportunity at ${company}.\n\nI really enjoyed learning more about the team's ongoing initiatives and challenges. Our discussion reinforced my excitement about the role and how my technical experience directly aligns with your goals.\n\nI look forward to hearing about the next steps. Please let me know if you need any further information.\n\nBest regards,\n${candidateName}`;
-  } else if (strategy === 'cold') {
-    subject = `Quick Note regarding ${role} at ${company} - ${candidateName}`;
-    body = `Hi [Hiring Manager Name],\n\nI hope you are doing well.\n\nI noticed that ${company} is growing the team for ${role}. With my experience delivering robust, scalable solutions, I wanted to reach out directly to see if you are currently reviewing candidates.\n\nI've attached my resume and would welcome a brief conversation to explore how I can contribute to your team's roadmap this quarter.\n\nBest regards,\n${candidateName}`;
-  }
-
-  document.getElementById('outreach-subject').value = subject;
-  document.getElementById('outreach-body').value = body;
-}
-
-async function copyOutreachDraft() {
-  const body = document.getElementById('outreach-body').value;
-  try {
-    await navigator.clipboard.writeText(body);
-    document.getElementById('outreach-copy-status').textContent = 'Draft copied to clipboard!';
-    setTimeout(() => {
-      document.getElementById('outreach-copy-status').textContent = '';
-    }, 3000);
-  } catch (err) {
-    showToast('Failed to copy', 'error');
-  }
-}
-
-function esc(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function safeUrl(url) {
-  if (!url || typeof url !== 'string') return '';
-  const trimmed = url.trim();
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return esc(trimmed);
-    }
-  } catch (e) {
-    if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(trimmed)) {
-      return esc('https://' + trimmed);
-    }
-  }
-  return '';
-}
-const sanitizeUrl = safeUrl;
-
-function openAddModal() {
-  document.getElementById('app-form').reset();
-  document.getElementById('entry-id').value = '';
-  document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('modal-title').textContent = 'Log Application';
-  document.getElementById('app-modal').style.display = 'flex';
-}
-
-function closeModal() {
-  document.getElementById('app-modal').style.display = 'none';
-}
-
-function editApp(id) {
-  const app = apps.find(a => String(a.id) === String(id));
-  if (!app) return;
-  document.getElementById('entry-id').value = app.id;
-  document.getElementById('f-company').value = app.company;
-  document.getElementById('f-role').value = app.role;
-  document.getElementById('f-portal').value = app.portal || '';
-  document.getElementById('f-status').value = app.status || 'applied';
-  document.getElementById('f-salary').value = app.salary || '';
-  document.getElementById('f-location').value = app.location || '';
-  document.getElementById('f-date').value = app.date || '';
-  document.getElementById('f-followup').value = app.followUp || '';
-  document.getElementById('f-url').value = app.url || '';
-  document.getElementById('f-notes').value = app.notes || '';
-  document.getElementById('modal-title').textContent = 'Edit Application';
-  document.getElementById('app-modal').style.display = 'flex';
-}
-
-async function saveApp(e) {
-  e.preventDefault();
-  const idStr = document.getElementById('entry-id').value;
-  
-  const appData = {
-    company: document.getElementById('f-company').value.trim(),
-    role: document.getElementById('f-role').value.trim(),
-    portal: document.getElementById('f-portal').value.trim(),
-    status: document.getElementById('f-status').value,
-    salary: document.getElementById('f-salary').value.trim(),
-    location: document.getElementById('f-location').value.trim(),
-    date: document.getElementById('f-date').value,
-    followUp: document.getElementById('f-followup').value,
-    url: document.getElementById('f-url').value.trim(),
-    notes: document.getElementById('f-notes').value.trim()
+      const parsed = new URL(String(u || ''));
+      return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+    } catch (_) { return ''; }
   };
 
-  if (idStr) {
-    const appIndex = apps.findIndex(a => String(a.id) === String(idStr));
-    if (appIndex !== -1) {
-      apps[appIndex] = { ...apps[appIndex], ...appData };
-      saveApplications(apps);
-      syncApplications(apps).catch(() => {});
+  let viewMode = localStorage.getItem('jxa_tracker_view_ref') || 't';
+  if (!['t', 'k', 'a'].includes(viewMode)) viewMode = 't';
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let focusedId = urlParams.get('focus') || '';
+
+  // Tooltip
+  const tip = document.getElementById('jxa-tip');
+  document.addEventListener('mousemove', e => {
+    const t = e.target.closest('[data-tip]');
+    if (!t) { if (tip) tip.classList.remove('o'); return; }
+    if (tip) {
+      tip.textContent = t.dataset.tip;
+      tip.classList.add('o');
+      tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14) + 'px';
+      tip.style.top = (e.clientY + 16) + 'px';
     }
-  } else {
-    appData.id = Date.now().toString();
-    addApplication(appData);
+  });
+  document.addEventListener('mouseleave', () => tip && tip.classList.remove('o'));
+
+  function donutSvg(counts, total) {
+    const defs = window.JXA_ANALYTICS.STAGE_DEFS;
+    const denom = total > 0 ? total : 1;
+    const r = 54, C = 2 * Math.PI * r;
+    let acc = 0, segs = '';
+    if (total > 0) {
+      counts.forEach((n, i) => {
+        if (!n) return;
+        const len = (n / denom) * C;
+        segs += `<circle class="sg" cx="70" cy="70" r="${r}" fill="none" stroke="${defs[i].color}" stroke-width="16" stroke-dasharray="${Math.max(0, len - 3)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)" data-tip="${defs[i].label}: ${n} (${Math.round((n / total) * 100)}%)"/>`;
+        acc += len;
+      });
+    }
+    return `<svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="Stage distribution"><circle cx="70" cy="70" r="${r}" fill="none" stroke="#F0F3F8" stroke-width="16"/>${segs}<text x="70" y="68" text-anchor="middle" font-size="26" fill="#0A2540" letter-spacing="-1">${total}</text><text x="70" y="85" text-anchor="middle" font-size="10.5" fill="#5F7089">applications</text></svg>`;
   }
 
-  closeModal();
-  renderActiveView();
-  showToast('Application saved.');
-}
+  async function persistStatusChange(id, newStatus) {
+    const apps = typeof loadApplications === 'function' ? loadApplications() : [];
+    const idx = apps.findIndex(a => String(a.id) === String(id));
+    if (idx === -1) return;
+    const prevStatus = apps[idx].status;
+    const prevUpdated = apps[idx].updatedAt;
+    apps[idx].status = newStatus;
+    apps[idx].updatedAt = new Date().toISOString();
+    saveApplications(apps);
+    renderTracker();
 
-function changeStatus(id, newStatus) {
-  updateApplicationStatus(id, newStatus);
-  setTimeout(renderActiveView, 200);
-  if (typeof showToast === 'function') {
-    showToast(`✓ Application moved to ${newStatus.toUpperCase()}`, 'success');
-  }
-}
-
-function deleteApp(id) {
-  if (confirm('Delete this application record?')) {
-    deleteApplication(id);
-    setTimeout(renderActiveView, 200);
-    if (typeof showToast === 'function') {
-      showToast('✓ Application removed from tracker', 'info');
+    const token = localStorage.getItem('jxa_token') || '';
+    if (token && typeof SYNC_API !== 'undefined') {
+      try {
+        const res = await fetch(`${SYNC_API}/tracker`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ applications: apps })
+        });
+        if (!res.ok) throw new Error('Server rejected update');
+        document.dispatchEvent(new CustomEvent('jobxapply:tracker', { detail: apps }));
+      } catch (_) {
+        // Rollback on server failure
+        apps[idx].status = prevStatus;
+        apps[idx].updatedAt = prevUpdated;
+        saveApplications(apps);
+        renderTracker();
+        if (typeof showToast === 'function') showToast('Failed to update status on server. Reverted.', 'error');
+      }
     }
   }
-}
 
-function viewSnapshot(id) {
-  const app = apps.find(a => String(a.id) === String(id));
-  if (app && app.snapshot) {
-    const modal = document.getElementById('snapshot-modal');
-    const img = document.getElementById('modal-image');
-    const downloadBtn = document.getElementById('download-snapshot');
-    const title = document.getElementById('modal-title-text');
-    
-    img.src = app.snapshot;
-    downloadBtn.href = app.snapshot;
-    downloadBtn.download = `proof_${app.company.replace(/\s+/g, '_')}.png`;
-    title.textContent = `Proof: ${app.company} (${app.role})`;
-    
-    modal.style.display = 'flex';
+  function renderTracker() {
+    const apps = typeof loadApplications === 'function' ? loadApplications() : [];
+    const A = window.JXA_ANALYTICS.computeTrackerAnalytics(apps);
+    const defs = window.JXA_ANALYTICS.STAGE_DEFS;
+
+    document.getElementById('stat-total').textContent = A.total;
+    document.getElementById('stat-active').textContent = A.active;
+    document.getElementById('stat-interview').textContent = A.interviews;
+    document.getElementById('stat-offer').textContent = A.offers;
+    document.getElementById('stat-stalled').textContent = A.stalled;
+    document.getElementById('stat-rate').textContent = `${A.responseRate}%`;
+
+    const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+    const f = document.getElementById('filter-status').value;
+    const filtered = A.items.filter(item => {
+      if (f === 'stalled' && !item.stalled) return false;
+      else if (f && f !== 'stalled' && item.status !== f) return false;
+      if (q && !`${item.title} ${item.company} ${item.portal}`.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    const box = document.getElementById('tv');
+    if (viewMode === 't') {
+      const rowsHtml = filtered.map(item => {
+        const sc = defs[item.groupIdx]?.color || '#635BFF';
+        const url = safeHref(item.raw.url);
+        const isFocus = focusedId && String(item.id) === String(focusedId);
+        return `
+          <tr class="${isFocus ? 'focused' : ''}" data-app-id="${esc(item.id)}">
+            <td>
+              <div class="co">
+                <div class="ini">${esc(item.company.charAt(0).toUpperCase() || 'J')}</div>
+                <div><b>${esc(item.title)}</b><span>${esc(item.company)}</span></div>
+              </div>
+            </td>
+            <td>${esc(item.portal)}</td>
+            <td><span class="stp" style="background:${sc}1F;color:${item.groupIdx === 0 ? '#5F7089' : sc}">${esc(item.status)}</span></td>
+            <td>${fd(item.appliedAt)}</td>
+            <td>${item.daysSinceUpdate !== null ? `${item.daysSinceUpdate}d ago` : '—'} ${item.stalled ? '<span class="stl">&bull; Stalled</span>' : ''}</td>
+            <td style="text-align:right;">
+              <div style="display:inline-flex;gap:6px;align-items:center;">
+                ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="row-act-btn">Link</a>` : ''}
+                <button type="button" class="row-act-btn" onclick="openEditModal('${esc(item.id)}')">Edit</button>
+                <button type="button" class="row-act-btn" style="color:#B4234F;" onclick="removeApp('${esc(item.id)}')">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+      box.innerHTML = `
+        <div class="cd" style="padding:6px 6px">
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>ROLE</th><th>PORTAL</th><th>STAGE</th><th>APPLIED</th><th>LAST UPDATE</th><th style="text-align:right;">ACTIONS</th></tr></thead>
+              <tbody id="apps-body">${rowsHtml || '<tr><td colspan="6" style="color:var(--jxa-text-muted);padding:32px;text-align:center;">No applications found. Click "Add application" to log your first role.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>`;
+    } else if (viewMode === 'k') {
+      box.innerHTML = `<div class="kbn" id="kanban-container">${defs.map((s, c) => {
+        const colItems = filtered.filter(item => item.groupIdx === c);
+        return `
+          <div class="col" data-c="${c}" data-stage="${s.key}" style="--ac:${s.color}">
+            <h4>${s.label}<span>${colItems.length}</span></h4>
+            ${colItems.map(item => `
+              <div class="jc" draggable="true" data-id="${esc(item.id)}">
+                <div class="jc-top">
+                  <div class="ini">${esc(item.company.charAt(0).toUpperCase() || 'J')}</div>
+                  <div style="min-width:0;flex:1;">
+                    <b style="font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(item.title)}</b>
+                    <small>${esc(item.company)} · ${esc(item.portal)}</small>
+                  </div>
+                </div>
+                <select class="jc-move" aria-label="Move ${esc(item.title)} to stage" onchange="window._jxaMoveStage('${esc(item.id)}', this.value)">
+                  <option value="saved" ${item.status === 'saved' ? 'selected' : ''}>Saved</option>
+                  <option value="prepared" ${item.status === 'prepared' ? 'selected' : ''}>Prepared</option>
+                  <option value="autofilled" ${item.status === 'autofilled' ? 'selected' : ''}>Autofilled</option>
+                  <option value="applied" ${item.status === 'applied' ? 'selected' : ''}>Applied</option>
+                  <option value="screening" ${item.status === 'screening' ? 'selected' : ''}>Screening</option>
+                  <option value="interview" ${item.status === 'interview' ? 'selected' : ''}>Interview</option>
+                  <option value="offer" ${item.status === 'offer' ? 'selected' : ''}>Offer</option>
+                  <option value="rejected" ${item.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                  <option value="withdrawn" ${item.status === 'withdrawn' ? 'selected' : ''}>Withdrawn</option>
+                </select>
+              </div>
+            `).join('')}
+          </div>`;
+      }).join('')}</div>`;
+
+      box.querySelectorAll('.jc').forEach(card => {
+        card.addEventListener('dragstart', e => {
+          card.classList.add('dg');
+          e.dataTransfer.setData('text/plain', card.dataset.id);
+        });
+        card.addEventListener('dragend', () => card.classList.remove('dg'));
+      });
+      box.querySelectorAll('.col').forEach(col => {
+        col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('ov'); });
+        col.addEventListener('dragleave', () => col.classList.remove('ov'));
+        col.addEventListener('drop', e => {
+          e.preventDefault();
+          col.classList.remove('ov');
+          const id = e.dataTransfer.getData('text/plain');
+          const destStage = col.dataset.stage;
+          if (id && destStage) persistStatusChange(id, destStage);
+        });
+      });
+    } else {
+      const ev = A.submitted;
+      const intPlusOffer = A.interviews + A.offers;
+      const fnRows = [
+        ['Applied', A.submitted, ev > 0 ? 100 : 0],
+        ['Interview', intPlusOffer, ev > 0 ? Math.round((intPlusOffer / ev) * 100) : 0],
+        ['Offer', A.offers, ev > 0 ? Math.round((A.offers / ev) * 100) : 0]
+      ];
+      const maxSent = Math.max(...A.portalMetrics.map(p => p.sent), 1);
+      const roiHtml = A.portalMetrics.length
+        ? A.portalMetrics.map(p => `<div class="r"><span>${esc(p.portal)}</span><div class="t"><i style="--w:${Math.round((p.sent / maxSent) * 100)}%"></i></div><small>${p.sent} sent · ${p.rate}%</small></div>`).join('')
+        : '<div style="font-size:13px;color:var(--jxa-text-muted);">No submitted applications yet to calculate portal response rates.</div>';
+
+      box.innerHTML = `
+        <div class="jxa-g" id="analytics-container">
+          <div class="cd s6 in">
+            <div class="ch"><h3>Funnel</h3><span>${A.submitted} sent</span></div>
+            <div class="fn">${fnRows.map(f => `<div class="r"><span>${f[0]}</span><div class="t"><i style="--w:${f[2]}%"></i></div><small>${f[1]} · ${f[2]}%</small></div>`).join('')}</div>
+          </div>
+          <div class="cd s6 in">
+            <div class="ch"><h3>Stage distribution</h3><span>${A.total} total</span></div>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+              ${donutSvg(A.counts, A.total)}
+              <div class="lg" style="flex:1;min-width:130px">${defs.map((s, i) => `<div><i style="background:${s.color}"></i>${s.label}<b>${A.counts[i]}</b></div>`).join('')}</div>
+            </div>
+          </div>
+          <div class="cd s12 in">
+            <div class="ch"><h3>Portal return on effort</h3><span>submitted count &amp; response rate</span></div>
+            <div class="roi">${roiHtml}</div>
+          </div>
+        </div>`;
+    }
+
+    if (focusedId && viewMode === 't') {
+      const targetRow = box.querySelector(`tr[data-app-id="${CSS.escape(focusedId)}"]`);
+      if (targetRow) targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
-}
 
-function closeSnapshotModal() {
-  document.getElementById('snapshot-modal').style.display = 'none';
-}
+  window._jxaMoveStage = (id, status) => persistStatusChange(id, status);
 
-setPipelineChartMode(pipelineChartMode);
-switchView(activeView);
+  // Modal Handlers
+  const modalEl = document.getElementById('app-modal');
+  function openAddModal() {
+    document.getElementById('modal-title').textContent = 'Add application';
+    document.getElementById('app-form').reset();
+    document.getElementById('f-id').value = '';
+    document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
+    modalEl.classList.add('open');
+    setTimeout(() => document.getElementById('f-role')?.focus(), 20);
+  }
+  window.openEditModal = function (id) {
+    const apps = typeof loadApplications === 'function' ? loadApplications() : [];
+    const app = apps.find(a => String(a.id) === String(id));
+    if (!app) return;
+    document.getElementById('modal-title').textContent = 'Edit application';
+    document.getElementById('f-id').value = app.id;
+    document.getElementById('f-role').value = app.role || app.title || '';
+    document.getElementById('f-company').value = app.company || '';
+    document.getElementById('f-portal').value = app.portal || 'LinkedIn';
+    document.getElementById('f-status').value = String(app.status || 'applied').toLowerCase();
+    document.getElementById('f-location').value = app.location || '';
+    document.getElementById('f-salary').value = app.salary || '';
+    document.getElementById('f-date').value = app.date || '';
+    document.getElementById('f-followUp').value = app.followUp || '';
+    document.getElementById('f-url').value = app.url || '';
+    document.getElementById('f-notes').value = app.notes || '';
+    modalEl.classList.add('open');
+  };
+  window.closeAppModal = () => modalEl.classList.remove('open');
+  window.removeApp = id => {
+    if (typeof deleteApplication === 'function') deleteApplication(id);
+    renderTracker();
+  };
+
+  modalEl.addEventListener('click', e => { if (e.target === modalEl) closeAppModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAppModal(); });
+  document.getElementById('open-add-btn').addEventListener('click', openAddModal);
+
+  document.getElementById('app-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('f-id').value;
+    const payload = {
+      role: document.getElementById('f-role').value.trim(),
+      company: document.getElementById('f-company').value.trim(),
+      portal: document.getElementById('f-portal').value,
+      status: document.getElementById('f-status').value,
+      location: document.getElementById('f-location').value.trim(),
+      salary: document.getElementById('f-salary').value.trim(),
+      date: document.getElementById('f-date').value || new Date().toISOString().slice(0, 10),
+      followUp: document.getElementById('f-followUp').value,
+      url: document.getElementById('f-url').value.trim(),
+      notes: document.getElementById('f-notes').value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    if (!payload.role || !payload.company) return;
+
+    if (id) {
+      const apps = loadApplications();
+      const idx = apps.findIndex(a => String(a.id) === String(id));
+      if (idx !== -1) {
+        apps[idx] = { ...apps[idx], ...payload };
+        saveApplications(apps);
+        if (typeof syncApplications === 'function') syncApplications(apps).catch(() => {});
+      }
+    } else if (typeof addApplication === 'function') {
+      addApplication(payload);
+    }
+    closeAppModal();
+    renderTracker();
+  });
+
+  // Safe CSV Export (Formula Injection Protected)
+  function csvCell(val) {
+    let s = String(val ?? '').replace(/\r?\n/g, ' ');
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  function exportTrackerCsv() {
+    const apps = typeof loadApplications === 'function' ? loadApplications() : [];
+    if (!apps.length) {
+      if (typeof showToast === 'function') showToast('No applications to export.', 'info');
+      return;
+    }
+    const header = ['Role', 'Company', 'Portal', 'Stage', 'Location', 'Salary', 'Applied Date', 'Follow-up', 'URL', 'Notes'];
+    const lines = [header.map(csvCell).join(',')];
+    apps.forEach(a => {
+      lines.push([a.role || a.title, a.company, a.portal, a.status, a.location, a.salary, a.date, a.followUp, a.url, a.notes].map(csvCell).join(','));
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `jobxapply-applications-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  document.getElementById('exp-csv-btn').addEventListener('click', exportTrackerCsv);
+
+  // Controls
+  document.getElementById('search-input').addEventListener('input', renderTracker);
+  document.getElementById('filter-status').addEventListener('change', renderTracker);
+  document.querySelectorAll('#vw button').forEach(btn => {
+    btn.setAttribute('aria-pressed', btn.dataset.v === viewMode ? 'true' : 'false');
+    btn.addEventListener('click', () => {
+      viewMode = btn.dataset.v;
+      localStorage.setItem('jxa_tracker_view_ref', viewMode);
+      document.querySelectorAll('#vw button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      renderTracker();
+    });
+  });
+
+  renderTracker();
+  if (typeof pullApplicationsFromServer === 'function') {
+    pullApplicationsFromServer().then(() => renderTracker()).catch(() => {});
+  }
+  document.addEventListener('jobxapply:tracker', renderTracker);
+  if (window.location.hash === '#new') openAddModal();
+  if (urlParams.get('export') === 'csv') setTimeout(exportTrackerCsv, 150);
+  if (typeof connectSSE === 'function') connectSSE();
+})();
 </script>
-<script>if (window.location.hash === "#new" && typeof openAddModal === "function") { setTimeout(openAddModal, 150); }</script>
 </body>
 </html>
