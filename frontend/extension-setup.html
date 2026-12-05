@@ -155,15 +155,21 @@
     border-radius: 9px;
   }
 
-  /* Layout grid */
-  .setup-grid {
+  /* Layout grids — separate rows so nothing ever overlaps */
+  .setup-top-grid {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1.15fr 0.85fr;
     gap: 20px;
-    align-items: start;
+    align-items: stretch;
+    margin-bottom: 20px;
   }
-  @media (max-width: 820px) {
-    .setup-grid { grid-template-columns: 1fr; }
+  .setup-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .setup-top-grid { grid-template-columns: 1fr; }
   }
 
   /* 20px Cards */
@@ -288,82 +294,77 @@
   }
   .step__action { margin-top: 9px; }
 
-  /* Pairing Console Dark Card (DEMO_DESIGN .pl signature aesthetic) */
-  .pairing-console {
-    background: #0A2540;
-    background-image:
-      radial-gradient(520px 220px at 95% -15%, rgba(99, 91, 255, 0.36), transparent 62%),
-      radial-gradient(360px 180px at 0% 105%, rgba(255, 138, 61, 0.18), transparent 60%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  /* Clean Pairing Card (non-sticky, zero overlap, zero terminal clutter) */
+  .pairing-card {
+    background: #FFFFFF;
+    border: 1px solid #E3E8EE;
     border-radius: 20px;
     padding: 24px;
-    color: #FFFFFF;
-    box-shadow: 0 18px 40px -22px rgba(10, 37, 64, 0.55);
+    box-shadow: 0 1px 3px rgba(10, 37, 64, 0.04), 0 12px 24px -18px rgba(50, 50, 93, 0.16);
     display: flex;
     flex-direction: column;
     gap: 16px;
-    position: sticky;
-    top: 84px;
   }
-  .pairing-console .card__title {
-    color: #FFFFFF;
-    border-bottom-color: rgba(255, 255, 255, 0.10);
+  .pairing-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E3E8EE;
   }
-  .pairing-console-sub {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.72);
-    line-height: 1.55;
+  .pairing-card-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0A2540;
+    letter-spacing: -0.01em;
   }
   .pairing-card-box {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(135deg, #F6F5FF 0%, #EDEBFF 100%);
+    border: 1.5px solid #D8D4FF;
     border-radius: 16px;
-    padding: 24px 20px;
+    padding: 22px 20px;
     text-align: center;
-    backdrop-filter: blur(8px);
   }
   .pairing-card-label {
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
     text-transform: uppercase;
-    color: #A5B4FC;
+    color: #635BFF;
     letter-spacing: 0.08em;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   #pairing-code {
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 34px;
-    font-weight: 600;
-    color: #FFFFFF;
+    font-size: 32px;
+    font-weight: 700;
+    color: #0A2540;
     letter-spacing: 0.14em;
     line-height: 1.15;
-    text-shadow: 0 2px 18px rgba(99, 91, 255, 0.45);
   }
   #code-expiry {
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.65);
-    margin-top: 10px;
+    color: #5F7089;
+    margin-top: 8px;
   }
   .pairing-btn-ghost {
     height: 40px;
     padding: 0 16px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #FFFFFF;
+    background: #FFFFFF;
+    border: 1px solid #E3E8EE;
+    color: #0A2540;
     font-size: 13.5px;
     font-weight: 500;
     cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
   }
   .pairing-btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: #F6F9FC;
+    border-color: #CBD5E1;
   }
   .pairing-btn-primary {
     height: 40px;
@@ -375,12 +376,41 @@
     font-size: 13.5px;
     font-weight: 500;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(99, 91, 255, 0.35);
+    box-shadow: 0 4px 12px rgba(99, 91, 255, 0.24);
     transition: background .15s ease, transform .15s ease;
   }
   .pairing-btn-primary:hover {
     background: #5249F0;
     transform: translateY(-1px);
+  }
+  .pairing-how {
+    background: #F6F9FC;
+    border: 1px solid #E3E8EE;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #33465C;
+  }
+  .pairing-how-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pairing-how-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #EDEBFF;
+    color: #635BFF;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   /* Status indicator */
@@ -389,12 +419,13 @@
     align-items: center;
     justify-content: space-between;
     padding: 14px 0 2px;
-    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    border-top: 1px solid #E3E8EE;
+    margin-top: auto;
   }
   .ext-status-label {
     font-size: 13px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.78);
+    font-weight: 600;
+    color: #0A2540;
   }
   .ext-status {
     display: inline-flex;
@@ -402,38 +433,22 @@
     gap: 7px;
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 11.5px;
-    font-weight: 500;
+    font-weight: 600;
     padding: 5px 12px;
     border: 1px solid;
     border-radius: 999px;
   }
   .ext-status.connected {
-    color: #4ADE80;
-    border-color: rgba(21, 190, 83, 0.35);
-    background: rgba(21, 190, 83, 0.14);
+    color: #15803D;
+    border-color: #A7F3D0;
+    background: #E3F7EA;
   }
   .ext-status.disconnected {
-    color: #FDBA74;
-    border-color: rgba(255, 138, 61, 0.35);
-    background: rgba(255, 138, 61, 0.14);
+    color: #B45309;
+    border-color: #FDE68A;
+    background: #FFF0D9;
   }
-  .ext-console-mini {
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 10px 12px;
-    max-height: 76px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .ext-console-mini .console-line {
-    font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.65);
-    line-height: 1.4;
-  }
+  .ext-console-mini { display: none !important; }
   .ext-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .ext-dot.pulse { animation: pulse 2s infinite; }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -573,11 +588,11 @@
     </div>
   </section>
 
-  <div class="setup-grid">
+  <div class="setup-top-grid">
 
     <!-- Card 1: Installation Guide -->
     <div class="card">
-      <h2 class="card__title">Install Guide</h2>
+      <h2 class="card__title">1. Install Extension</h2>
 
       <div class="browser-tabs" id="browser-tabs">
         <button class="btab active" data-browser="chrome" onclick="switchBrowserTab('chrome')">Chrome</button>
@@ -847,15 +862,14 @@
       </div>
     </div>
 
-    <!-- Card 2: Pairing / Status (Signature Dark Console) -->
-    <div class="pairing-console">
-      <h2 class="card__title">
-        <span>Pair With Your Profile</span>
-        <span style="font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;color:#A5B4FC;">SYNC CONSOLE</span>
-      </h2>
-
-      <div class="pairing-console-sub">
-        After loading the extension, open its popup and enter this one-time pairing code to link your Career Profile and autofill engine.
+    <!-- Card 2: Pairing / Status -->
+    <div class="pairing-card">
+      <div class="pairing-card-head">
+        <h2>2. Pair With Your Profile</h2>
+        <span class="ext-status disconnected" id="ext-status-badge">
+          <span class="ext-dot"></span>
+          <span id="ext-status-text">NOT CONNECTED</span>
+        </span>
       </div>
 
       <div class="pairing-card-box">
@@ -869,25 +883,23 @@
         <button class="pairing-btn-primary" onclick="copyCode()" id="copy-btn" style="flex:1;">Copy Code</button>
       </div>
 
-      <div class="ext-telemetry-pills">
-        <span class="ext-tele-pill">TLS 1.3 Token</span>
-        <span class="ext-tele-pill">5m TTL</span>
-        <span class="ext-tele-pill">Profile Sync Ready</span>
+      <div class="pairing-how">
+        <div class="pairing-how-item"><span class="pairing-how-num">1</span><span>Open the <strong>JobXApply</strong> icon in your browser toolbar.</span></div>
+        <div class="pairing-how-item"><span class="pairing-how-num">2</span><span>Paste the 6-digit pairing code above and click <strong>Connect</strong>.</span></div>
+        <div class="pairing-how-item"><span class="pairing-how-num">3</span><span>Your Career Profile syncs automatically for 1-click autofill.</span></div>
       </div>
 
-      <!-- Extension connection status -->
       <div class="ext-status-row">
-        <div class="ext-status-label">Extension Status</div>
-        <div class="ext-status disconnected" id="ext-status-badge">
-          <span class="ext-dot"></span>
-          <span id="ext-status-text">NOT CONNECTED</span>
-        </div>
+        <div class="ext-status-label">Sync Encryption</div>
+        <span style="font-family:'Geist Mono',monospace;font-size:12px;color:#15803D;font-weight:600;">TLS 1.3 · Local Vault</span>
       </div>
 
-      <div class="ext-console-mini" id="console">
-        <div class="console-line">[SYS_INIT] Pairing console ready. Install the extension and enter the code.</div>
-      </div>
+      <div class="ext-console-mini" id="console"></div>
     </div>
+
+  </div>
+
+  <div class="setup-stack">
 
     <!-- Card 3: Supported Portals (full width) -->
     <div class="card card--full">
