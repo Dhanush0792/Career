@@ -2793,13 +2793,15 @@ module.exports = {
 
     if (usePg && pool) {
       const res = await pool.query(`
-        SELECT u.id, u.email, u.name, u.role, u.tier, u.status, u.created_at, u.last_sync,
+        SELECT u.id, u.email, u.name, ud.profile->>'fullName' AS profile_name,
+               u.role, u.tier, u.status, u.created_at, u.last_sync,
                u.last_active_at, u.auth_method, u.extension_version, u.extension_browser, u.extension_connected_at,
                u.admin_notes, u.session_revoked_at,
                se.status AS ent_status, se.expires_at AS ent_expires_at, se.source_payment_id AS ent_source,
                la.terms_version AS legal_terms_ver, la.analytics_opt_in AS consent_analytics,
                (SELECT COALESCE(SUM(used_count), 0)::int FROM usage_counters uc WHERE uc.user_id = u.id AND uc.environment = $1) AS total_quota_used
         FROM users u
+        LEFT JOIN userdata ud ON ud.user_id = u.id
         LEFT JOIN subscription_entitlements se ON se.user_id = u.id AND se.environment = $1
         LEFT JOIN LATERAL (
           SELECT terms_version, analytics_opt_in FROM user_legal_acceptances WHERE user_id = u.id ORDER BY accepted_at DESC LIMIT 1
@@ -2809,10 +2811,13 @@ module.exports = {
         const now = Date.now();
         const entActive = r.ent_status === "active" && (!r.ent_expires_at || Number(r.ent_expires_at) > now);
         const effectiveTier = entActive ? "pro" : "free";
+        const displayName = (r.name && String(r.name).trim()) || (r.profile_name && String(r.profile_name).trim()) || "";
         return {
           id: r.id,
+          name: displayName,
+          email: r.email || "",
           emailMasked: maskEmailOp(r.email),
-          nameMasked: r.name ? String(r.name).slice(0, 1) + "***" : "",
+          nameMasked: displayName ? displayName.slice(0, 1) + "***" : "",
           role: r.role || "user",
           tier: effectiveTier,
           entitlementStatus: r.ent_status || "inactive",

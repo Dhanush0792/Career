@@ -2349,7 +2349,10 @@ const server = http.createServer(async (req, res) => {
       const cacheKey = urlObj.pathname + urlObj.search;
       const hit = global.__adminReadCache.get(cacheKey);
       if (hit && (Date.now() - hit.ts) < 15000) {
-        res.writeHead(200, { "Content-Type": "application/json", "X-Admin-Cache": "HIT" });
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("X-Admin-Cache", "HIT");
         res.end(hit.body);
         return;
       }
@@ -2401,6 +2404,34 @@ const server = http.createServer(async (req, res) => {
   if (urlObj.pathname.startsWith("/api/admin/users/")) {
     const remainingPath = urlObj.pathname.substring("/api/admin/users/".length);
     const isOwnerProtected = (u, targetId) => Boolean(!u || u.role === "admin" || targetId === activeUser.id);
+
+    if (req.method === "GET" && remainingPath.endsWith("/profile")) {
+      const userId = decodeURIComponent(remainingPath.substring(0, remainingPath.lastIndexOf("/profile")));
+      if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
+      try {
+        const [targetUser, profile, applications] = await Promise.all([
+          db.getUserById(userId),
+          db.getProfile(userId),
+          db.getApplications(userId)
+        ]);
+        if (!targetUser) return sendJson(res, 404, { ok: false, error: "User not found" });
+        return sendJson(res, 200, {
+          ok: true,
+          user: {
+            id: targetUser.id,
+            name: targetUser.name || (profile && profile.fullName) || "",
+            email: targetUser.email || (profile && profile.email) || "",
+            role: targetUser.role || "user",
+            tier: targetUser.tier || "free",
+            status: targetUser.status || "active"
+          },
+          profile: profile || {},
+          applications: Array.isArray(applications) ? applications : []
+        });
+      } catch (e) {
+        return sendJson(res, 500, { ok: false, error: e.message || "Failed to load user profile" });
+      }
+    }
 
     // Deprecate conflicting direct tier mutation in favor of audited /api/admin/grants
     if (remainingPath.endsWith("/tier")) {

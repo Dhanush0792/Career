@@ -200,8 +200,8 @@ function renderTable(users) {
     return `
       <tr>
         <td>
-          <div style="font-weight:600;color:var(--ink);">${escHtml(u.name || 'Unnamed User')}</div>
-          <div style="font-family:var(--m);font-size:11.5px;color:var(--dim);">${escHtml(u.email || u.id)}</div>
+          <div style="font-weight:600;color:var(--ink);">${escHtml(u.name || u.nameMasked || 'Unnamed User')}</div>
+          <div style="font-family:var(--m);font-size:11.5px;color:var(--dim);">${escHtml(u.email || u.emailMasked || u.id)}</div>
         </td>
         <td><span class="badge ${isPaid ? 'badge-ok' : 'badge-ind'}">${isPaid ? 'PRO' : 'FREE'}</span></td>
         <td><span class="badge ${u.role === 'admin' ? 'badge-or' : 'badge-mut'}">${escHtml((u.role || 'user').toUpperCase())}</span></td>
