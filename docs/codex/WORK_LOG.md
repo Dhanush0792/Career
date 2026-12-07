@@ -44,3 +44,19 @@
 - A distinct untracked `JobXApply panel.html` appeared during setup. It was preserved. Its approval status is unverified.
 - Authenticated workflows, hosted configuration and deployed revision parity remain NOT VERIFIED.
 - First proposed implementation task after owner approval is to establish deployed revision parity and reproduce Resume Studio failures with a legacy and a fresh draft. Then trace profile mapping through preview and exported PDF.
+
+## 2026-12-07 — Implementation strategy
+
+- Recorded the extension release, resume renderer and draft sync, and document intelligence strategy in [IMPLEMENTATION_STRATEGY.md](IMPLEMENTATION_STRATEGY.md), including acceptance gates and the first verification checkpoint.
+
+## 2026-12-07 — First execution checkpoint
+
+- Hosted Netlify Resume Studio returned engine v2 while the review branch uses v4. Render health returned HTTP 200 without a revision. Hosted OAuth, pairing, and portal compatibility remain unverified. The hosted frontend cannot establish acceptance for the reviewed changes.
+- Compiled the F01 and F02 reference preambles with the same synthetic name and summary as the vector exports. All four outputs were one page. F01 vector text started 0.92 pt lower for the name and 10.58 pt lower for the body. F02 differed by 0.29 pt and 9.15 pt respectively. The references used Latin Modern and the vector output used Times or Helvetica. Approved files were kept intact.
+- Both vector exports explicitly rejected the synthetic Devanagari name. The cached Tectonic bundle lacked fontspec. A native XeTeX font probe generated a PDF using a local Windows font but failed exact extraction of the synthetic name. This probe is diagnostic only. Next, compare selectable Unicode output with a pinned redistributable font in a full TeX bundle and a Chromium print candidate. Require visual and extracted-text checks before choosing a renderer.
+
+## 2026-12-07 — Chromium Unicode renderer probe
+
+- Printed the existing F01 and F02 HTML for a synthetic Devanagari name in local Chromium, using a temporary embedded Noto Sans Devanagari font. Both one-page A4 outputs preserved the exact name and summary on text extraction, retained a clickable email link and displayed the name correctly in rendered page images. Two warm-session exports took 440 ms combined, including page and font loading.
+- This was a temporary browser probe with an inline font override. The production renderer, bundled fonts, exact reference layout and hosting limits require separate validation. Chromium now has positive Unicode evidence. The cached XeTeX probe failed exact extraction.
+- Reconfirmed the current document baseline at 10 unit cases, 2 adversarial cases and 6 template round trips. The held-out skill F1 was 98.17% for resumes and 100% for JDs on 20 fixtures each. OCR and per-field accuracy remain unmeasured.
