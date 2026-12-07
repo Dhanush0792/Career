@@ -60,3 +60,18 @@
 - Printed the existing F01 and F02 HTML for a synthetic Devanagari name in local Chromium, using a temporary embedded Noto Sans Devanagari font. Both one-page A4 outputs preserved the exact name and summary on text extraction, retained a clickable email link and displayed the name correctly in rendered page images. Two warm-session exports took 440 ms combined, including page and font loading.
 - This was a temporary browser probe with an inline font override. The production renderer, bundled fonts, exact reference layout and hosting limits require separate validation. Chromium now has positive Unicode evidence. The cached XeTeX probe failed exact extraction.
 - Reconfirmed the current document baseline at 10 unit cases, 2 adversarial cases and 6 template round trips. The held-out skill F1 was 98.17% for resumes and 100% for JDs on 20 fixtures each. OCR and per-field accuracy remain unmeasured.
+
+## 2026-12-07 — Resume Studio scrolling and profile fill
+
+- Removed the fixed outer height and overflow clipping. The editor now follows page scroll, the desktop preview stays sticky and keyboard-scrollable, and narrow layouts stack with a preview shortcut. Preview zoom uses layout dimensions. Increased field and heading sizes and added label associations.
+- Replaced destructive profile refresh with explicit fill for blank fields and empty sections. Existing draft content remains editable and requires a normal save. Added legacy link and location aliases to the canonical normalizer.
+- PASS — Chrome bottom-field access, no horizontal overflow and fit-to-width at 1095, 1366, 1440, 1920 and 390 px. Verified selective DOCX import, profile persistence, repeat imports, blank-section fill with existing draft values preserved, saved revisions and generated PDF. Resume suite 48/48. Axe still flags contrast, redundant alternative text, visible-label mismatch and landmarks. Production was outside this local check.
+
+## 2026-12-07 — ATS Checker input redesign
+
+- Replaced the mode toggle and oversized upload card with two visible text fields and one upload button for each input. Moved optional role details below the JD, put results below the inputs and added persistent high-contrast field errors with focus and screen-reader announcements. Fixed results markup that placed the highlighted comparison inside the hidden Summary tab.
+- PASS — Chrome verified pasted resume and job description, missing inputs, unrelated text, invalid uploads, result and comparison views, and no horizontal overflow at 390, 1095, 1366, 1440 and 1920 px. Earlier browser pass verified PDF resume analysis and DOCX resume plus DOCX JD analysis with the redesigned inputs. Final Axe run flagged only the shared navigation landmark. Parsing evaluation passed 18 checks. Changes are local.
+
+## Standing owner instruction
+
+- Push verified workspace changes to GitHub after checking the diff, tests, and staged secrets. Use the established main branch workflow. Separate production operations still require the applicable owner authorization.

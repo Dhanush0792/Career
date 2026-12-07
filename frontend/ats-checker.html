@@ -789,15 +789,6 @@ body .results-panel {
 }
 #ws-header { background: transparent !important; border-bottom: none !important; padding: 0 !important; margin-bottom: 18px !important; }
 .left-col > .card { display: flex; flex-direction: column; }
-#resume-dropzone { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 220px; background: #F6F9FC !important; border: 1.5px dashed #CBD5E1 !important; border-radius: 14px !important; transition: all 0.18s ease; }
-#resume-dropzone:hover { border-color: #635BFF !important; background: #F4F2FF !important; }
-.ph-ats { position: relative; padding: 72px 0 28px; overflow: hidden; border-bottom: 1px solid #E3E8EE; background: #fff; margin-bottom: 20px; }
-.ph-ats .rib { position: absolute; top: -110px; right: -4%; width: 54%; height: 340px; transform: skewY(-10deg); transform-origin: 100% 0; -webkit-mask-image: linear-gradient(100deg, transparent 6%, #000 46%); mask-image: linear-gradient(100deg, transparent 6%, #000 46%); background: linear-gradient(120deg, #FDEBD6, #FF8A3D 35%, #F2467C 60%, #7A3CFF); opacity: .72; }
-.ph-ats .rib::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #fff 95%); }
-.ph-ats .c { max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
-.ph-ats h1 { margin: 0; font-family: "Geist", system-ui, sans-serif; font-weight: 400; font-size: clamp(28px, 3.5vw, 40px); line-height: 1.1; letter-spacing: -0.035em; color: #0A2540; }
-.ph-ats .eyebrow { font: 500 12px "Geist", system-ui, sans-serif; color: #635BFF; letter-spacing: .01em; margin-bottom: 6px; }
-.ph-ats .sub { margin: 6px 0 0; font-size: 14.5px; color: #33465C; }
 
 
 /* Soft Gradient Hero Banner in Workspace Mode */
@@ -831,17 +822,56 @@ body .results-panel {
 .ats-radar { flex: 1 1 180px; width: min(100%, 240px); max-width: 240px; margin-inline: auto; }
 .ats-radar-values { transform-origin: 120px 120px; animation: ats-radar-reveal 1s var(--out) both; }
 .ats-breakdown-bars { flex: 2 1 245px; display: grid; gap: 12px; color: var(--mut); font-size: 13px; }
-.jxa-workspace .ats-layout { gap: 16px !important; }
-.jxa-workspace .ats-layout .left-col { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
-.jxa-workspace .ats-layout .left-col > .card { min-width: 0; }
-.jxa-workspace .ats-empty h2 { margin: 0 0 4px; font-size: 14.5px; font-weight: 500; }
-.jxa-workspace .ats-empty p { margin: 0; color: var(--mut); font-size: 13px; }
-@media (min-width: 1150px) {
-  .jxa-workspace .ats-layout {
-    display: grid !important;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
-  }
+.ats-page .ats-layout { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.ats-page .ats-layout .left-col {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start; gap: 16px !important;
+}
+.ats-page .ats-input-card { min-width: 0; gap: 8px; padding: 18px; border-radius: 14px !important; }
+.ats-page .ats-input-card h2, .ats-page .ats-empty h2 { margin: 0; color: #0A2540; font-size: 17px; font-weight: 600; }
+.ats-page .ats-input-card p, .ats-page .ats-empty p { margin: 0; color: #33465C; font-size: 14px; }
+.ats-label { display: block; color: #0A2540; font: 500 13px/1.45 Geist, system-ui, sans-serif; }
+.ats-page .ats-input-card .text-area {
+  display: block; width: 100%; min-height: 120px; padding: 11px;
+  background: #fff; color: #0A2540; border: 1px solid #9AAAC0;
+  font: 400 14px/1.5 Geist, system-ui, sans-serif; resize: vertical;
+}
+.ats-page .text-area::placeholder { color: #4A5B73; opacity: 1; }
+.ats-page .ats-input-card :is(#resume-dropzone, #jd-dropzone) {
+  display: inline-flex; min-height: 40px; flex: none; align-self: flex-start; justify-content: center;
+  padding: 8px 14px; border: 1px solid #9AAAC0 !important; border-radius: 8px !important;
+  background: #F6F9FC !important; color: #0A2540; font: 500 13px/1.4 Geist, system-ui, sans-serif;
+}
+.ats-page .ats-input-card :is(#resume-dropzone, #jd-dropzone):hover { background: #EDEBFF !important; }
+.ats-page .ats-input-card .file-pill { display: none; overflow-wrap: anywhere; gap: 10px; }
+.ats-page .ats-input-card .file-pill-remove { width: auto; padding: 3px 8px; font-size: 12px; color: #862727; }
+.ats-page .ats-input-card [aria-invalid="true"] { border-color: #B42318; }
+.ats-page .ats-error {
+  color: #8F1B16 !important; background: #FFF1F0; border: 1px solid #E5A7A2; padding: 9px 11px;
+  border-radius: 8px; font: 500 14px/1.45 Geist, system-ui, sans-serif;
+}
+.ats-page .ats-options { border-top: 1px solid #E3E8EE; padding-top: 7px; color: #33465C; font-size: 13px; }
+.ats-page .ats-options summary { cursor: pointer; padding: 4px 0; }
+.ats-page .ats-options label { margin: 8px 0 4px; }
+.ats-page .action-bar-container { box-shadow: none; padding: 12px 16px; justify-content: flex-start; }
+.ats-page .action-bar-container .analyze-btn { min-width: 0; background: #5349DF !important; box-shadow: none !important; }
+.ats-page #status-text { margin: 0; color: #33465C; font: 400 13px/1.5 Geist, system-ui, sans-serif; }
+.ats-page #status-text:empty, .ats-page [hidden] { display: none !important; }
+.ats-page #analysis-error { width: 100%; margin: 0; }
+.ats-page .right-col { min-width: 0; }
+.ats-page #ws-header { flex-wrap: wrap; }
+.ats-page .score-badge { flex-wrap: wrap; }
+.ats-page .results-panel { overflow-wrap: anywhere; }
+.ats-page #results-panel { scroll-margin-top: 72px; }
+.ats-page .kw-tag.match { color: #0E6B32; }
+.ats-page .kw-tag.missing { color: #443ACB; }
+.ats-page #resume-kw-count, .ats-page mark[title^="Matched"] { color: #0E6031 !important; }
+.ats-page mark[title^="Missing"] { color: #72420D !important; }
+.ats-page #signup-badge-text { color: #0E6B32 !important; }
+.ats-page .pane-body:focus-visible { outline: 2px solid #5249F0; outline-offset: -2px; }
+.ats-page :is(button, textarea, select, summary):focus-visible { outline: 2px solid #5249F0; outline-offset: 2px; }
+@media (max-width: 800px) {
+  .ats-page .ats-layout .left-col { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @keyframes ats-radar-reveal { from { transform: scale(0); } }
 @media (max-width: 520px) {
@@ -853,7 +883,7 @@ body .results-panel {
 }
 </style>
 </head>
-<body class="jxa-workspace">
+<body class="jxa-workspace ats-page">
 
 <nav class="nav" id="main-nav"></nav>
 <header class="hd" id="pub-hd" style="display:none;">
@@ -870,20 +900,6 @@ body .results-panel {
   </div>
 </header>
 
-<div class="ph-ats" id="pub-hero" style="display:none;">
-  <div class="rib" aria-hidden="true"></div>
-  <div class="c">
-    <div>
-      <div class="eyebrow">ATS Score Analysis &amp; Keyword Gap Detector</div>
-      <h1>Resume Compatibility Testing</h1>
-      <p class="sub">Compare your resume against any job description for keyword gaps, role fit, and ATS formatting.</p>
-    </div>
-    <div style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:999px; padding:7px 15px;">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      <span style="font-family:'Geist', system-ui, sans-serif; font-size:12px; font-weight:600; color:#059669;">100% Free &bull; No Sign-Up Required</span>
-    </div>
-  </div>
-</div>
 <main class="jxa-main container">
   <header class="jxa-hd page-header" id="ws-header">
     <div>
@@ -899,17 +915,29 @@ body .results-panel {
   <div class="grid ats-layout">
     <!-- Left Column: Inputs -->
     <div class="left-col">
-      <!-- Target Job details -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #E3E8EE;">
-          <div class="card__title" style="margin:0; border:none; padding:0;">Target Role &amp; Job Description</div>
-          <button type="button" class="btn btn-secondary" onclick="extractJdDetails()" style="font-size:12px; font-weight:500; padding:5px 12px; border-radius:999px; cursor:pointer;" title="Extract role title and keywords from the job description">
-            &darr; Extract JD Details
-          </button>
-        </div>
+      <section class="card ats-input-card" aria-labelledby="resume-heading">
+        <h2 id="resume-heading">Resume</h2>
+        <p id="resume-help">Paste your resume or upload a PDF or DOCX up to 10 MB.</p>
+        <label class="ats-label" for="resume-text">Resume text</label>
+        <textarea class="text-area" id="resume-text" aria-describedby="resume-help resume-error" placeholder="Paste your experience, education and skills"></textarea>
+        <button type="button" class="ats-upload dropzone" id="resume-dropzone" aria-describedby="resume-help">Upload resume</button>
+        <input type="file" id="resume-file-input" accept=".pdf,.docx" hidden>
+        <div id="file-pill" class="file-pill"><span id="file-name-text"></span><button type="button" id="file-remove-btn" class="file-pill-remove" aria-label="Remove resume file">Remove</button></div>
+        <p class="ats-error" id="resume-error" role="alert" hidden></p>
+      </section>
 
-        <div style="margin-bottom: 12px;">
-          <label for="select-role" style="display:block; font-family:'Geist', system-ui, sans-serif; font-size:12.5px; font-weight:500; color:#33465C; margin-bottom:6px;">Select or detected target role</label>
+      <section class="card ats-input-card" aria-labelledby="jd-heading">
+        <h2 id="jd-heading">Job description</h2>
+        <p id="jd-help">Paste the listing or upload a PDF or DOCX up to 10 MB.</p>
+        <label class="ats-label" for="jd-input">Job description text</label>
+        <textarea class="text-area" id="jd-input" aria-describedby="jd-help jd-error" placeholder="Paste the responsibilities and requirements" oninput="onJdTextInput()"></textarea>
+        <button type="button" class="ats-upload dropzone" id="jd-dropzone" aria-describedby="jd-help">Upload job description</button>
+        <input type="file" id="jd-file-input" accept=".pdf,.docx" hidden>
+        <div id="jd-file-pill" class="file-pill"><span id="jd-file-name-text"></span><button type="button" id="jd-file-remove-btn" class="file-pill-remove" aria-label="Remove job description file">Remove</button></div>
+        <p class="ats-error" id="jd-error" role="alert" hidden></p>
+        <details class="ats-options">
+          <summary>Target role and detected skills</summary>
+          <label class="ats-label" for="select-role">Target role</label>
           <select class="select-input" id="select-role">
             <option value="default">Default / General Role</option>
             <option value="sde">Software Development Engineer (SDE)</option>
@@ -923,40 +951,6 @@ body .results-panel {
             <option value="sales">Sales Representative</option>
             <option value="customer_care">Customer Care Operator</option>
           </select>
-        </div>
-
-        <!-- JD Input Mode Tabs: Paste Text vs Upload File -->
-        <div style="display:flex; gap:6px; margin-bottom:12px; background:#F1F4F8; padding:4px; border-radius:999px; border:1px solid #E3E8EE;">
-          <button type="button" id="tab-jd-text" class="btn btn-primary" onclick="switchJdMode('text')" style="flex:1; justify-content:center; padding:7px 14px; font-size:12.5px; font-weight:600; border-radius:999px;">
-            Paste JD Text
-          </button>
-          <button type="button" id="tab-jd-file" class="btn btn-secondary" onclick="switchJdMode('file')" style="flex:1; justify-content:center; padding:7px 14px; font-size:12.5px; font-weight:500; border-radius:999px; border:none !important; background:transparent !important;">
-            Upload JD (PDF / DOCX)
-          </button>
-        </div>
-
-        <!-- Mode A: Paste Text -->
-        <div id="jd-text-container">
-          <textarea class="text-area" id="jd-input" placeholder="Paste target job description or requirements here..." oninput="autoExtractJdDebounced()"></textarea>
-        </div>
-
-        <!-- Mode B: File Upload -->
-        <div id="jd-file-container" style="display:none;">
-          <div id="jd-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a job description file" style="min-height:90px; padding:18px;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2" style="margin-bottom:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: #0A2540; font-weight: 600; text-transform: uppercase;">Click to Browse or Drag &amp; Drop JD</span>
-            <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9.5px; color: var(--dim);">Supports Company Job Description PDF or DOCX up to 10MB</span>
-            <input type="file" id="jd-file-input" accept="application/pdf,.docx" style="display: none;">
-          </div>
-          <div id="jd-file-pill" class="file-pill" style="display:none; margin-top:8px;">
-            <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              <span id="jd-file-name-text" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:260px;"></span>
-            </div>
-            <button type="button" id="jd-file-remove-btn" class="file-pill-remove" title="Remove JD file">&times;</button>
-          </div>
-        </div>
-
         <!-- Live JD Analysis Preview Box -->
         <div id="jd-extracted-preview" style="display:none; background:#FFFFFF; border:1px solid #86EFAC; border-radius:8px; padding:10px 12px; margin-top:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -965,50 +959,22 @@ body .results-panel {
           </div>
           <div id="jd-skills-preview-tags" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;"></div>
         </div>
-      </div>
+        </details>
+      </section>
 
-      <!-- Resume Uploader (Merged PDF/DOCX) -->
-      <div class="card">
-        <div class="card__title">Your Resume (PDF / DOCX)</div>
-        <div id="resume-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a resume file">
-          <div style="width:42px; height:42px; border-radius:12px; background:#EDEBFF; display:flex; align-items:center; justify-content:center; margin-bottom:4px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          </div>
-          <span style="font-family: 'Geist', system-ui, sans-serif; font-size: 13.5px; color: #0A2540; font-weight: 600;">Click to browse or drag &amp; drop your resume</span>
-          <span style="font-family: 'Geist', system-ui, sans-serif; font-size: 12px; color: #5F7089;">Supports PDF and DOCX up to 10 MB</span>
-          <input type="file" id="resume-file-input" accept="application/pdf,.docx" style="display: none;">
-        </div>
-        <div id="file-pill" class="file-pill">
-          <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            <span id="file-name-text" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:280px;"></span>
-          </div>
-          <button type="button" id="file-remove-btn" class="file-pill-remove" title="Remove file">&times;</button>
-        </div>
-      </div>
-
-      <!-- Action Button & Inline Status (Replaces black terminal box) -->
       <div class="action-bar-container">
-        <button class="analyze-btn" id="run-check-btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>Analyze Compatibility</span>
-        </button>
-        
-        <div class="status-indicator-pill">
-          <div class="status-indicator-left">
-            <div class="status-dot-pulse" id="status-dot"></div>
-            <span id="status-text" role="status">Ready to analyze</span>
-          </div>
-          <span style="color:var(--dim); font-size:9.5px;">Algorithmic Engine</span>
-        </div>
+        <button type="button" class="analyze-btn" id="run-check-btn">Analyze match</button>
+        <span id="status-dot" aria-hidden="true" hidden></span>
+        <p id="status-text" role="status"></p>
+        <p class="ats-error" id="analysis-error" role="alert" hidden></p>
       </div>
     </div>
 
     <!-- Right Column: Results Dashboard -->
     <div class="right-col">
       <section class="cd ats-empty" id="results-placeholder">
-        <h2>Compatibility results</h2>
-        <p>Upload a resume and enter a job description to run the analysis.</p>
+        <h2>Match results</h2>
+        <p>Your match estimate and skill breakdown will appear here after analysis.</p>
       </section>
       <!-- Results panel -->
       <div class="results-panel" id="results-panel">
@@ -1174,12 +1140,13 @@ body .results-panel {
           </div>
         </div>
 
+        </div>
         <!-- View 2: Side-by-Side Visualizer -->
         <div id="view-visualizer" class="visualizer-container" style="display: none;">
           <div class="visualizer-toolbar">
             <div class="visualizer-legend">
-              <div class="legend-item"><div class="legend-dot hit"></div> <span style="color:#15BE53;">Matched Keyword</span></div>
-              <div class="legend-item"><div class="legend-dot miss"></div> <span style="color:#ffc254;">Missing from Resume</span></div>
+              <div class="legend-item"><div class="legend-dot hit"></div> <span style="color:#0E6B32;">Matched keyword</span></div>
+              <div class="legend-item"><div class="legend-dot miss"></div> <span style="color:#805117;">Missing from resume</span></div>
             </div>
             <div id="visualizer-stats" style="color:#5F7089; font-size:10px;">
               0 Matched &bull; 0 Missing
@@ -1193,7 +1160,7 @@ body .results-panel {
                 <span style="color:#0A2540;">Job Description</span>
                 <span id="jd-kw-count" style="color:#635BFF; font-size:10px; font-weight:normal;">0 Target Keywords</span>
               </div>
-              <div class="pane-body" id="visualizer-jd-content">
+              <div class="pane-body" id="visualizer-jd-content" tabindex="0" role="region" aria-label="Job description text and highlights">
                 Job description content will appear here.
               </div>
             </div>
@@ -1204,7 +1171,7 @@ body .results-panel {
                 <span style="color:#0A2540;">Extracted Resume Text</span>
                 <span id="resume-kw-count" style="color:#15BE53; font-size:10px; font-weight:normal;">0 Matched Found</span>
               </div>
-              <div class="pane-body" id="visualizer-resume-content">
+              <div class="pane-body" id="visualizer-resume-content" tabindex="0" role="region" aria-label="Resume text and highlights">
                 Parsed resume content will appear here.
               </div>
             </div>
@@ -1225,20 +1192,15 @@ if (window.pdfjsLib) {
 (function initToolNav() {
   const navEl = document.getElementById('main-nav');
   const pubHd = document.getElementById('pub-hd');
-  const pubHero = document.getElementById('pub-hero');
-  const wsHeader = document.getElementById('ws-header');
   const pubFt = document.getElementById('pub-ft');
   if (localStorage.getItem('jxa_token')) {
     if (pubHd) pubHd.style.display = 'none';
-    if (pubHero) pubHero.style.display = 'none';
     if (pubFt) pubFt.style.display = 'none';
     renderNav(navEl, 'ats-checker.html');
   } else {
     document.body.classList.remove('jxa-workspace');
     if (navEl) navEl.style.display = 'none';
     if (pubHd) pubHd.style.display = 'block';
-    if (pubHero) pubHero.style.display = 'block';
-    if (wsHeader) wsHeader.style.display = 'none';
     if (pubFt) pubFt.style.display = 'block';
   }
 })();
@@ -1246,15 +1208,6 @@ if (window.pdfjsLib) {
 const runBtn = document.getElementById('run-check-btn');
 const resultsPanel = document.getElementById('results-panel');
 const placeholderPanel = document.getElementById('results-placeholder');
-for (const dropzone of document.querySelectorAll('.ats-layout .dropzone[role="button"]')) {
-  dropzone.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      dropzone.click();
-    }
-  });
-}
-
 // File Upload elements
 const resumeDropzone = document.getElementById('resume-dropzone');
 const resumeFileInput = document.getElementById('resume-file-input');
@@ -1264,11 +1217,7 @@ const fileRemoveBtn = document.getElementById('file-remove-btn');
 const statusDot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
 
-// JD Mode & Upload Elements
-const tabJdText = document.getElementById('tab-jd-text');
-const tabJdFile = document.getElementById('tab-jd-file');
-const jdTextContainer = document.getElementById('jd-text-container');
-const jdFileContainer = document.getElementById('jd-file-container');
+// Job description upload
 const jdDropzone = document.getElementById('jd-dropzone');
 const jdFileInput = document.getElementById('jd-file-input');
 const jdFilePill = document.getElementById('jd-file-pill');
@@ -1278,18 +1227,31 @@ const jdExtractedPreview = document.getElementById('jd-extracted-preview');
 const jdRoleDetectedBadge = document.getElementById('jd-role-detected-badge');
 const jdSkillsPreviewTags = document.getElementById('jd-skills-preview-tags');
 
-function switchJdMode(mode) {
-  if (mode === 'file') {
-    tabJdFile.className = 'btn btn-primary';
-    tabJdText.className = 'btn btn-secondary';
-    jdFileContainer.style.display = 'block';
-    jdTextContainer.style.display = 'none';
-  } else {
-    tabJdText.className = 'btn btn-primary';
-    tabJdFile.className = 'btn btn-secondary';
-    jdTextContainer.style.display = 'block';
-    jdFileContainer.style.display = 'none';
-  }
+function setInputError(field, message = '', focus = false) {
+  const feedback = document.getElementById(field + '-error');
+  feedback.textContent = message;
+  feedback.hidden = !message;
+  const control = document.getElementById({ jd: 'jd-input', resume: 'resume-text' }[field] || 'run-check-btn');
+  if (field !== 'analysis') control.setAttribute('aria-invalid', String(Boolean(message)));
+  if (focus) control.focus();
+}
+
+function clearResults() {
+  resultsPanel.style.display = 'none';
+  placeholderPanel?.style.removeProperty('display');
+  lastParsedResumePayload = null;
+  setInputError('analysis');
+}
+
+let jdUploadVersion = 0;
+let roleOverride = false;
+function onJdTextInput() {
+  jdUploadVersion++;
+  jdFileInput.value = '';
+  jdFilePill.style.display = 'none';
+  jdDropzone.style.removeProperty('display');
+  setInputError('jd');
+  autoExtractJdDebounced();
 }
 
 if (jdDropzone && jdFileInput) {
@@ -1312,32 +1274,39 @@ if (jdFileRemoveBtn) {
     jdDropzone.style.display = 'flex';
     document.getElementById('jd-input').value = '';
     if (jdExtractedPreview) jdExtractedPreview.style.display = 'none';
+    onJdTextInput();
   });
 }
 
 async function handleJdFile(file) {
-  if (!file) return;
+  if (!file || runBtn.disabled) return;
+  const request = ++jdUploadVersion;
+  setInputError('jd');
   try {
     if (file.size > JXA_LayoutNormalizer.MAX_FILE_BYTES) throw new Error('Choose a document smaller than 10 MB.');
     const { text } = await JXA_LayoutNormalizer.extractDocumentBytes(file.name, await file.arrayBuffer(), {
       pdf: window.pdfjsLib, docx: window.mammoth
     });
+    if (request !== jdUploadVersion) return;
+    clearResults();
     document.getElementById('jd-input').value = text;
     jdFileNameText.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
     jdFilePill.style.display = 'flex';
     jdDropzone.style.display = 'none';
     extractJdDetails(text);
   } catch (error) {
-    showToast(error.message, 'error');
+    if (request === jdUploadVersion) {
+      jdFileInput.value = '';
+      setInputError('jd', error.message);
+    }
   }
 }
 
 let jdDebounceTimer;
 function autoExtractJdDebounced() {
   clearTimeout(jdDebounceTimer);
-  resultsPanel.style.display = 'none';
-  if (placeholderPanel) placeholderPanel.style.removeProperty('display');
-  lastParsedResumePayload = null;
+  clearResults();
+  jdExtractedPreview.style.display = 'none';
   jdDebounceTimer = setTimeout(() => {
     const text = document.getElementById('jd-input').value;
     if (text.trim().length > 40) extractJdDetails(text);
@@ -1347,7 +1316,7 @@ function autoExtractJdDebounced() {
 function extractJdDetails(explicitText) {
   const text = explicitText || document.getElementById('jd-input').value;
   if (!text || text.trim().length < 20) {
-    showToast('Please paste or upload a Job Description first.', 'info');
+    setInputError('jd', 'Enter a job description or upload a file.');
     return;
   }
 
@@ -1357,7 +1326,7 @@ function extractJdDetails(explicitText) {
     : { role: 'Software Development Engineer', roleKey: 'sde', company: '', experience: '', skills: [] };
 
   const roleSelect = document.getElementById('select-role');
-  if (roleSelect && parsedJd.roleKey !== 'default' && Array.from(roleSelect.options).some(option => option.value === parsedJd.roleKey)) {
+  if (!roleOverride && roleSelect && Array.from(roleSelect.options).some(option => option.value === parsedJd.roleKey)) {
     roleSelect.value = parsedJd.roleKey;
   }
 
@@ -1380,9 +1349,12 @@ function extractJdDetails(explicitText) {
     jdRoleDetectedBadge.textContent = `${parsedJd.role}${compStr}${expStr}`;
     const skillsToShow = Array.isArray(parsedJd.skills) ? parsedJd.skills : [];
     if (skillsToShow.length > 0) {
-      jdSkillsPreviewTags.innerHTML = skillsToShow.slice(0, 12).map(sk =>
-        '<span style="background:#ECFDF5; border:1px solid #A7F3D0; color:#059669; font-family:var(--m); font-size:10px; padding:2px 8px; border-radius:12px; text-transform:uppercase;">' + sk + '</span>'
-      ).join('');
+      jdSkillsPreviewTags.replaceChildren(...skillsToShow.slice(0, 12).map(skill => {
+        const tag = document.createElement('span');
+        tag.className = 'kw-tag match';
+        tag.textContent = skill;
+        return tag;
+      }));
     } else {
       jdSkillsPreviewTags.innerHTML = '<span style="color:#5F7089; font-size:11px;">No specific technical skills detected in this JD.</span>';
     }
@@ -1396,13 +1368,30 @@ function extractJdDetails(explicitText) {
   const userEmail = localStorage.getItem('jxa_user_email');
   const badgeText = document.getElementById('signup-badge-text');
   if ((token || userEmail) && badgeText) {
-    badgeText.textContent = 'Cloud Synced • Unlimited ATS Scans';
+    badgeText.textContent = 'Signed in';
   }
 })();
 
 let uploadedFileData = null;
 let uploadedFileName = "";
 let isDocx = false;
+const resumeText = document.getElementById('resume-text');
+let resumeUploadVersion = 0;
+resumeText.addEventListener('input', () => {
+  resumeUploadVersion++;
+  uploadedFileData = null;
+  uploadedFileName = '';
+  resumeFileInput.value = '';
+  filePill.style.display = 'none';
+  resumeDropzone.style.removeProperty('display');
+  setInputError('resume');
+  clearResults();
+  updateStatus('');
+});
+document.getElementById('select-role').addEventListener('change', event => {
+  roleOverride = event.target.value !== 'default';
+  clearResults();
+});
 let lastParsedResumePayload = null;
 
 // Handle drag and drop
@@ -1418,6 +1407,8 @@ resumeDropzone.addEventListener('drop', (e) => {
 
 fileRemoveBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  resumeUploadVersion++;
+  setInputError("resume");
   uploadedFileData = null;
   uploadedFileName = "";
   lastParsedResumePayload = null;
@@ -1430,13 +1421,17 @@ fileRemoveBtn.addEventListener('click', (e) => {
 });
 
 async function handleResumeFile(file) {
-  if (!file) return;
+  if (!file || runBtn.disabled) return;
+  const request = ++resumeUploadVersion;
+  setInputError('resume');
   try {
     if (!/\.(pdf|docx)$/i.test(file.name)) throw new Error('Choose a PDF or DOCX resume.');
     if (file.size > JXA_LayoutNormalizer.MAX_FILE_BYTES) throw new Error('Choose a resume smaller than 10 MB.');
     const bytes = await file.arrayBuffer();
     const check = JXA_LayoutNormalizer.validateUploadedFileBytes(file.name, bytes);
     if (!check.ok) throw new Error(check.error);
+    if (request !== resumeUploadVersion) return;
+    resumeText.value = "";
     uploadedFileData = bytes;
     uploadedFileName = file.name;
     isDocx = check.format === 'docx';
@@ -1448,7 +1443,10 @@ async function handleResumeFile(file) {
     if (placeholderPanel) placeholderPanel.style.removeProperty('display');
     updateStatus(`Ready: ${file.name}`, "idle");
   } catch (error) {
-    showToast(error.message, 'error');
+    if (request === resumeUploadVersion) {
+      resumeFileInput.value = '';
+      setInputError('resume', error.message);
+    }
   }
 }
 
@@ -1469,10 +1467,7 @@ let activeProfileData = {};
   try {
     const state = await loadProfile();
     activeProfileData = state?.profile || {};
-    updateStatus("System ready • 100% Free Public Access", "idle");
-  } catch (e) {
-    updateStatus("Offline mode ready • Free Access", "idle");
-  }
+  } catch (_) {}
 })();
 
 // Core extractors
@@ -1596,32 +1591,34 @@ runBtn.addEventListener('click', async () => {
   const jdText = document.getElementById('jd-input').value.trim();
   const roleSelect = document.getElementById('select-role');
   
+  const pastedResume = resumeText.value.trim();
+  setInputError('resume');
+  setInputError('jd');
+  setInputError('analysis');
+  updateStatus('');
+  if (!uploadedFileData && !pastedResume) {
+    setInputError('resume', 'Paste your resume or upload a PDF or DOCX.', true);
+    return;
+  }
   if (!jdText) {
-    showToast('Please paste a job description first.', 'error');
-    updateStatus('Action needed: paste a job description', 'idle');
+    setInputError('jd', 'Paste the job description or upload a file.', true);
     return;
   }
   if (typeof validateJobDescription === 'function') {
-    const jdValidation = validateJobDescription(jdText);
-    if (!jdValidation.valid) {
-      resultsPanel.style.display = 'none';
-      if (placeholderPanel) placeholderPanel.style.removeProperty('display');
-      showToast(jdValidation.reason || 'Input does not appear to be a valid Job Description.', 'error');
-      updateStatus('Invalid JD: please paste a real job description', 'error');
-      extractJdDetails(jdText);
+    const validation = validateJobDescription(jdText);
+    if (!validation.valid) {
+      clearResults();
+      setInputError('jd', validation.reason || 'Enter a job description with responsibilities and requirements.', true);
       return;
     }
   }
 
-  if (!uploadedFileData) {
-    showToast('Please choose or drop a PDF/DOCX resume file first.', 'error');
-    updateStatus('Action needed: upload a resume file', 'idle');
-    return;
-  }
   if (roleSelect.value === 'default') extractJdDetails(jdText);
   const role = roleSelect.value;
 
   runBtn.disabled = true;
+  const inputs = document.querySelectorAll('.ats-input-card :is(button, textarea, select, input)');
+  inputs.forEach(input => { input.disabled = true; });
   runBtn.innerHTML = `
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="status-dot-pulse working"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
     <span>Analyzing Document...</span>
@@ -1637,7 +1634,10 @@ runBtn.addEventListener('click', async () => {
       let fileType = 'pdf';
       let layoutData = {};
 
-      if (isDocx) {
+      if (pastedResume) {
+        extractedText = pastedResume;
+        fileType = 'txt';
+      } else if (isDocx) {
         fileType = 'docx';
         const doc = await JXA_LayoutNormalizer.extractDocumentBytes(uploadedFileName, uploadedFileData, { docx: window.mammoth });
         extractedText = doc.text;
@@ -1658,18 +1658,19 @@ runBtn.addEventListener('click', async () => {
       // Calculate score using shared-shell logic with custom pasted JD text
       const result = scoreResumeData(activeProfileData, role, extractedText, fileType, layoutData, jdText);
       
+      if (result.isValidResume === false) {
+        clearResults();
+        setInputError('resume', 'This content could not be recognized as a resume. Use the full resume, including section headings and details.');
+        requestAnimationFrame(() => resumeText.focus());
+        return;
+      }
       const score = result.score;
       const scoreEl = document.getElementById('score-number');
       scoreEl.textContent = score + '%';
       scoreEl.style.color = score >= 85 ? '#15BE53' : score >= 50 ? 'var(--alert)' : '#ef4444';
 
-      if (result.isValidResume === false) {
-        document.getElementById('score-detail').textContent = "Document validation failed: Not recognized as a valid resume.";
-        showToast("Upload rejected: The file does not appear to be a resume.", "error");
-      } else {
-        document.getElementById('score-detail').textContent = 
-          `${result.matchedKeywords.length} keywords matched. Full diagnostic scoring complete.`;
-      }
+      document.getElementById('score-detail').textContent =
+        `${result.matchedKeywords.length} keywords matched. Full diagnostic scoring complete.`;
 
       // Update Breakdown bars
       const breakdown = result.breakdown;
@@ -1831,29 +1832,22 @@ runBtn.addEventListener('click', async () => {
         }).catch(() => {});
       } catch (e) {}
 
-      updateStatus(result.isValidResume === false ? 'Document validation failed' : `Analysis complete • Compatibility: ${score}%`, 'idle');
+      updateStatus(`Analysis complete · ${score}% estimated match`);
       if (placeholderPanel) placeholderPanel.style.display = 'none';
       resultsPanel.style.display = 'flex';
-      requestAnimationFrame(() => {
-        const top = resultsPanel.getBoundingClientRect().top + window.scrollY - 80;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      });
-      if (result.isValidResume !== false) {
-        showToast(`✓ ATS Analysis Complete: ${score}% match score!`, 'success');
-      } else {
-        showToast('⚠️ Document validation failed. Please upload a legitimate resume.', 'error');
-      }
+      resultsPanel.scrollIntoView({ block: 'start' });
 
     } catch (err) {
       updateStatus('Scoring encountered an error', 'idle');
       if (placeholderPanel) placeholderPanel.style.removeProperty('display');
-      showToast(err.message || 'Analysis could not finish. Try again.', 'error');
+      setInputError('analysis', err.message || 'Analysis could not finish. Try again.');
       console.error(err);
     } finally {
       runBtn.disabled = false;
+      inputs.forEach(input => { input.disabled = false; });
       runBtn.innerHTML = `
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Analyze Compatibility</span>
+        <span>Analyze match</span>
       `;
     }
   }, 600);

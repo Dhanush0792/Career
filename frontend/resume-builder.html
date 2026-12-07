@@ -991,6 +991,7 @@
 
       /* Style the preview sheet for print */
       .preview-sheet {
+        zoom: 1 !important;
         display: block !important;
         width: 100% !important;
         max-width: 100% !important;
@@ -1177,8 +1178,73 @@ body.jxa-workspace .accordion-section {
 }
 </style>
 <link rel="stylesheet" href="workspace-studios.css">
+<style media="screen">
+  body.resume-studio #app-container,
+  body.resume-studio #app-container .main-content { height: auto; min-width: 0; overflow: visible; }
+  .resume-studio #resume-builder-app {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 20px;
+  }
+  .resume-studio #resume-builder-app .editor-col { gap: 12px; padding: 0; }
+  .resume-studio #resume-builder-app .accordion-section { border-radius: 12px !important; }
+  .resume-studio #resume-builder-app .accordion-header { min-height: 44px; padding: 10px 16px; }
+  .resume-studio #resume-builder-app .accordion-title {
+    font: 600 14px/1.4 var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+    color: #0A2540;
+  }
+  .resume-studio #resume-builder-app .accordion-body { padding: 16px; }
+  .resume-studio #resume-builder-app .cf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .resume-studio #resume-builder-app .fg { gap: 5px; margin-bottom: 8px; min-width: 0; }
+  .resume-studio #resume-builder-app .fg label {
+    font: 500 12px/1.4 var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .resume-studio #resume-builder-app .fg :is(input:not([type=checkbox]):not([type=range]), select, textarea) {
+    min-height: 40px;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .resume-studio #resume-builder-app .preview-container {
+    display: block;
+    padding: 16px;
+    scrollbar-gutter: stable;
+  }
+  .resume-studio #live-preview-sheet { flex-shrink: 0; max-width: none; }
+  .resume-studio #resume-builder-app .sticky-preview { max-height: calc(100dvh - 92px); }
+  .resume-studio #resume-builder-app :is(#btn-export-pdf, .zoom-btn) { min-height: 34px; }
+  .resume-studio #btn-export-pdf { font-family: inherit !important; font-size: 12px !important; }
+  .resume-studio #resume-builder-app .editor-utility {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    border: 1px solid #C9D3E0;
+    border-radius: 99px;
+    background: #fff;
+    padding: 0 12px;
+    color: #0A2540;
+    font: 500 13px/1.4 var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .resume-studio #resume-builder-app .editor-utility:hover { background: #F6F9FC; }
+  .resume-studio #resume-builder-app .preview-jump { display: none; }
+  #resume-preview { scroll-margin-top: 68px; }
+  @media (max-width: 1100px) {
+    .resume-studio #resume-builder-app { grid-template-columns: minmax(0, 1fr); }
+    .resume-studio #resume-builder-app .preview-col { position: static; }
+    .resume-studio #resume-builder-app .sticky-preview { max-height: none; }
+    .resume-studio #resume-builder-app .preview-jump { display: inline-flex; }
+  }
+  @media (max-width: 650px) {
+    .resume-studio #resume-builder-app .cf { grid-template-columns: minmax(0, 1fr); }
+    .resume-studio #resume-builder-app .cf-full { grid-column: 1; }
+  }
+</style>
 </head>
-<body class="jxa-workspace">
+<body class="jxa-workspace resume-studio">
   <nav class="nav" id="main-nav"></nav>
   <div id="app-container">
     <!-- Main Content -->
@@ -1188,7 +1254,7 @@ body.jxa-workspace .accordion-section {
           <h1>Resume Studio</h1>
           <p class="jxa-hd-sub">Edit structured fields, visual layout, or LaTeX source with instant ATS-safe PDF export.</p>
         </div>
-        <div class="jxa-seg" id="res-top-tabs" role="tablist" aria-label="Resume Studio mode">
+        <div class="jxa-seg" id="res-top-tabs" role="group" aria-label="Resume Studio mode">
           <button type="button" class="on" id="res-tab-create" onclick="switchResumeTopTab('create')">Create New</button>
           <button type="button" id="res-tab-saved" onclick="switchResumeTopTab('saved')">Generated Resumes</button>
         </div>
@@ -1328,12 +1394,13 @@ function switchResumeTopTab(mode) {
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <select id="draft-selector" onchange="onSwitchDraft(this.value)" aria-label="Select Resume Draft" style="background:#F6F9FC;color:#0A2540;border:1px solid #E3E8EE;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:500;height:34px;max-width:190px;"></select>
-                <span id="sync-status-badge" style="font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:#E3F7EA;color:#15803D;border:1px solid #BBF7D0;">Synced</span>
+                <span id="sync-status-badge" role="status" style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#E3F7EA;color:#0E7A38;border:1px solid #BBF7D0;">Synced</span>
                 <span id="career-rec-badge" style="font-family:var(--mono);font-size:11px;color:#5F7089;"></span>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <button type="button" onclick="saveResumeDraft(true)" style="background:#635BFF;border:1px solid #635BFF;color:#FFFFFF;font-size:12.5px;font-weight:500;height:32px;padding:0 14px;border-radius:999px;cursor:pointer;">Save Draft</button>
-                <button type="button" onclick="refreshFromProfile()" style="background:#FFFFFF;border:1px solid #E3E8EE;color:#0A2540;font-size:12.5px;font-weight:500;height:32px;padding:0 12px;border-radius:999px;cursor:pointer;" title="Pull latest profile updates while preserving manual edits">Refresh Profile</button>
+                <button type="button" class="editor-utility" onclick="refreshFromProfile()">Fill missing from profile</button>
+                <a class="editor-utility preview-jump" href="#resume-preview">Go to preview</a>
                 <button type="button" onclick="saveSelectedToMasterProfile()" style="background:#E3F7EA;border:1px solid #BBF7D0;color:#15803D;font-size:12.5px;font-weight:600;height:32px;padding:0 12px;border-radius:999px;cursor:pointer;">Save to Profile</button>
                 <div style="position:relative;">
                   <button type="button" onclick="const m=document.getElementById('draft-more-menu');m.style.display=m.style.display==='block'?'none':'block';" style="background:#F6F9FC;border:1px solid #E3E8EE;color:#33465C;font-size:12.5px;font-weight:500;height:32px;padding:0 11px;border-radius:999px;cursor:pointer;" title="Draft & History Actions">Actions &#9662;</button>
@@ -1376,7 +1443,7 @@ function switchResumeTopTab(mode) {
             <div class="accordion-body" id="acc-basics-body">
               <div class="cf">
                 <div class="fg" style="grid-column:1 / -1;">
-                  <label>Template</label>
+                  <label for="res-template-id">Template</label>
                   <select id="res-template-id" onchange="onEditorTemplateChange()">
                     <option value="F01">F01 — Classic Professional (Fresher)</option>
                     <option value="E01">E01 — Classic Professional (Experienced)</option>
@@ -1387,7 +1454,7 @@ function switchResumeTopTab(mode) {
                   </select>
                 </div>
                 <div class="fg" style="grid-column:1 / -1;">
-                  <label>Career Level Override</label>
+                  <label for="res-experience-level">Career Level Override</label>
                   <select id="res-experience-level" onchange="onEditorCareerChange()">
                     <option value="">Auto (Recommended)</option>
                     <option value="student">Student</option>
@@ -1400,39 +1467,39 @@ function switchResumeTopTab(mode) {
                   </select>
                 </div>
                 <div class="fg">
-                  <label>Full Name *</label>
+                  <label for="res-name">Full Name *</label>
                   <input type="text" id="res-name" placeholder="Your Full Name">
                 </div>
                 <div class="fg">
-                  <label>Headline (F03/E03 Subtitle)</label>
+                  <label for="res-headline">Headline (F03/E03 Subtitle)</label>
                   <input type="text" id="res-headline" placeholder="e.g. Computer Science Graduate / Backend Developer">
                 </div>
                 <div class="fg">
-                  <label>Target Role</label>
+                  <label for="res-title">Target Role</label>
                   <input type="text" id="res-title" list="jxa-role-suggestions" placeholder="e.g. Software Developer, Business Analyst">
                 </div>
                 <div class="fg">
-                  <label>Email *</label>
+                  <label for="res-email">Email *</label>
                   <input type="email" id="res-email" placeholder="you@example.com">
                 </div>
                 <div class="fg">
-                  <label>Phone</label>
+                  <label for="res-phone">Phone</label>
                   <input type="text" id="res-phone" placeholder="+91-98765-43210">
                 </div>
                 <div class="fg">
-                  <label>Location (City, Country)</label>
+                  <label for="res-location">Location (City, Country)</label>
                   <input type="text" id="res-location" placeholder="Hyderabad, India">
                 </div>
                 <div class="fg">
-                  <label>LinkedIn URL</label>
+                  <label for="res-linkedin">LinkedIn URL</label>
                   <input type="url" id="res-linkedin" placeholder="https://linkedin.com/in/your-handle">
                 </div>
                 <div class="fg">
-                  <label>GitHub URL</label>
+                  <label for="res-github">GitHub URL</label>
                   <input type="url" id="res-github" placeholder="https://github.com/your-handle">
                 </div>
                 <div class="fg cf-full">
-                  <label>Portfolio / Personal Website URL</label>
+                  <label for="res-portfolio">Portfolio / Personal Website URL</label>
                   <input type="url" id="res-portfolio" placeholder="https://yourportfolio.com">
                 </div>
                 <div class="fg cf-full">
@@ -1536,11 +1603,11 @@ function switchResumeTopTab(mode) {
                   <input type="text" id="res-languages" placeholder="English (C1), Hindi (B2)">
                 </div>
                 <div class="fg cf-full">
-                  <label>Achievements / Honors (one per line)</label>
+                  <label for="res-achievements">Achievements / Honors (one per line)</label>
                   <textarea id="res-achievements" rows="2" placeholder="Optional verified achievements..."></textarea>
                 </div>
                 <div class="fg cf-full">
-                  <label>Additional Information (one per line, e.g. Open to relocation.)</label>
+                  <label for="res-additional">Additional Information (one per line, e.g. Open to relocation.)</label>
                   <textarea id="res-additional" rows="2" placeholder="Open to relocation."></textarea>
                 </div>
                 <div class="fg cf-full">
@@ -1586,20 +1653,20 @@ function switchResumeTopTab(mode) {
                 <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;margin-left:auto;"><input type="checkbox" id="lay-manual" onchange="onLayoutSettingChange()"> Manual Override</label>
               </div>
               <div class="cf">
-                <div class="fg"><label>Density Preset</label><select id="lay-density" onchange="onLayoutSettingChange()"><option value="balanced">Balanced (Default)</option><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></div>
-                <div class="fg"><label>Font Family</label><select id="lay-font" onchange="onLayoutSettingChange()"><option value="">Template Default</option><option value="serif">Serif (Classic)</option><option value="sans">Sans-Serif (Modern)</option></select></div>
-                <div class="fg"><label>Page Size</label><select id="lay-pagesize" onchange="onLayoutSettingChange()"><option value="A4">A4 (Default)</option><option value="LETTER">US Letter</option></select></div>
-                <div class="fg"><label>Header Alignment</label><select id="lay-align" onchange="onLayoutSettingChange()"><option value="">Template Default</option><option value="center">Centered</option><option value="left">Left Aligned</option></select></div>
-                <div class="fg"><label>Name Size (pt)</label><input type="number" id="lay-namesize" min="18" max="24" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label>Body Size (pt)</label><input type="number" id="lay-bodysize" min="9.5" max="11.5" step="0.2" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label>Heading Size (pt)</label><input type="number" id="lay-headsize" min="11" max="13" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label>Line Spacing</label><input type="number" id="lay-lineheight" min="1.10" max="1.40" step="0.02" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label>Margins (in)</label><input type="number" id="lay-margin" min="0.50" max="0.85" step="0.05" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label>Section Gap (pt)</label><input type="number" id="lay-secgap" min="6" max="14" step="1" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label>Entry Gap (pt)</label><input type="number" id="lay-entgap" min="3" max="8" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label>Bullet Style</label><select id="lay-bullet" onchange="onLayoutSettingChange(true)"><option value="disc">Round Disc (•)</option><option value="circle">Circle (◦)</option><option value="square">Square (▪)</option><option value="none">None</option></select></div>
-                <div class="fg"><label>Accent Color</label><select id="lay-accent" onchange="onLayoutSettingChange(true)"><option value="">Template Default</option><option value="#000000">Classic Black</option><option value="#243B53">Technical Slate</option><option value="#0F4C81">Classic Navy</option><option value="#065F46">Forest Green</option><option value="#374151">Charcoal</option></select></div>
-                <div class="fg"><label>Section Rules</label><select id="lay-rule" onchange="onLayoutSettingChange(true)"><option value="">Template Default</option><option value="true">Show Rule</option><option value="false">No Rule</option></select></div>
+                <div class="fg"><label for="lay-density">Density Preset</label><select id="lay-density" onchange="onLayoutSettingChange()"><option value="balanced">Balanced (Default)</option><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></div>
+                <div class="fg"><label for="lay-font">Font Family</label><select id="lay-font" onchange="onLayoutSettingChange()"><option value="">Template Default</option><option value="serif">Serif (Classic)</option><option value="sans">Sans-Serif (Modern)</option></select></div>
+                <div class="fg"><label for="lay-pagesize">Page Size</label><select id="lay-pagesize" onchange="onLayoutSettingChange()"><option value="A4">A4 (Default)</option><option value="LETTER">US Letter</option></select></div>
+                <div class="fg"><label for="lay-align">Header Alignment</label><select id="lay-align" onchange="onLayoutSettingChange()"><option value="">Template Default</option><option value="center">Centered</option><option value="left">Left Aligned</option></select></div>
+                <div class="fg"><label for="lay-namesize">Name Size (pt)</label><input type="number" id="lay-namesize" min="18" max="24" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-bodysize">Body Size (pt)</label><input type="number" id="lay-bodysize" min="9.5" max="11.5" step="0.2" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-headsize">Heading Size (pt)</label><input type="number" id="lay-headsize" min="11" max="13" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-lineheight">Line Spacing</label><input type="number" id="lay-lineheight" min="1.10" max="1.40" step="0.02" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-margin">Margins (in)</label><input type="number" id="lay-margin" min="0.50" max="0.85" step="0.05" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-secgap">Section Gap (pt)</label><input type="number" id="lay-secgap" min="6" max="14" step="1" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-entgap">Entry Gap (pt)</label><input type="number" id="lay-entgap" min="3" max="8" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-bullet">Bullet Style</label><select id="lay-bullet" onchange="onLayoutSettingChange(true)"><option value="disc">Round Disc (•)</option><option value="circle">Circle (◦)</option><option value="square">Square (▪)</option><option value="none">None</option></select></div>
+                <div class="fg"><label for="lay-accent">Accent Color</label><select id="lay-accent" onchange="onLayoutSettingChange(true)"><option value="">Template Default</option><option value="#000000">Classic Black</option><option value="#243B53">Technical Slate</option><option value="#0F4C81">Classic Navy</option><option value="#065F46">Forest Green</option><option value="#374151">Charcoal</option></select></div>
+                <div class="fg"><label for="lay-rule">Section Rules</label><select id="lay-rule" onchange="onLayoutSettingChange(true)"><option value="">Template Default</option><option value="true">Show Rule</option><option value="false">No Rule</option></select></div>
               </div>
             </div>
           </div>
@@ -1646,7 +1713,7 @@ function switchResumeTopTab(mode) {
         </div>
 
         <!-- Right: Full-height A4 Preview -->
-        <div class="preview-col">
+        <div class="preview-col" id="resume-preview">
           <div class="sticky-preview">
             <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px 8px; flex-shrink:0; border-bottom:1px solid var(--border-color); margin-bottom:6px; flex-wrap:wrap; gap:8px;">
               <div style="display:flex; align-items:center; gap:10px;">
@@ -1681,7 +1748,7 @@ function switchResumeTopTab(mode) {
                 </div>
               </div>
             </div>
-            <div class="preview-container">
+            <div class="preview-container" tabindex="0" role="region" aria-label="Scrollable resume preview">
               <div id="live-preview-sheet" class="preview-sheet" style="padding:0;background:#ffffff;width:210mm;min-height:297mm;">
                 <!-- Live Preview rendered here -->
               </div>
@@ -1694,7 +1761,7 @@ function switchResumeTopTab(mode) {
 
 
   <script src="shared-shell.js?v=4"></script>
-  <script src="assets/js/resume-engine.js?v=4"></script>
+  <script src="assets/js/resume-engine.js?v=5"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
   <script>
     if (typeof requireAuth === "function") {
@@ -1720,11 +1787,11 @@ function switchResumeTopTab(mode) {
       const el = document.getElementById("sync-status-badge");
       if (!el) return;
       const styles = {
-        synced: { bg: "rgba(16,185,129,0.15)", fg: "#34d399", bd: "rgba(16,185,129,0.3)", text: label || "Synced with Profile" },
-        unsaved: { bg: "rgba(245,158,11,0.15)", fg: "#fbbf24", bd: "rgba(245,158,11,0.35)", text: label || "Unsaved Resume Changes" },
-        profile_updated: { bg: "rgba(56,189,248,0.15)", fg: "#38bdf8", bd: "rgba(56,189,248,0.35)", text: label || "Profile Updated" },
-        error: { bg: "rgba(239,68,68,0.15)", fg: "#f87171", bd: "rgba(239,68,68,0.35)", text: label || "Sync Failed" },
-        offline: { bg: "rgba(148,163,184,0.15)", fg: "#cbd5e1", bd: "rgba(148,163,184,0.3)", text: label || "Offline / Last Draft" }
+        synced: { bg: "#E3F7EA", fg: "#0E6B32", bd: "#BBF7D0", text: label || "Synced with Profile" },
+        unsaved: { bg: "#FFF0D9", fg: "#805117", bd: "#F4CD95", text: label || "Unsaved Resume Changes" },
+        profile_updated: { bg: "#EDEBFF", fg: "#443ACB", bd: "#DCD7FE", text: label || "Profile Updated" },
+        error: { bg: "#FEE2E2", fg: "#A12626", bd: "#FECACA", text: label || "Sync Failed" },
+        offline: { bg: "#EEF2F7", fg: "#33465C", bd: "#E3E8EE", text: label || "Offline / Last Draft" }
       };
       const st = styles[state] || styles.synced;
       el.style.background = st.bg;
@@ -2614,27 +2681,40 @@ function switchResumeTopTab(mode) {
     }
 
     async function refreshFromProfile() {
-      if (!confirm("Refresh from your Master Profile? Your unsaved manual edits in this draft will be replaced.")) return;
+      const draftId = currentDraftId;
       try {
         setSyncBadge("profile_updated", "Refreshing...");
         const state = await window.CareerBridgeSync.loadProfile();
-        activeUserProfile = state?.profile || {};
+        if (draftId !== currentDraftId) return;
+        if (!state?.profile || !Object.keys(state.profile).length) {
+          setSyncBadge("error", "Career Profile unavailable");
+          return;
+        }
+        activeUserProfile = state.profile;
         activeProfileRevision = state?.updatedAt || state?.version || Date.now();
         const curDraft = collectEditorDraft();
-        const freshNorm = Engine.normalizeProfileToResume(activeUserProfile, {
-          templateId: curDraft.templateId,
-          careerLevel: curDraft.careerLevel,
-          targetRole: curDraft.targetRole,
-          layout: curDraft.layout,
-          sectionVisibility: curDraft.sectionVisibility,
-          sectionOrder: curDraft.sectionOrder,
-          manualPageBreaks: curDraft.manualPageBreaks,
-          customSections: curDraft.customSections
-        }, { templateId: curDraft.templateId });
-        draftUsesProfile = true;
-        applyNormalizedToEditor(freshNorm);
-        updatePreview();
-        if (saveResumeDraft(false) && typeof showToast === "function") showToast("Profile information refreshed and draft saved locally.", "success");
+        const fresh = Engine.normalizeProfileToResume(activeUserProfile);
+        const merged = { ...curDraft };
+        for (const field of ["experience", "education", "projects", "certifications", "additionalInformation"]) {
+          if (!merged[field].length && fresh[field].length) merged[field] = fresh[field];
+        }
+        for (const field of ["fullName", "email", "phone", "location"]) {
+          if (!merged[field]) merged[field] = fresh.contact[field];
+        }
+        for (const type of ["linkedin", "github", "portfolio"]) {
+          if (!merged[type + "Url"]) merged[type + "Url"] = fresh.contact.links.find(link => link.type === type)?.url;
+        }
+        for (const field of ["summary", "headline", "targetRole"]) {
+          if (!merged[field]) merged[field] = fresh.professional[field];
+        }
+        for (const field of ["achievements", "languages", "customSections"]) {
+          if (!merged[field].length) merged[field] = fresh[field];
+        }
+        if (!merged.skills && !merged.skillGroups?.length) merged.skillGroups = fresh.skillGroups;
+        const normalized = Engine.normalizeProfileToResume({}, merged, { templateId: merged.templateId });
+        applyNormalizedToEditor(normalized);
+        markUnsavedAndUpdate();
+        if (typeof showToast === "function") showToast("Checked for missing profile details. Review the draft before saving.", "success");
       } catch (e) {
         setSyncBadge("error", "Sync Failed");
       }
@@ -2815,7 +2895,7 @@ function switchResumeTopTab(mode) {
       const container = document.querySelector(".preview-container");
       const sheet = document.getElementById("live-preview-sheet");
       if (!container || !sheet) return;
-      const availW = Math.max(280, container.clientWidth - 28);
+      const availW = Math.max(1, container.clientWidth - 32);
       const autoScale = Math.min(1.0, Math.max(0.35, availW / 794));
       let cur = userZoomScale !== null ? userZoomScale : autoScale;
       cur = Math.max(0.35, Math.min(1.6, Math.round((cur + delta) * 20) / 20));
@@ -2824,8 +2904,7 @@ function switchResumeTopTab(mode) {
     }
     function resetZoomToFit() { userZoomScale = null; fitPreview(); }
     function applyZoom(scale, sheet) {
-      sheet.style.transformOrigin = "top center";
-      sheet.style.transform = `scale(${scale})`;
+      sheet.style.zoom = scale;
       sheet.style.margin = "0 auto";
       const zd = document.getElementById("zoom-display");
       if (zd) zd.textContent = `${Math.round(scale * 100)}%`;
@@ -2834,9 +2913,9 @@ function switchResumeTopTab(mode) {
       const container = document.querySelector(".preview-container");
       const sheet = document.getElementById("live-preview-sheet");
       if (!container || !sheet) return;
-      const availW = Math.max(280, container.clientWidth - 28);
-      const autoScale = Math.min(1.0, Math.max(0.35, Math.round((availW / 794) * 100) / 100));
-      applyZoom(userZoomScale !== null ? userZoomScale : autoScale, sheet);
+      const availW = Math.max(1, container.clientWidth - 32);
+      const autoScale = Math.min(1.0, Math.floor((availW / sheet.offsetWidth) * 100) / 100);
+      if (container.clientWidth && sheet.offsetWidth) applyZoom(userZoomScale ?? autoScale, sheet);
     }
 
     async function exportPDF() {

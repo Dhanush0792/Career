@@ -708,14 +708,14 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   const rawPhone = cleanStr(overrides.phone || safeProfile.phone || "", 32);
   const phone = rawPhone ? (phoneCode && !rawPhone.startsWith("+") ? `${phoneCode}-${rawPhone}` : rawPhone) : "";
   const locationParts = [cleanStr(safeProfile.city, 60), cleanStr(safeProfile.state, 60), cleanStr(safeProfile.country, 60)].filter(Boolean);
-  const location = cleanStr(overrides.location || locationParts.join(", "), 120);
+  const location = cleanStr(overrides.location ?? (locationParts.join(", ") || safeProfile.location || safeProfile.currentLocation), 120);
 
   const links = [];
-  const linkedinUrl = sanitizeUrl(overrides.linkedinUrl || safeProfile.linkedin || "");
+  const linkedinUrl = sanitizeUrl(overrides.linkedinUrl ?? (safeProfile.linkedin || safeProfile.linkedinUrl || safeProfile.linkedInUrl || ""));
   if (linkedinUrl) links.push({ type: "linkedin", label: displayUrl(linkedinUrl), url: linkedinUrl });
-  const githubUrl = sanitizeUrl(overrides.githubUrl || safeProfile.github || "");
+  const githubUrl = sanitizeUrl(overrides.githubUrl ?? (safeProfile.github || safeProfile.githubUrl || ""));
   if (githubUrl) links.push({ type: "github", label: displayUrl(githubUrl), url: githubUrl });
-  const rawPortfolio = sanitizeUrl(overrides.portfolioUrl || safeProfile.portfolio || safeProfile.website || "");
+  const rawPortfolio = sanitizeUrl(overrides.portfolioUrl ?? (safeProfile.portfolio || safeProfile.portfolioUrl || safeProfile.website || ""));
   const isBareWebmail = /^https?:\/\/(?:www\.)?(?:gmail\.com|yahoo\.com|outlook\.com|hotmail\.com|icloud\.com|proton\.me|protonmail\.com)\/?$/i.test(rawPortfolio);
   const portfolioUrl = isBareWebmail ? "" : rawPortfolio;
   if (portfolioUrl) links.push({ type: "portfolio", label: displayUrl(portfolioUrl), url: portfolioUrl });
