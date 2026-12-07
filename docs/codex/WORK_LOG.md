@@ -75,3 +75,9 @@
 ## Standing owner instruction
 
 - Push verified workspace changes to GitHub after checking the diff, tests, and staged secrets. Use the established main branch workflow. Separate production operations still require the applicable owner authorization.
+
+## 2026-12-07 — Hosted ATS PDF worker and recovery
+
+- Reproduced Netlify CSP blocking the CDN worker and forcing PDF.js to fall back in a Chrome fixture with a PDF and Markdown-style JD. The fallback fixture still scored, so the exact cause of the reported stalled run is unconfirmed.
+- Bundled the pinned PDF.js worker and license at a same-origin URL without changing CSP. Added a 20-second extraction timeout with PDF worker cleanup, visible recovery guidance and guarded analysis setup.
+- PASS — Chrome under the production CSP successfully scored the synthetic PDF without the worker block and recovered from an injected stalled parser. Parsing evaluation passed all 18 checks.

@@ -55,7 +55,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
 <script src="shared-shell.js?v=5"></script>
 <script src="assets/js/parsing/skill-taxonomy.js"></script>
-<script src="assets/js/parsing/layout-normalizer.js"></script>
+<script src="assets/js/parsing/layout-normalizer.js?v=2"></script>
 <script src="assets/js/parsing/section-classifier.js"></script>
 <script src="assets/js/parsing/resume-parser.js"></script>
 <script src="assets/js/parsing/jd-parser.js"></script>
@@ -844,6 +844,7 @@ body .results-panel {
 }
 .ats-page .ats-input-card :is(#resume-dropzone, #jd-dropzone):hover { background: #EDEBFF !important; }
 .ats-page .ats-input-card .file-pill { display: none; overflow-wrap: anywhere; gap: 10px; }
+.ats-page .ats-input-card .file-pill { color: #0E6031 !important; }
 .ats-page .ats-input-card .file-pill-remove { width: auto; padding: 3px 8px; font-size: 12px; color: #862727; }
 .ats-page .ats-input-card [aria-invalid="true"] { border-color: #B42318; }
 .ats-page .ats-error {
@@ -1185,7 +1186,7 @@ body .results-panel {
 <script>
 // Configure pdf.js worker
 if (window.pdfjsLib) {
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs-3.11.174/pdf.worker.min.js', location.href).href;
 }
 
 // 100% Free Public Access: Show Claude public header when logged out, workspace sidebar when signed in
@@ -1208,6 +1209,25 @@ if (window.pdfjsLib) {
 const runBtn = document.getElementById('run-check-btn');
 const resultsPanel = document.getElementById('results-panel');
 const placeholderPanel = document.getElementById('results-placeholder');
+async function readAtsDocument(fileName, bytes, options) {
+  const controller = new AbortController();
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error('Reading the document took too long. Paste its text or try a simpler PDF or DOCX.');
+      reject(error);
+      controller.abort(error);
+    }, 20000);
+  });
+  try {
+    return await Promise.race([
+      JXA_LayoutNormalizer.extractDocumentBytes(fileName, bytes, { ...options, signal: controller.signal }),
+      deadline
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 // File Upload elements
 const resumeDropzone = document.getElementById('resume-dropzone');
 const resumeFileInput = document.getElementById('resume-file-input');
@@ -1284,7 +1304,7 @@ async function handleJdFile(file) {
   setInputError('jd');
   try {
     if (file.size > JXA_LayoutNormalizer.MAX_FILE_BYTES) throw new Error('Choose a document smaller than 10 MB.');
-    const { text } = await JXA_LayoutNormalizer.extractDocumentBytes(file.name, await file.arrayBuffer(), {
+    const { text } = await readAtsDocument(file.name, await file.arrayBuffer(), {
       pdf: window.pdfjsLib, docx: window.mammoth
     });
     if (request !== jdUploadVersion) return;
@@ -1474,7 +1494,7 @@ let activeProfileData = {};
 async function parsePdfTextAndLayout(arrayBuffer) {
   let imageCount = 0;
   const multiWordBlocks = [];
-  const extracted = await JXA_LayoutNormalizer.extractDocumentBytes(uploadedFileName, arrayBuffer, {
+  const extracted = await readAtsDocument(uploadedFileName, arrayBuffer, {
     pdf: window.pdfjsLib,
     async inspectPdfPage(page, textContent, i) {
     const { width: pageWidth } = page.getViewport({ scale: 1.0 });
@@ -1588,6 +1608,7 @@ function renderAtsScoreChart(score, values) {
 }
 
 runBtn.addEventListener('click', async () => {
+  clearTimeout(jdDebounceTimer);
   const jdText = document.getElementById('jd-input').value.trim();
   const roleSelect = document.getElementById('select-role');
   
@@ -1604,16 +1625,20 @@ runBtn.addEventListener('click', async () => {
     setInputError('jd', 'Paste the job description or upload a file.', true);
     return;
   }
-  if (typeof validateJobDescription === 'function') {
+  try {
     const validation = validateJobDescription(jdText);
     if (!validation.valid) {
       clearResults();
       setInputError('jd', validation.reason || 'Enter a job description with responsibilities and requirements.', true);
       return;
     }
+    if (roleSelect.value === 'default') extractJdDetails(jdText);
+  } catch (error) {
+    setInputError('analysis', 'Analysis could not start. Reload the page and try again.');
+    console.error(error);
+    return;
   }
 
-  if (roleSelect.value === 'default') extractJdDetails(jdText);
   const role = roleSelect.value;
 
   runBtn.disabled = true;
@@ -1639,7 +1664,7 @@ runBtn.addEventListener('click', async () => {
         fileType = 'txt';
       } else if (isDocx) {
         fileType = 'docx';
-        const doc = await JXA_LayoutNormalizer.extractDocumentBytes(uploadedFileName, uploadedFileData, { docx: window.mammoth });
+        const doc = await readAtsDocument(uploadedFileName, uploadedFileData, { docx: window.mammoth });
         extractedText = doc.text;
         layoutData = { links: doc.links };
       } else {
@@ -1841,6 +1866,7 @@ runBtn.addEventListener('click', async () => {
       updateStatus('Scoring encountered an error', 'idle');
       if (placeholderPanel) placeholderPanel.style.removeProperty('display');
       setInputError('analysis', err.message || 'Analysis could not finish. Try again.');
+      document.getElementById('analysis-error').scrollIntoView({ block: 'nearest' });
       console.error(err);
     } finally {
       runBtn.disabled = false;

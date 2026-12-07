@@ -323,7 +323,8 @@
     };
   }
 
-  async function extractDocumentBytes(fileName, bytes, { pdf, docx, inspectPdfPage } = {}) {
+  async function extractDocumentBytes(fileName, bytes, { pdf, docx, inspectPdfPage, signal } = {}) {
+    signal?.throwIfAborted();
     const validation = validateUploadedFileBytes(fileName, bytes);
     if (!validation.ok) throw new Error(validation.error);
     const format = validation.format;
@@ -340,6 +341,9 @@
 
     if (!pdf) throw new Error("PDF extraction is unavailable. Reload the page and try again.");
     const task = pdf.getDocument({ data: bytes.slice(0), isEvalSupported: false });
+    let cleanup;
+    const dispose = () => cleanup ||= task.destroy().catch(() => {});
+    signal?.addEventListener("abort", dispose, { once: true });
     try {
       const doc = await task.promise;
       if (doc.numPages > MAX_PDF_PAGES) throw new Error(`Choose a PDF with at most ${MAX_PDF_PAGES} pages.`);
@@ -360,7 +364,8 @@
       }
       throw error;
     } finally {
-      await task.destroy().catch(() => {});
+      signal?.removeEventListener("abort", dispose);
+      await dispose();
     }
   }
 
