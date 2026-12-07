@@ -81,3 +81,9 @@
 - Reproduced Netlify CSP blocking the CDN worker and forcing PDF.js to fall back in a Chrome fixture with a PDF and Markdown-style JD. The fallback fixture still scored, so the exact cause of the reported stalled run is unconfirmed.
 - Bundled the pinned PDF.js worker and license at a same-origin URL without changing CSP. Added a 20-second extraction timeout with PDF worker cleanup, visible recovery guidance and guarded analysis setup.
 - PASS — Chrome under the production CSP successfully scored the synthetic PDF without the worker block and recovered from an injected stalled parser. Parsing evaluation passed all 18 checks.
+
+## 2026-12-07 — Resume Studio template picker
+
+- Simplified setup to career level, optional target role and three templates for the selected level. Used compact previews on wide screens and short template names with plan labels on mobile. Put selection status and the Create resume action in the picker.
+- Creating from the picker now adds a new saved draft. Opening the current draft remains a separate action. Corrected the saved tab to hide the actual editor and checked returning to the picker.
+- PASS — Chrome at 1039, 1366, 1440, 1920 and 390 px, career-level filtering, Pro template selection, new draft creation without overwriting the previous draft, and saved tab navigation. Resume Builder suite 48/48.

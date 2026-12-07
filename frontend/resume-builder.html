@@ -1179,6 +1179,46 @@ body.jxa-workspace .accordion-section {
 </style>
 <link rel="stylesheet" href="workspace-studios.css">
 <style media="screen">
+  body.resume-studio #resume-intake-screen {
+    width: 100%; max-width: 960px; flex-direction: column; gap: 14px;
+  }
+  body.resume-studio #resume-intake-screen > :is(.intake-card, .studio-template-panel) {
+    flex: none; width: 100%; padding: 16px 20px; min-width: 0;
+  }
+  body.resume-studio #resume-intake-screen .intake-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+  }
+  body.resume-studio #resume-intake-screen .intake-field { min-width: 0; }
+  body.resume-studio #resume-intake-screen .studio-template-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  }
+  .resume-studio .studio-template-card { min-width: 0; display: grid; justify-items: start; gap: 5px; }
+  .resume-studio .studio-template-card[hidden] { display: none; }
+  .resume-studio .studio-template-card strong { margin-top: 2px; overflow-wrap: anywhere; }
+  .resume-studio .studio-template-thumb { width: 96px; height: 128px; }
+  .resume-studio .studio-template-thumb > div { transform: scale(.12); }
+  .resume-studio .studio-intake-actions {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #E3E8EE;
+  }
+  .resume-studio #intake-tpl-resolved-hint { flex: 1 1 180px; font-size: 13px; color: #33465C; }
+  .resume-studio #resume-intake-screen .studio-intake-actions :is(button.intake-btn-primary, button.editor-utility) {
+    width: auto; min-width: 0; min-height: 40px; padding: 8px 14px; border-radius: 8px;
+    text-transform: none; letter-spacing: 0; font: 600 13px/1.4 var(--font-body);
+  }
+  .resume-studio .studio-intake-actions .editor-utility { border: 1px solid #C9D3E0; color: #0A2540; background: #fff; cursor: pointer; }
+  .resume-studio #resume-intake-screen .studio-intake-actions .intake-btn-primary { background: #5249F0 !important; }
+  @media (max-height: 700px) {
+    .resume-studio .studio-template-thumb { width: 72px; height: 70px; }
+    .resume-studio .studio-template-thumb > div { transform: scale(.09); }
+    body.resume-studio #resume-intake-screen > :is(.intake-card, .studio-template-panel) { padding-block: 12px; }
+  }
+  @media (max-width: 600px) {
+    body.resume-studio #resume-intake-screen .intake-grid { grid-template-columns: minmax(0, 1fr); }
+    body.resume-studio #resume-intake-screen .studio-template-gallery { grid-template-columns: minmax(0, 1fr); }
+    .resume-studio .studio-template-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .resume-studio .studio-template-thumb { display: none; }
+  }
   body.resume-studio #app-container,
   body.resume-studio #app-container .main-content { height: auto; min-width: 0; overflow: visible; }
   .resume-studio #resume-builder-app {
@@ -1252,7 +1292,7 @@ body.jxa-workspace .accordion-section {
       <header class="jxa-hd">
         <div>
           <h1>Resume Studio</h1>
-          <p class="jxa-hd-sub">Edit structured fields, visual layout, or LaTeX source with instant ATS-safe PDF export.</p>
+          <p class="jxa-hd-sub">Choose a template, edit your resume, and export a PDF.</p>
         </div>
         <div class="jxa-seg" id="res-top-tabs" role="group" aria-label="Resume Studio mode">
           <button type="button" class="on" id="res-tab-create" onclick="switchResumeTopTab('create')">Create New</button>
@@ -1312,40 +1352,17 @@ body.jxa-workspace .accordion-section {
               </datalist>
             </div>
 
-            <div class="intake-field">
-              <label for="intake-company">Target Company <span class="hint">Optional</span></label>
-              <input type="text" id="intake-company" placeholder="e.g. Example Systems, Stripe" maxlength="100">
-            </div>
-
-            <div class="intake-field">
-              <label for="intake-template">Template <span class="hint" id="intake-tpl-resolved-hint">Auto: F01</span></label>
-              <select id="intake-template" onchange="onIntakeTemplateChange()">
-                <option value="auto" selected>Default — Auto-select by experience level</option>
-                <option value="F01">F01 — Classic Professional (Fresher · Free)</option>
-                <option value="E01">E01 — Classic Professional (Experienced · Free)</option>
-                <option value="F02">F02 — Modern Minimal (Fresher · Pro)</option>
-                <option value="E02">E02 — Modern Minimal (Experienced · Pro)</option>
-                <option value="F03">F03 — Technical / ATS (Fresher · Pro)</option>
-                <option value="E03">E03 — Technical / ATS (Experienced · Pro)</option>
-              </select>
-            </div>
-
+            <select id="intake-template" hidden aria-label="Selected template"><option value="auto">Auto</option></select>
           </div>
-
-          <div class="intake-actions">
-            <button type="button" class="intake-btn-ghost" onclick="showEditorWorkspace(false)">
-              Open Editor Workspace &rarr;
-            </button>
-            <button type="button" class="intake-btn-primary" onclick="triggerResumeGeneration()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>Build &amp; Preview Resume</span>
-            </button>
-          </div>
-          <p class="studio-extension-note">For job-specific tailoring, <a href="extension-setup.html">open the browser extension</a> on a job listing.</p>
         </div>
 
         <section class="cd studio-template-panel" aria-labelledby="resume-templates-title">
-          <div class="ch"><h2 id="resume-templates-title">Templates</h2></div>
+          <div class="ch"><h2 id="resume-templates-title">Choose a template</h2></div>
+          <div class="studio-intake-actions">
+            <span id="intake-tpl-resolved-hint" role="status"></span>
+            <button type="button" class="editor-utility" onclick="showEditorWorkspace()">Open current draft</button>
+            <button type="button" class="intake-btn-primary" onclick="triggerResumeGeneration()">Create resume</button>
+          </div>
           <div class="studio-template-gallery" id="resume-template-gallery"></div>
         </section>
       </div>
@@ -1355,7 +1372,7 @@ function switchResumeTopTab(mode) {
   const tSaved = document.getElementById('res-tab-saved');
   const pSaved = document.getElementById('saved-resumes-panel');
   const intake = document.getElementById('resume-intake-screen');
-  const ws = document.getElementById('resume-workspace-grid') || document.querySelector('.workspace-grid');
+  const ws = document.getElementById('resume-builder-app');
   if (mode === 'saved') {
     tCreate?.classList.remove('on');
     tSaved?.classList.add('on');
@@ -1367,6 +1384,7 @@ function switchResumeTopTab(mode) {
     tSaved?.classList.remove('on');
     tCreate?.classList.add('on');
     if (pSaved) pSaved.style.display = 'none';
+    if (ws) ws.style.display = 'none';
     if (intake) intake.style.display = 'flex';
   }
 }
@@ -2763,16 +2781,9 @@ function switchResumeTopTab(mode) {
     }
 
     function updateIntakeTemplateHint() {
-      const sel = document.getElementById("intake-template");
       const hint = document.getElementById("intake-tpl-resolved-hint");
-      if (!sel || !hint) return;
-      const resolvedId = resolveIntakeTemplateId();
-      if (sel.value === "auto") {
-        hint.textContent = `Auto: ${resolvedId}`;
-      } else {
-        const isFree = FREE_RESUME_TPLS.has(resolvedId);
-        hint.textContent = `${resolvedId} · ${isFree ? "Free" : "Pro"}`;
-      }
+      const template = Engine.TEMPLATE_REGISTRY[resolveIntakeTemplateId()];
+      if (hint && template) hint.textContent = `Selected: ${template.name.replace(/ \(.*\)$/, "")} · ${FREE_RESUME_TPLS.has(template.id) ? "Free" : "Pro"}`;
     }
 
     function renderIntakeTemplateGallery() {
@@ -2802,10 +2813,11 @@ function switchResumeTopTab(mode) {
         card.type = "button";
         card.className = "studio-template-card";
         card.dataset.templateId = template.id;
+        card.dataset.careerVariant = template.careerVariant;
         card.innerHTML = `
           <div class="studio-template-thumb" aria-hidden="true" inert><div>${Engine.renderResumeHtml(model, template.id)}</div></div>
-          <strong>${Engine.escHtml(template.name)} <span class="studio-template-tier${isFree ? " free" : ""}">${isFree ? "Free" : "Pro"}</span></strong>
-          <small>${template.id}</small>`;
+          <strong>${Engine.escHtml(template.name.replace(/ \(.*\)$/, ""))}</strong>
+          <small class="studio-template-tier${isFree ? " free" : ""}">${isFree ? "Free" : "Pro"}</small>`;
         card.addEventListener("click", () => {
           sel.value = template.id;
           onIntakeTemplateChange();
@@ -2817,15 +2829,14 @@ function switchResumeTopTab(mode) {
 
     function updateIntakeTemplateSelection() {
       const selected = resolveIntakeTemplateId();
+      const variant = document.getElementById("intake-experience").value;
       for (const card of document.querySelectorAll("#resume-template-gallery button")) {
+        card.hidden = card.dataset.careerVariant !== variant;
         card.setAttribute("aria-pressed", String(card.dataset.templateId === selected));
       }
     }
 
     function onIntakeTemplateChange() {
-      const resolvedId = resolveIntakeTemplateId();
-      const edSel = document.getElementById("res-template-id");
-      if (edSel) edSel.value = resolvedId;
       updateIntakeTemplateHint();
       updateIntakeTemplateSelection();
     }
@@ -2843,9 +2854,6 @@ function switchResumeTopTab(mode) {
         const routed = Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
         sel.value = routed.id;
       }
-      const resolvedId = resolveIntakeTemplateId();
-      const edSel = document.getElementById("res-template-id");
-      if (edSel) edSel.value = resolvedId;
       updateIntakeTemplateHint();
       updateIntakeTemplateSelection();
     }
@@ -2862,24 +2870,29 @@ function switchResumeTopTab(mode) {
       updatePreview();
     }
 
-    async function triggerResumeGeneration() {
+    function triggerResumeGeneration() {
       const tplId = resolveIntakeTemplateId();
-      const lvl = document.getElementById("intake-experience").value || "";
+      const lvl = document.getElementById("intake-experience").value;
       const role = document.getElementById("intake-role").value.trim();
-      document.getElementById("res-template-id").value = tplId;
+      const model = Engine.normalizeProfileToResume(activeUserProfile, {}, { templateId: tplId, careerLevel: lvl, targetRole: role });
+      const studio = window.JobXApplyResumeStudio;
+      const userId = getActiveUserId();
+      const store = studio.loadAllDrafts(userId);
+      const id = "draft_" + (crypto.randomUUID?.() || Date.now());
+      const authoringState = { templateId: tplId, careerLevel: lvl, targetRole: role || model.professional.targetRole };
+      const entry = { id, title: role || "New resume", updatedAt: Date.now(), draft: authoringState };
+      store.drafts.push(entry);
+      store.activeDraftId = id;
+      if (!studio.saveAllDrafts(userId, store)) {
+        showToast("Could not save a new draft. Check available browser storage.", "error");
+        return;
+      }
+      openStoredDraft(entry);
       document.getElementById("res-experience-level").value = lvl;
-      if (role) document.getElementById("res-title").value = role;
-
-      const norm = Engine.normalizeProfileToResume(activeUserProfile, {
-        templateId: tplId,
-        careerLevel: lvl,
-        targetRole: role
-      }, { templateId: tplId, careerLevel: lvl, targetRole: role });
-      draftUsesProfile = true;
-      applyNormalizedToEditor(norm);
-      showEditorWorkspace();
       saveResumeDraft(false);
+      showEditorWorkspace();
     }
+
 
     function toggleMenuDropdown(e) {
       if (e) e.stopPropagation();
