@@ -1,0 +1,9 @@
+# Release plan
+
+1. **P0** Establish Netlify frontend and Render backend revisions and compare each with local main and the existing dirty files. After owner approval, reproduce Resume Studio corruption using fresh and legacy draft fixtures. Restore existing professional data through normalization, preview and PDF export. Reproduce ATS defects next, including unrelated articles and role-specific requirement evaluation.
+2. **P1** Verify functional design integration, Dashboard and Tracker with actual authenticated records, Profile sync after refresh and extension reconnect, navigation, controls and extension behavior.
+3. **P2** Finish design consistency, review migration and rollback prerequisites, close verified launch blockers, verify marketplace packages and prepare the public launch.
+
+For Render, compare required variable names to the [deployment runbook](../JOBXAPPLY_PRODUCTION_DEPLOYMENT_RUNBOOK.md). Production code requires `DATABASE_URL`, `SUPABASE_JWT_SECRET` and `ALLOWED_EXTENSION_IDS`. Confirm Supabase Auth identity deletion credentials and JWT/key compatibility for the configured key generation. Review [privilege remediation](../JOBXAPPLY_SUPABASE_PRIVILEGE_REMEDIATION.md) and effective grants. Prior owner actions are history until verified. Confirm authorization with a read-only effective-state check before proposing further migrations.
+
+Verify Google OAuth publication and callback allowlists, Razorpay test/live isolation and disabled public checkout, official extension ID allowlisting, packaging via `scripts/package-extension.js`, operator disclosures, account export and deletion. Review the [owner checklist](../JOBXAPPLY_OWNER_ACTION_CHECKLIST.md) and [extension release report](../JOBXAPPLY_EXTENSION_RELEASE_REPORT.md). Require explicit owner approval for production operations and app repairs following this setup.

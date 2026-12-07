@@ -27,6 +27,8 @@ const ALLOWLIST_FILES = [
   "jd-matcher.js",
   "cover-letter-engine.js",
   "resume-pdf-builder.js",
+  "targeted-resume-client.js",
+  "workspace-page.js",
   "mock-profile-data.js",
   "icon.png"
 ];

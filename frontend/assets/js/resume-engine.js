@@ -16,7 +16,7 @@ const TEMPLATE_REGISTRY = Object.freeze({
     referenceFile: "latex_code_demo/F01.tex",
     pageSize: "A4",
     margins: { topIn: 0.65, rightIn: 0.65, bottomIn: 0.65, leftIn: 0.65 },
-    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17, sectionSizePt: 12, smallSizePt: 9 },
+    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17.22, sectionSizePt: 12, smallSizePt: 9 },
     headerAlign: "center",
     showHeadline: false,
     sectionRule: true,
@@ -34,7 +34,7 @@ const TEMPLATE_REGISTRY = Object.freeze({
     referenceFile: "latex_code_demo/E01.tex",
     pageSize: "A4",
     margins: { topIn: 0.65, rightIn: 0.65, bottomIn: 0.65, leftIn: 0.65 },
-    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17, sectionSizePt: 12, smallSizePt: 9 },
+    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17.22, sectionSizePt: 12, smallSizePt: 9 },
     headerAlign: "center",
     showHeadline: false,
     sectionRule: true,
@@ -52,7 +52,7 @@ const TEMPLATE_REGISTRY = Object.freeze({
     referenceFile: "latex_code_demo/F02.tex",
     pageSize: "A4",
     margins: { topIn: 0.65, rightIn: 0.65, bottomIn: 0.65, leftIn: 0.65 },
-    typography: { fontFamily: "sans", baseSizePt: 10, nameSizePt: 17, sectionSizePt: 12, smallSizePt: 9 },
+    typography: { fontFamily: "sans", baseSizePt: 10, nameSizePt: 17.22, sectionSizePt: 12, smallSizePt: 9 },
     headerAlign: "left",
     showHeadline: false,
     sectionRule: false,
@@ -70,7 +70,7 @@ const TEMPLATE_REGISTRY = Object.freeze({
     referenceFile: "latex_code_demo/E02.tex",
     pageSize: "A4",
     margins: { topIn: 0.65, rightIn: 0.65, bottomIn: 0.65, leftIn: 0.65 },
-    typography: { fontFamily: "sans", baseSizePt: 10, nameSizePt: 17, sectionSizePt: 12, smallSizePt: 9 },
+    typography: { fontFamily: "sans", baseSizePt: 10, nameSizePt: 17.22, sectionSizePt: 12, smallSizePt: 9 },
     headerAlign: "left",
     showHeadline: false,
     sectionRule: false,
@@ -88,7 +88,7 @@ const TEMPLATE_REGISTRY = Object.freeze({
     referenceFile: "latex_code_demo/F03.tex",
     pageSize: "A4",
     margins: { topIn: 0.65, rightIn: 0.65, bottomIn: 0.65, leftIn: 0.65 },
-    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17, sectionSizePt: 12, smallSizePt: 9 },
+    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17.22, sectionSizePt: 12, smallSizePt: 9 },
     headerAlign: "center",
     showHeadline: true,
     sectionRule: true,
@@ -106,7 +106,7 @@ const TEMPLATE_REGISTRY = Object.freeze({
     referenceFile: "latex_code_demo/E03.tex",
     pageSize: "A4",
     margins: { topIn: 0.65, rightIn: 0.65, bottomIn: 0.65, leftIn: 0.65 },
-    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17, sectionSizePt: 12, smallSizePt: 9 },
+    typography: { fontFamily: "serif", baseSizePt: 10, nameSizePt: 17.22, sectionSizePt: 12, smallSizePt: 9 },
     headerAlign: "center",
     showHeadline: true,
     sectionRule: true,
@@ -280,6 +280,10 @@ function splitCommaList(val) {
   return String(val).split(/[,;|•\n]+/).map(s => cleanStr(s, 80)).filter(Boolean);
 }
 
+function stripRepeatedGradeScale(grade) {
+  return grade.replace(/^(\s*(?:(?:CGPA|GPA|Grade)\s*:?\s*)?\d+(?:\.\d+)?\s*\/\s*(\d+(?:\.\d+)?))(?:\s*\/\s*\2)+$/i, "$1");
+}
+
 function normalizeEducation(profile) {
   const entries = [];
   if (Array.isArray(profile.education) && profile.education.length > 0) {
@@ -292,8 +296,10 @@ function normalizeEducation(profile) {
       const startDate = cleanStr(e.startDate || "", 30);
       const endDate = cleanStr(e.endDate || e.year || e.graduationYear || "", 30);
       const pursuing = Boolean(e.pursuing || e.isPursuing);
-      const grade = cleanStr(e.grade || e.cgpa || e.percentage || "", 40);
-      const gradeScale = cleanStr(e.gradeScale || "", 20);
+      const gradeScale = cleanStr(e.gradeScale || e.cgpaScale || "", 20);
+      const cgpa = cleanStr(e.cgpa, 20);
+      const percentage = cleanStr(e.percentage, 20);
+      const grade = stripRepeatedGradeScale(cleanStr(e.grade || (cgpa ? (gradeScale && !cgpa.includes("/") ? `${cgpa}/${gradeScale}` : cgpa) : percentage ? `${percentage.replace(/%$/, "")}%` : ""), 40));
       const level = cleanStr(e.level || "", 40);
       if (!degree && !institution) return;
       entries.push({
@@ -352,7 +358,7 @@ function normalizeEducation(profile) {
       formattedDegree = `${formattedDegree} (${board})`;
     }
 
-    let grade = rawGrade;
+    let grade = stripRepeatedGradeScale(rawGrade);
     if (grade) {
       if (/\//.test(grade)) {
         if (!/cgpa|gpa|grade|%/i.test(grade)) {
@@ -386,23 +392,30 @@ function normalizeEducation(profile) {
   return entries;
 }
 
+function isObjectPlaceholder(value) {
+  return typeof value === "string" && /^\s*\[object Object\](?:\s*,\s*\[object Object\])*\s*$/i.test(value);
+}
+
 function normalizeExperience(profile) {
   const list = [];
   const raw = (Array.isArray(profile.experienceList) && profile.experienceList.length) ? profile.experienceList : profile.experience;
   if (Array.isArray(raw)) {
     raw.forEach((item, idx) => {
       if (!item || typeof item !== "object") return;
-      const role = cleanStr(item.role || item.position || item.title || "", 140);
+      const role = [item.role, item.position, item.title]
+        .map(value => cleanStr(value, 140))
+        .find(value => value && !isObjectPlaceholder(value)) || "";
       const organization = cleanStr(item.organization || item.company || item.employer || "", 140);
       const employmentType = cleanStr(item.employmentType || item.type || "", 40);
       const location = cleanStr(item.location || "", 100);
       const startDate = cleanStr(item.startDate || item.dates || "", 40);
-      const current = Boolean(item.current || item.currentlyWorking || /present|current/i.test(String(item.endDate || "")));
+      const current = Boolean(item.current || item.isCurrent || item.currentlyWorking || /present|current/i.test(String(item.endDate || "")));
       const endDate = current ? "Present" : cleanStr(item.endDate || "", 40);
+      const detailBullets = splitBullets(item.bullets);
       const bullets = [
         ...splitBullets(item.responsibilities),
         ...splitBullets(item.achievements),
-        ...splitBullets(item.bullets || item.summary || item.description)
+        ...(detailBullets.length ? detailBullets : [...splitBullets(item.summary), ...splitBullets(item.description)])
       ];
       const technologies = splitCommaList(item.technologies || item.tech);
       if (!role && !organization && bullets.length === 0) return;
@@ -479,9 +492,11 @@ function normalizeProjects(profile) {
       if (typeof p === "object") {
         const name = cleanStr(p.name || p.title || "", 160);
         const description = cleanStr(p.description || "", 500);
-        const bullets = [
-          ...splitBullets(p.bullets || p.responsibilities || p.features || p.outcomes || p.summary),
-          ...(description && !p.bullets && !p.summary ? [description] : [])
+        const suppliedBullets = splitBullets(p.bullets);
+        const summaryBullets = splitBullets(p.summary);
+        const bullets = suppliedBullets.length ? suppliedBullets : [
+          ...([p.responsibilities, p.features, p.outcomes].map(splitBullets).find(items => items.length > 0) || summaryBullets),
+          ...(summaryBullets.length ? [] : splitBullets(p.description))
         ];
         const technologies = splitCommaList(p.technologies || p.tech || p.stack);
         const githubUrl = sanitizeUrl(p.githubUrl || p.repoUrl || p.github || "");
@@ -711,19 +726,33 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   const education = Array.isArray(overrides.education)
     ? normalizeEducation({ education: overrides.education })
     : (eduSource ? normalizeEducation({ ...safeProfile, education: eduSource }) : normalizeEducation(safeProfile));
-  const experience = Array.isArray(overrides.experience) ? normalizeExperience({ experience: overrides.experience }) : normalizeExperience(safeProfile);
-  const projects = Array.isArray(overrides.projects) ? normalizeProjects({ projects: overrides.projects }) : normalizeProjects(safeProfile);
+  let experience = normalizeExperience(safeProfile);
+  if (Array.isArray(overrides.experience) || typeof overrides.experience === "string") {
+    const draftExperience = normalizeExperience({ experience: overrides.experience });
+    const containsPlaceholder = Array.isArray(overrides.experience)
+      ? overrides.experience.some(item => isObjectPlaceholder(item?.role || item?.position || item?.title || item))
+      : isObjectPlaceholder(overrides.experience);
+    if (draftExperience.length || !containsPlaceholder) experience = draftExperience;
+  }
+  const projects = Array.isArray(overrides.projects) || typeof overrides.projects === "string"
+    ? normalizeProjects({ projects: overrides.projects })
+    : normalizeProjects(safeProfile);
   const skillInput = overrides.skills !== undefined
     ? overrides.skills
     : ((Array.isArray(safeProfile.skillsList) && safeProfile.skillsList.length) ? safeProfile.skillsList : safeProfile.skills);
-  const skillGroups = categorizeSkills(skillInput, overrides.skillGroups || safeProfile.skillGroups);
+  const skillGroups = categorizeSkills(skillInput, overrides.skillGroups ??
+    (overrides.skills === undefined ? safeProfile.skillGroups : undefined));
   const certifications = Array.isArray(overrides.certifications) ? normalizeCertifications({ certifications: overrides.certifications }) : normalizeCertifications(safeProfile);
-  const languages = Array.isArray(overrides.languages) ? normalizeLanguages({ languages: overrides.languages }) : normalizeLanguages(safeProfile);
+  const languages = overrides.languages !== undefined ? normalizeLanguages({ languages: overrides.languages }) : normalizeLanguages(safeProfile);
   const achievements = splitBullets(overrides.achievements ?? safeProfile.achievements);
 
   const additionalInformation = [];
   if (Array.isArray(overrides.additionalInformation)) {
-    overrides.additionalInformation.forEach(a => { const s = cleanStr(a, 240); if (s) additionalInformation.push(s); });
+    overrides.additionalInformation.forEach(a => {
+      const s = cleanStr(a, 240);
+      if (/^immediately days notice period\.?$/i.test(s)) additionalInformation.push("Available immediately.");
+      else if (s) additionalInformation.push(s);
+    });
   } else {
     if (safeProfile.willingToRelocate === true || String(safeProfile.willingToRelocate).toLowerCase() === "yes") {
       additionalInformation.push("Open to relocation.");
@@ -747,6 +776,7 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
     ? cleanMultiline(overrides.summary, 1500)
     : buildDeterministicSummary({ ...safeProfile, targetRole }, experience, education, skillGroups);
 
+  const customSections = overrides.customSections ?? safeProfile.customSections;
   const baseNormalized = {
     schemaVersion: 1,
     contact: { fullName, email, phone, location, links },
@@ -759,8 +789,8 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
     achievements,
     languages,
     additionalInformation: Array.from(new Set(additionalInformation)),
-    customSections: Array.isArray(overrides.customSections)
-      ? overrides.customSections.slice(0, 12).map((cs, i) => ({
+    customSections: Array.isArray(customSections)
+      ? customSections.slice(0, 12).map((cs, i) => ({
           id: cleanStr(cs?.id || `custom_${i + 1}`, 64),
           title: cleanStr(cs?.title || cs?.name || "Custom Section", 80),
           paragraphs: cleanMultiline(cs?.paragraphs || cs?.description || "", 1500),
@@ -770,7 +800,7 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
       : [],
     layout: (overrides.layout && typeof overrides.layout === "object") ? { ...overrides.layout } : {},
     manualPageBreaks: (overrides.manualPageBreaks && typeof overrides.manualPageBreaks === "object") ? { ...overrides.manualPageBreaks } : {},
-    sectionOrder: Array.isArray(overrides.sectionOrder) ? overrides.sectionOrder : [],
+    sectionOrder: Array.isArray(overrides.sectionOrder) ? [...overrides.sectionOrder] : [],
     sectionVisibility: (overrides.sectionVisibility && typeof overrides.sectionVisibility === "object") ? overrides.sectionVisibility : {},
     templateId: ""
   };
@@ -787,6 +817,10 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   baseNormalized.templateId = template.id;
   if (baseNormalized.sectionOrder.length === 0) {
     baseNormalized.sectionOrder = [...template.defaultSectionOrder];
+  }
+  if (!baseNormalized.sectionOrder.includes("achievements")) {
+    const additionalIndex = baseNormalized.sectionOrder.indexOf("additional");
+    baseNormalized.sectionOrder.splice(additionalIndex < 0 ? baseNormalized.sectionOrder.length : additionalIndex, 0, "achievements");
   }
   // Ensure any enabled custom sections are appended to sectionOrder if not already listed
   for (const cs of baseNormalized.customSections) {
@@ -845,16 +879,16 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
   }
 
   let densityClass = "normal";
-  let preset = { nameSizePt: 18.5, headingSizePt: 11.5, bodySizePt: 10.0, lineHeight: 1.26, sectionSpacingPt: 8.0, entrySpacingPt: 4.5, marginIn: 0.60 };
+  let preset = { headingSizePt: 11.5, bodySizePt: 10.0, lineHeight: 1.26, sectionSpacingPt: 8.0, entrySpacingPt: 4.5 };
   if (estLines <= 15) {
     densityClass = "extremely_sparse";
-    preset = { nameSizePt: 21.0, headingSizePt: 12.2, bodySizePt: 10.8, lineHeight: 1.36, sectionSpacingPt: 11.5, entrySpacingPt: 6.5, marginIn: 0.72 };
+    preset = { headingSizePt: 12.2, bodySizePt: 10.8, lineHeight: 1.36, sectionSpacingPt: 11.5, entrySpacingPt: 6.5 };
   } else if (estLines <= 27) {
     densityClass = "moderately_sparse";
-    preset = { nameSizePt: 19.5, headingSizePt: 12.0, bodySizePt: 10.4, lineHeight: 1.32, sectionSpacingPt: 9.5, entrySpacingPt: 5.5, marginIn: 0.65 };
+    preset = { headingSizePt: 12.0, bodySizePt: 10.4, lineHeight: 1.32, sectionSpacingPt: 9.5, entrySpacingPt: 5.5 };
   } else if (estLines > 46) {
     densityClass = "dense";
-    preset = { nameSizePt: 18.0, headingSizePt: 11.2, bodySizePt: 9.7, lineHeight: 1.18, sectionSpacingPt: 6.5, entrySpacingPt: 3.5, marginIn: 0.52 };
+    preset = { headingSizePt: 11.2, bodySizePt: 9.7, lineHeight: 1.18, sectionSpacingPt: 6.5, entrySpacingPt: 3.5 };
   }
 
   const densityMode = ["compact", "balanced", "comfortable"].includes(ov.density) ? ov.density : "balanced";
@@ -863,19 +897,17 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
     preset.lineHeight = Math.max(1.12, preset.lineHeight - 0.08);
     preset.sectionSpacingPt = Math.max(6, preset.sectionSpacingPt - 2);
     preset.entrySpacingPt = Math.max(3, preset.entrySpacingPt - 1.5);
-    preset.marginIn = Math.max(0.50, preset.marginIn - 0.08);
   } else if (densityMode === "comfortable") {
     preset.bodySizePt = Math.min(11.0, preset.bodySizePt + 0.4);
     preset.lineHeight = Math.min(1.40, preset.lineHeight + 0.08);
     preset.sectionSpacingPt = Math.min(14, preset.sectionSpacingPt + 2);
     preset.entrySpacingPt = Math.min(8, preset.entrySpacingPt + 1.5);
-    preset.marginIn = Math.min(0.80, preset.marginIn + 0.06);
   }
 
   const manualLayout = Boolean(ov.manualLayout);
   const layout = {
     fontFamily: ov.fontFamily === "sans" || ov.fontFamily === "serif" ? ov.fontFamily : tpl.typography.fontFamily,
-    nameSizePt: clampNum(ov.nameSizePt, 18, 24, preset.nameSizePt),
+    nameSizePt: clampNum(ov.nameSizePt, 17, 24, tpl.typography.nameSizePt),
     headlineSizePt: clampNum(ov.headlineSizePt, 9.5, 12, 10.2),
     contactSizePt: clampNum(ov.contactSizePt, 8.8, 10.5, 9.2),
     headingSizePt: clampNum(ov.headingSizePt, 11, 13, preset.headingSizePt),
@@ -883,7 +915,7 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
     lineHeight: clampNum(ov.lineHeight, 1.10, 1.40, preset.lineHeight),
     sectionSpacingPt: clampNum(ov.sectionSpacingPt, 6, 14, preset.sectionSpacingPt),
     entrySpacingPt: clampNum(ov.entrySpacingPt, 3, 8, preset.entrySpacingPt),
-    marginIn: clampNum(ov.marginIn, 0.50, 0.85, preset.marginIn),
+    marginIn: clampNum(ov.marginIn, 0.50, 0.85, tpl.margins.leftIn),
     headerAlign: ov.headerAlign === "left" || ov.headerAlign === "center" ? ov.headerAlign : tpl.headerAlign,
     sectionRule: typeof ov.sectionRule === "boolean" ? ov.sectionRule : tpl.sectionRule,
     bulletStyle: ["disc", "circle", "square", "none"].includes(ov.bulletStyle) ? ov.bulletStyle : "disc",
@@ -1015,6 +1047,7 @@ function renderResumeHtml(normalized, templateId) {
             <span>${escHtml(e.institution)}</span>
             ${e.grade ? `<span style="flex-shrink:0;white-space:nowrap;">${escHtml(e.grade)}</span>` : ""}
           </div>` : ""}
+          ${e.achievements.length ? `<ul style="margin:2pt 0;${bulletListCss}">${e.achievements.map(item => `<li>${escHtml(item)}</li>`).join("")}</ul>` : ""}
         </div>`;
       }).join("");
       return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">Education</h2>${rows}</section>`;
@@ -1157,7 +1190,10 @@ function renderResumeLatex(normalized, templateId) {
         edus.forEach((e, idx) => {
           const dt = formatDateRange(e.startDate, e.endDate, e.pursuing);
           lines.push(`\\textbf{${escapeLatex(e.degree)}} & ${escapeLatex(dt)} \\\\`);
-          lines.push(`${escapeLatex(e.institution)} & ${escapeLatex(e.grade)}${idx < edus.length - 1 ? " \\\\[4pt]" : " \\\\"}`);
+          lines.push(`${escapeLatex(e.institution)} & ${escapeLatex(e.grade)}${idx < edus.length - 1 && !e.achievements.length ? " \\\\[4pt]" : " \\\\"}`);
+          for (const achievement of e.achievements) {
+            lines.push(`\\textbullet{} ${escapeLatex(achievement)} & \\\\`);
+          }
         });
         lines.push("\\end{tabularx}");
       }
@@ -1204,6 +1240,10 @@ function renderResumeLatex(normalized, templateId) {
       normalized.certifications.filter(c => c.selected !== false).forEach(c => {
         lines.push(`  \\item ${escapeLatex([c.name, c.issuer, c.issueDate].filter(Boolean).join(" -- "))}`);
       });
+      lines.push("\\end{itemize}");
+    } else if (key === "achievements" && (normalized.achievements || []).length) {
+      lines.push("\\section*{Achievements}", "\\begin{itemize}");
+      normalized.achievements.forEach(achievement => lines.push("  \\item " + escapeLatex(achievement)));
       lines.push("\\end{itemize}");
     } else if (key === "additional" && (normalized.additionalInformation || []).length) {
       lines.push("\\section*{Additional Information}", "\\begin{itemize}");

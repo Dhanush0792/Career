@@ -156,10 +156,10 @@ async function run() {
 
     // Still has 3 general resume exports remaining (5 - 2 = 3)
     for (let i = 1; i <= 3; i++) {
-      const rOk = await reqJson("POST", "/resume/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
-      assert(rOk.status === 200, `Free user completes remaining general resume export #${i} (total ${2 + i}/5)`);
+      const rOk = await reqJson("POST", "/resume/generate", { templateId: "01", format: "pdf", data: { fullName: "Tester" } }, freeToken);
+      assert(rOk.status === 200 && typeof rOk.body === "string" && rOk.body.startsWith("%PDF-"), `Free user completes remaining general resume export #${i} (total ${2 + i}/5)`);
     }
-    const res6 = await reqJson("POST", "/resume/generate", { templateId: "01", data: { fullName: "Tester" } }, freeToken);
+    const res6 = await reqJson("POST", "/resume/generate", { templateId: "01", format: "pdf", data: { fullName: "Tester" } }, freeToken);
     assert(res6.status === 403 && res6.body.code === "QUOTA_EXCEEDED", "6th total monthly resume export blocked with 403 QUOTA_EXCEEDED");
 
     // 4. Nested Cover Letter Template Gate & 5 total / 2 tailored Quota

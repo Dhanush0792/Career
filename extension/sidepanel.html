@@ -1,368 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JobXApply Workspace</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="sidepanel.css">
 </head>
-<body>
-
-  <!-- Top Header -->
-  <header class="sp-header">
-    <div class="sp-brand">
-      <img src="icon.png" class="sp-logo" alt="JobXApply Logo">
-      <div class="sp-title">Job<span>X</span>Apply <span id="spPlanBadge" style="font-size:10px; font-weight:700; color:var(--muted); font-family:var(--mono); margin-left:4px;">FREE</span></div>
-    </div>
-    <div class="sp-header-actions">
-      <select id="spPersonaSelect" class="sp-persona-select" title="Active Persona"></select>
-      <button class="sp-btn-icon" id="spSyncBtn" title="Sync Profile Cloud">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-      </button>
-      <button class="sp-btn-icon" id="spOpenFullTabBtn" title="Open Dashboard in Web Tab">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      </button>
-      <button class="sp-btn-icon" id="spCloseBtn" title="Close Panel" style="font-weight:800; font-size:15px; padding:2px 8px;">&times;</button>
+<body class="panel">
+  <header class="app-header">
+    <div class="brand"><img src="icons/icon-48.png" alt="" width="28" height="28"><span>Job<span class="brand-accent">X</span>Apply</span></div>
+    <div class="header-actions">
+      <span id="spPlanBadge" class="tag" hidden></span>
+      <button type="button" class="button compact" id="spOpenFullTabBtn" aria-label="Open JobXApply website">Website <span aria-hidden="true">↗</span></button>
     </div>
   </header>
-
-  <!-- Live Detected Portal Banner -->
-  <div class="sp-portal-banner">
-    <div class="sp-portal-info">
-      <div class="sp-portal-dot" id="spPortalDot"></div>
-      <div style="min-width:0;">
-        <div class="sp-portal-name" id="spPortalName">Detecting portal...</div>
-        <div style="font-size:9.5px; font-family:var(--mono); color:var(--success);" id="spPortalTier">Checking active form</div>
-      </div>
+  <nav aria-label="Workspace navigation">
+    <div class="sp-nav" role="tablist" aria-label="Workspace views">
+      <button type="button" id="tab-dashboardView" class="sp-nav-tab active" role="tab" aria-selected="true" aria-controls="dashboardView" tabindex="0" data-view="dashboardView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Apply</span></button>
+      <button type="button" id="tab-resumesView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="resumesView" tabindex="-1" data-view="resumesView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Resumes</span></button>
+      <button type="button" id="tab-trackerView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="trackerView" tabindex="-1" data-view="trackerView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Tracker</span></button>
+      <button type="button" id="tab-profileView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="profileView" tabindex="-1" data-view="profileView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+      <button type="button" id="tab-settingsView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="settingsView" tabindex="-1" data-view="settingsView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
     </div>
-    <div style="display:flex; gap:6px; align-items:center;">
-      <button class="sp-autofill-btn" id="spTrackJobBannerBtn" style="background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--text);" title="1-Click track this job into your Application Tracker">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-        <span>Track</span>
-      </button>
-      <button class="sp-autofill-btn" id="spAutofillActiveBtn" title="Autofill form fields on active page">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Autofill</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Streamlined 5-Tab Copilot Navigation Bar -->
-  <nav class="sp-nav">
-    <button class="sp-nav-tab active" data-view="dashboardView">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span>Apply</span>
-    </button>
-    <button class="sp-nav-tab" data-view="resumesView">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      <span>Resumes</span>
-    </button>
-    <button class="sp-nav-tab" data-view="trackerView">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      <span>Tracker</span>
-    </button>
-    <button class="sp-nav-tab" data-view="profileView">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Profile</span>
-    </button>
-    <button class="sp-nav-tab" data-view="settingsView">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Settings</span>
-    </button>
   </nav>
-
-  <!-- Main Viewports -->
   <main class="sp-main">
+    <section class="sp-view active" id="dashboardView" role="tabpanel" aria-labelledby="tab-dashboardView" tabindex="0">
+      <div class="page-heading"><h1>Apply</h1><button id="spRefreshJobBtn" class="button compact">Refresh page</button></div>
+      <article class="job-context" id="spCopilotJobCard" aria-labelledby="spCopilotTitle">
+        <div class="context-label"><span class="signal" id="spPortalDot" aria-hidden="true"></span> <span id="spPortalName">Current page</span></div>
+        <h2 id="spCopilotTitle">Checking your page…</h2>
+        <p id="spCopilotMeta">Looking for a job and application form.</p>
+        <div class="context-end">
+          <span id="spPortalTier" role="status">Checking…</span>
+          <a id="spJobLink" target="_blank" rel="noopener" hidden>Open listing ↗</a>
+        </div>
+      </article>
 
-    <!-- 1. APPLY COPILOT VIEW (Detect -> Match -> Tailor -> Generate -> Attach -> Autofill -> Review -> Track) -->
-    <section class="sp-view active" id="dashboardView">
-      <!-- Stage 1: Job Detected -->
-      <div class="sp-card" id="spCopilotJobCard">
-        <div class="sp-card-title">
-          <span>1. Job Context</span>
-          <span id="dashReadinessPercent" style="color:var(--success); font-weight:800;">0% Ready</span>
+      <section class="action-card" aria-labelledby="autofillTitle">
+        <div><h2 id="autofillTitle">Quick Autofill</h2><p id="spAutofillHint">Checking whether the page has application fields.</p></div>
+        <button type="button" class="button primary" id="dashFillBtn" disabled>Fill application</button>
+        <a id="spConnectLink" href="https://jobxapply.netlify.app/extension-setup.html" target="_blank" rel="noopener" hidden>Connect your profile ↗</a>
+      </section>
+      <div class="operation" id="spAutofillProgress" role="status" hidden></div>
+
+      <section class="sp-card workflow" aria-labelledby="prepareTitle">
+        <h2 id="prepareTitle">Prepare your application</h2>
+        <div class="workflow-row">
+          <span class="tile tile-match" aria-hidden="true">◎</span>
+          <div><h3>Match estimate</h3><p>Compare job requirements with your profile.</p></div>
+          <button type="button" class="button compact" id="spMatchResumeBtn" disabled>Check match</button>
         </div>
-        <div style="height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; margin-bottom:10px;">
-          <div id="dashReadinessBar" style="height:100%; width:0%; background:linear-gradient(90deg, #5B4FE8, #2FDDC4); transition:width 0.4s;"></div>
+        <section class="match-result" id="spCopilotMatchCard" aria-labelledby="matchResultTitle" hidden>
+          <div class="card-heading"><h3 id="matchResultTitle">Estimated profile match</h3><output id="spMatchScoreBadge"></output></div>
+          <div class="meter"><div id="spMatchMeter"></div></div>
+          <div class="match-summary" id="spMatchSkillsSummary"></div>
+          <details class="inline-disclosure">
+            <summary>How this is estimated</summary>
+            <p>The percentage reflects how many recognizable skills from the listing appear in your profile. Review the full description for requirements outside this estimate.</p>
+          </details>
+        </section>
+        <div class="workflow-row">
+          <span class="tile tile-resume" aria-hidden="true">▤</span>
+          <div><h3>Resume and cover letter</h3><p>Prepare documents for this job.</p></div>
+          <button type="button" class="button compact" id="spBuildTailoredBtn">Open resumes</button>
         </div>
-        <div style="margin-bottom:10px;">
-          <div id="spCopilotTitle" style="font-size:13px; font-weight:700; color:#fff;">Detecting job on active tab...</div>
-          <div id="spCopilotMeta" style="font-size:11px; color:var(--muted); margin-top:2px;">Open a job listing or application page</div>
-        </div>
-        <div class="sp-grid-2" style="margin-bottom:8px;">
-          <button class="sp-btn sp-btn-primary" id="spMatchResumeBtn">Match My Resume</button>
-          <button class="sp-btn sp-btn-teal" id="dashFillBtn">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Quick Autofill
-          </button>
-        </div>
-        <details style="font-size:11px; color:var(--muted);">
-          <summary style="cursor:pointer; color:#2FDDC4; font-weight:600;">Edit / Paste Job Description Manually</summary>
-          <textarea id="spManualJdInput" class="sp-input" rows="4" placeholder="Paste job description text if auto-detection missed it..." style="margin-top:6px;"></textarea>
-          <button class="sp-btn sp-btn-secondary" id="spApplyManualJdBtn" style="width:100%; margin-top:6px;">Use This JD &amp; Match</button>
+        <details class="inline-disclosure">
+          <summary>Paste a job description</summary>
+          <div class="stack">
+            <label for="spManualJdInput">Job description</label>
+            <textarea id="spManualJdInput" rows="4" placeholder="Paste the responsibilities and requirements"></textarea>
+            <button type="button" class="button" id="spApplyManualJdBtn">Use this description</button>
+          </div>
         </details>
-      </div>
+      </section>
 
-      <!-- Stage 2: Match Results -->
-      <div class="sp-card" id="spCopilotMatchCard" style="display:none;">
-        <div class="sp-card-title">
-          <span>2. JobXApply Match Estimate</span>
-          <span id="spMatchScoreBadge" style="color:var(--success); font-weight:800;">--%</span>
-        </div>
-        <div style="font-size:10.5px; color:var(--muted); margin-bottom:8px;">
-          Estimated alignment using your verified career profile (not an official employer ATS score).
-        </div>
-        <div id="spMatchSkillsSummary" style="font-size:11px; line-height:1.5; margin-bottom:10px;"></div>
+      <section class="sp-card" id="spCopilotReviewCard" aria-labelledby="reviewTitle" hidden>
+        <div class="card-heading"><h2 id="reviewTitle">Review the application</h2><span class="tag" id="spReviewStatus"></span></div>
+        <div id="spReviewDetails" class="stack"></div>
         <div class="sp-grid-2">
-          <button class="sp-btn sp-btn-teal" id="spBuildTailoredBtn">Build Tailored Resume</button>
-          <button class="sp-btn sp-btn-secondary" id="spGenCoverQuickBtn">Cover Letter</button>
+          <button type="button" class="button" id="dashLogAppBtn">Save job</button>
+          <button type="button" class="button" id="spMarkSubmittedBtn">Confirm submission</button>
         </div>
-      </div>
+      </section>
+      <details class="disclosure"><summary>Saved answers</summary><div id="dashSnippetList" class="list"></div></details>
+      <div class="utility-links"><button type="button" class="link-button" id="spTrackJobBannerBtn" disabled>Save this job to Tracker</button></div>
+    </section>
 
-      <!-- Stage 3 & 4: Prepare, Attach & Autofill -->
-      <div class="sp-card" id="spCopilotPrepCard" style="display:none;">
-        <div class="sp-card-title">
-          <span>3. Prepare &amp; Attach</span>
-          <span id="spAttachStatusBadge" style="font-size:10px; color:var(--success); font-family:var(--mono);">Ready</span>
-        </div>
-        <div class="sp-form-group" style="margin-bottom:8px;">
-          <label class="sp-form-label">Resume Template</label>
-          <select id="spCopilotTemplate" class="sp-select">
-            <option value="F01">F01 — Classic Professional (Free)</option>
-            <option value="E01">E01 — Experienced Single-Column (Free)</option>
-            <option value="F02">F02 — Modern Tech Sans (Pro)</option>
-            <option value="E02">E02 — Executive Minimalist (Pro)</option>
-            <option value="F03">F03 — Compact Dense (Pro)</option>
-            <option value="E03">E03 — Timeline Layout (Pro)</option>
+    <section class="sp-view" id="resumesView" role="tabpanel" aria-labelledby="tab-resumesView" tabindex="0" hidden>
+      <div class="page-heading"><h1>Resumes</h1><a class="button compact" href="https://jobxapply.netlify.app/resume-builder.html" target="_blank" rel="noopener">Resume Studio ↗</a></div>
+      <div class="sp-card document-card" id="spCopilotPrepCard">
+        <div class="card-heading"><span class="tile tile-resume" aria-hidden="true">▤</span><div><h2>Targeted resume</h2><p id="spDocumentContext">Open a listing or paste its description in Apply.</p></div></div>
+        <div class="field">
+          <label for="spCopilotTemplate">Resume template</label>
+          <select id="spCopilotTemplate">
+            <option value="F01">Classic Professional · Early career</option>
+            <option value="E01">Classic Professional · Experienced</option>
+            <option value="F02">Modern Minimal · Early career (Pro)</option>
+            <option value="E02">Modern Minimal · Experienced (Pro)</option>
+            <option value="F03">Technical Professional · Early career (Pro)</option>
+            <option value="E03">Technical Professional · Experienced (Pro)</option>
           </select>
         </div>
-        <div class="sp-grid-2" style="margin-bottom:8px;">
-          <button class="sp-btn sp-btn-secondary" id="spDownloadTailoredBtn">Download PDF</button>
-          <button class="sp-btn sp-btn-primary" id="spAttachResumeBtn">Attach to Form</button>
-        </div>
-        <button class="sp-btn sp-btn-teal" id="spAttachAndFillBtn" style="width:100%; font-weight:700;">Attach &amp; Autofill Application</button>
-      </div>
-
-      <!-- Stage 5 & 6: Review & Track -->
-      <div class="sp-card" id="spCopilotReviewCard" style="display:none;">
-        <div class="sp-card-title">
-          <span>4. Review &amp; Track</span>
-          <span id="spReviewStatus" style="font-size:10px; color:var(--success);">Autofilled</span>
-        </div>
-        <div id="spReviewDetails" style="font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.5;"></div>
         <div class="sp-grid-2">
-          <button class="sp-btn sp-btn-primary" id="dashLogAppBtn">Save to Tracker</button>
-          <button class="sp-btn sp-btn-teal" id="spMarkSubmittedBtn">Mark as Submitted</button>
+          <button type="button" class="button primary" id="spResTabDownloadBtn" disabled>Download PDF</button>
+          <button type="button" class="button" id="spResTabAttachBtn" disabled>Attach to form</button>
         </div>
+        <button type="button" class="link-button" id="spPreviewPdfBtn" disabled>Preview PDF in a browser tab</button>
+        <button type="button" class="link-button" id="spAttachAndFillBtn" disabled>Attach and autofill</button>
+        <p class="status" id="spAttachStatusBadge" role="status"></p>
       </div>
-
-      <div class="sp-card">
-        <div class="sp-card-title">Quick Copy Vault Answers</div>
-        <div id="dashSnippetList" style="display:flex; flex-direction:column; gap:6px; max-height:180px; overflow-y:auto;"></div>
-      </div>
-
-      <div class="sp-card">
-        <div class="sp-card-title">Recent Applications</div>
-        <div id="dashRecentApps" style="display:flex; flex-direction:column; gap:6px; font-size:11px; color:var(--muted);">
-          Loading tracker data...
+      <details class="disclosure">
+        <summary>Use an existing resume</summary>
+        <div class="stack">
+          <label for="spExistingPdf">Select a local PDF</label>
+          <input id="spExistingPdf" type="file" accept="application/pdf,.pdf">
+          <button type="button" class="button" id="spAttachExistingBtn" disabled>Attach selected PDF</button>
+          <p class="status" id="spExistingPdfStatus" role="status"></p>
         </div>
+      </details>
+      <div class="sp-card document-card cover-card">
+        <div class="card-heading"><span class="tile tile-cover" aria-hidden="true">◇</span><div><h2>Cover letter</h2><p>Generate a draft from your profile and the job description.</p></div></div>
+        <div class="sp-grid-2">
+          <button type="button" class="button" id="spResTabGenCoverBtn" disabled>Generate draft</button>
+          <button type="button" class="button" id="spResTabCopyCoverBtn">Copy letter</button>
+        </div>
+        <div class="field"><label for="spCoverLetterOutput">Editable draft</label><textarea id="spCoverLetterOutput" rows="6" placeholder="Your draft will appear here"></textarea></div>
+        <a href="https://jobxapply.netlify.app/cover-letter.html" target="_blank" rel="noopener">Open Cover Letter Studio ↗</a>
       </div>
     </section>
 
-    <!-- 2. RESUMES & COVER LETTER VIEW -->
-    <section class="sp-view" id="resumesView">
+    <section class="sp-view" id="trackerView" role="tabpanel" aria-labelledby="tab-trackerView" tabindex="0" hidden>
+      <div class="page-heading"><h1>Tracker</h1><a class="button compact" href="https://jobxapply.netlify.app/tracker.html" target="_blank" rel="noopener">Open tracker ↗</a></div>
       <div class="sp-card">
-        <div class="sp-card-title">Tailored Document Studio</div>
-        <div style="font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:10px;">
-          Generate an ATS-friendly PDF resume or tailored cover letter using only your verified profile data.
-        </div>
-        <div class="sp-grid-2" style="margin-bottom:8px;">
-          <button class="sp-btn sp-btn-teal" id="spResTabDownloadBtn">Download Tailored PDF</button>
-          <button class="sp-btn sp-btn-primary" id="spResTabAttachBtn">Attach to Active Form</button>
-        </div>
-        <div class="sp-form-group" style="margin-top:8px;">
-          <label class="sp-form-label">Tailored Cover Letter</label>
-          <textarea id="spCoverLetterOutput" class="sp-input" rows="6" placeholder="Click Generate Cover Letter to draft from active JD..."></textarea>
-        </div>
-        <div class="sp-grid-2" style="margin-top:8px;">
-          <button class="sp-btn sp-btn-secondary" id="spResTabGenCoverBtn">Generate Cover Letter</button>
-          <button class="sp-btn sp-btn-secondary" id="spResTabCopyCoverBtn">Copy Cover Letter</button>
-        </div>
+        <div class="field"><label for="spTrackerSearch">Find an application</label><input type="search" id="spTrackerSearch" placeholder="Company, role or status"></div>
+        <div id="trackerList" class="list"></div>
       </div>
-    </section>
-
-    <!-- 2. MASTER PROFILE & SCREENING VAULT VIEW -->
-    <section class="sp-view" id="profileView">
-      <div class="sp-card">
-        <div class="sp-card-title">
-          <span>01 // Primary Identity</span>
-          <button class="sp-btn sp-btn-teal" id="saveProfileBtn" style="padding:4px 8px; font-size:10px;">Save Profile</button>
-        </div>
+<details class="disclosure"><summary>Add an application</summary><div class="stack">
         <div class="sp-grid-2">
           <div class="sp-form-group">
-            <label class="sp-form-label">Full Name</label>
-            <input type="text" id="profFullName" class="sp-input" placeholder="e.g. Rahul Sharma">
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Email Address</label>
-            <input type="email" id="profEmail" class="sp-input" placeholder="e.g. alex@example.com">
-          </div>
-        </div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Phone</label>
-            <input type="text" id="profPhone" class="sp-input" placeholder="+1 (555) 000-0000">
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Current Location / City</label>
-            <input type="text" id="profCity" class="sp-input" placeholder="San Francisco, CA">
-          </div>
-        </div>
-        <div class="sp-form-group">
-          <label class="sp-form-label">LinkedIn Profile URL</label>
-          <input type="url" id="profLinkedIn" class="sp-input" placeholder="https://linkedin.com/in/username">
-        </div>
-        <div class="sp-form-group">
-          <label class="sp-form-label">GitHub / Portfolio URL</label>
-          <input type="url" id="profGitHub" class="sp-input" placeholder="https://github.com/username">
-        </div>
-      </div>
-
-      <div class="sp-card">
-        <div class="sp-card-title">02 // Professional Experience & Role</div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Target Role / Title</label>
-            <input type="text" id="profTitle" class="sp-input" placeholder="Software Engineer">
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Years of Experience</label>
-            <input type="number" id="profExperienceYears" class="sp-input" placeholder="5">
-          </div>
-        </div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Current Company</label>
-            <input type="text" id="profCurrentCompany" class="sp-input" placeholder="Current Employer">
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Notice Period (Days)</label>
-            <input type="text" id="profNoticePeriod" class="sp-input" placeholder="Immediate / 30">
-          </div>
-        </div>
-        <div class="sp-form-group">
-          <label class="sp-form-label">Executive 4-Line Bio / Summary</label>
-          <textarea id="profSummary" class="sp-textarea" placeholder="Passionate engineer with experience building scalable systems..."></textarea>
-        </div>
-      </div>
-
-      <div class="sp-card">
-        <div class="sp-card-title">03 // Technical & Soft Skills</div>
-        <div class="sp-form-group">
-          <label class="sp-form-label">Key Skills (Comma Separated)</label>
-          <textarea id="profSkills" class="sp-textarea" style="min-height:60px;" placeholder="JavaScript, React, Node.js, Python, PostgreSQL, System Design"></textarea>
-        </div>
-      </div>
-
-      <div class="sp-card">
-        <div class="sp-card-title">04 // Universal Screening &amp; Compliance Vault</div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Authorized to work?</label>
-            <select id="profAuthWork" class="sp-select">
-              <option value="Yes">Yes</option>
-              <option value="No">No</option>
-            </select>
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Require Sponsorship?</label>
-            <select id="profRequireVisa" class="sp-select">
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-          </div>
-        </div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Visa / Status</label>
-            <select id="profVisaType" class="sp-select">
-              <option value="Citizen">Citizen</option>
-              <option value="Permanent Resident">Green Card / PR</option>
-              <option value="H-1B">H-1B</option>
-              <option value="F-1 OPT/CPT">F-1 OPT/CPT</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Willing to Relocate?</label>
-            <select id="profWillingRelocate" class="sp-select">
-              <option value="Yes">Yes</option>
-              <option value="No">No</option>
-              <option value="Remote Only">Remote Only</option>
-            </select>
-          </div>
-        </div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Expected Compensation</label>
-            <input type="text" id="profExpectedSalary" class="sp-input" placeholder="e.g. 2400000 or 145000">
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Currency</label>
-            <select id="profSalaryCurrency" class="sp-select">
-              <option value="INR">INR (₹)</option>
-              <option value="USD">USD ($)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
-            </select>
-          </div>
-        </div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Gender</label>
-            <select id="profGender" class="sp-select">
-              <option value="Decline to self-identify">Decline to state</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Non-binary">Non-binary</option>
-            </select>
-          </div>
-          <div class="sp-form-group">
-            <label class="sp-form-label">Disability</label>
-            <select id="profDisability" class="sp-select">
-              <option value="No, I do not have a disability">No</option>
-              <option value="Yes, I have a disability">Yes</option>
-              <option value="I do not wish to answer">Decline</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <button class="sp-btn sp-btn-teal" id="saveProfileBottomBtn" style="width:100%; padding:12px; font-weight:700;">
-        Save Changes &amp; Sync to Autofill Engine
-      </button>
-    </section>
-
-    <!-- 3. TRACKER VIEW -->
-    <section class="sp-view" id="trackerView">
-      <div class="sp-card">
-        <div class="sp-card-title">Log New Application</div>
-        <div class="sp-grid-2">
-          <div class="sp-form-group">
-            <label class="sp-form-label">Company</label>
+            <label class="sp-form-label" for="trCompany">Company</label>
             <input type="text" id="trCompany" class="sp-input" placeholder="Company Name">
           </div>
           <div class="sp-form-group">
-            <label class="sp-form-label">Job Title</label>
+            <label class="sp-form-label" for="trRole">Job Title</label>
             <input type="text" id="trRole" class="sp-input" placeholder="Role Title">
           </div>
         </div>
         <div class="sp-grid-2">
           <div class="sp-form-group">
-            <label class="sp-form-label">Status</label>
+            <label class="sp-form-label" for="trStatus">Status</label>
             <select id="trStatus" class="sp-select">
               <option value="Saved">Saved</option>
               <option value="Preparing">Preparing</option>
@@ -378,60 +164,202 @@
             </select>
           </div>
           <div class="sp-form-group">
-            <label class="sp-form-label">Job URL</label>
+            <label class="sp-form-label" for="trUrl">Job URL</label>
             <input type="url" id="trUrl" class="sp-input" placeholder="https://...">
           </div>
         </div>
-        <button class="sp-btn sp-btn-primary" id="trSaveBtn" style="width:100%; font-weight:700;">Save to Tracker</button>
-      </div>
-
-      <div class="sp-card">
-        <div class="sp-card-title">Application Pipeline</div>
-        <div id="trackerList" style="display:flex; flex-direction:column; gap:8px; max-height:340px; overflow-y:auto;">
-          <!-- Dynamically populated -->
-        </div>
-      </div>
+        <button class="sp-btn sp-btn-primary" id="trSaveBtn">Save to Tracker</button>
+      </div></details>
     </section>
 
-    <!-- 4. SETTINGS & SYNC VIEW -->
-    <section class="sp-view" id="settingsView">
+    <section class="sp-view" id="profileView" role="tabpanel" aria-labelledby="tab-profileView" tabindex="0" hidden>
+      <div class="page-heading"><h1>Profile</h1><a class="button compact" href="https://jobxapply.netlify.app/profile-setup.html" target="_blank" rel="noopener">Career Profile ↗</a></div>
       <div class="sp-card">
-        <div class="sp-card-title">Cloud Vault &amp; Sync Key</div>
+        <div class="card-heading"><h2>Active persona</h2><button class="button compact" type="button" id="spSyncBtn">Sync profile</button></div>
+        <label class="sr-only" for="spPersonaSelect">Active persona</label><select id="spPersonaSelect"></select>
+        <span class="muted" id="dashReadinessPercent"></span>
+        <div class="meter" aria-hidden="true"><div id="dashReadinessBar"></div></div>
+      </div>
+      <details class="disclosure"><summary>Edit saved profile details</summary><div class="stack">
+<div class="sp-card">
+        <h2>Contact details</h2>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profFullName">Full Name</label>
+            <input type="text" id="profFullName" class="sp-input" placeholder="e.g. Rahul Sharma">
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profEmail">Email Address</label>
+            <input type="email" id="profEmail" class="sp-input" placeholder="e.g. alex@example.com">
+          </div>
+        </div>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profPhone">Phone</label>
+            <input type="text" id="profPhone" class="sp-input" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profCity">Current Location / City</label>
+            <input type="text" id="profCity" class="sp-input" placeholder="San Francisco, CA">
+          </div>
+        </div>
         <div class="sp-form-group">
-          <label class="sp-form-label">Vault Passcode / Sync Key</label>
-          <input type="password" id="setPasscode" class="sp-input" placeholder="Enter your secret sync key">
+          <label class="sp-form-label" for="profLinkedIn">LinkedIn Profile URL</label>
+          <input type="url" id="profLinkedIn" class="sp-input" placeholder="https://linkedin.com/in/username">
         </div>
-        <div class="sp-grid-2">
-          <button class="sp-btn sp-btn-primary" id="setSavePasscodeBtn">Save Key</button>
-          <button class="sp-btn sp-btn-secondary" id="setSyncNowBtn">Sync Vault Now</button>
-        </div>
-      </div>
-
-      <div class="sp-card">
-        <div class="sp-card-title">Multi-Persona Management</div>
-        <div class="sp-grid-2">
-          <button class="sp-btn sp-btn-teal" id="setNewPersonaBtn">+ Add Persona</button>
-          <button class="sp-btn sp-btn-secondary" id="setLoadMockBtn">Load Demo Profile</button>
+        <div class="sp-form-group">
+          <label class="sp-form-label" for="profGitHub">GitHub / Portfolio URL</label>
+          <input type="url" id="profGitHub" class="sp-input" placeholder="https://github.com/username">
         </div>
       </div>
 
       <div class="sp-card">
-        <div class="sp-card-title">About JobXApply Extension</div>
-        <div style="font-size:11px; color:var(--muted); line-height:1.5;">
-          Version: 2.0.0 (Autofill Workspace) &bull; JobXApply (MissionHouse)<br>
-          Engine: Deterministic Client-Side Matching &bull; Zero AI / 100% Privacy-Preserving.<br>
-          Supported Portals: 50+ hiring platforms including LinkedIn, Workday, Greenhouse, Lever, and Naukri.<br>
-          <a href="https://jobxapply.netlify.app/privacy-terms.html" target="_blank" rel="noopener noreferrer" style="color:#2FDDC4;text-decoration:underline;">Privacy &amp; Terms</a> &bull;
-          <a href="https://jobxapply.netlify.app/contact.html" target="_blank" rel="noopener noreferrer" style="color:#2FDDC4;text-decoration:underline;">Support (missionhousehq@gmail.com)</a>
+        <h2>Experience</h2>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profTitle">Target Role / Title</label>
+            <input type="text" id="profTitle" class="sp-input" placeholder="Software Engineer">
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profExperienceYears">Years of Experience</label>
+            <input type="number" id="profExperienceYears" class="sp-input" placeholder="5">
+          </div>
+        </div>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profCurrentCompany">Current Company</label>
+            <input type="text" id="profCurrentCompany" class="sp-input" placeholder="Current Employer">
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profNoticePeriod">Notice Period (Days)</label>
+            <input type="text" id="profNoticePeriod" class="sp-input" placeholder="Immediate / 30">
+          </div>
+        </div>
+        <div class="sp-form-group">
+          <label class="sp-form-label" for="profSummary">Executive 4-Line Bio / Summary</label>
+          <textarea id="profSummary" class="sp-textarea" placeholder="Passionate engineer with experience building scalable systems..."></textarea>
         </div>
       </div>
+
+      <div class="sp-card">
+        <h2>Skills</h2>
+        <div class="sp-form-group">
+          <label class="sp-form-label" for="profSkills">Key Skills (Comma Separated)</label>
+          <textarea id="profSkills" class="sp-textarea" placeholder="JavaScript, React, Node.js, Python, PostgreSQL, System Design"></textarea>
+        </div>
+      </div>
+
+      <div class="sp-card">
+        <h2>Screening preferences</h2>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profAuthWork">Authorized to work?</label>
+            <select id="profAuthWork" class="sp-select">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profRequireVisa">Require Sponsorship?</label>
+            <select id="profRequireVisa" class="sp-select">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profVisaType">Visa / Status</label>
+            <select id="profVisaType" class="sp-select">
+              <option value="Citizen">Citizen</option>
+              <option value="Permanent Resident">Green Card / PR</option>
+              <option value="H-1B">H-1B</option>
+              <option value="F-1 OPT/CPT">F-1 OPT/CPT</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profWillingRelocate">Willing to Relocate?</label>
+            <select id="profWillingRelocate" class="sp-select">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="Remote Only">Remote Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profExpectedSalary">Expected Compensation</label>
+            <input type="text" id="profExpectedSalary" class="sp-input" placeholder="e.g. 2400000 or 145000">
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profSalaryCurrency">Currency</label>
+            <select id="profSalaryCurrency" class="sp-select">
+              <option value="INR">INR (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+        </div>
+        <div class="sp-grid-2">
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profGender">Gender</label>
+            <select id="profGender" class="sp-select">
+              <option value="Decline to self-identify">Decline to state</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Non-binary">Non-binary</option>
+            </select>
+          </div>
+          <div class="sp-form-group">
+            <label class="sp-form-label" for="profDisability">Disability</label>
+            <select id="profDisability" class="sp-select">
+              <option value="No, I do not have a disability">No</option>
+              <option value="Yes, I have a disability">Yes</option>
+              <option value="I do not wish to answer">Decline</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="sp-btn sp-btn-teal" id="saveProfileBottomBtn">
+        Save profile changes
+      </button>
+      </div></details>
     </section>
 
+    <section class="sp-view" id="settingsView" role="tabpanel" aria-labelledby="tab-settingsView" tabindex="0" hidden>
+      <div class="page-heading"><h1>Settings</h1></div>
+      <div class="sp-card">
+        <h2>Plan and account</h2><p id="spPlanDetail">Checking subscription…</p>
+        <dl id="spUsage" class="usage-list" hidden></dl>
+        <div class="sp-grid-2">
+          <a class="button" href="https://jobxapply.netlify.app/settings.html" target="_blank" rel="noopener">Account settings ↗</a>
+          <a class="button" href="https://jobxapply.netlify.app/pricing.html" target="_blank" rel="noopener">Plan details ↗</a>
+        </div>
+        <a href="https://jobxapply.netlify.app/extension-setup.html" target="_blank" rel="noopener">Connect this extension ↗</a>
+      </div>
+      <div class="sp-card">
+        <div class="card-heading"><div><h2>Personas</h2><p>Manage the profiles available to autofill.</p></div><button type="button" class="button compact" id="setNewPersonaBtn">Add persona</button></div>
+      </div>
+      <details class="disclosure">
+        <summary>Vault and sync key</summary>
+        <div class="stack">
+          <label for="setPasscode">Vault passcode</label><input id="setPasscode" type="password" autocomplete="off">
+          <div class="sp-grid-2">
+            <button type="button" class="button" id="setSavePasscodeBtn">Save key</button>
+            <button type="button" class="button" id="setSyncNowBtn">Sync profile</button>
+          </div>
+        </div>
+      </details>
+      <div class="utility-links">
+        <a href="https://jobxapply.netlify.app/contact.html" target="_blank" rel="noopener">Support ↗</a>
+        <a href="https://jobxapply.netlify.app/privacy-terms.html" target="_blank" rel="noopener">Privacy and terms ↗</a>
+      </div>
+    </section>
   </main>
-
-  <!-- Toast Notification -->
-  <div class="sp-toast" id="spToast">Notification</div>
-
+  <div class="sp-toast" id="spToast" role="status"></div>
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>

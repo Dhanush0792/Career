@@ -1176,6 +1176,7 @@ body.jxa-workspace .accordion-section {
   border-color: #E3E8EE !important;
 }
 </style>
+<link rel="stylesheet" href="workspace-studios.css">
 </head>
 <body class="jxa-workspace">
   <nav class="nav" id="main-nav"></nav>
@@ -1211,6 +1212,7 @@ body.jxa-workspace .accordion-section {
       <div id="resume-intake-screen" class="intake-screen">
 
         <div class="intake-card">
+          <div class="ch"><h2>Target</h2></div>
           <div class="intake-grid">
             <div class="intake-field">
               <label for="intake-experience">Career Level <span class="hint" id="intake-level-rec">Auto-detected</span></label>
@@ -1262,11 +1264,6 @@ body.jxa-workspace .accordion-section {
               </select>
             </div>
 
-            <div class="intake-field full">
-              <div style="padding:10px 14px; border-radius:10px; background:#DCFCE7; border:1px solid rgba(47,221,196,0.28); color:#475569; font-size:0.86rem; line-height:1.5;">
-                Want to tailor your resume to a specific job description? Open the <strong style="color:#15803D;">JobXApply browser extension</strong> on a job listing to match and prepare your application.
-              </div>
-            </div>
           </div>
 
           <div class="intake-actions">
@@ -1278,8 +1275,13 @@ body.jxa-workspace .accordion-section {
               <span>Build &amp; Preview Resume</span>
             </button>
           </div>
+          <p class="studio-extension-note">For job-specific tailoring, <a href="extension-setup.html">open the browser extension</a> on a job listing.</p>
         </div>
 
+        <section class="cd studio-template-panel" aria-labelledby="resume-templates-title">
+          <div class="ch"><h2 id="resume-templates-title">Templates</h2></div>
+          <div class="studio-template-gallery" id="resume-template-gallery"></div>
+        </section>
       </div>
 <script>
 function switchResumeTopTab(mode) {
@@ -1367,11 +1369,11 @@ function switchResumeTopTab(mode) {
 
           <!-- 01 Basics & Template -->
           <div class="accordion-section open" id="acc-basics">
-            <div class="accordion-header" onclick="toggleAccordion('acc-basics')">
+            <button type="button" class="accordion-header" aria-expanded="true" aria-controls="acc-basics-body" onclick="toggleAccordion('acc-basics')">
               <span class="accordion-title">Basics, Template &amp; Contact</span>
-              <span class="accordion-chevron">[ - ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ - ]</span>
+            </button>
+            <div class="accordion-body" id="acc-basics-body">
               <div class="cf">
                 <div class="fg" style="grid-column:1 / -1;">
                   <label>Template</label>
@@ -1446,11 +1448,11 @@ function switchResumeTopTab(mode) {
 
           <!-- 02 Skills -->
           <div class="accordion-section" id="acc-skills">
-            <div class="accordion-header" onclick="toggleAccordion('acc-skills')">
+            <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-skills-body" onclick="toggleAccordion('acc-skills')">
               <span class="accordion-title">Skills (Categorized)</span>
-              <span class="accordion-chevron">[ + ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+            </button>
+            <div class="accordion-body" id="acc-skills-body">
               <div class="fg">
                 <label style="display:flex;justify-content:space-between;align-items:center;">
                   <span>Skills (comma-separated, or <code>Category: skill1, skill2</code> per line)</span>
@@ -1463,11 +1465,11 @@ function switchResumeTopTab(mode) {
 
           <!-- 03 Experience -->
           <div class="accordion-section" id="acc-experience">
-            <div class="accordion-header" onclick="toggleAccordion('acc-experience')">
+            <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-experience-body" onclick="toggleAccordion('acc-experience')">
               <span class="accordion-title">Experience &amp; Internships</span>
-              <span class="accordion-chevron">[ + ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+            </button>
+            <div class="accordion-body" id="acc-experience-body">
               <div id="experience-list"></div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="acc-add-btn" onclick="addExperienceRow()">+ Add Experience</button>
@@ -1478,11 +1480,11 @@ function switchResumeTopTab(mode) {
 
           <!-- 04 Education -->
           <div class="accordion-section" id="acc-education">
-            <div class="accordion-header" onclick="toggleAccordion('acc-education')">
+            <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-education-body" onclick="toggleAccordion('acc-education')">
               <span class="accordion-title">Education (UG, PG, Class 12, Class 10)</span>
-              <span class="accordion-chevron">[ + ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+            </button>
+            <div class="accordion-body" id="acc-education-body">
               <div id="education-list"></div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="acc-add-btn" onclick="addEducationRow()">+ Add Education</button>
@@ -1493,11 +1495,11 @@ function switchResumeTopTab(mode) {
 
           <!-- 05 Projects -->
           <div class="accordion-section" id="acc-projects">
-            <div class="accordion-header" onclick="toggleAccordion('acc-projects')">
+            <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-projects-body" onclick="toggleAccordion('acc-projects')">
               <span class="accordion-title">Projects</span>
-              <span class="accordion-chevron">[ + ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+            </button>
+            <div class="accordion-body" id="acc-projects-body">
               <div id="projects-list"></div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="acc-add-btn" onclick="addProjectRow()">+ Add Project</button>
@@ -1508,11 +1510,11 @@ function switchResumeTopTab(mode) {
 
           <!-- 06 Certifications -->
           <div class="accordion-section" id="acc-certs">
-            <div class="accordion-header" onclick="toggleAccordion('acc-certs')">
+            <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-certs-body" onclick="toggleAccordion('acc-certs')">
               <span class="accordion-title">Certifications</span>
-              <span class="accordion-chevron">[ + ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+            </button>
+            <div class="accordion-body" id="acc-certs-body">
               <div id="certifications-list"></div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="acc-add-btn" onclick="addCertificationRow()">+ Add Certification</button>
@@ -1523,11 +1525,11 @@ function switchResumeTopTab(mode) {
 
           <!-- 07 Languages, Additional & Section Visibility -->
           <div class="accordion-section" id="acc-additional">
-            <div class="accordion-header" onclick="toggleAccordion('acc-additional')">
+            <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-additional-body" onclick="toggleAccordion('acc-additional')">
               <span class="accordion-title">Languages, Additional &amp; Sections</span>
-              <span class="accordion-chevron">[ + ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+            </button>
+            <div class="accordion-body" id="acc-additional-body">
               <div class="cf">
                 <div class="fg cf-full">
                   <label>Languages &amp; Proficiency (e.g. <code>English (C1), Hindi (B2)</code>)</label>
@@ -1573,11 +1575,11 @@ function switchResumeTopTab(mode) {
 
           <!-- Collapsible Adaptive Layout Settings -->
           <div class="accordion-section" id="acc-layout-settings">
-            <div class="accordion-header" onclick="toggleAccordion('acc-layout-settings')">
+            <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-layout-settings-body" onclick="toggleAccordion('acc-layout-settings')">
               <span class="accordion-title">Adaptive Layout &amp; Typography</span>
-              <span class="accordion-chevron">[ + ]</span>
-            </div>
-            <div class="accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+            </button>
+            <div class="accordion-body" id="acc-layout-settings-body">
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
                 <button type="button" onclick="applyAutoFitLayout()" style="background:#EDEBFF;border:1px solid #C7D2FE;color:#635BFF;font-family:var(--mono);font-size:10px;font-weight:700;padding:4px 9px;border-radius:5px;cursor:pointer;">Auto Fit</button>
                 <button type="button" onclick="resetLayoutSettings()" style="background:#F8FAFC;border:1px solid #E3E8EE;color:#334155;font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:5px;cursor:pointer;">Reset Layout</button>
@@ -1692,7 +1694,7 @@ function switchResumeTopTab(mode) {
 
 
   <script src="shared-shell.js?v=4"></script>
-  <script src="assets/js/resume-engine.js?v=2"></script>
+  <script src="assets/js/resume-engine.js?v=4"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
   <script>
     if (typeof requireAuth === "function") {
@@ -1735,6 +1737,7 @@ function switchResumeTopTab(mode) {
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.toggle("open");
+      el.querySelector('.accordion-header')?.setAttribute('aria-expanded', String(el.classList.contains('open')));
       const ch = el.querySelector(".accordion-chevron");
       if (ch) ch.textContent = el.classList.contains("open") ? "[ - ]" : "[ + ]";
     };
@@ -1767,7 +1770,8 @@ function switchResumeTopTab(mode) {
       redoStack.push(cur);
       const prev = JSON.parse(undoStack.pop());
       lastSnapshotJson = JSON.stringify(prev);
-      const norm = Engine.normalizeProfileToResume(activeUserProfile, prev, { templateId: prev.templateId });
+      draftUsesProfile = prev.useProfile !== false;
+      const norm = Engine.normalizeProfileToResume(draftUsesProfile ? activeUserProfile : {}, prev, { templateId: prev.templateId });
       applyNormalizedToEditor(norm);
       updatePreview(true);
     }
@@ -1778,7 +1782,8 @@ function switchResumeTopTab(mode) {
       undoStack.push(cur);
       const next = JSON.parse(redoStack.pop());
       lastSnapshotJson = JSON.stringify(next);
-      const norm = Engine.normalizeProfileToResume(activeUserProfile, next, { templateId: next.templateId });
+      draftUsesProfile = next.useProfile !== false;
+      const norm = Engine.normalizeProfileToResume(draftUsesProfile ? activeUserProfile : {}, next, { templateId: next.templateId });
       applyNormalizedToEditor(norm);
       updatePreview(true);
     }
@@ -1865,17 +1870,37 @@ function switchResumeTopTab(mode) {
       if (!ta) return;
       customLatexSourceState = ta.value;
       customLatexModifiedState = true;
+      setSyncBadge("unsaved", "Unsaved LaTeX changes");
       if (ln && window.JobXApplyResumeStudio) ln.textContent = window.JobXApplyResumeStudio.formatLineNumbers(ta.value);
       if (badge) { badge.textContent = "Custom LaTeX Modified"; badge.style.color = "#fcd34d"; }
     }
 
-    function copyLatexFromWorkspace() {
+    async function canExportLatex() {
+      try {
+        const token = getEffectiveAuthToken();
+        const response = await fetch(`${SYNC_API}/subscription`, {
+          headers: { Authorization: `Bearer ${token || ""}` }, cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Subscription could not be verified.");
+        const { subscription } = await response.json();
+        const template = document.getElementById("res-template-id").value;
+        if (subscription?.capabilities?.latexExport && subscription.limits?.resumeTemplates?.includes(template)) return true;
+        showToast("LaTeX export is available on Pro.", "info");
+      } catch {
+        showToast("Subscription could not be verified. Try again online.", "error");
+      }
+      return false;
+    }
+
+    async function copyLatexFromWorkspace() {
+      if (!await canExportLatex()) return;
       const ta = document.getElementById("latex-source-editor");
       const tex = ta ? ta.value : "";
       navigator.clipboard.writeText(tex).then(() => { if (typeof showToast === "function") showToast("LaTeX copied!", "success"); });
     }
 
-    function downloadLatexFromWorkspace() {
+    async function downloadLatexFromWorkspace() {
+      if (!await canExportLatex()) return;
       const ta = document.getElementById("latex-source-editor");
       const tex = ta ? ta.value : "";
       const blob = new Blob([tex], { type: "text/plain" });
@@ -2022,35 +2047,43 @@ function switchResumeTopTab(mode) {
     }
 
     function saveSelectedToMasterProfile() {
-      const draft = collectEditorDraft();
-      if (!confirm("Save selected contact, summary, skills, experience, education, and projects back to your Master Profile?")) return;
-      const merged = {
-        ...activeUserProfile,
-        fullName: draft.fullName || activeUserProfile.fullName,
-        headline: draft.headline || activeUserProfile.headline,
-        email: draft.email || activeUserProfile.email,
-        phone: draft.phone || activeUserProfile.phone,
-        summary: draft.summary || activeUserProfile.summary,
-        skillsList: Array.isArray(draft.skillGroups) ? draft.skillGroups.flatMap(g => g.items) : (typeof draft.skills === "string" ? draft.skills.split(",").map(x => x.trim()).filter(Boolean) : activeUserProfile.skillsList),
-        experienceList: draft.experience,
-        projectsList: draft.projects,
-        certificationsList: draft.certifications
+      updatePreview();
+      const norm = currentNormalized;
+      const email = localStorage.getItem("jxa_user_email");
+      if (!norm || !email) return;
+      const visible = section => norm.sectionVisibility[section] !== false;
+      const rows = (section, entries) => visible(section) ? entries.filter(entry => entry.selected !== false) : [];
+      const links = Object.fromEntries(norm.contact.links.map(link => [link.type, link.url]));
+      const document = {
+        classification: { docType: "resume", confidence: "explicit draft" },
+        contact: { fullName: norm.contact.fullName, email: norm.contact.email, phone: norm.contact.phone, ...links },
+        summary: visible("summary") ? norm.professional.summary : "",
+        skills: visible("skills") ? norm.skillGroups.flatMap(group => group.items) : [],
+        experience: rows("experience", norm.experience),
+        education: rows("education", norm.education),
+        projects: rows("projects", norm.projects),
+        certifications: rows("certifications", norm.certifications),
+        customSections: norm.customSections.filter(item => item.selected !== false && visible(item.id)),
+        languages: visible("languages") ? norm.languages : [],
+        achievements: visible("achievements") ? norm.achievements : [],
+        additionalInformation: visible("additional") ? norm.additionalInformation : []
       };
-      if (window.CareerBridgeSync && typeof window.CareerBridgeSync.saveProfile === "function") {
-        window.CareerBridgeSync.saveProfile(merged).then(() => {
-          activeUserProfile = merged;
-          if (typeof showToast === "function") showToast("Selected changes saved to Master Profile!", "success");
-        }).catch(() => {
-          if (typeof showToast === "function") showToast("Saved locally; server sync pending.", "warning");
-        });
+      try {
+        sessionStorage.setItem("jxa_pending_resume_review", JSON.stringify({ email, document, fileName: "Resume Studio draft" }));
+        window.location.href = "profile-setup.html";
+      } catch {
+        showToast("The profile review could not be opened. Try again.", "error");
       }
     }
 
     function getActiveUserId() {
-      try { return JSON.parse(localStorage.getItem("jxa_user") || "{}").id || "anon"; } catch (_) { return "anon"; }
+      const fallback = localStorage.getItem("jxa_user_id") || localStorage.getItem("jxa_user_email") || "anon";
+      try { return JSON.parse(localStorage.getItem("jxa_user") || "{}").id || fallback; } catch (_) { return fallback; }
     }
 
     let currentDraftId = "draft_default";
+    let currentDraftRevision = null;
+    let draftUsesProfile = true;
     function refreshDraftSelector() {
       const sel = document.getElementById("draft-selector");
       if (!sel || !window.JobXApplyResumeStudio) return;
@@ -2060,7 +2093,9 @@ function switchResumeTopTab(mode) {
         store.activeDraftId = "draft_default";
         window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
       }
-      currentDraftId = store.activeDraftId || store.drafts[0].id;
+      const active = store.drafts.find(draft => draft.id === store.activeDraftId) || store.drafts[0];
+      currentDraftId = active.id;
+      currentDraftRevision = active.updatedAt ?? null;
       sel.innerHTML = "";
       store.drafts.forEach(d => {
         const opt = document.createElement("option");
@@ -2070,19 +2105,63 @@ function switchResumeTopTab(mode) {
         sel.appendChild(opt);
       });
     }
+    function openStoredDraft(target) {
+      currentDraftId = target.id;
+      currentDraftRevision = target.updatedAt ?? null;
+      draftUsesProfile = target.draft?.useProfile !== false;
+      customLatexSourceState = typeof target.draft?.customLatexSource === "string" ? target.draft.customLatexSource : "";
+      customLatexModifiedState = Boolean(customLatexSourceState);
+      currentEditorMode = "fields";
+      switchEditorMode("fields");
+      const norm = Engine.normalizeProfileToResume(draftUsesProfile ? activeUserProfile : {}, target.draft || {}, { templateId: target.draft?.templateId });
+      applyNormalizedToEditor(norm);
+      undoStack.length = 0;
+      redoStack.length = 0;
+      lastSnapshotJson = JSON.stringify(collectEditorDraft());
+      updatePreview();
+    }
+
     function onSwitchDraft(id) {
-      if (!window.JobXApplyResumeStudio) return;
-      saveResumeDraft(false);
+      if (!window.JobXApplyResumeStudio || id === currentDraftId) return;
+      if (!saveResumeDraft(false)) {
+        document.getElementById("draft-selector").value = currentDraftId;
+        return;
+      }
       const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
       const target = store.drafts.find(d => d.id === id);
       if (!target) return;
       store.activeDraftId = id;
-      currentDraftId = id;
-      window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
-      const norm = Engine.normalizeProfileToResume(activeUserProfile, target.draft || {}, { templateId: target.draft?.templateId });
-      applyNormalizedToEditor(norm);
-      updatePreview(true);
+      if (!window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store)) {
+        document.getElementById("draft-selector").value = currentDraftId;
+        return;
+      }
+      openStoredDraft(target);
     }
+
+    function renderGeneratedResumesList() {
+      const list = document.getElementById("generated-resumes-list");
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      list.replaceChildren();
+      for (const entry of store.drafts) {
+        const card = document.createElement("div");
+        card.className = "cd";
+        const name = document.createElement("h3");
+        name.textContent = entry.title || "Resume draft";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "jxa-btn-pill jxa-btn-secondary";
+        open.textContent = "Open draft";
+        open.onclick = () => {
+          onSwitchDraft(entry.id);
+          if (currentDraftId !== entry.id) return;
+          switchResumeTopTab("create");
+          showEditorWorkspace();
+        };
+        card.append(name, open);
+        list.append(card);
+      }
+    }
+
     function createNewDraft() {
       if (!window.JobXApplyResumeStudio) return;
       const title = prompt("New resume draft title:", "Targeted Resume");
@@ -2112,20 +2191,26 @@ function switchResumeTopTab(mode) {
       const next = prompt("Rename draft:", cur.title);
       if (next && next.trim()) {
         cur.title = next.trim();
-        window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
-        refreshDraftSelector();
+        if (window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store)) {
+          const selected = document.getElementById("draft-selector").selectedOptions[0];
+          if (selected) selected.textContent = cur.title;
+        }
       }
     }
     function deleteCurrentDraft() {
       if (!window.JobXApplyResumeStudio) return;
       const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
       if (store.drafts.length <= 1) { alert("Cannot delete the only remaining draft."); return; }
+      if ((store.drafts.find(draft => draft.id === currentDraftId)?.updatedAt ?? null) !== currentDraftRevision) {
+        showToast("This draft changed in another tab. Reopen it before deleting.", "error");
+        return;
+      }
       if (!confirm("Delete this resume draft?")) return;
       store.drafts = store.drafts.filter(d => d.id !== currentDraftId);
       store.activeDraftId = store.drafts[0].id;
       window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
       refreshDraftSelector();
-      onSwitchDraft(store.activeDraftId);
+      openStoredDraft(store.drafts[0]);
     }
 
     function createRowDeleteBtn(onClickFn) {
@@ -2137,11 +2222,14 @@ function switchResumeTopTab(mode) {
       return btn;
     }
 
+    const editorRecordSources = new WeakMap();
+
     function addExperienceRow(exp = {}) {
       const list = document.getElementById("experience-list");
       if (!list) return;
       const row = document.createElement("div");
       row.className = "experience-item";
+      editorRecordSources.set(row, exp);
       row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
       row.innerHTML = `
         <div class="cf">
@@ -2181,6 +2269,7 @@ function switchResumeTopTab(mode) {
       if (!list) return;
       const row = document.createElement("div");
       row.className = "education-item";
+      editorRecordSources.set(row, edu);
       row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
       row.innerHTML = `
         <div class="cf">
@@ -2209,6 +2298,7 @@ function switchResumeTopTab(mode) {
       if (!list) return;
       const row = document.createElement("div");
       row.className = "project-item";
+      editorRecordSources.set(row, proj);
       row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
       row.innerHTML = `
         <div class="cf">
@@ -2237,6 +2327,7 @@ function switchResumeTopTab(mode) {
       if (!list) return;
       const row = document.createElement("div");
       row.className = "cert-item";
+      editorRecordSources.set(row, cert);
       row.style.cssText = "padding:10px;margin-bottom:8px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
       row.innerHTML = `
         <div class="cf">
@@ -2274,6 +2365,7 @@ function switchResumeTopTab(mode) {
         pill.style.cssText = "display:inline-flex;align-items:center;gap:4px;background:#F8FAFC;padding:4px 7px;border-radius:6px;border:1px solid #E3E8EE;";
         const cb = document.createElement("input");
         cb.type = "checkbox";
+        cb.setAttribute("aria-label", `Include ${labels[sec] || sec}`);
         cb.checked = visMap[sec] !== false;
         cb.onchange = () => { sectionVisibilityState[sec] = cb.checked; markUnsavedAndUpdate(); };
         pill.appendChild(cb);
@@ -2313,6 +2405,7 @@ function switchResumeTopTab(mode) {
 
     function collectEditorDraft() {
       const experience = Array.from(document.querySelectorAll("#experience-list .experience-item")).map(r => ({
+        ...editorRecordSources.get(r),
         role: r.querySelector('[data-f="role"]').value.trim(),
         organization: r.querySelector('[data-f="organization"]').value.trim(),
         employmentType: r.querySelector('[data-f="employmentType"]').value,
@@ -2323,6 +2416,7 @@ function switchResumeTopTab(mode) {
         selected: r.querySelector('[data-f="selected"]').checked
       }));
       const education = Array.from(document.querySelectorAll("#education-list .education-item")).map(r => ({
+        ...editorRecordSources.get(r),
         degree: r.querySelector('[data-f="degree"]').value.trim(),
         institution: r.querySelector('[data-f="institution"]').value.trim(),
         startDate: r.querySelector('[data-f="startDate"]').value.trim(),
@@ -2331,14 +2425,17 @@ function switchResumeTopTab(mode) {
         selected: r.querySelector('[data-f="selected"]').checked
       }));
       const projects = Array.from(document.querySelectorAll("#projects-list .project-item")).map(r => ({
+        ...editorRecordSources.get(r),
         name: r.querySelector('[data-f="name"]').value.trim(),
         technologies: r.querySelector('[data-f="technologies"]').value.trim(),
         liveUrl: r.querySelector('[data-f="liveUrl"]').value.trim(),
         githubUrl: r.querySelector('[data-f="githubUrl"]').value.trim(),
         bullets: r.querySelector('[data-f="bullets"]').value,
+        description: "",
         selected: r.querySelector('[data-f="selected"]').checked
       }));
       const certifications = Array.from(document.querySelectorAll("#certifications-list .cert-item")).map(r => ({
+        ...editorRecordSources.get(r),
         name: r.querySelector('[data-f="name"]').value.trim(),
         issuer: r.querySelector('[data-f="issuer"]').value.trim(),
         issueDate: r.querySelector('[data-f="issueDate"]').value.trim(),
@@ -2358,6 +2455,8 @@ function switchResumeTopTab(mode) {
       }
 
       return {
+        useProfile: draftUsesProfile,
+        customLatexSource: customLatexModifiedState ? customLatexSourceState : undefined,
         templateId: document.getElementById("res-template-id")?.value || "F01",
         careerLevel: document.getElementById("res-experience-level")?.value || "",
         targetRole: document.getElementById("res-title")?.value.trim() || "",
@@ -2436,7 +2535,7 @@ function switchResumeTopTab(mode) {
       if (!Engine) return;
       const draft = collectEditorDraft();
       const tplId = draft.templateId || "F01";
-      const norm = Engine.normalizeProfileToResume(activeUserProfile, draft, {
+      const norm = Engine.normalizeProfileToResume(draftUsesProfile ? activeUserProfile : {}, draft, {
         templateId: tplId,
         careerLevel: draft.careerLevel,
         targetRole: draft.targetRole
@@ -2487,19 +2586,30 @@ function switchResumeTopTab(mode) {
         if (window.JobXApplyResumeStudio) {
           const st = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
           const idx = st.drafts.findIndex(d => d.id === currentDraftId);
-          if (idx >= 0) { st.drafts[idx].draft = draft; st.drafts[idx].updatedAt = Date.now(); }
-          else st.drafts.push({ id: currentDraftId, title: "Primary Resume", updatedAt: Date.now(), draft });
-          window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), st);
+          const found = st.drafts[idx];
+          if ((found?.updatedAt ?? null) !== currentDraftRevision) {
+            setSyncBadge("error", "Draft changed in another tab");
+            if (typeof showToast === "function") showToast("This draft changed in another tab. Duplicate it to keep these edits.", "error");
+            return false;
+          }
+          const revision = Math.max(Date.now(), (currentDraftRevision || 0) + 1);
+          if (found) { found.draft = draft; found.updatedAt = revision; }
+          else st.drafts.push({ id: currentDraftId, title: "Primary Resume", updatedAt: revision, draft });
+          if (!window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), st)) throw new Error("Draft storage unavailable");
+          currentDraftRevision = revision;
         }
         localStorage.setItem(getDraftStorageKey(), JSON.stringify({
+          id: currentDraftId,
           savedAt: Date.now(),
           profileRevision: activeProfileRevision,
           draft
         }));
-        setSyncBadge("synced", "Draft Saved");
+        setSyncBadge("synced", "Draft Saved Locally");
         if (showFeedback && typeof showToast === "function") showToast("Resume draft saved locally.", "success");
+        return true;
       } catch (e) {
         setSyncBadge("error", "Draft Save Failed");
+        return false;
       }
     }
 
@@ -2514,12 +2624,17 @@ function switchResumeTopTab(mode) {
         const freshNorm = Engine.normalizeProfileToResume(activeUserProfile, {
           templateId: curDraft.templateId,
           careerLevel: curDraft.careerLevel,
-          targetRole: curDraft.targetRole
+          targetRole: curDraft.targetRole,
+          layout: curDraft.layout,
+          sectionVisibility: curDraft.sectionVisibility,
+          sectionOrder: curDraft.sectionOrder,
+          manualPageBreaks: curDraft.manualPageBreaks,
+          customSections: curDraft.customSections
         }, { templateId: curDraft.templateId });
+        draftUsesProfile = true;
         applyNormalizedToEditor(freshNorm);
         updatePreview();
-        setSyncBadge("synced", "Synced with Profile");
-        if (typeof showToast === "function") showToast("Refreshed from your latest saved profile!", "success");
+        if (saveResumeDraft(false) && typeof showToast === "function") showToast("Profile information refreshed and draft saved locally.", "success");
       } catch (e) {
         setSyncBadge("error", "Sync Failed");
       }
@@ -2539,13 +2654,6 @@ function switchResumeTopTab(mode) {
     }
 
     function onEditorTemplateChange() {
-      if (typeof renderEditorTemplateGallery === "function") renderEditorTemplateGallery();
-      const tplId = document.getElementById("res-template-id").value;
-      const tpl = Engine.routeTemplate({ explicitTemplateId: tplId });
-      if (currentNormalized) {
-        sectionVisibilityState = {};
-        renderSectionVisibilityControls(tpl.defaultSectionOrder, {});
-      }
       markUnsavedAndUpdate();
     }
 
@@ -2560,23 +2668,6 @@ function switchResumeTopTab(mode) {
     }
 
     const FREE_RESUME_TPLS = new Set(["F01", "E01"]);
-
-    function getSampleResumeModels() {
-      const sampleFresher = Engine.normalizeProfileToResume({
-        fullName: "Alex Morgan", headline: "Computer Science Graduate", email: "alex@example.com", phone: "+91-00000-00000",
-        linkedin: "https://example.com/linkedin", github: "https://example.com/github",
-        summary: "CS graduate building backend APIs and relational databases.",
-        eduGrad_degree: "B.Tech, CSE", eduGrad_college: "Example Institute", eduGrad_year: "2022 - 2026", eduGrad_cgpa: "8.7",
-        skills: "Java, Python, SQL, PostgreSQL, Docker"
-      }, {}, { templateId: "F01" });
-      const sampleExp = Engine.normalizeProfileToResume({
-        fullName: "Alex Morgan", headline: "Backend Developer", email: "alex@example.com", phone: "+91-00000-00000",
-        summary: "Backend developer with 5 years designing reliable APIs and databases.",
-        experience: [{ role: "Backend Developer", organization: "Example Systems", startDate: "Jul 2023", current: true, bullets: ["Designed REST APIs for account workflows."] }],
-        skills: "Java, Python, SQL, Spring Boot, PostgreSQL"
-      }, {}, { templateId: "E01" });
-      return { sampleFresher, sampleExp };
-    }
 
     function resolveIntakeTemplateId() {
       const raw = document.getElementById("intake-template")?.value || "auto";
@@ -2621,6 +2712,34 @@ function switchResumeTopTab(mode) {
       sel.value = prev;
       if (!sel.value) sel.value = "auto";
       updateIntakeTemplateHint();
+
+      const gallery = document.getElementById("resume-template-gallery");
+      gallery.replaceChildren();
+      for (const template of Object.values(Engine.TEMPLATE_REGISTRY)) {
+        const isFree = FREE_RESUME_TPLS.has(template.id);
+        const model = Engine.normalizeProfileToResume(activeUserProfile, {}, { templateId: template.id });
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "studio-template-card";
+        card.dataset.templateId = template.id;
+        card.innerHTML = `
+          <div class="studio-template-thumb" aria-hidden="true" inert><div>${Engine.renderResumeHtml(model, template.id)}</div></div>
+          <strong>${Engine.escHtml(template.name)} <span class="studio-template-tier${isFree ? " free" : ""}">${isFree ? "Free" : "Pro"}</span></strong>
+          <small>${template.id}</small>`;
+        card.addEventListener("click", () => {
+          sel.value = template.id;
+          onIntakeTemplateChange();
+        });
+        gallery.append(card);
+      }
+      updateIntakeTemplateSelection();
+    }
+
+    function updateIntakeTemplateSelection() {
+      const selected = resolveIntakeTemplateId();
+      for (const card of document.querySelectorAll("#resume-template-gallery button")) {
+        card.setAttribute("aria-pressed", String(card.dataset.templateId === selected));
+      }
     }
 
     function onIntakeTemplateChange() {
@@ -2628,41 +2747,7 @@ function switchResumeTopTab(mode) {
       const edSel = document.getElementById("res-template-id");
       if (edSel) edSel.value = resolvedId;
       updateIntakeTemplateHint();
-      renderEditorTemplateGallery();
-    }
-
-    function renderEditorTemplateGallery() {
-      const gal = document.getElementById("editor-template-gallery");
-      const edSel = document.getElementById("res-template-id");
-      if (!gal || !edSel || !Engine) return;
-      const { sampleFresher, sampleExp } = getSampleResumeModels();
-      const selected = edSel.value || "F01";
-      gal.innerHTML = "";
-      Object.values(Engine.TEMPLATE_REGISTRY).forEach(tpl => {
-        const isSel = selected === tpl.id;
-        const isFree = FREE_RESUME_TPLS.has(tpl.id);
-        const card = document.createElement("button");
-        card.type = "button";
-        card.title = `${tpl.id} — ${tpl.name}`;
-        card.style.cssText = `text-align:left;padding:6px;border-radius:8px;cursor:pointer;background:#FFFFFF;border:1.5px solid ${isSel ? "#5B4BFF" : "#E3E8EE"};box-shadow:${isSel ? "0 0 0 2px rgba(91,75,255,0.14)" : "none"};color:#0A1630;display:flex;flex-direction:column;gap:4px;`;
-        const sample = tpl.careerVariant === "experienced" ? sampleExp : sampleFresher;
-        const thumbHtml = Engine.renderResumeHtml(sample, tpl.id);
-        card.innerHTML = `
-          <div style="width:100%;height:74px;overflow:hidden;border-radius:4px;background:#fff;border:1px solid #E2E8F0;pointer-events:none;">
-            <div style="transform:scale(0.14);transform-origin:top left;width:210mm;">${thumbHtml}</div>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-            <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:${isSel ? "#5B4BFF" : "#0A1630"};">${tpl.id}</span>
-            <span style="font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:${isFree ? "rgba(21,190,83,0.12)" : "rgba(91,75,255,0.10)"};color:${isFree ? "#0D8A3B" : "#5B4BFF"};">${isFree ? "FREE" : "PRO"}</span>
-          </div>
-        `;
-        card.onclick = () => {
-          edSel.value = tpl.id;
-          onEditorTemplateChange();
-          renderEditorTemplateGallery();
-        };
-        gal.appendChild(card);
-      });
+      updateIntakeTemplateSelection();
     }
 
     function onIntakeCareerChange() {
@@ -2682,7 +2767,7 @@ function switchResumeTopTab(mode) {
       const edSel = document.getElementById("res-template-id");
       if (edSel) edSel.value = resolvedId;
       updateIntakeTemplateHint();
-      renderEditorTemplateGallery();
+      updateIntakeTemplateSelection();
     }
 
     function showIntakeScreen() {
@@ -2710,6 +2795,7 @@ function switchResumeTopTab(mode) {
         careerLevel: lvl,
         targetRole: role
       }, { templateId: tplId, careerLevel: lvl, targetRole: role });
+      draftUsesProfile = true;
       applyNormalizedToEditor(norm);
       showEditorWorkspace();
       saveResumeDraft(false);
@@ -2758,6 +2844,7 @@ function switchResumeTopTab(mode) {
       if (btn) btn.disabled = true;
       try {
         const draft = collectEditorDraft();
+        delete draft.customLatexSource;
         const apiBase = window.CareerBridgeSync?.SYNC_API || (typeof SYNC_API !== "undefined" ? SYNC_API : "/api");
         let token = (typeof getEffectiveAuthToken === "function" ? getEffectiveAuthToken() : null) || localStorage.getItem("jxa_token") || "";
         if (typeof ensureFreshAuthToken === "function") {
@@ -2772,7 +2859,7 @@ function switchResumeTopTab(mode) {
           body: JSON.stringify({
             templateId: draft.templateId,
             format: "pdf",
-            useProfile: true,
+            useProfile: draft.useProfile,
             draft,
             targetRole: draft.targetRole,
             careerLevel: draft.careerLevel
@@ -2807,7 +2894,8 @@ function switchResumeTopTab(mode) {
       }
     }
 
-    function copyLatexCode() {
+    async function copyLatexCode() {
+      if (!await canExportLatex()) return;
       if (!currentNormalized) updatePreview();
       const tex = Engine.renderResumeLatex(currentNormalized, currentNormalized.templateId);
       navigator.clipboard.writeText(tex).then(() => {
@@ -2815,7 +2903,8 @@ function switchResumeTopTab(mode) {
       });
     }
 
-    function downloadLatexFile() {
+    async function downloadLatexFile() {
+      if (!await canExportLatex()) return;
       if (!currentNormalized) updatePreview();
       const tex = Engine.renderResumeLatex(currentNormalized, currentNormalized.templateId);
       const blob = new Blob([tex], { type: "text/plain" });
@@ -2877,12 +2966,31 @@ function switchResumeTopTab(mode) {
       const rawTplParam = (urlParams.get("template") || "").trim().toUpperCase();
       const requestedTpl = (rawTplParam && Engine.TEMPLATE_REGISTRY && Object.hasOwn(Engine.TEMPLATE_REGISTRY, rawTplParam)) ? rawTplParam : "";
 
-      const initialNorm = Engine.normalizeProfileToResume(
-        activeUserProfile,
-        savedDraft?.draft || {},
-        { templateId: requestedTpl || savedDraft?.draft?.templateId }
-      );
+      const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
+      const storedActive = store.drafts.find(entry => entry.id === store.activeDraftId);
+      const saved = storedActive?.draft || savedDraft?.draft || {};
+      const importRequest = urlParams.get("mode") === "import";
+      let importedProfile;
+      if (importRequest) {
+        try {
+          const staged = JSON.parse(sessionStorage.getItem("jxa_import_draft") || "null");
+          sessionStorage.removeItem("jxa_import_draft");
+          if (staged?.email && staged.email === localStorage.getItem("jxa_user_email")) importedProfile = staged.profile;
+        } catch (_) {}
+      }
+      draftUsesProfile = !importedProfile && saved.useProfile !== false;
+      customLatexSourceState = !importedProfile && typeof saved.customLatexSource === "string" ? saved.customLatexSource : "";
+      customLatexModifiedState = Boolean(customLatexSourceState);
+      const initialNorm = importedProfile
+        ? Engine.normalizeProfileToResume(importedProfile, {})
+        : Engine.normalizeProfileToResume(draftUsesProfile ? activeUserProfile : {}, saved, { templateId: requestedTpl || saved.templateId });
       applyNormalizedToEditor(initialNorm);
+      if (importedProfile) {
+        const id = "draft_" + (crypto.randomUUID?.() || Date.now());
+        store.drafts.push({ id, title: "Imported resume", updatedAt: Date.now(), draft: collectEditorDraft() });
+        store.activeDraftId = id;
+        if (!window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store)) setSyncBadge("error", "Import Draft Save Failed");
+      }
       refreshDraftSelector();
       lastSnapshotJson = JSON.stringify(collectEditorDraft());
 
@@ -2902,7 +3010,10 @@ function switchResumeTopTab(mode) {
       renderIntakeTemplateGallery();
 
       const mode = urlParams.get("mode");
-      if (mode === "edit" || savedDraft?.draft) {
+      if (mode === "import" && importedProfile) {
+        history.replaceState(null, "", "?mode=edit");
+      }
+      if (mode === "edit" || importedProfile) {
         showEditorWorkspace();
       } else {
         showIntakeScreen();

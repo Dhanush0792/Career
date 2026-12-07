@@ -543,6 +543,33 @@
   }
 
   // ── 9. Match Job Description to Candidate Profile ─────────────────────────
+  function matchKnownSkills(jdText, profile) {
+    const saved = profile.skillsList?.length ? profile.skillsList : profile.skills;
+    const savedSkills = (Array.isArray(saved) ? saved : String(saved || '').split(/[,;\n]/))
+      .map(skill => typeof skill === 'string' ? skill.trim() : skill?.name || '')
+      .filter(Boolean);
+    const knownTerms = new Set([
+      ...TECH_SKILLS_CATALOG,
+      ...Object.values(ATS_ROLE_PRESETS).flatMap(preset => [...preset.mustHave, ...preset.niceToHave]),
+      ...savedSkills.map(skill => skill.toLowerCase())
+    ]);
+    const skills = [...knownTerms].filter(skill => {
+      if (skill === 'go') return /\bGo\b/.test(jdText);
+      const escaped = skill.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+      return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?![a-z0-9])', 'i').test(jdText);
+    });
+    const text = extractProfileText({
+      skills: savedSkills,
+      summary: profile.summary || profile.bio,
+      experience: profile.experienceList || profile.experience,
+      education: profile.educationEntries || profile.education,
+      projects: profile.projectsList || profile.projects
+    }).toLowerCase();
+    const matched = skills.filter(skill => checkKeywordCredit(skill, text));
+    const missing = skills.filter(skill => !matched.includes(skill));
+    return { score: skills.length ? Math.round(matched.length / skills.length * 100) : null, matched, missing };
+  }
+
   /**
    * Fast matching utility for extension tabs and sidepanels.
    * Compares a job description directly against a profile.
@@ -610,6 +637,7 @@
     extractKeywordsFromJD,
     scoreATS,
     matchJD,
+    matchKnownSkills,
     extractProfileText,
     checkKeywordCredit,
     TAXONOMY: ATS_ROLE_PRESETS,

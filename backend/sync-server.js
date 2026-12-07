@@ -22,6 +22,8 @@ const resumeEngine = require("./resume-engine");
 const resumePdf = require("./resume-pdf");
 const emailService = require("./email-service");
 const JdParser = require("../frontend/assets/js/parsing/jd-parser");
+const { validateJobDescription } = require("../frontend/assets/js/parsing/section-classifier");
+const SkillTaxonomy = require("../frontend/assets/js/parsing/skill-taxonomy");
 const AtsMatcher = require("../frontend/assets/js/parsing/ats-matcher");
 emailService.setAttemptRecorder((rec) => db.recordEmailAttempt(rec));
 
@@ -3676,8 +3678,9 @@ const server = http.createServer(async (req, res) => {
         const jdText = payload.jdText || "";
         const profile = payload.profile || {};
 
-        if (!jdText.trim()) {
-          sendJson(res, 400, { ok: false, error: "Job description is required" });
+        const jdValidation = validateJobDescription(jdText);
+        if (!jdValidation.valid) {
+          sendJson(res, 400, { ok: false, code: "INVALID_JOB_DESCRIPTION", error: jdValidation.reason });
           return;
         }
 
@@ -3960,17 +3963,17 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { ok: false, error: `Unknown template ID: ${rawTpl}` });
       }
 
-      if (activeUser && !isPreviewOnly) {
-        const qRes = await entitlementService.reserveUsage({
-          user: activeUser,
-          metricKey: "resume_export",
-          operationId: payload.operationId,
-          metadata: { templateId: resolvedTplId }
-        });
-        if (!qRes.ok) {
-          return sendJson(res, qRes.statusCode || 403, qRes);
+      const fmt = String(payload.format || "latex").toLowerCase();
+      const targeted = payload.mode === "targeted";
+      let parsedJd;
+      if (targeted) {
+        const origin = req.headers.origin || "";
+        if (!origin.startsWith("chrome-extension://") || !isAllowedOrigin(origin)) {
+          return sendJson(res, 403, { ok: false, error: "Targeted resume exports use the JobXApply extension." });
         }
-        resumeQuotaOpId = qRes.operationId;
+        const check = validateJobDescription(payload.jdText);
+        if (!check.valid) return sendJson(res, 400, { ok: false, code: "INVALID_JOB_DESCRIPTION", error: check.reason });
+        parsedJd = JdParser.parseJobDescription(payload.jdText);
       }
 
       let rawProfile = {};
@@ -3980,20 +3983,52 @@ const server = http.createServer(async (req, res) => {
       }
       const normalized = resumeEngine.normalizeProfileToResume(
         rawProfile,
-        payload.draft || payload.data || {},
-        {
-          templateId: resolvedTplId,
-          designFamily: payload.designFamily,
-          careerLevel: payload.careerLevel,
-          targetRole: payload.targetRole
-        }
+        targeted ? {} : payload.draft || payload.data || {},
+        { templateId: resolvedTplId, designFamily: payload.designFamily, careerLevel: payload.careerLevel, targetRole: parsedJd?.jobTitle || payload.targetRole }
       );
+      const validation = resumeEngine.validateNormalizedResume(normalized);
+      if (targeted) {
+        if (!validation.valid || validation.warnings.some(warning => warning.code === "EMPTY_CONTENT")) {
+          return sendJson(res, 400, { ok: false, code: "PROFILE_REQUIRED", error: "A readable saved Career Profile with a name and professional records is required." });
+        }
+        const mandatory = new Set([...parsedJd.requiredSkills, ...parsedJd.alternativeGroups.flatMap(group => group.options)]);
+        const preferred = new Set(parsedJd.preferredSkills);
+        const rank = skill => {
+          const aliases = SkillTaxonomy.extractSkillsFromText(skill, { explicit: true }).map(item => item.canonical);
+          const names = [skill, ...aliases];
+          return names.some(name => mandatory.has(name)) ? 2 : names.some(name => preferred.has(name)) ? 1 : 0;
+        };
+        for (const group of normalized.skillGroups) {
+          group.items.sort((a, b) => rank(b) - rank(a));
+        }
+        normalized.skillGroups.sort((a, b) => rank(b.items[0]) - rank(a.items[0]));
+      }
+
+      if (activeUser && !isPreviewOnly) {
+        const templateAccess = await entitlementService.canAccessFeature(activeUser.id, activeUser, "resume_template", { templateId: resolvedTplId });
+        if (!templateAccess.allowed) {
+          return sendJson(res, 403, { ok: false, code: templateAccess.code, error: "Upgrade to Pro to export this resume template." });
+        }
+        if (!["pdf", "html"].includes(fmt) && !templateAccess.cap.limits.latexExport) {
+          return sendJson(res, 403, { ok: false, code: entitlementService.ERROR_CODES.FEATURE_REQUIRES_PRO, error: "LaTeX export is available on Pro." });
+        }
+        const qRes = await entitlementService.reserveUsage({
+          user: activeUser,
+          metricKey: targeted ? "resume_tailored_export" : "resume_export",
+          operationId: payload.operationId,
+          metadata: { templateId: resolvedTplId }
+        });
+        if (!qRes.ok) {
+          return sendJson(res, qRes.statusCode || 403, qRes);
+        }
+        resumeQuotaOpId = qRes.operationId;
+      }
+
       const tpl = resumeEngine.routeTemplate({ explicitTemplateId: resolvedTplId });
       const relevance = resumeEngine.analyzeTargetRoleRelevance(normalized, payload.targetRole || normalized.professional.targetRole, payload.jdText || "", payload.mode || "comprehensive");
-      const validation = resumeEngine.validateNormalizedResume(normalized);
       const latex = resumeEngine.renderResumeLatex(normalized, tpl.id);
       const html = resumeEngine.renderResumeHtml(normalized, tpl.id);
-      const pdfBuf = resumePdf.generateResumePdfBuffer(normalized, tpl.id);
+      const pdfBuf = !isPreviewOnly && ["pdf", "bundle"].includes(fmt) ? resumePdf.generateResumePdfBuffer(normalized, tpl.id) : null;
       const filename = resumePdf.buildSanitizedPdfFilename(normalized.contact.fullName, normalized.professional.targetRole);
 
       logAdminActivity(`Resume generated (template ${tpl.id}, format=${payload.format || "latex"}, preview=${isPreviewOnly}) for ${activeUser ? activeUser.email : "anonymous"}`);
@@ -4010,11 +4045,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const fmt = String(payload.format || "latex").toLowerCase();
       if (fmt === "pdf") {
         res.writeHead(200, {
           "Content-Type": "application/pdf",
           "Content-Disposition": `attachment; filename="${filename}"`,
+          "Access-Control-Expose-Headers": "Content-Disposition, X-JobXApply-Template",
           "Content-Length": pdfBuf.length,
           "X-JobXApply-Template": tpl.id
         });
@@ -4046,6 +4081,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (err instanceof SyntaxError) {
         return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+      }
+      if (err.code === "UNSUPPORTED_PDF_CHARACTERS") {
+        return sendJson(res, 422, { ok: false, code: err.code, error: err.message });
       }
       sendJson(res, 500, { ok: false, error: err.message });
     }

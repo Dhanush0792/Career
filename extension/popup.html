@@ -1,523 +1,73 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JobXApply</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-      :root {
-        --ink: #0A2540;
-        --mut: #33465C;
-        --soft: #5F7089;
-        --l: #F6F9FC;
-        --hair: #E3E8EE;
-        --ind: #635BFF;
-        --ind-hover: #5249F0;
-        --ok: #15BE53;
-        --or: #FF8A3D;
-        --bg-base: #FFFFFF;
-        --bg-surface: #F6F9FC;
-        --bg-card: #FFFFFF;
-        --bg-card-hover: #F6F9FC;
-        --border-glass: #E3E8EE;
-        --border-glow: #DDD6FE;
-        --primary: #635BFF;
-        --primary-hover: #5249F0;
-        --teal: #15BE53;
-        --text-main: #0A2540;
-        --text-muted: #33465C;
-        --text-dim: #5F7089;
-        --font-mono: 'Geist Mono', ui-monospace, monospace;
-        --font-body: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      }
-
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-      body {
-        width: 370px;
-        min-height: 480px;
-        font-family: var(--font-body);
-        background: var(--bg-base);
-        color: var(--ink);
-        overflow-x: hidden;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      /* Top Header (DEMO_DESIGN light bar) */
-      .header {
-        position: relative;
-        z-index: 10;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--hair);
-        background: #FFFFFF;
-      }
-      .brand-group { display: flex; align-items: center; gap: 9px; }
-      .brand-logo {
-        width: 26px; height: 26px; border-radius: 7px;
-        object-fit: contain;
-        border: 1px solid var(--hair);
-      }
-      .brand-title {
-        font-size: 14.5px; font-weight: 700; letter-spacing: -0.025em;
-        color: var(--ink); line-height: 1.1;
-      }
-      .brand-title span { color: var(--ind); }
-      .brand-version {
-        font-family: var(--font-mono); font-size: 9px; font-weight: 600;
-        color: var(--ind); letter-spacing: 0.05em; text-transform: uppercase;
-      }
-
-      .header-actions { display: flex; align-items: center; gap: 6px; }
-      .icon-btn {
-        background: var(--l); border: 1px solid var(--hair);
-        color: var(--mut); padding: 5px 9px; border-radius: 999px;
-        font-size: 11px; font-weight: 600; cursor: pointer;
-        display: inline-flex; align-items: center; gap: 4px;
-        transition: all 0.16s ease;
-      }
-      .icon-btn:hover { background: #EDEBFF; border-color: #C7D2FE; color: var(--ind); }
-
-      /* Pill Navigation Tabs (jobxapply-extension_DEMO style) */
-      .nav-tabs {
-        position: relative; z-index: 10;
-        display: flex; gap: 3px;
-        background: var(--l);
-        border-bottom: 1px solid var(--hair);
-        padding: 6px 12px;
-      }
-      .nav-tab {
-        flex: 1; padding: 6px 8px;
-        background: transparent; border: none; border-radius: 999px;
-        color: var(--mut); font-family: var(--font-body);
-        font-size: 12px; font-weight: 500; cursor: pointer;
-        display: flex; align-items: center; justify-content: center; gap: 5px;
-        transition: all 0.16s ease;
-      }
-      .nav-tab:hover { color: var(--ink); }
-      .nav-tab.active {
-        background: #FFFFFF; color: var(--ink); font-weight: 600;
-        box-shadow: 0 1px 3px rgba(10, 37, 64, 0.12);
-      }
-      .nav-tab.active svg { stroke: var(--ind); }
-
-      /* Main Body Container */
-      .content-body {
-        position: relative; z-index: 5;
-        padding: 14px 16px 18px;
-        display: flex; flex-direction: column; gap: 12px;
-        background: #FFFFFF;
-      }
-
-      /* Universal Cards */
-      .glass-card {
-        background: #FFFFFF; border: 1px solid var(--hair);
-        border-radius: 14px; padding: 12px 14px;
-        box-shadow: 0 2px 8px -4px rgba(10, 37, 64, 0.08);
-      }
-
-      /* Portal Detection Banner */
-      .portal-banner {
-        display: flex; align-items: center; justify-content: space-between;
-        background: var(--l); border: 1px solid var(--hair);
-        border-radius: 12px; padding: 10px 12px;
-      }
-      .portal-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-      .portal-dot {
-        width: 8px; height: 8px; border-radius: 50%;
-        background: var(--ok); flex-shrink: 0;
-        box-shadow: 0 0 0 3px rgba(21, 190, 83, 0.18);
-      }
-      .portal-dot.unknown { background: var(--or); box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.18); }
-      .portal-title {
-        font-size: 12.5px; font-weight: 600; color: var(--ink);
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      }
-      .portal-sub { font-size: 10.5px; font-family: var(--font-mono); color: #0E7A38; font-weight: 500; }
-      .portal-sub.unknown { color: var(--soft); }
-
-      /* Hero Autofill Action Card */
-      .hero-action-card {
-        background: #FFFFFF; border: 1px solid var(--hair);
-        border-radius: 14px; padding: 14px;
-        display: flex; flex-direction: column; gap: 10px;
-        box-shadow: 0 8px 20px -12px rgba(50, 50, 93, 0.2);
-      }
-      .btn-hero-fill {
-        width: 100%; height: 44px; padding: 8px 16px;
-        background: var(--ind); border: none; border-radius: 999px;
-        color: #FFFFFF; font-family: var(--font-body);
-        font-size: 14px; font-weight: 600; cursor: pointer;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-        transition: background 0.18s ease, transform 0.12s ease;
-      }
-      .btn-hero-fill:hover { background: var(--ind-hover); }
-      .btn-hero-fill:active { transform: scale(0.98); }
-      .btn-hero-fill:disabled { background: #C9CFDA; cursor: not-allowed; }
-      .btn-hero-sub { font-size: 10px; font-weight: 400; opacity: 0.9; }
-
-      .action-pill-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-      .btn-pill {
-        padding: 8px 10px; background: var(--l); border: 1px solid var(--hair);
-        border-radius: 999px; color: var(--ink);
-        font-size: 11.5px; font-weight: 600; cursor: pointer;
-        display: flex; align-items: center; justify-content: center; gap: 5px;
-        transition: all 0.15s ease;
-      }
-      .btn-pill:hover { background: #EEF2F7; border-color: #CBD5E1; }
-      .btn-pill.highlight { color: var(--ind); border-color: #DDD6FE; background: #EDEBFF; }
-      .btn-pill.highlight:hover { background: #E4E0FF; }
-
-      /* Profile Synced Badge */
-      .profile-strip {
-        display: flex; align-items: center; justify-content: space-between;
-        background: var(--l); border: 1px solid var(--hair);
-        border-radius: 12px; padding: 9px 12px;
-      }
-      .profile-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-      .profile-avatar {
-        width: 28px; height: 28px; border-radius: 50%;
-        background: linear-gradient(135deg, #635BFF, #FF8A3D);
-        display: flex; align-items: center; justify-content: center;
-        font-weight: 700; font-size: 11.5px; color: #FFFFFF; flex-shrink: 0;
-      }
-      .profile-text { min-width: 0; }
-      .profile-name { font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .profile-email { font-size: 10.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .profile-tools { display: flex; gap: 4px; }
-      .tiny-btn {
-        background: #FFFFFF; border: 1px solid var(--hair); color: var(--mut);
-        cursor: pointer; padding: 4px 6px; border-radius: 6px;
-        transition: all 0.15s ease;
-      }
-      .tiny-btn:hover { color: var(--ind); border-color: #C7D2FE; background: #EDEBFF; }
-
-      /* Persona Selector Chip */
-      .persona-chip-group {
-        display: flex; align-items: center; gap: 6px;
-        background: var(--l); border: 1px solid var(--hair);
-        border-radius: 10px; padding: 5px 10px;
-      }
-      .persona-chip-label {
-        font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
-        color: var(--ind); letter-spacing: 0.04em; text-transform: uppercase;
-      }
-      .persona-select-custom {
-        background: transparent; border: none; color: var(--ink);
-        font-family: var(--font-body); font-size: 11.5px; font-weight: 600;
-        outline: none; cursor: pointer; flex: 1;
-      }
-      .persona-select-custom option { background: #FFFFFF; color: var(--ink); }
-
-      /* Quick-Copy Snippets View */
-      .snippets-wrap { display: flex; flex-direction: column; gap: 8px; }
-      .snippet-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
-      .snippet-card {
-        background: var(--l); border: 1px solid var(--hair);
-        border-radius: 10px; padding: 9px 12px; cursor: pointer;
-        display: flex; flex-direction: column; gap: 3px; transition: all 0.15s ease;
-      }
-      .snippet-card:hover { background: #EDEBFF; border-color: #C7D2FE; }
-      .snippet-header { display: flex; justify-content: space-between; align-items: center; }
-      .snippet-title { font-size: 11.5px; font-weight: 600; color: var(--ink); }
-      .snippet-tag { font-family: var(--font-mono); font-size: 9.5px; color: var(--ind); text-transform: uppercase; }
-      .snippet-value { font-family: var(--font-mono); font-size: 10.5px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-      /* Tracker Tab Form */
-      .input-field-group { display: flex; flex-direction: column; gap: 4px; }
-      .field-label {
-        font-size: 10px; font-family: var(--font-mono); font-weight: 600;
-        color: var(--soft); text-transform: uppercase; letter-spacing: 0.04em;
-      }
-      .form-input-dark {
-        width: 100%; background: #FFFFFF; border: 1px solid var(--hair);
-        border-radius: 9px; padding: 8px 10px;
-        font-family: var(--font-body); font-size: 12.5px; color: var(--ink);
-        outline: none; transition: border-color 0.16s, box-shadow 0.16s;
-      }
-      .form-input-dark:focus { border-color: var(--ind); box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.15); }
-
-      /* Clean Auth Screen */
-      .auth-container { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
-      .auth-heading { text-align: center; margin-bottom: 4px; }
-      .auth-heading h3 { font-size: 15.5px; font-weight: 700; color: var(--ink); }
-      .auth-heading p { font-size: 11.5px; color: var(--soft); margin-top: 3px; }
-      .btn-web-pair {
-        width: 100%; padding: 10px 14px; background: var(--ind);
-        border: none; border-radius: 999px; color: #FFFFFF;
-        font-size: 12.5px; font-weight: 600; cursor: pointer;
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        transition: background 0.16s ease;
-      }
-      .btn-web-pair:hover { background: var(--ind-hover); }
-      .divider-text {
-        display: flex; align-items: center; font-family: var(--font-mono);
-        font-size: 9.5px; font-weight: 600; color: var(--soft);
-        letter-spacing: 0.08em; text-transform: uppercase;
-      }
-      .divider-text::before, .divider-text::after { content: ''; flex: 1; border-bottom: 1px solid var(--hair); }
-      .divider-text::before { margin-right: 8px; }
-      .divider-text::after { margin-left: 8px; }
-
-      /* Footer status bar */
-      .footer-status {
-        font-family: var(--font-mono); font-size: 10.5px; color: var(--soft);
-        text-align: center; min-height: 14px;
-      }
-      .footer-status.success { color: #0E7A38; }
-      .footer-status.error { color: #DC2626; }
-    </style>
-  </head>
-  <body>
-    <!-- Top Bar -->
-    <header class="header">
-      <div class="brand-group">
-        <img src="icon.png" class="brand-logo" alt="Logo">
-        <div>
-          <div class="brand-title">Job<span>X</span>Apply <span id="popupPlanBadge" style="font-size:9px; font-weight:700; color:var(--text-muted); font-family:var(--font-mono); margin-left:4px;">FREE</span></div>
-          <div class="brand-version" id="popupPlanSub">Engine 2.0</div>
-        </div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobXApply</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body class="popup">
+  <header class="app-header">
+    <div class="brand"><img src="icons/icon-48.png" alt="" width="28" height="28"><span>Job<span class="brand-accent">X</span>Apply</span></div>
+    <span class="tag" id="popupPlanBadge" hidden></span>
+  </header>
+  <main class="popup-main">
+    <section id="loginView" class="stack" aria-labelledby="connectTitle">
+      <div class="connect-hero">
+        <span class="context-label">Browser extension</span>
+        <h1 id="connectTitle">Connect your profile</h1>
+        <p>Bring your saved details into job applications.</p>
       </div>
-      <div class="header-actions">
-        <button id="openSidePanelBtn" class="icon-btn" title="Pin Persistent Side Panel">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          <span>Pin</span>
-        </button>
-        <button id="closePopupBtn" class="icon-btn" title="Close Extension" style="padding:6px 9px; font-weight:800;">&times;</button>
+      <button class="button primary" id="loginGoogleBtn">Sign in with Google</button>
+      <button class="button" id="syncActiveWebBtn">Connect an open JobXApply tab</button>
+      <details class="disclosure">
+        <summary>Use a pairing code</summary>
+        <div class="stack">
+          <label for="loginPasscodeInput">Pairing code or sync passcode</label>
+          <input id="loginPasscodeInput" type="password" placeholder="Enter your code" autocomplete="off">
+          <button class="button" id="loginPasscodeBtn">Connect profile</button>
+        </div>
+      </details>
+      <div class="status" id="loginStatus" role="status"></div>
+    </section>
+    <section id="autofillView" class="stack" hidden aria-label="Quick actions">
+      <article class="job-context" aria-labelledby="portalName">
+        <span class="context-label"><span class="signal" id="portalDot" aria-hidden="true"></span> Current page</span>
+        <h1 id="portalName">Checking your page…</h1>
+        <p id="portalTier" role="status">Looking for a job or application form.</p>
+      </article>
+      <div class="stack quick-actions">
+        <button class="button primary" id="apply" disabled>Quick Autofill</button>
+        <button class="button" id="openWorkspaceBtn">Open application workspace <span aria-hidden="true">↗</span></button>
+        <div class="operation" id="popupAutofillProgress" hidden>
+          <span id="popupAutofillStageText"></span><span id="popupAutofillPct" aria-hidden="true"></span>
+          <div class="meter" aria-hidden="true"><div id="popupAutofillBar"></div></div>
+        </div>
+        <div class="status" id="status" role="status"></div>
       </div>
-    </header>
-
-    <!-- Navigation Tabs (Visible when paired/logged in) -->
-    <nav class="nav-tabs" id="navTabs" style="display:none;">
-      <button class="nav-tab active" data-tab="autofillTab">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Autofill</span>
-      </button>
-      <button class="nav-tab" data-tab="resumeTab">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        <span>Resume</span>
-      </button>
-      <button class="nav-tab" data-tab="snippetsTab">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Vault</span>
-      </button>
-      <button class="nav-tab" data-tab="trackerTab">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>Tracker</span>
-      </button>
-    </nav>
-
-    <!-- Main Viewport Area -->
-    <main class="content-body">
-
-      <!-- ================= VIEW 1: AUTHENTICATION / PAIRING ================= -->
-      <section id="loginView" class="auth-container" style="display:flex;">
-        <div class="auth-heading">
-          <h3>Connect Your Profile</h3>
-          <p>Sync your verified master profile to enable 1-click autofill.</p>
+      <div class="account-row">
+        <span id="profileAvatar" class="avatar" aria-hidden="true"></span>
+        <div><strong id="profileName">Loading profile…</strong><span id="profileEmail"></span></div>
+        <div class="tag" id="popupPlanSub">Autofill</div>
+      </div>
+      <div id="personaGroup" class="field" style="display:none">
+        <label for="personaSelect">Active persona</label><select id="personaSelect"></select>
+      </div>
+      <details class="disclosure">
+        <summary>Profile and sync</summary>
+        <div class="stack">
+          <a class="button" href="https://jobxapply.netlify.app/profile-setup.html" target="_blank" rel="noopener">Open Career Profile ↗</a>
+          <button class="button" id="syncCloud">Sync profile</button>
+          <button class="button" id="syncWebTabBtn">Send profile to JobXApply tab</button>
+          <button class="button quiet" id="disconnectBtn">Disconnect extension</button>
         </div>
-
-        <button class="btn-web-pair" id="syncActiveWebBtn" style="display:flex;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <span>Sync from Open Web Page</span>
-        </button>
-
-        <button class="btn-pill" id="loginGoogleBtn" style="width:100%; padding:10px; font-weight:600; justify-content:center;">
-          <svg width="14" height="14" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-          </svg>
-          <span>Sign In on JobXApply (Google)</span>
-        </button>
-
-        <div class="divider-text">OR ENTER PAIRING CODE</div>
-
-        <div class="glass-card" style="display:flex; flex-direction:column; gap:9px;">
-          <div class="input-field-group">
-            <label class="field-label" for="loginPasscodeInput">Pairing Code or Sync Passcode</label>
-            <input type="text" id="loginPasscodeInput" class="form-input-dark" placeholder="e.g. CB-415015 or sync passcode">
-          </div>
-          <button class="btn-pill highlight" id="loginPasscodeBtn" style="justify-content:center; padding:9px; font-weight:700;">
-            Verify &amp; Link Profile
-          </button>
-        </div>
-
-        <button class="btn-pill" id="loadTestProfileBtn" style="font-size:10.5px; opacity:0.8; justify-content:center;">
-          Load Demo Profile (Evaluation)
-        </button>
-
-        <div class="footer-status" id="loginStatus">Ready to connect</div>
-      </section>
-
-      <!-- ================= VIEW 2: AUTHENTICATED TABS ================= -->
-      <section id="autofillView" style="display:none; flex-direction:column; gap:12px;">
-
-        <!-- TAB 1: AUTOFILL HERO VIEW -->
-        <div id="autofillTab" class="tab-pane" style="display:flex; flex-direction:column; gap:11px;">
-          
-          <!-- Optional Persona Selector Chip -->
-          <div class="persona-chip-group" id="personaGroup" style="display:none;">
-            <span class="persona-chip-label">Role:</span>
-            <select id="personaSelect" class="persona-select-custom"></select>
-          </div>
-
-          <!-- Active Detected Portal Card -->
-          <div class="portal-banner">
-            <div class="portal-left">
-              <div class="portal-dot" id="portalDot"></div>
-              <div style="min-width:0;">
-                <div class="portal-title" id="portalName">Detecting portal...</div>
-                <div class="portal-sub" id="portalTier">Checking form selectors</div>
-              </div>
-            </div>
-            <span class="brand-version" style="font-size:9px;">READY</span>
-          </div>
-
-          <!-- Hero Action Card -->
-          <div class="hero-action-card">
-            <button class="btn-hero-fill" id="apply">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>AUTOFILL FORM</span>
-              </div>
-              <span class="btn-hero-sub" id="applyFieldSubtext">Instant 1-Click Form Filling</span>
-            </button>
-
-            <div class="action-pill-row">
-              <button class="btn-pill highlight" id="quickLogBtn" title="Log this job into your tracker">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                <span>Track Job</span>
-              </button>
-              <button class="btn-pill" id="openWorkspaceBtn" title="Open persistent side panel">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-                <span>Workspace</span>
-              </button>
-            </div>
-            <!-- Live Autofill Progress Animation -->
-            <div id="popupAutofillProgress" style="display:none; flex-direction:column; gap:6px; padding:10px; border-radius:9px; background:rgba(7,10,24,0.75); border:1px solid rgba(47,221,196,0.3);">
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; color:#2fddc4;">
-                <span id="popupAutofillStageText">Checking profile details...</span>
-                <span id="popupAutofillPct" style="font-family:var(--font-mono);">0%</span>
-              </div>
-              <div style="height:5px; width:100%; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden;">
-                <div id="popupAutofillBar" style="height:100%; width:0%; background:linear-gradient(90deg, #5b4fe8, #2fddc4); transition:width 0.35s ease;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom Profile Bar -->
-          <div class="profile-strip">
-            <div class="profile-left">
-              <div class="profile-avatar" id="profileAvatar">U</div>
-              <div class="profile-text">
-                <div class="profile-name" id="profileName">Loading Profile...</div>
-                <div class="profile-email" id="profileEmail">Syncing...</div>
-              </div>
-            </div>
-            <div class="profile-tools">
-              <button class="tiny-btn" id="editProfile" title="Edit Master Profile">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <button class="tiny-btn" id="syncCloud" title="Sync from Cloud">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-              </button>
-              <button class="tiny-btn" id="syncWebTabBtn" title="Sync Profile to Active Web Tab">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: CUSTOM RESUME BUILDER VIEW -->
-        <div id="resumeTab" class="tab-pane" style="display:none; flex-direction:column; gap:10px;">
-          <div class="glass-card" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div style="min-width:0;">
-                <div id="popupAiJobTitle" style="font-size:12.5px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Scan active job tab</div>
-                <div id="popupAiJobCompany" style="font-size:10.5px; color:var(--text-muted);">Tailor resume directly from JD</div>
-              </div>
-              <span id="popupAiAtsBadge" style="font-family:var(--font-mono); font-size:10px; font-weight:700; padding:3px 8px; border-radius:10px; background:rgba(47,221,196,0.12); color:var(--teal);">--% ATS</span>
-            </div>
-            <div style="height:5px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden;">
-              <div id="popupAiScoreBar" style="height:100%; width:0%; background:linear-gradient(90deg,#5b4fe8,#2fddc4); transition:width 0.35s ease;"></div>
-            </div>
-            <div id="popupAiKeywordPills" style="display:flex; flex-wrap:wrap; gap:4px; max-height:60px; overflow-y:auto;"></div>
-            <button class="btn-pill highlight" id="popupScanJdBtn" style="width:100%; justify-content:center;">Scan Active Job Description</button>
-          </div>
-          <div class="action-pill-row">
-            <button class="btn-pill highlight" id="popupDownloadResumeBtn" style="justify-content:center;">Download PDF</button>
-            <button class="btn-pill" id="popupAttachResumeBtn" style="justify-content:center;">Attach to Form</button>
-          </div>
-          <div id="popupAiAttachStatus" style="font-size:10.5px; color:var(--teal); text-align:center; min-height:14px;"></div>
-          <div class="glass-card" style="display:flex; flex-direction:column; gap:7px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Tailored Cover Letter</span>
-              <button class="btn-pill" id="popupGenCoverBtn" style="padding:4px 9px; font-size:10px;">Generate</button>
-            </div>
-            <textarea id="popupAiCoverOutput" class="form-input-dark" rows="3" placeholder="Click Generate to draft a JD-tailored cover letter..."></textarea>
-            <button class="btn-pill" id="popupCopyCoverBtn" style="width:100%; justify-content:center;">Copy Cover Letter</button>
-          </div>
-        </div>
-
-        <!-- TAB 3: VAULT & SNIPPETS VIEW -->
-        <div id="snippetsTab" class="tab-pane" style="display:none; flex-direction:column; gap:10px;">
-          <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
-            1-Click copy your verified answers for custom portal questions:
-          </div>
-          <div class="snippets-wrap">
-            <div class="snippet-list" id="snippetList">
-              <!-- Dynamically populated -->
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: APPLICATION TRACKER VIEW -->
-        <div id="trackerTab" class="tab-pane" style="display:none; flex-direction:column; gap:10px;">
-          <div class="glass-card" style="display:flex; flex-direction:column; gap:9px;">
-            <div class="input-field-group">
-              <label class="field-label" for="trackerCompanyInput">Company Name</label>
-              <input type="text" id="trackerCompanyInput" class="form-input-dark" placeholder="e.g. Stripe">
-            </div>
-            <div class="input-field-group">
-              <label class="field-label" for="trackerRoleInput">Job Title</label>
-              <input type="text" id="trackerRoleInput" class="form-input-dark" placeholder="e.g. Senior Software Engineer">
-            </div>
-            <div class="input-field-group">
-              <label class="field-label" for="trackerStatusSelect">Application Stage</label>
-              <select id="trackerStatusSelect" class="form-input-dark" style="cursor:pointer;">
-                <option value="Applied">Applied</option>
-                <option value="Screening">Screening / HR</option>
-                <option value="Interview">Technical Interview</option>
-                <option value="Offer">Offer Received</option>
-              </select>
-            </div>
-            <button class="btn-pill highlight" id="manualLogBtn" style="justify-content:center; padding:10px; font-weight:700;">
-              Save to Tracker
-            </button>
-          </div>
-          <button class="btn-pill" id="openTrackerBtn" style="width:100%; justify-content:center;">
-            Open Web Application Pipeline &rsaquo;
-          </button>
-        </div>
-
-        <button id="disconnectBtn" style="background:none; border:none; color:var(--text-dim); font-size:10px; cursor:pointer; text-align:center; padding-top:4px;">
-          Disconnect Extension
-        </button>
-        <div style="display:flex; justify-content:center; gap:10px; font-size:10px; color:var(--text-dim); padding-top:2px;">
-          <a href="https://jobxapply.netlify.app/privacy-terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--text-dim); text-decoration:underline;">Privacy &amp; Terms</a>
-          <span>&bull;</span>
-          <a href="https://jobxapply.netlify.app/contact.html" target="_blank" rel="noopener noreferrer" style="color:var(--text-dim); text-decoration:underline;">Support</a>
-        </div>
-        <div class="footer-status" id="status">Ready</div>
-      </section>
-    </main>
-
-    <script type="module" src="popup.js"></script>
-  </body>
+      </details>
+    </section>
+  </main>
+  <footer class="app-footer">
+    <a href="https://jobxapply.netlify.app/dashboard.html" target="_blank" rel="noopener">Website ↗</a>
+    <a href="https://jobxapply.netlify.app/contact.html" target="_blank" rel="noopener">Support</a>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
 </html>

@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="workspace-design.css?v=3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
-<script src="shared-shell.js?v=3"></script>
+<script src="shared-shell.js?v=5"></script>
 <script src="assets/js/parsing/skill-taxonomy.js"></script>
 <script src="assets/js/parsing/layout-normalizer.js"></script>
 <script src="assets/js/parsing/section-classifier.js"></script>
@@ -715,7 +715,7 @@ body .left-col {
   body .left-col { grid-template-columns: 1fr !important; }
 }
 body .right-col { width: 100% !important; flex-shrink: 0 !important; }
-body #results-placeholder { display: none !important; }
+body:not(.jxa-workspace) #results-placeholder { display: none; }
 body .results-panel { width: 100% !important; }
 
 
@@ -822,6 +822,36 @@ body .results-panel {
 }
 </style>
 <script src="claude-nav.js?v=2"></script>
+<style>
+.ats-score-ring { position: relative; inline-size: 142px; flex: none; }
+.ats-score-ring svg { display: block; width: 100%; }
+.ats-score-ring .score-val { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 38px; font-weight: 400; }
+#ats-score-arc { transition: stroke-dashoffset 1.4s var(--out); }
+.ats-breakdown { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.ats-radar { flex: 1 1 180px; width: min(100%, 240px); max-width: 240px; margin-inline: auto; }
+.ats-radar-values { transform-origin: 120px 120px; animation: ats-radar-reveal 1s var(--out) both; }
+.ats-breakdown-bars { flex: 2 1 245px; display: grid; gap: 12px; color: var(--mut); font-size: 13px; }
+.jxa-workspace .ats-layout { gap: 16px !important; }
+.jxa-workspace .ats-layout .left-col { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
+.jxa-workspace .ats-layout .left-col > .card { min-width: 0; }
+.jxa-workspace .ats-empty h2 { margin: 0 0 4px; font-size: 14.5px; font-weight: 500; }
+.jxa-workspace .ats-empty p { margin: 0; color: var(--mut); font-size: 13px; }
+@media (min-width: 1150px) {
+  .jxa-workspace .ats-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+@keyframes ats-radar-reveal { from { transform: scale(0); } }
+@media (max-width: 520px) {
+  .ats-score-ring { inline-size: 110px; }
+  .ats-score-ring .score-val { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ats-score-arc, .ats-radar-values { animation: none; transition: none; }
+}
+</style>
 </head>
 <body class="jxa-workspace">
 
@@ -857,8 +887,8 @@ body .results-panel {
 <main class="jxa-main container">
   <header class="jxa-hd page-header" id="ws-header">
     <div>
-      <h1>Resume Compatibility Testing</h1>
-      <p class="jxa-hd-sub">Compare your resume against any job description for ATS keyword &amp; format gaps.</p>
+      <h1>ATS Checker</h1>
+      <p class="jxa-hd-sub">Estimate how your resume matches a job description.</p>
     </div>
     <div id="signup-badge" style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:999px; padding:6px 14px;">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -866,7 +896,7 @@ body .results-panel {
     </div>
   </header>
 
-  <div class="grid">
+  <div class="grid ats-layout">
     <!-- Left Column: Inputs -->
     <div class="left-col">
       <!-- Target Job details -->
@@ -912,7 +942,7 @@ body .results-panel {
 
         <!-- Mode B: File Upload -->
         <div id="jd-file-container" style="display:none;">
-          <div id="jd-dropzone" class="dropzone" style="min-height:90px; padding:18px;">
+          <div id="jd-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a job description file" style="min-height:90px; padding:18px;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2" style="margin-bottom:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: #0A2540; font-weight: 600; text-transform: uppercase;">Click to Browse or Drag &amp; Drop JD</span>
             <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9.5px; color: var(--dim);">Supports Company Job Description PDF or DOCX up to 10MB</span>
@@ -940,7 +970,7 @@ body .results-panel {
       <!-- Resume Uploader (Merged PDF/DOCX) -->
       <div class="card">
         <div class="card__title">Your Resume (PDF / DOCX)</div>
-        <div id="resume-dropzone" class="dropzone">
+        <div id="resume-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a resume file">
           <div style="width:42px; height:42px; border-radius:12px; background:#EDEBFF; display:flex; align-items:center; justify-content:center; margin-bottom:4px;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </div>
@@ -967,7 +997,7 @@ body .results-panel {
         <div class="status-indicator-pill">
           <div class="status-indicator-left">
             <div class="status-dot-pulse" id="status-dot"></div>
-            <span id="status-text">System ready &bull; 100% Free Public Access</span>
+            <span id="status-text" role="status">Ready to analyze</span>
           </div>
           <span style="color:var(--dim); font-size:9.5px;">Algorithmic Engine</span>
         </div>
@@ -976,13 +1006,24 @@ body .results-panel {
 
     <!-- Right Column: Results Dashboard -->
     <div class="right-col">
+      <section class="cd ats-empty" id="results-placeholder">
+        <h2>Compatibility results</h2>
+        <p>Upload a resume and enter a job description to run the analysis.</p>
+      </section>
       <!-- Results panel -->
       <div class="results-panel" id="results-panel">
-        <div class="score-badge">
-          <div class="score-val" id="score-number">-</div>
+        <div class="score-badge cd">
+          <div class="ats-score-ring">
+            <svg viewBox="0 0 170 170" aria-hidden="true">
+              <circle cx="85" cy="85" r="72" fill="none" stroke="#F0F3F8" stroke-width="12"/>
+              <circle id="ats-score-arc" cx="85" cy="85" r="72" fill="none" stroke="currentColor" stroke-width="12"
+                stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 85 85)"/>
+            </svg>
+            <div class="score-val" id="score-number">-</div>
+          </div>
           <div class="score-desc">
             <span style="color:#0A2540;font-weight:700;">ATS COMPATIBILITY SCORE</span><br>
-            Weighed keyword matching, section checks, and job alignment scoring.<br>
+            Estimated from six checks. Employer systems may evaluate the same resume differently.<br>
             <span id="score-detail" style="color:var(--dim);">-</span>
           </div>
         </div>
@@ -996,8 +1037,9 @@ body .results-panel {
         <!-- View 1: Summary Breakdown -->
         <div id="view-summary" style="display: flex; flex-direction: column; gap: 20px;">
           <!-- Progress breakdown -->
-          <div style="margin-top: 4px;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: #5F7089;">
+          <div class="ats-breakdown cd">
+            <svg class="ats-radar" id="ats-radar" viewBox="0 0 240 240" aria-hidden="true"></svg>
+            <div class="ats-breakdown-bars">
               <div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
                   <span>Parseability & Formatting (20%)</span>
@@ -1175,7 +1217,9 @@ body .results-panel {
 
 <script>
 // Configure pdf.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if (window.pdfjsLib) {
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 // 100% Free Public Access: Show Claude public header when logged out, workspace sidebar when signed in
 (function initToolNav() {
@@ -1202,6 +1246,14 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 const runBtn = document.getElementById('run-check-btn');
 const resultsPanel = document.getElementById('results-panel');
 const placeholderPanel = document.getElementById('results-placeholder');
+for (const dropzone of document.querySelectorAll('.ats-layout .dropzone[role="button"]')) {
+  dropzone.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      dropzone.click();
+    }
+  });
+}
 
 // File Upload elements
 const resumeDropzone = document.getElementById('resume-dropzone');
@@ -1265,76 +1317,27 @@ if (jdFileRemoveBtn) {
 
 async function handleJdFile(file) {
   if (!file) return;
-  const name = file.name.toLowerCase();
-  const isPdf = name.endsWith('.pdf');
-  const isDocx = name.endsWith('.docx');
-  const isTxt = name.endsWith('.txt');
-  if (!isPdf && !isDocx && !isTxt) {
-    showToast('Please select a valid PDF, DOCX, or TXT Job Description.', 'error');
-    return;
+  try {
+    if (file.size > JXA_LayoutNormalizer.MAX_FILE_BYTES) throw new Error('Choose a document smaller than 10 MB.');
+    const { text } = await JXA_LayoutNormalizer.extractDocumentBytes(file.name, await file.arrayBuffer(), {
+      pdf: window.pdfjsLib, docx: window.mammoth
+    });
+    document.getElementById('jd-input').value = text;
+    jdFileNameText.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+    jdFilePill.style.display = 'flex';
+    jdDropzone.style.display = 'none';
+    extractJdDetails(text);
+  } catch (error) {
+    showToast(error.message, 'error');
   }
-
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    const arrayBuffer = e.target.result;
-    try {
-      if (window.JXA_LayoutNormalizer && typeof window.JXA_LayoutNormalizer.validateUploadedFileBytes === 'function') {
-        const val = window.JXA_LayoutNormalizer.validateFileBuffer(arrayBuffer, file.name);
-        if (!val.ok) {
-          showToast(val.error || 'Invalid Job Description file.', 'error');
-          return;
-        }
-      }
-      let jdText = '';
-      if (isPdf) {
-        const doc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
-        const pageContents = [];
-        for (let i = 1; i <= doc.numPages; i++) {
-          const page = await doc.getPage(i);
-          const content = await page.getTextContent({ normalizeWhitespace: true });
-          const viewport = page.getViewport({ scale: 1.0 });
-          if (window.JXA_LayoutNormalizer && typeof window.JXA_LayoutNormalizer.reconstructPdfPage === 'function') {
-            pageContents.push(window.JXA_LayoutNormalizer.reconstructPdfPage(content));
-          } else {
-            pageContents.push({ items: content.items, width: viewport.width });
-          }
-        }
-        if (window.JXA_LayoutNormalizer && typeof window.JXA_LayoutNormalizer.reconstructMultiPagePdf === 'function') {
-          const rec = window.JXA_LayoutNormalizer.reconstructMultiPagePdf(pageContents);
-          jdText = rec.text || '';
-        } else {
-          jdText = pageContents.map(p => typeof reconstructPdfPageText === 'function' ? reconstructPdfPageText(p) : p.items.map(it => it.str).join(' ')).join('\n\n');
-        }
-      } else if (isDocx) {
-        if (window.JXA_LayoutNormalizer && typeof mammoth.convertToHtml === 'function') {
-          const htmlRes = await mammoth.convertToHtml({ arrayBuffer });
-          const docxRes = window.JXA_LayoutNormalizer.extractStructuredTextFromDocxHtml(htmlRes.value || ''); jdText = (docxRes && docxRes.text) ? docxRes.text : '';
-        }
-        if (!jdText || jdText.trim().length < 20) {
-          const result = await mammoth.extractRawText({ arrayBuffer });
-          jdText = result.value || '';
-        }
-      } else if (isTxt) {
-        jdText = new TextDecoder('utf-8').decode(new Uint8Array(arrayBuffer));
-      }
-
-      document.getElementById('jd-input').value = jdText;
-      jdFileNameText.textContent = `${file.name} (${Math.round(file.size/1024)} KB)`;
-      jdFilePill.style.display = 'flex';
-      jdDropzone.style.display = 'none';
-      extractJdDetails(jdText);
-      showToast(`Loaded Job Description: ${file.name}`, 'success');
-    } catch (err) {
-      console.error("Error reading JD file:", err);
-      showToast("Failed to parse Job Description file.", "error");
-    }
-  };
-  reader.readAsArrayBuffer(file);
 }
 
-let jdDebounceTimer = null;
+let jdDebounceTimer;
 function autoExtractJdDebounced() {
   clearTimeout(jdDebounceTimer);
+  resultsPanel.style.display = 'none';
+  if (placeholderPanel) placeholderPanel.style.removeProperty('display');
+  lastParsedResumePayload = null;
   jdDebounceTimer = setTimeout(() => {
     const text = document.getElementById('jd-input').value;
     if (text.trim().length > 40) extractJdDetails(text);
@@ -1354,7 +1357,7 @@ function extractJdDetails(explicitText) {
     : { role: 'Software Development Engineer', roleKey: 'sde', company: '', experience: '', skills: [] };
 
   const roleSelect = document.getElementById('select-role');
-  if (roleSelect && parsedJd.roleKey && parsedJd.roleKey !== 'default') {
+  if (roleSelect && parsedJd.roleKey !== 'default' && Array.from(roleSelect.options).some(option => option.value === parsedJd.roleKey)) {
     roleSelect.value = parsedJd.roleKey;
   }
 
@@ -1363,12 +1366,16 @@ function extractJdDetails(explicitText) {
 
   if (jdExtractedPreview && jdRoleDetectedBadge && jdSkillsPreviewTags) {
     if (parsedJd.isValidJd === false) {
-      jdRoleDetectedBadge.textContent = 'Invalid / Non-Job Description';
-      jdRoleDetectedBadge.style.color = '#ff5c5c';
-      jdSkillsPreviewTags.innerHTML = '<span style="color:#ff8f8f; font-size:11px;">' + (parsedJd.invalidReason || 'Please paste a real job description.') + '</span>';
+      jdRoleDetectedBadge.textContent = 'Invalid Job Description';
+      jdRoleDetectedBadge.style.color = '#DC2626';
+      jdExtractedPreview.style.background = '#FEF2F2';
+      jdExtractedPreview.style.borderColor = '#FECACA';
+      jdSkillsPreviewTags.textContent = parsedJd.invalidReason || 'Enter a job listing or role requirements.';
       jdExtractedPreview.style.display = 'block';
       return;
     }
+    jdExtractedPreview.style.background = '';
+    jdExtractedPreview.style.borderColor = '';
     jdRoleDetectedBadge.style.color = '';
     jdRoleDetectedBadge.textContent = `${parsedJd.role}${compStr}${expStr}`;
     const skillsToShow = Array.isArray(parsedJd.skills) ? parsedJd.skills : [];
@@ -1413,32 +1420,36 @@ fileRemoveBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   uploadedFileData = null;
   uploadedFileName = "";
+  lastParsedResumePayload = null;
+  resultsPanel.style.display = 'none';
+  if (placeholderPanel) placeholderPanel.style.removeProperty('display');
   resumeFileInput.value = "";
   filePill.style.display = 'none';
   resumeDropzone.style.display = 'flex';
   updateStatus("File removed. Ready for upload.", "idle");
 });
 
-function handleResumeFile(file) {
+async function handleResumeFile(file) {
   if (!file) return;
-  const name = file.name.toLowerCase();
-  
-  if (!name.endsWith('.pdf') && !name.endsWith('.docx')) {
-    showToast('Please select a valid PDF or DOCX file.', 'error');
-    return;
-  }
-
-  isDocx = name.endsWith('.docx');
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    uploadedFileData = e.target.result;
+  try {
+    if (!/\.(pdf|docx)$/i.test(file.name)) throw new Error('Choose a PDF or DOCX resume.');
+    if (file.size > JXA_LayoutNormalizer.MAX_FILE_BYTES) throw new Error('Choose a resume smaller than 10 MB.');
+    const bytes = await file.arrayBuffer();
+    const check = JXA_LayoutNormalizer.validateUploadedFileBytes(file.name, bytes);
+    if (!check.ok) throw new Error(check.error);
+    uploadedFileData = bytes;
     uploadedFileName = file.name;
-    fileNameText.textContent = `${file.name} (${Math.round(file.size/1024)} KB)`;
+    isDocx = check.format === 'docx';
+    lastParsedResumePayload = null;
+    fileNameText.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
     filePill.style.display = 'flex';
     resumeDropzone.style.display = 'none';
+    resultsPanel.style.display = 'none';
+    if (placeholderPanel) placeholderPanel.style.removeProperty('display');
     updateStatus(`Ready: ${file.name}`, "idle");
-  };
-  reader.readAsArrayBuffer(file);
+  } catch (error) {
+    showToast(error.message, 'error');
+  }
 }
 
 function updateStatus(text, mode = "idle") {
@@ -1466,33 +1477,23 @@ let activeProfileData = {};
 
 // Core extractors
 async function parsePdfTextAndLayout(arrayBuffer) {
-  const doc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
-  let textItemsCount = 0;
   let imageCount = 0;
-  const pageTexts = [];
   const multiWordBlocks = [];
-
-  for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i);
-    const textContent = await page.getTextContent({ normalizeWhitespace: true });
-    const viewport = page.getViewport({ scale: 1.0 });
-    const pageWidth = viewport.width;
-
-    textItemsCount += (textContent.items || []).length;
-    const pageStr = typeof reconstructPdfPageText === 'function' 
-      ? reconstructPdfPageText(textContent) 
-      : (textContent.items || []).map(it => it.str).join(' ');
-    if (pageStr && pageStr.trim()) pageTexts.push(pageStr);
+  const extracted = await JXA_LayoutNormalizer.extractDocumentBytes(uploadedFileName, arrayBuffer, {
+    pdf: window.pdfjsLib,
+    async inspectPdfPage(page, textContent, i) {
+    const { width: pageWidth } = page.getViewport({ scale: 1.0 });
 
     textContent.items.forEach(item => {
-      const text = item.str.trim();
+      const text = (item.str || "").trim();
       if (text) {
         const x = item.transform ? item.transform[4] : 0;
         const y = item.transform ? item.transform[5] : 0;
         const ratio = x / pageWidth;
         
-        // Track multi-word blocks (ignoring short dates/numbers/icons)
-        if (text.split(/\s+/).length >= 3) {
+        // Track genuine paragraph blocks (ignoring right-aligned dates, CGPAs, percentages, locations)
+        const isMetaToken = /(\b(?:19|20)\d{2}\b|\bpresent\b|\bcurrent\b|\bcgpa\b|\bgpa\b|%)/i.test(text);
+        if (text.split(/\s+/).length >= 5 && !isMetaToken) {
           multiWordBlocks.push({ xRatio: ratio, y, page: i });
         }
       }
@@ -1507,13 +1508,9 @@ async function parsePdfTextAndLayout(arrayBuffer) {
         imageCount++;
       }
     }
-  }
+    }
+  });
 
-  const textStr = pageTexts.join('\n\n');
-
-  // Scanned image PDF detection
-  const isScanned = textItemsCount < 15 || textStr.trim().length < 60;
-  
   // Real multi-column detection: requires multiple multi-word paragraph blocks
   // positioned side-by-side on the same Y-axis band on the same page
   let parallelColumnPairs = 0;
@@ -1532,16 +1529,12 @@ async function parsePdfTextAndLayout(arrayBuffer) {
   const hasColumns = parallelColumnPairs >= 5;
 
   return {
-    text: textStr,
-    isScanned,
+    text: extracted.text,
+    links: extracted.links,
+    isScanned: false,
     hasColumns,
     imageCount
   };
-}
-
-async function parseDocxText(arrayBuffer) {
-  const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
-  return result.value || "";
 }
 
 /**
@@ -1577,9 +1570,31 @@ function extractSummaryFromText(rawText) {
   return summaryLines.join(" ");
 }
 
+function renderAtsScoreChart(score, values) {
+  const arc = document.getElementById('ats-score-arc');
+  const radar = document.getElementById('ats-radar');
+  const chartColor = score >= 75 ? '#0E7A38' : score >= 50 ? '#9A5A0B' : '#B4234F';
+  arc.style.color = chartColor;
+  arc.style.strokeDashoffset = String(100 - score);
+  const points = scales => scales.map((scale, index) => {
+    const angle = (-90 + index * 60) * Math.PI / 180;
+    const radius = 92 * Math.max(0, Math.min(1, scale));
+    return `${120 + Math.cos(angle) * radius},${120 + Math.sin(angle) * radius}`;
+  }).join(' ');
+  const svgTag = (tag, attrs) => {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+    return element;
+  };
+  radar.replaceChildren(
+    ...[.25, .5, .75, 1].map(scale => svgTag('polygon', { points: points(values.map(() => scale)), fill: 'none', stroke: '#E3E8EE' })),
+    svgTag('polygon', { points: points(values.map(value => value / 100)), fill: '#EDEBFF', stroke: '#635BFF', 'stroke-width': '2', class: 'ats-radar-values' })
+  );
+}
+
 runBtn.addEventListener('click', async () => {
   const jdText = document.getElementById('jd-input').value.trim();
-  const role = document.getElementById('select-role').value;
+  const roleSelect = document.getElementById('select-role');
   
   if (!jdText) {
     showToast('Please paste a job description first.', 'error');
@@ -1589,6 +1604,8 @@ runBtn.addEventListener('click', async () => {
   if (typeof validateJobDescription === 'function') {
     const jdValidation = validateJobDescription(jdText);
     if (!jdValidation.valid) {
+      resultsPanel.style.display = 'none';
+      if (placeholderPanel) placeholderPanel.style.removeProperty('display');
       showToast(jdValidation.reason || 'Input does not appear to be a valid Job Description.', 'error');
       updateStatus('Invalid JD: please paste a real job description', 'error');
       extractJdDetails(jdText);
@@ -1601,6 +1618,8 @@ runBtn.addEventListener('click', async () => {
     updateStatus('Action needed: upload a resume file', 'idle');
     return;
   }
+  if (roleSelect.value === 'default') extractJdDetails(jdText);
+  const role = roleSelect.value;
 
   runBtn.disabled = true;
   runBtn.innerHTML = `
@@ -1620,7 +1639,9 @@ runBtn.addEventListener('click', async () => {
 
       if (isDocx) {
         fileType = 'docx';
-        extractedText = await parseDocxText(uploadedFileData);
+        const doc = await JXA_LayoutNormalizer.extractDocumentBytes(uploadedFileName, uploadedFileData, { docx: window.mammoth });
+        extractedText = doc.text;
+        layoutData = { links: doc.links };
       } else {
         fileType = 'pdf';
         const parsed = await parsePdfTextAndLayout(uploadedFileData);
@@ -1653,6 +1674,7 @@ runBtn.addEventListener('click', async () => {
       // Update Breakdown bars
       const breakdown = result.breakdown;
       const categories = ['parseability', 'title', 'keyword', 'density', 'achievement', 'completeness'];
+      renderAtsScoreChart(score, categories.map(category => breakdown[category]));
       categories.forEach(cat => {
         if (document.getElementById(`score-${cat}`)) {
           document.getElementById(`score-${cat}`).textContent = breakdown[cat] + '%';
@@ -1666,13 +1688,15 @@ runBtn.addEventListener('click', async () => {
       const detectedSummary = extractSummaryFromText(extractedText);
       const summaryDiagnosis = typeof analyzeSummaryFourLines === "function" 
         ? analyzeSummaryFourLines(detectedSummary, role) 
-        : { qualityScore: 70, detectedSummary: detectedSummary, idealSummary: [] };
+        : { detectedSummary, idealSummary: [] };
 
       const summaryScoreEl = document.getElementById('summary-quality-score');
       if (summaryScoreEl) {
         summaryScoreEl.textContent = result.isValidResume === false 
           ? "Quality Score: 0% (Invalid Document)"
-          : `Quality Score: ${summaryDiagnosis.qualityScore}% (${summaryDiagnosis.lineCountAssessment || "Standard"})`;
+          : Number.isFinite(summaryDiagnosis.qualityScore)
+            ? `Quality Score: ${summaryDiagnosis.qualityScore}% (${summaryDiagnosis.lineCountAssessment || "Standard"})`
+            : 'Summary score unavailable';
       }
 
       const detSumEl = document.getElementById('detected-summary-text');
@@ -1753,7 +1777,7 @@ runBtn.addEventListener('click', async () => {
       // Package full-fidelity payload for 1-click transfer to Resume Builder
       if (result.isValidResume !== false) {
         const parsedFull = (window.JXA_ResumeParser && typeof window.JXA_ResumeParser.parseResume === "function")
-          ? window.JXA_ResumeParser.parseResume(extractedText)
+          ? window.JXA_ResumeParser.parseResume(extractedText, { links: layoutData.links || [] })
           : null;
         const mappedDraft = (parsedFull && window.JXA_ProfileMapper && typeof window.JXA_ProfileMapper.mapParsedResumeToProfileDraft === "function")
           ? window.JXA_ProfileMapper.mapParsedResumeToProfileDraft(parsedFull)
@@ -1822,7 +1846,8 @@ runBtn.addEventListener('click', async () => {
 
     } catch (err) {
       updateStatus('Scoring encountered an error', 'idle');
-      showToast('ATS Scoring failed. Please check the resume format.', 'error');
+      if (placeholderPanel) placeholderPanel.style.removeProperty('display');
+      showToast(err.message || 'Analysis could not finish. Try again.', 'error');
       console.error(err);
     } finally {
       runBtn.disabled = false;
@@ -1834,59 +1859,36 @@ runBtn.addEventListener('click', async () => {
   }, 600);
 });
 
-// Transfer to Resume Builder Conversion Handler (Un-gated for immediate editing)
 function transferToResumeBuilder() {
-  if (!lastParsedResumePayload) {
-    window.location.href = "resume-builder.html";
+  const parsed = lastParsedResumePayload?._parsedResume;
+  const email = localStorage.getItem("jxa_user_email");
+  if (!email || parsed?.classification?.docType !== "resume" || !window.JXA_ProfileMapper) {
+    showToast("Sign in and analyze a readable resume before creating a draft.", "error");
     return;
   }
 
-  // Stage draft payload into sessionStorage
   try {
-    sessionStorage.setItem("jxa_import_draft", JSON.stringify(lastParsedResumePayload));
-  } catch (e) {
-    console.error("Failed to stage draft in sessionStorage:", e);
+    const profile = JXA_ProfileMapper.mapParsedResumeToProfileDraft(parsed);
+    sessionStorage.setItem("jxa_import_draft", JSON.stringify({ email, profile }));
+    window.location.href = "resume-builder.html?mode=import";
+  } catch {
+    showToast("This document could not be transferred. Please try again.", "error");
   }
-
-  // Direct navigation into builder so user can edit their imported resume immediately
-  window.location.href = "resume-builder.html?mode=import";
 }
 
-// 1-Click transfer from scanned resume directly into profile setup
 function applyResumeToProfile() {
-  if (!lastParsedResumePayload) {
-    window.location.href = "profile-setup.html";
+  const parsed = lastParsedResumePayload?._parsedResume;
+  const email = localStorage.getItem("jxa_user_email");
+  if (!email || parsed?.classification?.docType !== "resume") {
+    showToast("Sign in and analyze a readable resume before importing it.", "error");
     return;
   }
   try {
-    const rawState = localStorage.getItem("jxa_local_state");
-    let state = null;
-    try { state = rawState ? JSON.parse(rawState) : {}; } catch(e) {}
-    if (!state) state = {};
-    const existing = state.profile || {};
-    let merged = null;
-    if (window.JXA_ProfileMapper && typeof window.JXA_ProfileMapper.computeProfileMergePlan === "function") {
-      if (lastParsedResumePayload._parsedResume) {
-        const plan = window.JXA_ProfileMapper.computeProfileMergePlan(existing, lastParsedResumePayload._parsedResume);
-        const selected = new Set((plan.fieldProposals || []).filter(fp => fp.action === "add").map(fp => fp.field));
-        merged = window.JXA_ProfileMapper.applyConfirmedMerge(existing, plan, selected);
-      } else {
-        merged = { ...existing, ...lastParsedResumePayload };
-      }
-    } else {
-      merged = { ...existing, ...lastParsedResumePayload };
-    }
-    delete merged._parsedResume;
-    localStorage.setItem("jxa_local_profile", JSON.stringify(merged));
-    localStorage.setItem("jxa_profile_cache", JSON.stringify(merged));
-    state.profile = merged;
-    localStorage.setItem("jxa_local_state", JSON.stringify(state));
-    showToast("Profile auto-filled from resume (existing fields preserved)! Redirecting...", "success");
-    setTimeout(() => {
-      window.location.href = "profile-setup.html";
-    }, 400);
-  } catch(e) {
+    const { originalText, normalizedText, ...document } = parsed;
+    sessionStorage.setItem("jxa_pending_resume_review", JSON.stringify({ email, document, fileName: fileNameText?.textContent || 'Resume' }));
     window.location.href = "profile-setup.html";
+  } catch {
+    showToast("This document could not be transferred for review.", "error");
   }
 }
 

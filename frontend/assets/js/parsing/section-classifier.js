@@ -18,7 +18,8 @@
     { canonical: "publications", patterns: [/^(?:publications|research\s+publications|papers|research)$/i] },
     { canonical: "volunteering", patterns: [/^(?:volunteering|volunteer\s+experience|leadership|extracurricular\s+activities|community\s+involvement)$/i] },
     { canonical: "languages", patterns: [/^(?:languages|spoken\s+languages|language\s+proficiency)$/i] },
-    { canonical: "interests", patterns: [/^(?:interests|hobbies|additional\s+information|coursework|relevant\s+coursework|professional\s+memberships)$/i] }
+    { canonical: "additional", patterns: [/^(?:additional\s+information|availability|notice\s+period)$/i] },
+    { canonical: "interests", patterns: [/^(?:interests|hobbies|coursework|relevant\s+coursework|professional\s+memberships)$/i] }
   ];
 
   const JD_HEADINGS = [
@@ -154,10 +155,65 @@
     };
   }
 
+  function validateJobDescription(text) {
+    if (!text || typeof text !== "string") {
+      return { valid: false, reason: "Invalid job description. The supplied content does not appear to describe a job opportunity. Please provide a job listing or role requirements." };
+    }
+    const clean = text.trim();
+    const words = clean.split(/\s+/).filter(Boolean);
+    if (clean.length < 40 || words.length < 8) {
+      return { valid: false, reason: "Invalid job description. The supplied content is too short to describe a job opportunity. Please provide a job listing or role requirements." };
+    }
+
+    // Reject repetitive gibberish
+    const uniqueWords = new Set(words.map(w => w.toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean));
+    if (uniqueWords.size < 6) {
+      return { valid: false, reason: "Invalid job description. The supplied content does not appear to describe a job opportunity. Please provide a job listing or role requirements." };
+    }
+
+    // Reject resumes or cover letters pasted into the JD field
+    {
+      const cls = classifyDocumentType(clean, "jd");
+      if (cls && cls.docType === "resume") {
+        return { valid: false, reason: "Invalid job description. The supplied content appears to be a resume rather than a job opportunity. Please provide a job listing or role requirements." };
+      }
+    }
+    if (/\b(dear hiring manager|dear recruiter|sincerely,|yours faithfully|i am writing to express my interest|attached is my resume)\b/i.test(clean)) {
+      return { valid: false, reason: "Invalid job description. The supplied content appears to be a cover letter rather than a job opportunity. Please provide a job listing or role requirements." };
+    }
+
+    // Genuine recruitment / hiring-intent signals (never generic words like "role", "years", "develop", "knowledge")
+    const strongRecruitmentPatterns = [
+      /\b(job description|about the role|key responsibilities|responsibilities|what you(?:'ll| will) do|what we(?:'re| are) looking for|we are looking for|we are seeking|we are hiring|is hiring|join our team|apply now|how to apply|equal opportunity employer)\b/i,
+      /\b(minimum qualifications|preferred qualifications|required qualifications|qualifications|requirements|must[- ]have|nice[- ]to[- ]have|who you are|your background|what you bring)\b/i,
+      /\b(candidates? (?:must|should|will)|ideal candidate|you will (?:be|work|build|design|lead|manage|collaborate|own)|proficient in|proficiency in|hands-on experience|years? of experience|freshers? (?:can|are welcome)|entry[- ]level)\b/i,
+      /\b(full[- ]time|part[- ]time|internship|contract[- ]to[- ]hire|hybrid|on[- ]site|remote|ctc|per annum|stipend|salary range|compensation|benefits|reports to)\b/i,
+      /^(?:job\s*title|position|role|company|location|experience|employment\s*type|department)\s*:/im
+    ];
+    let recruitmentHits = 0;
+    for (const rx of strongRecruitmentPatterns) {
+      if (rx.test(clean)) recruitmentHits++;
+    }
+
+    // Also check sentence-level hiring verbs ("Hiring a ...", "Seeking a ...", "Looking for a ...")
+    const hasHiringVerb = /\b(hiring|seeking|recruiting|looking for)\s+(?:an?\s+)?[a-z0-9/+\- ]{2,40}/i.test(clean);
+    if (hasHiringVerb) recruitmentHits++;
+
+    if (recruitmentHits < 2) {
+      return {
+        valid: false,
+        reason: "Invalid job description. The supplied content does not appear to describe a job opportunity. Please provide a job listing or role requirements."
+      };
+    }
+
+    return { valid: true, reason: "" };
+  }
   return {
     RESUME_HEADINGS,
     JD_HEADINGS,
+    isSectionHeading: (line, type) => Boolean(matchHeading(line, type === "jd" ? JD_HEADINGS : RESUME_HEADINGS)),
     detectSections,
-    classifyDocumentType
+    classifyDocumentType,
+    validateJobDescription
   };
 });

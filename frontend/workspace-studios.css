@@ -1,0 +1,138 @@
+/* Document studio components from JobXApply panel.html. */
+.jxa-workspace .studio-template-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 198px), 1fr));
+  gap: 16px;
+}
+
+.studio-template-card {
+  cursor: pointer;
+  border: 0;
+  background: #fff;
+  text-align: left;
+  padding: 10px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--hair);
+  transition: box-shadow .3s var(--out), transform .4s var(--out);
+}
+.studio-template-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px #C9C4FF, 0 20px 34px -22px rgba(50, 50, 93, .4);
+}
+.studio-template-card[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--ind), 0 20px 34px -22px rgba(99, 91, 255, .45);
+}
+.studio-template-card strong { display: block; margin-top: 10px; font-weight: 500; }
+.studio-template-card small { color: var(--jxa-text-muted); font-size: 12px; }
+.studio-template-thumb {
+  width: min(100%, 178px);
+  height: 252px;
+  overflow: hidden;
+  position: relative;
+  margin: 0 auto;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--hair);
+  pointer-events: none;
+}
+.studio-template-thumb > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 794px;
+  transform: scale(.224);
+  transform-origin: 0 0;
+}
+.studio-template-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.studio-template-tiles button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 0;
+  background: #fff;
+  border-radius: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  font: 500 13px var(--jxa-font-sans);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: box-shadow .2s;
+}
+.studio-template-tiles button:hover { box-shadow: inset 0 0 0 1px #C9C4FF; }
+.studio-template-tiles button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ind); }
+.studio-template-tier {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: #EDEBFF;
+  color: var(--ind);
+}
+.studio-template-tier.free { background: #E3F7EA; color: #0E7A38; }
+.jxa-workspace #resume-builder-app,
+.jxa-workspace #cl-workspace-grid {
+  grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  height: auto;
+}
+.jxa-workspace :is(#resume-builder-app, #cl-workspace-grid) button.accordion-header {
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+.jxa-workspace #resume-builder-app .editor-col,
+.jxa-workspace #resume-builder-app .preview-col { min-width: 0; height: auto; overflow: visible; }
+.jxa-workspace #resume-builder-app .preview-col,
+.jxa-workspace #cl-workspace-grid #preview-card { position: sticky; top: 76px; min-width: 0; }
+.jxa-workspace #resume-builder-app .sticky-preview,
+.jxa-workspace #cl-workspace-grid #preview-card {
+  background: #E9EDF3 !important;
+  border-radius: 16px;
+  max-height: calc(100svh - 92px);
+}
+.jxa-workspace #resume-builder-app .preview-container,
+.jxa-workspace #cl-workspace-grid .preview-container { background: #E9EDF3 !important; }
+.jxa-workspace #resume-intake-screen {
+  flex-direction: row;
+  align-items: start;
+  justify-content: stretch;
+  gap: 16px;
+  padding: 0;
+}
+.jxa-workspace #resume-intake-screen .ch h2 { margin: 0; font-size: 14.5px; font-weight: 500; }
+.jxa-workspace #resume-intake-screen .intake-actions { flex-wrap: wrap; }
+.jxa-workspace #resume-intake-screen .intake-btn-primary {
+  background: var(--ind) !important;
+  border-radius: 99px !important;
+  box-shadow: none;
+}
+.jxa-workspace #resume-intake-screen .intake-btn-ghost { border-radius: 99px !important; }
+.jxa-workspace #resume-intake-screen > .intake-card { flex: 1 1 32%; min-width: 0; padding: 20px; }
+.jxa-workspace #resume-intake-screen > .studio-template-panel { flex: 2 1 66%; min-width: 0; }
+.jxa-workspace #resume-intake-screen .intake-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.studio-extension-note { margin: 12px 0 0; font-size: 13px; color: var(--mut); }
+.studio-extension-note a { color: var(--ind); }
+.jxa-workspace #editor-card .studio-cover-template-field { grid-column: 1 / -1; }
+@media (max-width: 1000px) {
+  .jxa-workspace #resume-builder-app,
+  .jxa-workspace #cl-workspace-grid { grid-template-columns: minmax(0, 1fr); }
+  .jxa-workspace #resume-builder-app .preview-col,
+  .jxa-workspace #cl-workspace-grid #preview-card { position: static; }
+  .jxa-workspace #resume-builder-app .sticky-preview,
+  .jxa-workspace #cl-workspace-grid #preview-card { max-height: none; }
+  .jxa-workspace #resume-intake-screen { flex-direction: column; }
+  .jxa-workspace #resume-intake-screen > * { width: 100%; }
+}
+@media (max-width: 480px) {
+  .studio-template-tiles button { align-items: start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-template-card, .studio-template-tiles button { transition: none; }
+}

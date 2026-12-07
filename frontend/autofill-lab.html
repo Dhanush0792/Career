@@ -371,6 +371,7 @@
   .console-line { font-family: 'Geist Mono', monospace; font-size: 11px; color: #5F7089; }
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
+<link rel="stylesheet" href="workspace-tools.css">
 </head>
 <body class="jxa-workspace">
 
@@ -611,6 +612,11 @@ async function init() {
   addLog('[SYS_READY] Lab ready. ' + Object.keys(currentProfile).filter(k => currentProfile[k]).length + ' profile fields filled.', 'info');
 }
 
+function escapeLabText(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
+}
+
 function renderProfileSnap(profile) {
   const snap = document.getElementById('profile-snap');
   snap.innerHTML = PROFILE_DISPLAY_FIELDS.map(([key, label]) => {
@@ -619,7 +625,7 @@ function renderProfileSnap(profile) {
     const display = hasVal ? String(val).slice(0, 40) + (String(val).length > 40 ? '...' : '') : 'Not set';
     return `<div class="profile-row">
       <span class="profile-row__label">${label}</span>
-      <span class="profile-row__val ${hasVal ? '' : 'empty'}">${display}</span>
+      <span class="profile-row__val ${hasVal ? '' : 'empty'}">${escapeLabText(display)}</span>
     </div>`;
   }).join('');
 }
@@ -631,23 +637,28 @@ function renderPortalList() {
     list.innerHTML = '<div class="console-line">No portals available.</div>';
     return;
   }
-  list.innerHTML = portals.map(key => {
-    const p = currentMaps[key];
-    const tier = p.tier || 'Generic';
-    return `<div class="portal-item" data-portal="${key}">
-      <span>${key.charAt(0).toUpperCase() + key.slice(1)}</span>
-      <span class="portal-tier">${tier}</span>
-    </div>`;
-  }).join('');
-
-  list.querySelectorAll('.portal-item').forEach(el => {
-    el.addEventListener('click', () => {
-      list.querySelectorAll('.portal-item').forEach(i => i.classList.remove('active'));
-      el.classList.add('active');
-      activePortal = el.dataset.portal;
+  list.replaceChildren();
+  for (const key of portals) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'portal-item';
+    button.setAttribute('aria-pressed', 'false');
+    const name = document.createElement('span');
+    name.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+    const tier = document.createElement('span');
+    tier.className = 'portal-tier';
+    tier.textContent = currentMaps[key].tier || 'Generic';
+    button.append(name, tier);
+    button.addEventListener('click', () => {
+      for (const item of list.querySelectorAll('.portal-item')) {
+        item.classList.toggle('active', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
+      }
+      activePortal = key;
       renderFieldMap(activePortal);
     });
-  });
+    list.append(button);
+  }
 }
 
 function renderFieldMap(portalKey) {
@@ -673,9 +684,9 @@ function renderFieldMap(portalKey) {
     if (hasVal) filledCount++;
     const displayVal = hasVal ? String(profileVal).slice(0, 60) + (String(profileVal).length > 60 ? '...' : '') : 'Not in profile';
     return `<tr>
-      <td class="field-label">${fieldKey}</td>
-      <td><span class="field-selector-chip" title="${selectors[0]}">${selectors[0]}</span></td>
-      <td class="${hasVal ? 'field-value' : 'field-missing'}">${displayVal}</td>
+      <td class="field-label">${escapeLabText(fieldKey)}</td>
+      <td><span class="field-selector-chip" title="${escapeLabText(selectors[0])}">${escapeLabText(selectors[0])}</span></td>
+      <td class="${hasVal ? 'field-value' : 'field-missing'}">${escapeLabText(displayVal)}</td>
     </tr>`;
   }).join('');
 
@@ -701,7 +712,7 @@ function renderFieldMap(portalKey) {
         <div class="coverage-ring-center">${pct}%</div>
       </div>
       <div class="coverage-meta">
-        <div class="coverage-meta__title">${portalName} Field Coverage</div>
+        <div class="coverage-meta__title">${escapeLabText(portalName)} Field Coverage</div>
         <div class="coverage-meta__sub">${filledCount} of ${keys.length} mapped fields have profile data</div>
         <div class="coverage-bar"><div class="coverage-fill ${pct >= 70 ? 'good' : ''}" style="width:${pct}%"></div></div>
       </div>

@@ -72,62 +72,57 @@ body::after {
 .container {
   max-width: 100%;
   margin: 0;
-  padding: 8px 20px 8px;
+  padding: 12px 20px 36px;
   position: relative;
   z-index: 10;
   flex: 1;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 56px);
-  overflow: hidden;
+  height: auto;
+  min-height: calc(100vh - 56px);
+  overflow: visible;
 }
 .page-label { font-family: 'Geist', system-ui, sans-serif; font-size:10px; color:#635BFF; letter-spacing:.14em; text-transform:uppercase; margin-bottom:2px; }
 .page-title { font-family: 'Geist', system-ui, sans-serif; font-size:28px; font-weight:900; text-transform:uppercase; color:#0A2540; }
 .page-title em { font-style:normal; color:#635BFF; }
 
-.grid {
+.grid,
+#cl-workspace-grid {
   display: grid;
-  grid-template-columns: minmax(360px, 420px) 1fr;
-  gap: 16px;
-  flex: 1;
-  height: 100%;
-  min-height: 0;
-  align-items: stretch;
+  width: 100%;
+  height: auto;
 }
 
 .card {
   border: 1px solid #E3E8EE;
-  background: rgba(255,255,255,.03);
-  padding: 14px 16px;
+  background: #FFFFFF;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  border-radius: 12px;
-  backdrop-filter: blur(16px);
+  gap: 12px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(10,37,64,.04), 0 12px 24px -18px rgba(50,50,93,.16);
 }
 
 #editor-card {
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 6px;
+  height: auto !important;
+  overflow: visible !important;
+  padding-right: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
-#editor-card::-webkit-scrollbar {
-  width: 6px;
-}
-#editor-card::-webkit-scrollbar-track {
-  background: #EEF2F7;
-}
-#editor-card::-webkit-scrollbar-thumb {
-  background: rgba(0, 243, 255, 0.2);
-  border-radius: 3px;
+#editor-card input,
+#editor-card select,
+#editor-card textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 #preview-card {
-  height: 100%;
+  height: auto !important;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -136,27 +131,27 @@ body::after {
 /* Expandable Accordion Sections */
 .accordion-section {
   border: 1px solid #E3E8EE;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
-  background: rgba(10, 15, 30, 0.4);
+  background: #FFFFFF;
   flex-shrink: 0;
   transition: border-color 0.2s;
 }
 .accordion-section.open {
-  border-color: rgba(91,79,232,0.4);
+  border-color: #DCD7FE;
 }
 .accordion-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 11px 16px;
   cursor: pointer;
   user-select: none;
-  background: rgba(91,79,232,0.06);
+  background: #F6F9FC;
   transition: background 0.15s;
 }
 .accordion-header:hover {
-  background: rgba(91,79,232,0.12);
+  background: #EDEBFF;
 }
 .accordion-title {
   font-family: 'Geist', system-ui, sans-serif;
@@ -1060,6 +1055,7 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
 }
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
+<link rel="stylesheet" href="workspace-studios.css">
 </head>
 <body class="jxa-workspace">
 
@@ -1068,7 +1064,7 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
 <main class="jxa-main container">
   <header class="jxa-hd">
     <div>
-      <h1>Cover Letters</h1>
+      <h1>Cover Letter Studio</h1>
       <p class="jxa-hd-sub">Craft recruiter-ready letters matched to your resume and target role.</p>
     </div>
     <div class="jxa-seg" id="cl-top-tabs" role="tablist" aria-label="Cover letter mode">
@@ -1123,11 +1119,11 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
         </div>
 
         <div class="cl-intake-field">
-          <label for="intake-cl-template">Style &amp; Typography <span class="hint" id="intake-cl-tpl-hint">Auto: 02</span></label>
+          <label for="intake-cl-template">Style &amp; Typography <span class="hint" id="intake-cl-tpl-hint">Auto: 01</span></label>
           <select id="intake-cl-template">
             <option value="auto" selected>Default — Auto-select by experience level</option>
             <option value="01">01 — Classic Corporate (Palatino Serif · Free)</option>
-            <option value="02">02 — Modern Minimalist (Helvetica Sans · Free)</option>
+            <option value="02">02 — Modern Minimalist (Helvetica Sans · Pro)</option>
             <option value="03">03 — Narrative / Storyteller (Charter Serif · Pro)</option>
             <option value="04">04 — Executive Strategist (Times Serif · Pro)</option>
             <option value="05">05 — Technical / Developer (Monospace Headers · Pro)</option>
@@ -1162,7 +1158,7 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
         </button>
         <button type="button" class="cl-intake-btn-primary" onclick="triggerCoverLetterGeneration()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>Generate Tailored Letter</span>
+          <span>Generate Cover Letter</span>
         </button>
       </div>
     </div>
@@ -1198,34 +1194,19 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
 
       <!-- 01 Target Job Details -->
       <div class="accordion-section open" id="cl-acc-job">
-        <div class="accordion-header" onclick="toggleAccordion('cl-acc-job')">
+        <button type="button" class="accordion-header" aria-expanded="true" aria-controls="cl-acc-job-body" onclick="toggleAccordion('cl-acc-job')">
           <span class="accordion-title">Target Job & Style</span>
-          <span class="accordion-chevron">[ - ]</span>
-        </div>
-        <div class="accordion-body">
+          <span class="accordion-chevron" aria-hidden="true">[ - ]</span>
+        </button>
+        <div class="accordion-body" id="cl-acc-job-body">
           <div class="form-grid-2">
             <div class="form-row">
-              <label>Select Style Template</label>
-              <select id="template-select">
-                <option value="01">Classic Corporate (Palatino Serif)</option>
-                <option value="02">Modern Minimalist (Helvetica Sans)</option>
-                <option value="03">Narrative / Storyteller (Charter Serif)</option>
-                <option value="04">Executive Strategist (Times Serif)</option>
-                <option value="05">Technical / Developer (Monospace Headers)</option>
-                <option value="06">Bold & Impactful (Helvetica Bold)</option>
-                <option value="07">Academic Formal (Times Traditional)</option>
-                <option value="08">Startup Builder (Helvetica Compact)</option>
-                <option value="09">Career Pivot / Transition (Palatino Minimal)</option>
-                <option value="10">Referral-Based (Traditional Flush)</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label>Company Name</label>
+              <label for="company-input">Company Name</label>
               <input type="text" id="company-input" placeholder="e.g. Google India" maxlength="120">
             </div>
             
             <div class="form-row">
-              <label>Target Role / Position</label>
+              <label for="role-input">Target Role / Position</label>
               <select id="role-input" onchange="handleCoverLetterRoleSelection()">
                 <option value="">Select Target Role</option>
                 <option value="SDE">SDE</option>
@@ -1241,12 +1222,28 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
             </div>
 
             <div class="form-row">
-              <label>Experience Level</label>
+              <label for="cl-experience-level">Experience Level</label>
               <select id="cl-experience-level" onchange="handleCoverLetterRoleSelection()">
                 <option value="Student">Student (Academic / Intern)</option>
                 <option value="Fresher" selected>Fresher (0-1 yrs)</option>
                 <option value="Experienced">Experienced (2+ yrs)</option>
               </select>
+            </div>
+            <div class="form-row studio-cover-template-field">
+              <label for="template-select">Style template</label>
+              <select id="template-select">
+                <option value="01">Classic Corporate (Palatino Serif)</option>
+                <option value="02">Modern Minimalist (Helvetica Sans)</option>
+                <option value="03">Narrative / Storyteller (Charter Serif)</option>
+                <option value="04">Executive Strategist (Times Serif)</option>
+                <option value="05">Technical / Developer (Monospace Headers)</option>
+                <option value="06">Bold & Impactful (Helvetica Bold)</option>
+                <option value="07">Academic Formal (Times Traditional)</option>
+                <option value="08">Startup Builder (Helvetica Compact)</option>
+                <option value="09">Career Pivot / Transition (Palatino Minimal)</option>
+                <option value="10">Referral-Based (Traditional Flush)</option>
+              </select>
+              <div class="studio-template-tiles" id="editor-cl-template-strip" role="group" aria-label="Cover letter templates"></div>
             </div>
           </div>
         </div>
@@ -1254,24 +1251,24 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
 
       <!-- 02 Recipient Details -->
       <div class="accordion-section" id="cl-acc-recipient">
-        <div class="accordion-header" onclick="toggleAccordion('cl-acc-recipient')">
+        <button type="button" class="accordion-header" aria-expanded="false" aria-controls="cl-acc-recipient-body" onclick="toggleAccordion('cl-acc-recipient')">
           <span class="accordion-title">Recipient Details</span>
-          <span class="accordion-chevron">[ + ]</span>
-        </div>
-        <div class="accordion-body">
+          <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+        </button>
+        <div class="accordion-body" id="cl-acc-recipient-body">
           <div class="form-grid-2">
             <div class="form-row">
-              <label>Recipient Name</label>
+              <label for="recipient-name">Recipient Name</label>
               <input type="text" id="recipient-name" placeholder="e.g. hiring manager, recruiter" value="Hiring Team">
             </div>
 
             <div class="form-row">
-              <label>Recipient Title</label>
+              <label for="recipient-title">Recipient Title</label>
               <input type="text" id="recipient-title" placeholder="e.g. Director" value="Hiring Manager">
             </div>
 
             <div class="form-row form-col-12">
-              <label>Recipient Address / Location</label>
+              <label for="recipient-address">Recipient Address / Location</label>
               <input type="text" id="recipient-address" placeholder="e.g. Bangalore Office, Karnataka">
             </div>
           </div>
@@ -1280,11 +1277,11 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
 
       <!-- 03 Pitch & Formatting Options -->
       <div class="accordion-section" id="cl-acc-options">
-        <div class="accordion-header" onclick="toggleAccordion('cl-acc-options')">
+        <button type="button" class="accordion-header" aria-expanded="false" aria-controls="cl-acc-options-body" onclick="toggleAccordion('cl-acc-options')">
           <span class="accordion-title">Pitch & Formatting</span>
-          <span class="accordion-chevron">[ + ]</span>
-        </div>
-        <div class="accordion-body">
+          <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
+        </button>
+        <div class="accordion-body" id="cl-acc-options-body">
           <div class="form-grid-2">
             <div class="form-row">
               <label>Subject Line Template</label>
@@ -1347,7 +1344,7 @@ body.jxa-workspace .cl-intake-card { max-width: 100% !important; padding: 22px !
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <div class="tabs-header" style="border-bottom:none; margin:0; background:#FFFFFF; border:1px solid #E3E8EE; border-radius:8px; padding:2px;">
             <button class="tab-btn active" onclick="switchTab('rich')" style="border-radius:6px; padding:5px 12px; font-size:11px; font-weight:600;">RICH</button>
             <button class="tab-btn" onclick="switchTab('latex')" style="border-radius:6px; padding:5px 12px; font-size:11px; font-weight:600;">LATEX</button>
@@ -1407,6 +1404,7 @@ window.toggleAccordion = function(id) {
   const sec = document.getElementById(id);
   if (!sec) return;
   sec.classList.toggle('open');
+  sec.querySelector('.accordion-header')?.setAttribute('aria-expanded', String(sec.classList.contains('open')));
   const chevron = sec.querySelector('.accordion-chevron');
   if (chevron) {
     chevron.textContent = sec.classList.contains('open') ? '[ - ]' : '[ + ]';
@@ -1527,10 +1525,10 @@ const ROLE_SUMMARIES = {
 };
 
 const PREDEFINED_SUMMARIES = {
-  technical: "Over the course of my career, I have focused on constructing highly scalable, resilient frontend and fullstack web architectures. My stack centers on React, Node.js, and TypeScript, backed by robust cloud infrastructures. I specialize in optimizing bundle sizes, reducing rendering overhead, and establishing micro-frontend sync servers. I am excited to apply these core skills to your engineering challenges.",
-  executive: "I offer a proven track record of product strategy, team scaling, and metrics-driven development cycles. By aligning engineering priorities with key customer acquisitions, I have led departments to launch core features that reduced churn by 18% and optimized cloud operational expenditure by $45K annually. I look forward to bringing this leadership to your team.",
-  narrative: "My journey into software engineering started with building developer tools that automated my own workflows, eventually growing into a passionate career solving real-world challenges. I believe that product engineering requires listening closely to users, keeping codebases clean, and shipping early and often. I am motivated to join your collaborative culture.",
-  pivot: "Having spent several years refining my core skills in data analytics and customer strategy, I have pivoted into full-time product engineering. My background gives me a unique advantage: I don't just build code; I understand customer journeys, user data, and how web applications drive user retention. I am eager to apply this unique cross-functional skill set to your team."
+  technical: "I would welcome the chance to discuss how my skills could contribute to the technical work of your team.",
+  executive: "I would value a discussion about the team's priorities and where I could contribute.",
+  narrative: "I would welcome a conversation about what drew me to this opportunity and how my background relates to the work.",
+  pivot: "I would welcome a chance to explain how my existing skills could transfer to this role."
 };
 
 function addLog(text, cls = '') {
@@ -1736,11 +1734,7 @@ function showCoverLetterEditor(shouldFit = true) {
 
 function resolveCoverLetterTemplateId() {
   const raw = document.getElementById("intake-cl-template")?.value || "auto";
-  const exp = document.getElementById("intake-cl-experience")?.value || "Fresher";
-  if (raw === "auto") {
-    return exp === "Experienced" ? "01" : "02";
-  }
-  return raw;
+  return raw === "auto" ? "01" : raw;
 }
 
 function updateCoverLetterTemplateHint() {
@@ -1801,13 +1795,14 @@ async function triggerCoverLetterGeneration() {
 
   if (!company && !role) {
     showToast("Please provide Target Company or Position", "error");
-    return;
+    return false;
   }
 
   updateLivePreview();
   triggerAutoSave();
   if (typeof modal !== "undefined" && modal) modal.classList.remove("active");
   showCoverLetterEditor(true);
+  return true;
 }
 
 // Debounced Cloud Sync Trigger
@@ -2080,22 +2075,19 @@ function getCoverLetterPayloadData() {
 
   const summaryKey = document.getElementById('summary-select')?.value || '';
   // Prioritize user's own authentic professional summary, unless they specifically chose a predefined template pitch
-  let summaryBody = userProfile.summary || '';
-  if (summaryKey && PREDEFINED_SUMMARIES[summaryKey]) {
-    summaryBody = PREDEFINED_SUMMARIES[summaryKey];
-  } else if (!summaryBody) {
-    summaryBody = 'I am excited to bring my engineering background and collaborative approach to your product challenges.';
-  }
+  const profileSummary = userProfile.summary || '';
+  const summaryBody = [profileSummary, summaryKey !== 'custom_role' ? PREDEFINED_SUMMARIES[summaryKey] : '']
+    .filter(Boolean).join(' ');
 
   // Extract candidate profile details with clean fallbacks
-  const candName = userProfile.fullName || 'Candidate Name';
-  const candEmail = userProfile.email || 'candidate@example.com';
+  const candName = userProfile.fullName || '';
+  const candEmail = userProfile.email || '';
   const candPhone = userProfile.phone || '';
   const candLinkedin = userProfile.linkedin || '';
   const candPortfolio = userProfile.portfolio || userProfile.github || '';
 
   // Tailor bodyParagraph2 using user's real skills if available
-  let skillsMention = 'modern frameworks, microservices, and reliable architectures';
+  let skillsMention = '';
   if (userProfile.skills) {
     const skillList = typeof userProfile.skills === 'string' ? userProfile.skills.split(',').map(s => s.trim()).filter(Boolean) : (Array.isArray(userProfile.skills) ? userProfile.skills : []);
     if (skillList.length > 0) {
@@ -2113,14 +2105,14 @@ function getCoverLetterPayloadData() {
     date: today,
     recipientName: document.getElementById('recipient-name')?.value.trim() || 'Hiring Team',
     recipientTitle: document.getElementById('recipient-title')?.value.trim() || 'Hiring Manager',
-    companyName: company || '[Target Company]',
-    companyAddress: document.getElementById('recipient-address')?.value.trim() || 'Headquarters / Regional Office',
-    subjectLine: document.getElementById('opt-subject')?.checked ? (document.getElementById('subject-input')?.value.trim() || `RE: Application for ${role || 'Engineering'} Role`) : '',
+    companyName: company,
+    companyAddress: document.getElementById('recipient-address')?.value.trim() || '',
+    subjectLine: document.getElementById('opt-subject')?.checked ? (document.getElementById('subject-input')?.value.trim() || `RE: Application for ${role || 'the open role'}`) : '',
     salutation: `Dear ${document.getElementById('recipient-name')?.value.trim() || 'Hiring Team'},`,
-    openingParagraph: `I am writing to express my strong interest in the ${role || 'Software Engineering'} position at ${company || 'your organization'}. As an engineer with a track record of crafting user-centric platforms and clean API endpoints, I am confident in my ability to immediately add value to your team.`,
+    openingParagraph: `I am writing to apply for ${role ? 'the ' + role + ' position' : 'an open position'}${company ? ' at ' + company : ''}.`,
     bodyParagraph1: summaryBody,
-    bodyParagraph2: `What excites me most about ${company || 'your organization'} is your dedication to engineering excellence and developer ergonomics. I am eager to apply my experience in ${skillsMention} to help scale your operations.`,
-    closingParagraph: `I would appreciate the opportunity to speak with you further regarding how my skills align with your engineering needs. Thank you for your time, consideration, and dedication to building high-impact technology.`,
+    bodyParagraph2: skillsMention ? `My skills include ${skillsMention}.` : '',
+    closingParagraph: 'Thank you for considering my application. I would welcome the opportunity to discuss the role with you.',
     signOff: 'Sincerely,',
     enclosureLine: document.getElementById('opt-enclosure')?.checked ? document.getElementById('enclosure-input')?.value.trim() : ''
   };
@@ -2394,13 +2386,18 @@ function renderCoverLetterTemplateGalleries() {
     CL_TEMPLATE_CATALOG.forEach((tpl) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cl-editor-tpl-pill' + (tpl.id === activeId ? ' is-selected' : '');
+      btn.setAttribute('aria-pressed', String(tpl.id === activeId));
       btn.title = tpl.name + ' (' + tpl.sub + ')';
-      btn.textContent = tpl.id + (tpl.free ? ' · Free' : '');
+      btn.append(`${tpl.id} ${tpl.name}`);
+      const badge = document.createElement('span');
+      badge.className = 'studio-template-tier' + (tpl.free ? ' free' : '');
+      badge.textContent = tpl.free ? 'Free' : 'Pro';
+      btn.append(badge);
       btn.onclick = () => {
         if (editorSel) editorSel.value = tpl.id;
         if (intakeSel) intakeSel.value = tpl.id;
-        renderCoverLetterTemplateGalleries();
+        for (const card of editorStrip.children) card.setAttribute('aria-pressed', String(card === btn));
+        updateCoverLetterTemplateHint();
         if (typeof updateLivePreview === 'function') updateLivePreview();
         if (typeof triggerAutoSave === 'function') triggerAutoSave();
       };
@@ -2440,14 +2437,14 @@ function switchTab(tab) {
   }
 }
 
-let userZoomScale = 1.0; // Default to 100% natural view
+let userZoomScale = null;
 
 function changeZoom(delta) {
   const container = document.getElementById('tab-rich');
   const sheet = document.getElementById('letter-preview-content');
   if (!container || !sheet) return;
 
-  let current = userZoomScale !== null ? userZoomScale : 1.0;
+  let current = userZoomScale ?? getCoverLetterFitScale(container, sheet);
   current = Math.max(0.4, Math.min(1.8, Math.round((current + delta) * 20) / 20));
   userZoomScale = current;
 
@@ -2459,10 +2456,14 @@ function resetZoomToFit() {
   const sheet = document.getElementById('letter-preview-content');
   if (!container || !sheet) return;
 
-  const availW = container.clientWidth - 32;
-  const fitScale = Math.min(1.1, Math.max(0.5, availW / 794));
-  userZoomScale = Math.round(fitScale * 100) / 100;
-  applyZoom(userZoomScale, container, sheet);
+  userZoomScale = null;
+  fitPreview();
+}
+
+function getCoverLetterFitScale(container, sheet) {
+  const style = getComputedStyle(container);
+  const width = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  return Math.min(1, Math.max(.25, width / sheet.offsetWidth));
 }
 
 function applyZoom(scale, container, sheet) {
@@ -2482,7 +2483,9 @@ function fitPreview() {
   const container = document.getElementById('tab-rich');
   const sheet = document.getElementById('letter-preview-content');
   if (!container || !sheet) return;
-  applyZoom(userZoomScale || 1.0, container, sheet);
+  if (container.clientWidth && sheet.offsetWidth) {
+    applyZoom(userZoomScale ?? getCoverLetterFitScale(container, sheet), container, sheet);
+  }
 }
 
 // Observe container resize smoothly
@@ -2704,7 +2707,7 @@ function switchClTopTab(mode) {
   const tSaved = document.getElementById('cl-tab-saved');
   const pSaved = document.getElementById('cl-saved-letters-panel');
   const intake = document.getElementById('cl-intake-screen');
-  const app = document.getElementById('cl-editor-workspace') || document.querySelector('.workspace-grid');
+  const app = document.getElementById('cl-workspace-grid');
   if (mode === 'saved') {
     tCreate?.classList.remove('active');
     tSaved?.classList.add('active');
@@ -2716,16 +2719,17 @@ function switchClTopTab(mode) {
     tSaved?.classList.remove('active');
     tCreate?.classList.add('active');
     if (pSaved) pSaved.style.display = 'none';
-    if (intake) intake.style.display = 'block';
+    if (intake) intake.style.display = 'flex';
+    if (app) app.style.display = 'none';
   }
 }
 document.addEventListener('DOMContentLoaded', () => {
   const origTrigger = window.triggerCoverLetterGeneration;
   if (typeof origTrigger === 'function') {
-    window.triggerCoverLetterGeneration = function() {
-      const res = origTrigger.apply(this, arguments);
-      setTimeout(saveCurrentClToList, 1800);
-      return res;
+    window.triggerCoverLetterGeneration = async function() {
+      const generated = await origTrigger.apply(this, arguments);
+      if (generated) saveCurrentClToList();
+      return generated;
     };
   }
 });

@@ -101,18 +101,19 @@ body.jxa-workspace {
   padding: 20px 22px;
   margin-bottom: 24px;
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto;
   gap: 14px;
   align-items: end;
 }
-@media (max-width: 990px) {
-  .search-box { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1150px) {
+  .search-box { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .search-box { grid-template-columns: 1fr; }
 }
 .search-group {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 6px;
 }
@@ -122,6 +123,8 @@ body.jxa-workspace {
   color: #33465C;
 }
 .search-input, .search-select {
+  width: 100%;
+  min-width: 0;
   background: #FFFFFF;
   border: 1px solid #CBD5E1;
   padding: 10px 13px;
@@ -341,112 +344,18 @@ body.jxa-workspace {
   max-width: 480px;
   margin: 0 auto;
 }
-.jobs-locked-wrap {
-  position: relative;
-  min-height: calc(100vh - 130px);
-}
-.jobs-blur-layer {
-  filter: blur(7px);
-  opacity: 0.52;
-  pointer-events: none;
-  user-select: none;
-}
-.jobs-lock-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  z-index: 10;
-}
-.jobs-lock-card {
-  width: 100%;
-  max-width: 470px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  border: 1px solid #E3E8EE;
-  border-radius: 20px;
-  padding: 34px 32px;
-  text-align: center;
-  box-shadow: 0 24px 60px -22px rgba(10, 37, 64, 0.25);
-}
-.jobs-lock-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: #EDEBFF;
-  color: #635BFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-.jobs-lock-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--jxa-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #635BFF;
-  background: #EDEBFF;
-  border: 1px solid #DCD7FE;
-  border-radius: 999px;
-  padding: 4px 12px;
-  margin-bottom: 14px;
-}
-.jobs-lock-title {
-  margin: 0 0 10px;
-  font-family: var(--jxa-font-display);
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: #0A2540;
-}
-.jobs-lock-desc {
-  margin: 0 0 22px;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: #5F7089;
-}
-.jobs-lock-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
+<link rel="stylesheet" href="workspace-tools.css">
 </head>
 <body class="jxa-workspace">
 <nav class="nav" id="main-nav"></nav>
 
 <main class="jxa-main container">
-  <div class="jobs-locked-wrap">
-    <div class="jobs-lock-overlay" role="region" aria-label="Job Discovery coming soon">
-      <div class="jobs-lock-card">
-        <div class="jobs-lock-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </div>
-        <div><span class="jobs-lock-pill">Building · On The Way</span></div>
-        <h2 class="jobs-lock-title">Job Discovery is Launching Soon</h2>
-        <p class="jobs-lock-desc">We're putting the finishing touches on live job feeds, ATS match scoring, and direct portal filtering. Stay tuned — arriving in a few days.</p>
-        <div class="jobs-lock-actions">
-          <a href="extension-setup.html" class="jxa-btn-pill jxa-btn-primary">Browser Extension</a>
-          <a href="tracker.html" class="jxa-btn-pill jxa-btn-secondary">Open Applications</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="jobs-blur-layer" aria-hidden="true" inert>
-      <header class="jxa-hd">
+  <header class="jxa-hd">
     <div>
-      <h1 style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">Job Discovery <span class="sample-pill">SAMPLE PREVIEW</span></h1>
-      <p class="jxa-hd-sub">Demonstration feed showing ATS match previews with 3 sample listings.</p>
+      <h1>Find Jobs</h1>
+      <p class="jxa-hd-sub">Search available listings by role or location.</p>
     </div>
     <div class="jxa-hd-actions">
       <a href="tracker.html" class="jxa-btn-pill jxa-btn-secondary">Open Tracker &rarr;</a>
@@ -454,7 +363,7 @@ body.jxa-workspace {
     </div>
   </header>
 
-  <form class="search-box" id="search-form" onsubmit="event.preventDefault(); searchJobs();">
+  <form class="search-box cd" id="search-form" onsubmit="event.preventDefault(); searchJobs();">
     <div class="search-group">
       <label for="search-q">Keyword / Role</label>
       <input type="text" class="search-input" id="search-q" placeholder="e.g. Software, React, TCS">
@@ -482,6 +391,7 @@ body.jxa-workspace {
         <option value="Workday">Workday</option>
         <option value="Ashby">Ashby</option>
         <option value="LinkedIn">LinkedIn</option>
+        <option value="Adzuna">Adzuna</option>
       </select>
     </div>
 
@@ -499,12 +409,10 @@ body.jxa-workspace {
   <div class="recs-header">
     All Job Listings
   </div>
-  <div class="results-grid" id="jobs-container">
+  <div class="results-grid" id="jobs-container" aria-live="polite">
     <div class="empty-state">
       <div class="empty-state__label">Initiate Search</div>
       <div class="empty-state__hint">Enter keywords to query JobXApply's global job search pipeline.</div>
-    </div>
-  </div>
     </div>
   </div>
 </main>
@@ -561,7 +469,9 @@ async function searchJobs() {
     const response = await fetch(`${(window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1')?'http://localhost:8787':'https://jobxapply-backend.onrender.com'}/api/jobs/search?q=${encodeURIComponent(q)}&l=${encodeURIComponent(l)}`, { headers });
     const data = await response.json();
 
-    if (response.ok && data.source === 'local_database') {
+    if (!response.ok) throw new Error('Job search failed: ' + response.status);
+
+    if (data.unavailable || data.source === 'local_database') {
       container.innerHTML = '<div class="empty-state" style="padding:36px 24px;text-align:center;"><h3 style="margin:0 0 8px;color:#0A2540;">Live Job Discovery Is Not Connected</h3><p style="color:#33465C;max-width:520px;margin:0 auto 18px;">External job-board aggregation is not enabled in this environment, and sample placeholder listings are hidden. Browse jobs directly on your preferred portals, use the JobXApply extension to autofill, and track every application in your Tracker.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><a href="tracker.html" class="jxa-btn jxa-btn-primary jxa-btn-sm">Open Application Tracker &rarr;</a><a href="portals.html" class="jxa-btn jxa-btn-secondary jxa-btn-sm">View Supported Portals</a></div></div>';
       return;
     }
@@ -574,7 +484,8 @@ async function searchJobs() {
         let score = 0;
 
         if (userProfile && userProfile.skills && required.length > 0) {
-          const profileSkills = userProfile.skills.split(',').map(s => s.trim().toLowerCase());
+          const skills = Array.isArray(userProfile.skills) ? userProfile.skills : userProfile.skills.split(',');
+          const profileSkills = skills.map(skill => String(skill).trim().toLowerCase());
           matched = required.filter(s => profileSkills.includes(s.toLowerCase()));
           score = Math.round((matched.length / required.length) * 100);
         }
@@ -644,18 +555,21 @@ function renderJobCard(job, isRecommended) {
   let matchClass = 'none';
   let badgeText = 'No profile skills match';
 
-  if (job.matchScore > 0) {
+  if (!job.skillsRequired?.length) {
+    badgeText = '';
+  } else if (job.matchScore > 0) {
     matchClass = isHighMatch ? 'high' : 'low';
     badgeText = `${job.matchScore}% ATS Match`;
   }
 
   const required = job.skillsRequired || [];
+  const listingUrl = /^https?:\/\//i.test(job.url || "") ? job.url : "";
 
   return `
     <div class="job-card">
       <div class="job-badge-row">
         <span class="job-company">${escapeHtml(job.company)}</span>
-        <span class="match-badge ${matchClass}">${badgeText}</span>
+        ${badgeText ? `<span class="match-badge ${matchClass}">${badgeText}</span>` : ""}
       </div>
       <h3 class="job-title">${escapeHtml(job.title)}</h3>
       <div class="job-meta">
@@ -678,14 +592,10 @@ function renderJobCard(job, isRecommended) {
 
       <div class="job-actions">
         <span class="job-salary">${escapeHtml(job.salary)}</span>
-        <button onclick="logAndApply('${job.id}')" class="btn-apply">Apply with Autofill</button>
+        ${listingUrl ? `<a href="${escapeHtml(listingUrl)}" target="_blank" rel="noopener noreferrer" class="btn-apply">Open listing</a>` : ""}
       </div>
     </div>
   `;
-}
-
-function logAndApply(id) {
-  window.open(`apply-sandbox.html?jobId=${id}`, "_blank");
 }
 
 function escapeHtml(str) {

@@ -177,12 +177,15 @@ main{min-height:60vh}
 .dg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.dg2 label,.nt{font-size:13px;font-weight:500;color:var(--mut);display:block}.dg2 input{display:block;width:100%;height:40px;border:1px solid var(--hair);border-radius:10px;padding:0 10px;margin-top:6px;font:inherit;color:var(--ink)}.nt textarea{display:block;width:100%;height:84px;border:1px solid var(--hair);border-radius:10px;padding:10px;margin:6px 0 16px;font:inherit;color:var(--ink);resize:vertical}
 .dp h4{margin:6px 0 12px;font-size:14px;font-weight:600}.act{list-style:none;margin:0 0 24px;padding:0}.act li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;padding:0 0 16px;font-size:14px;position:relative;animation:cin .45s var(--out) both}.act li::before{content:"";position:absolute;left:3px;top:16px;bottom:0;border-left:1.5px solid var(--hair)}.act li:last-child::before{display:none}.act i{width:8px;height:8px;border-radius:50%;background:var(--ind);margin-top:7px}.act time{color:var(--mut);font-size:12.5px;white-space:nowrap}
 </style>
-<script src="shared-shell.js?v=2">
-  (function syncPricingWithBackend() {
-    if (localStorage.getItem('jxa_token') && typeof renderNav === 'function') {
+<script src="shared-shell.js?v=4"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const signedIn = Boolean(localStorage.getItem('jxa_token'));
+    if (signedIn && typeof renderNav === 'function') {
       const pubHd = document.getElementById('hd');
       if (pubHd) pubHd.style.display = 'none';
       renderNav(document.getElementById('main-nav'), 'pricing.html');
+      document.getElementById('v')?.classList.add('jxa-main');
     }
     const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : ((window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1') ? 'http://localhost:8787/api' : 'https://jobxapply-backend.onrender.com/api');
     fetch(apiBase + '/plans').then(r => r.ok ? r.json() : null).then(data => {
@@ -190,6 +193,32 @@ main{min-height:60vh}
       const pro = data.plans.find(p => p.id === 'pro');
       if (pro) {
         document.querySelectorAll('.plan.pro .pp').forEach(el => { el.textContent = '₹' + pro.amountInr; });
+      }
+      if (signedIn) {
+        const comparison = document.querySelector('.pt tbody');
+        const plans = ['free', 'pro'].map(id => data.plans.find(plan => plan.id === id));
+        if (!comparison || !plans.every(plan => plan?.limits)) return;
+        const amount = (value, suffix = '') => value == null ? 'Unlimited' : value + suffix;
+        const rows = [
+          limits => amount(limits.autofillsPerMonth, ' per 30 days'),
+          limits => amount(limits.trackerMaxApplications),
+          limits => amount(limits.atsMatchesPerMonth, ' per 30 days'),
+          limits => {
+            const resume = amount(limits.resumeExportsPerMonth);
+            const cover = amount(limits.coverLetterExportsPerMonth);
+            if (limits.resumeExportsPerMonth == null && limits.coverLetterExportsPerMonth == null) return 'Unlimited';
+            return `${resume} resumes and ${cover} letters per 30 days. Tailored limits: ${amount(limits.tailoredResumeExportsPerMonth)} resumes and ${amount(limits.tailoredCoverLetterExportsPerMonth)} letters.`;
+          },
+          limits => amount(limits.savedResumeDraftsMax),
+          limits => `${limits.resumeTemplates.length} resume and ${limits.coverLetterTemplates.length} cover letter`,
+          limits => [limits.latexExport && 'LaTeX export', limits.advancedAnalytics && 'advanced analytics'].filter(Boolean).join(', ') || '—',
+          limits => limits.cloudSync ? 'Included' : '—'
+        ];
+        for (const [index, describe] of rows.entries()) {
+          plans.forEach((plan, column) => {
+            comparison.rows[index].cells[column + 1].textContent = describe(plan.limits);
+          });
+        }
       }
     }).catch(() => {});
 
@@ -212,10 +241,17 @@ main{min-height:60vh}
         }
       });
     });
-  })();
+  });
   
 </script>
 <script src="claude-nav.js?v=2"></script>
+<style>
+body.jxa-workspace > .ph { padding: 14px 0 22px; }
+body.jxa-workspace > .ph .rib,
+body.jxa-workspace > footer { display: none; }
+body.jxa-workspace > .ph h1 { font-size: clamp(26px, 3vw, 34px); }
+body.jxa-workspace #v .sec { max-width: 1360px; }
+</style>
 </head>
 <body>
 <nav id="main-nav"></nav>

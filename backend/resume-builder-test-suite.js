@@ -31,11 +31,12 @@ function assert(cond, msg) {
   }
 }
 
-function reqRaw(port, method, pathname, body = null, token = null) {
+function reqRaw(port, method, pathname, body = null, token = null, origin = null) {
   return new Promise((resolve, reject) => {
     const payload = body !== null ? JSON.stringify(body) : null;
     const headers = { "Content-Type": "application/json" };
     if (token) headers["Authorization"] = `Bearer ${token}`;
+    if (origin) headers.Origin = origin;
     if (payload) headers["Content-Length"] = Buffer.byteLength(payload);
     const req = http.request({ hostname: "127.0.0.1", port, path: `/api${pathname}`, method, headers }, (res) => {
       const chunks = [];
@@ -181,8 +182,8 @@ async function run() {
   assert(!texLong.includes("\\write18{"), "LaTeX command injection escaped");
   assert(/\/Count\s+[2-9]/.test(pdfLong), "Long profile automatically paginates to multi-page PDF");
 
-  // 6. Generate sample PDFs for all 6 templates (F01..E03) into scratch/sample_pdfs
-  const sampleDir = "C:/Users/Desktop/.gemini/antigravity/brain/1adcd744-1be8-44e5-930f-274f50d20add/scratch/sample_pdfs";
+  // 6. Generate sample PDFs for all 6 templates (F01..E03).
+  const sampleDir = process.env.JOBXAPPLY_RESUME_TEST_PDFS || fs.mkdtempSync(path.join(os.tmpdir(), "jxa-resume-pdfs-"));
   fs.mkdirSync(sampleDir, { recursive: true });
   for (const tid of tplIds) {
     const prof = tid.startsWith("E") ? { ...fresherProfile, experience: [{ role: "Backend Developer", organization: "Example Systems", employmentType: "Full-time", startDate: "Jul 2021", current: true, bullets: ["Designed REST APIs for account workflows.", "Reduced query latency by 25%."] }] } : fresherProfile;
@@ -192,12 +193,70 @@ async function run() {
     assert(buf.toString("latin1").startsWith("%PDF-1.4") && buf.length > 1000, `Generated valid sample PDF for ${tid} (${buf.length} bytes)`);
   }
 
+  const recoveryProfile = {
+    fullName: "Example Candidate",
+    education: [{ degree: "BSc", grade: "8.83/10/10" }],
+    experienceList: [{ role: "Developer", company: "Example Systems", bullets: [], description: "Maintained internal services." }],
+    projectsList: [{ name: "Queue Monitor", bullets: [], description: "Built queue health reports." }],
+    noticePeriodDays: "Immediately",
+    skills: "HTML/CSS, Docker"
+  };
+  const legacyDraft = {
+    experience: [{ role: "[object Object],[object Object]" }],
+    projects: "Queue Monitor\nBuilt queue health reports.",
+    additionalInformation: ["Immediately days notice period"],
+    skills: "HTML/CSS, Docker"
+  };
+  for (const [label, draft] of [["fresh", {}], ["legacy", legacyDraft]]) {
+    const profile = label === "fresh" ? recoveryProfile : {
+      ...recoveryProfile, skillGroups: [{ category: "Domain & Professional", items: ["HTML/CSS"] }]
+    };
+    const normalized = resumeEngine.normalizeProfileToResume(profile, draft, { templateId: "F01" });
+    const markers = ["Maintained internal services.", "Built queue health reports.", "8.83/10", "Available immediately."];
+    const html = resumeEngine.renderResumeHtml(normalized, "F01");
+    const latex = resumeEngine.renderResumeLatex(normalized, "F01");
+    const pdf = resumePdf.generateResumePdfBuffer(normalized, "F01");
+    assert(markers.every(marker => html.includes(marker) && latex.includes(marker) && pdf.includes(marker)),
+      `${label} draft preserves recovered content in HTML, LaTeX and PDF`);
+    assert(!/\[object Object\]|8\.83\/10\/10|Immediately days notice period/.test(html) &&
+      normalized.skillGroups.some(group => group.category === "Frontend" && group.items.includes("HTML/CSS")) &&
+      normalized.skillGroups.some(group => group.category === "Cloud & DevOps" && group.items.includes("Docker")),
+      `${label} draft repairs invalid text and categorizes the supplied skills`);
+    fs.writeFileSync(path.join(sampleDir, `recovery-${label}.pdf`), pdf);
+  }
+  const intentionallyEmpty = resumeEngine.normalizeProfileToResume(recoveryProfile, { experience: [], projects: [], skills: "" });
+  assert(!intentionallyEmpty.experience.length && !intentionallyEmpty.projects.length && !intentionallyEmpty.skillGroups.length,
+    "Explicitly cleared draft sections stay empty");
+  const selectedAchievements = resumeEngine.normalizeProfileToResume({
+    ...recoveryProfile,
+    education: [{ degree: "BSc", achievements: ["Earned a research scholarship."] }],
+    achievements: ["Presented a technical talk."]
+  });
+  const completeOutputs = [
+    resumeEngine.renderResumeHtml(selectedAchievements),
+    resumeEngine.renderResumeLatex(selectedAchievements),
+    resumePdf.generateResumePdfBuffer(selectedAchievements).toString("latin1")
+  ];
+  assert(completeOutputs.every(output => output.includes("Earned a research scholarship.") && output.includes("Presented a technical talk.")),
+    "Education and stand-alone achievements are visible in all three output formats");
+  const unicodeDraft = resumeEngine.normalizeProfileToResume({ ...recoveryProfile, fullName: "\u0905\u0928\u0941" });
+  let rejectedUnsupportedPdf = false;
+  try {
+    resumePdf.generateResumePdfBuffer(unicodeDraft);
+  } catch (error) {
+    rejectedUnsupportedPdf = error.code === "UNSUPPORTED_PDF_CHARACTERS";
+  }
+  assert(rejectedUnsupportedPdf && resumeEngine.renderResumeHtml(unicodeDraft).includes(unicodeDraft.contact.fullName),
+    "A name outside the PDF font encoding stays intact in HTML and fails PDF export explicitly");
+  console.log(`Sample PDFs: ${sampleDir}`);
+
   // 7. Backend HTTP API & Security Integration
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "jxa-res-test-"));
   const PORT = 8796;
   const jwtSecret = process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET || "resume_test_secret_123456";
   const srv = spawn(process.execPath, [path.join(__dirname, "sync-server.js")], {
-    env: { ...process.env, PORT: String(PORT), NODE_ENV: "test", DATABASE_URL: "", JOBXAPPLY_DATA_DIR: tmpDir, JWT_SECRET: jwtSecret, SUPABASE_JWT_SECRET: jwtSecret },
+    env: { ...process.env, PORT: String(PORT), NODE_ENV: "test", DATABASE_URL: "", JOBXAPPLY_DATA_DIR: tmpDir,
+      JWT_SECRET: jwtSecret, SUPABASE_JWT_SECRET: jwtSecret, ALLOWED_EXTENSION_IDS: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
     stdio: ["ignore", "pipe", "pipe"]
   });
 
@@ -218,13 +277,24 @@ async function run() {
     delete cleanSavedProfile.aadhaar;
     delete cleanSavedProfile.pan;
     delete cleanSavedProfile.q_why_hire;
-    await reqRaw(PORT, "POST", "/profile", { profile: cleanSavedProfile, version: 1 }, tok);
+    const usageBefore = await reqRaw(PORT, "GET", "/usage", null, tok);
+    const saved = await reqRaw(PORT, "POST", "/profile", { profile: cleanSavedProfile, version: 1 }, tok);
+    assert(saved.status === 200, `POST /api/profile saves the synthetic profile (HTTP ${saved.status})`);
 
     const normApi = await reqRaw(PORT, "POST", "/resume/normalize", { templateId: "F03" }, tok);
-    assert(normApi.status === 200 && normApi.json?.normalized?.contact?.fullName === "Priya Nair", "POST /api/resume/normalize reads authoritative saved profile without deducting export quota");
+    const usageAfter = await reqRaw(PORT, "GET", "/usage", null, tok);
+    assert(normApi.status === 200 && normApi.json?.normalized?.contact?.fullName === cleanSavedProfile.fullName &&
+      normApi.json?.profileRevision === saved.json?.state?.updatedAt && usageBefore.status === 200 &&
+      usageAfter.status === 200 && usageBefore.json?.usage?.resumeExports?.used === usageAfter.json?.usage?.resumeExports?.used,
+      `POST /api/resume/normalize reads authoritative saved profile without deducting export quota (HTTP ${normApi.status}${normApi.json?.error ? `: ${normApi.json.error}` : ""})`);
 
     const badProto = await reqRaw(PORT, "POST", "/resume/generate", { templateId: "constructor" }, tok);
     assert(badProto.status === 400, "POST /api/resume/generate rejects prototype property templateId");
+
+    const restrictedTemplate = await reqRaw(PORT, "POST", "/resume/generate", { templateId: "F02", format: "pdf" }, tok);
+    assert(restrictedTemplate.status === 403 && restrictedTemplate.json?.code === "FEATURE_REQUIRES_PRO", "Free account cannot export a Pro template directly");
+    const restrictedLatex = await reqRaw(PORT, "POST", "/resume/generate", { templateId: "F01", format: "latex" }, tok);
+    assert(restrictedLatex.status === 403 && restrictedLatex.json?.code === "FEATURE_REQUIRES_PRO", "Free account cannot export LaTeX directly");
 
     const pdfApi = await reqRaw(PORT, "POST", "/resume/generate", { templateId: "F01", format: "pdf", targetRole: "Backend Developer" }, tok);
     assert(pdfApi.status === 200 && pdfApi.headers["content-type"] === "application/pdf" && pdfApi.text.startsWith("%PDF-1.4"), "POST /api/resume/generate format=pdf returns genuine PDF binary");
@@ -232,6 +302,33 @@ async function run() {
 
     const prevBypass = await reqRaw(PORT, "POST", "/resume/generate", { templateId: "F01", preview: true, data: { fullName: "Anon" } });
     assert(prevBypass.status === 200 && prevBypass.headers["x-jobxapply-preview"] === "truncated", "Preview mode remains truncated and cannot bypass export");
+
+    const targeted = { templateId: "F01", format: "pdf", mode: "targeted",
+      jdText: "Job Title: Backend Developer\nWe are hiring a full-time engineer. Responsibilities include building REST APIs. Requirements: Java or Python and PostgreSQL." };
+    const websiteTargeted = await reqRaw(PORT, "POST", "/resume/generate", targeted, tok, "https://jobxapply.netlify.app");
+    assert(websiteTargeted.status === 403, "Website origin cannot request an extension-only targeted export");
+
+    const extensionAccount = jwt.sign({
+      sub: "extension_resume_fixture", email: "extension-fixture@example.org", role: "authenticated",
+      email_confirmed_at: new Date().toISOString(), app_metadata: { provider: "google" }
+    }, jwtSecret, { expiresIn: "1h" });
+    const extensionOrigin = "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    await reqRaw(PORT, "GET", "/profile", null, extensionAccount);
+    await reqRaw(PORT, "POST", "/legal/accept", { acceptTerms: true, acceptPrivacy: true, ageConfirmed18Plus: true }, extensionAccount);
+    const extensionProfile = { ...recoveryProfile, email: "extension-fixture@example.org", skills: "HTML/CSS, Docker, PostgreSQL" };
+    const storedExtension = await reqRaw(PORT, "POST", "/profile", { profile: extensionProfile, version: 1 }, extensionAccount);
+    assert(storedExtension.status === 200, "Synthetic extension profile saved");
+    const invalidJd = await reqRaw(PORT, "POST", "/resume/generate", {
+      ...targeted, jdText: "Ocean currents distribute heat around the planet and affect the habitat of fish and coral reefs."
+    }, extensionAccount, extensionOrigin);
+    assert(invalidJd.status === 400 && invalidJd.json?.code === "INVALID_JOB_DESCRIPTION", "Extension rejects an unrelated article before export");
+    const validJd = await reqRaw(PORT, "POST", "/resume/generate", targeted, extensionAccount, extensionOrigin);
+    assert(validJd.status === 200 && validJd.text.startsWith("%PDF-") && validJd.text.includes("PostgreSQL") &&
+      !validJd.text.includes("(Python)"), "Extension-origin PDF uses the saved profile and does not add an unmet requirement");
+    if (validJd.status === 200) fs.writeFileSync(path.join(sampleDir, "targeted-extension.pdf"), validJd.buf);
+    const usage = await reqRaw(PORT, "GET", "/usage", null, extensionAccount);
+    assert(usage.json?.usage?.tailoredResumeExports?.used === 1 && usage.json?.usage?.resumeExports?.used === 1,
+      "Only successful targeted export consumes the nested and total allowances");
   } finally {
     srv.kill();
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}

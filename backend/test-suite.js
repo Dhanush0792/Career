@@ -428,9 +428,10 @@ async function runTestSuite() {
     logTest(hasAtsScores,
       `POST /api/ats/analyze calculates genuine ATS match score (Score: ${atsRes.json?.score ?? atsRes.json?.overallScore})`, `status: ${atsRes.statusCode}, body: ${atsRes.data.slice(0, 80)}`);
 
-    // Resume LaTeX Generation (Template 01)
+    // Free resume PDF generation through the legacy Template 01 alias.
     const resumePayload = {
       templateId: '01',
+      format: 'pdf',
       data: {
         fullName: 'Jane Verified QA',
         email: testEmail,
@@ -442,8 +443,8 @@ async function runTestSuite() {
       }
     };
     const resumeRes = await request({ path: '/api/resume/generate', method: 'POST', headers: authHeaders }, resumePayload);
-    logTest(resumeRes.statusCode === 200 && typeof resumeRes.data === 'string' && resumeRes.data.includes('\\documentclass'),
-      'POST /api/resume/generate compiles valid LaTeX resume for Template 01', `status: ${resumeRes.statusCode}`);
+    logTest(resumeRes.statusCode === 200 && typeof resumeRes.data === 'string' && resumeRes.data.startsWith('%PDF-'),
+      'POST /api/resume/generate returns a PDF for the legacy Template 01 alias', `status: ${resumeRes.statusCode}`);
 
     // Resume Generation Path Traversal Protection
     const pathTraversalResume = await request({ path: '/api/resume/generate', method: 'POST', headers: authHeaders }, {

@@ -733,6 +733,24 @@ ${d.enclosureLine ? `Enclosures: ${escapeLatex(d.enclosureLine)}` : ''}
    * @returns {string} Plain text letter
    */
   function generateCoverLetter(profile, options = {}) {
+    if (options.verifiedOnly) {
+      const name = profile.fullName || [profile.firstName, profile.lastName].filter(Boolean).join(' ');
+      if (!name || !options.role || !options.companyName) {
+        throw new Error('A saved name, job title and company are required.');
+      }
+      const contact = [profile.email, profile.phone].filter(Boolean).join(' · ');
+      const skills = Array.isArray(options.matchedSkills) ? options.matchedSkills.slice(0, 5) : [];
+      return [
+        name,
+        contact,
+        'Dear Hiring Team,',
+        `I am applying for the ${options.role} position at ${options.companyName}.`,
+        profile.summary || profile.bio,
+        skills.length ? `My experience and skills relevant to this role include ${skills.join(', ')}.` : '',
+        'Thank you for considering my application. I would welcome the opportunity to discuss my background with you.',
+        `Sincerely,\n${name}`
+      ].filter(Boolean).join('\n\n');
+    }
     const d = buildCoverLetterData(profile, options);
     const lines = [];
 

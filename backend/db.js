@@ -636,18 +636,19 @@ if (DATABASE_URL) {
 // file are serialised; concurrent writes to different files run in parallel.
 const _writeQueues = new Map();
 
-function safeWriteFile(filePath, data) {
+function safeWriteFile(filePath, data, { requirePersistence = false } = {}) {
   const json = JSON.stringify(data, null, 2);
   const prev = _writeQueues.get(filePath) || Promise.resolve();
   const next = prev.then(async () => {
     const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
     await fs.promises.writeFile(tmpPath, json, "utf8");
     await fs.promises.rename(tmpPath, filePath);
-  }).catch(e => {
+  });
+  const writeQueue = next.catch(e => {
     console.error(`[DB] Write failed for ${filePath}:`, e);
   });
-  _writeQueues.set(filePath, next);
-  return next;
+  _writeQueues.set(filePath, writeQueue);
+  return requirePersistence ? next : writeQueue;
 }
 
 function loadRegistry() {
@@ -717,8 +718,8 @@ function loadUserData(userId) {
   return { profile: null, applications: [] };
 }
 
-function saveUserData(userId, data) {
-  safeWriteFile(getUserFilePath(userId), data);
+function saveUserData(userId, data, options) {
+  return safeWriteFile(getUserFilePath(userId), data, options);
 }
 
 // ─── DB Interface Exports ──────────────────────────────────────────────────
@@ -1301,7 +1302,7 @@ module.exports = {
 
     const data = loadUserData(userId);
     data.profile = profileData;
-    saveUserData(userId, data);
+    await saveUserData(userId, data, { requirePersistence: true });
 
     const registry = loadRegistry();
     const user = registry.find(u => u.id === userId);

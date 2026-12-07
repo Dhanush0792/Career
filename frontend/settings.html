@@ -65,7 +65,7 @@ body.jxa-workspace {
 .settings-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  gap: 16px;
 }
 @media (max-width: 820px) {
   .settings-grid { grid-template-columns: 1fr; }
@@ -74,9 +74,9 @@ body.jxa-workspace {
 .settings-card {
   background: #FFFFFF;
   border: 1px solid #E3E8EE;
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 0 0 1px #E3E8EE, 0 12px 24px -18px rgba(50, 50, 93, 0.25);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 0 0 1px #E3E8EE, 0 14px 30px -24px rgba(50, 50, 93, .35);
   display: flex;
   flex-direction: column;
 }
@@ -93,8 +93,8 @@ body.jxa-workspace {
 
 .card-title {
   font-family: var(--jxa-font-display);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 500;
   color: #0A2540;
   border-bottom: 1px solid #E3E8EE;
   padding-bottom: 12px;
@@ -106,19 +106,6 @@ body.jxa-workspace {
 .settings-card.danger .card-title {
   color: #DC2626;
   border-bottom-color: #FECACA;
-}
-.card-index {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: #F4F2FF;
-  color: #635BFF;
-  font-family: var(--jxa-font-mono);
-  font-size: 11px;
-  font-weight: 600;
 }
 
 .card-desc {
@@ -376,7 +363,6 @@ body.jxa-workspace {
     <!-- Card 0: Subscription & Plan -->
     <div class="settings-card span-2" id="subscription-card">
       <div class="card-title">
-        <span class="card-index">00</span>
         Subscription &amp; Plan
       </div>
       <div class="sub-header-row">
@@ -401,7 +387,7 @@ body.jxa-workspace {
         <div class="quota-item">
           <div class="quota-head">
             <span class="quota-name">Resume PDFs</span>
-            <span class="quota-val" id="quota-resume-val">0 / 5</span>
+            <span class="quota-val" id="quota-resume-val">—</span>
           </div>
           <div class="quota-bar-bg">
             <div class="quota-bar-fill" id="quota-resume-bar" style="width:0%;"></div>
@@ -410,7 +396,7 @@ body.jxa-workspace {
         <div class="quota-item">
           <div class="quota-head">
             <span class="quota-name">Cover Letters</span>
-            <span class="quota-val" id="quota-cl-val">0 / 5</span>
+            <span class="quota-val" id="quota-cl-val">—</span>
           </div>
           <div class="quota-bar-bg">
             <div class="quota-bar-fill or" id="quota-cl-bar" style="width:0%;"></div>
@@ -486,7 +472,6 @@ body.jxa-workspace {
     <!-- Card 1: Sync Vault Key -->
     <div class="settings-card span-2">
       <div class="card-title">
-        <span class="card-index">01</span>
         Zero-Knowledge Sync Vault Key
       </div>
       <p class="card-desc">Your Sync Key client-side encrypts your credentials using AES-GCM 256. It is required to pair your browser extension.</p>
@@ -517,7 +502,6 @@ body.jxa-workspace {
     <!-- Card 2: Data Backup & Export -->
     <div class="settings-card">
       <div class="card-title">
-        <span class="card-index">02</span>
         Data Backup
       </div>
       <p class="card-desc">Download complete offline backups of your master profile and tracked applications.</p>
@@ -542,7 +526,6 @@ body.jxa-workspace {
     <!-- Card 3: Account & Session Info -->
     <div class="settings-card">
       <div class="card-title">
-        <span class="card-index">03</span>
         Account &amp; Sync Session
       </div>
       <p class="card-desc">Live synchronization metadata for this device.</p>
@@ -560,14 +543,13 @@ body.jxa-workspace {
           <div class="item-label">Server Connection</div>
           <div class="item-sub">Real-time SSE event pipeline</div>
         </div>
-        <span style="font-family:var(--jxa-font-mono); font-size:12px; color:#5F7089;" id="disp-sync">Connected</span>
+        <span style="font-family:var(--jxa-font-mono); font-size:12px; color:#5F7089;" id="disp-sync">Checking…</span>
       </div>
     </div>
 
     <!-- CARD 04: PRIVACY, CONSENT & DATA RIGHTS -->
     <div class="settings-card span-2">
       <div class="card-title">
-        <span class="card-index">04</span>
         Privacy &amp; Consent
       </div>
       <div class="item-row">
@@ -599,7 +581,6 @@ body.jxa-workspace {
     <!-- Card 05: Danger Zone -->
     <div class="settings-card danger span-2">
       <div class="card-title">
-        <span class="card-index" style="background:#FEE2E2;color:#DC2626;">05</span>
         Reset &amp; Data Purge
       </div>
       <p class="card-desc">Clear local device cache or request permanent removal of account records.</p>
@@ -716,7 +697,7 @@ function renderSubscriptionCard(tierVal, subMeta) {
     updateQuotaBar('quota-tracker-val', 'quota-tracker-bar', { unlimited: true });
 
     const expiresAt = subMeta?.expiresAt ? Number(subMeta.expiresAt) : null;
-    let daysLeft = typeof subMeta?.daysRemaining === 'number' ? subMeta.daysRemaining : 30;
+    let daysLeft = typeof subMeta?.daysRemaining === 'number' ? subMeta.daysRemaining : null;
     if (expiresAt) {
       daysLeft = Math.max(0, Math.ceil((expiresAt - Date.now()) / 86400000));
     }
@@ -727,16 +708,16 @@ function renderSubscriptionCard(tierVal, subMeta) {
     const refEl = document.getElementById('sub-payment-ref');
 
     if (daysEl) {
-      daysEl.textContent = daysLeft === 1 ? '1 day remaining' : `${daysLeft} days remaining`;
+      daysEl.textContent = daysLeft == null ? 'Expiry unavailable' : daysLeft === 1 ? '1 day remaining' : `${daysLeft} days remaining`;
       daysEl.style.color = daysLeft <= 5 ? '#FF8A3D' : '#15BE53';
     }
     if (renewDateEl) {
       renewDateEl.textContent = expiresAt
-        ? `Renews on ${new Date(expiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
+        ? `Expires on ${new Date(expiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
         : 'Active Pro Membership';
     }
     if (barEl) {
-      const pct = Math.min(100, Math.max(4, Math.round((daysLeft / 30) * 100)));
+      const pct = Math.min(100, Math.max(0, Math.round((daysLeft / 30) * 100)));
       barEl.style.width = `${pct}%`;
     }
     if (refEl) {
@@ -746,7 +727,7 @@ function renderSubscriptionCard(tierVal, subMeta) {
     }
   } else {
     if (nameEl) nameEl.textContent = 'JobXApply Free Plan';
-    if (descEl) descEl.textContent = 'Upgrade anytime to unlock unlimited autofills across 50+ job portals.';
+    if (descEl) descEl.textContent = 'Basic autofill and application tracking are unlimited.';
     if (badgeEl) {
       badgeEl.textContent = 'FREE TIER';
       badgeEl.className = 'sub-badge free';
@@ -857,10 +838,15 @@ async function loadSettings() {
         renderSubscriptionCard(serverTier, data.subscription || cachedSub);
         renderUsageAndHistory(data);
         const dispSync = document.getElementById('disp-sync');
-        if (dispSync) dispSync.textContent = 'Synced';
+        if (dispSync) dispSync.textContent = 'Account service reachable';
+      } else {
+        const dispSync = document.getElementById('disp-sync');
+        if (dispSync) dispSync.textContent = 'Account service unavailable';
       }
     }
   } catch (err) {
+    const sync = document.getElementById('disp-sync');
+    if (sync) sync.textContent = 'Account service unavailable';
     console.warn('Settings sync notice:', err);
   }
 }

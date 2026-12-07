@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Job Application Autofill Browser Extension (2026) - JobXApply</title>
-<meta name="description" content="One-click job application autofill extension for Chrome, Edge, Brave, Opera, Firefox, and Perplexity Comet. Auto-fill 50+ portals (LinkedIn, Indeed, Naukri, Workday, Greenhouse).">
+<meta name="description" content="One-click job application autofill extension for Chrome, Edge and compatible desktop Chromium browsers. Auto-fill 50+ portals (LinkedIn, Indeed, Naukri, Workday, Greenhouse).">
 <meta name="keywords" content="job autofill extension, Chrome extension job application, autofill LinkedIn jobs, autofill Naukri, autofill Indeed, one click job apply, JobXApply extension">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://jobxapply.netlify.app/extension-setup.html">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jobxapply.netlify.app/extension-setup.html">
 <meta property="og:title" content="Job Application Autofill Browser Extension - JobXApply">
-<meta property="og:description" content="Autofill job applications in one click across 50+ portals with zero repetitive data entry. Supports Chrome, Edge, Brave, Opera, and Firefox.">
+<meta property="og:description" content="Autofill job applications in one click across 50+ portals with zero repetitive data entry. Supports Chrome, Edge and compatible desktop Chromium browsers.">
 <meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
 
 <!-- Twitter -->
@@ -29,7 +29,7 @@
   "@type": "SoftwareApplication",
   "name": "JobXApply Autofill Extension",
   "applicationCategory": "BrowserApplication",
-  "operatingSystem": "Chrome, Edge, Brave, Opera, Firefox",
+  "operatingSystem": "Desktop Chromium browsers",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -536,6 +536,7 @@
   }
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
+<link rel="stylesheet" href="workspace-tools.css">
 </head>
 <body class="jxa-workspace">
 
@@ -545,7 +546,7 @@
   <header class="jxa-hd">
     <div>
       <h1>Browser Extension</h1>
-      <p class="jxa-hd-sub">One-click job application autofill compatible with Chrome, Edge, Brave, Opera, Arc, and Firefox.</p>
+      <p class="jxa-hd-sub">Install the desktop extension and pair it with your JobXApply account.</p>
     </div>
     <div class="jxa-hd-actions">
       <a href="extension-landing.html" class="jxa-btn-pill jxa-btn-secondary">Overview</a>
@@ -560,7 +561,7 @@
       <div>
         <div class="ext-stat__k">Package Build</div>
         <div class="ext-stat__v">Manifest V3</div>
-        <div class="ext-stat__sub">Chrome, Edge, Brave, Opera, Arc, Firefox</div>
+        <div class="ext-stat__sub">Chrome, Edge and compatible Chromium browsers</div>
       </div>
       <div class="ext-stat__badge" style="background:#EDEBFF;color:#635BFF;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -600,7 +601,6 @@
         <button class="btab" data-browser="edge" onclick="switchBrowserTab('edge')">Edge</button>
         <button class="btab" data-browser="opera" onclick="switchBrowserTab('opera')">Opera</button>
         <button class="btab" data-browser="perplexity" onclick="switchBrowserTab('perplexity')">Perplexity / Arc</button>
-        <button class="btab" data-browser="firefox" onclick="switchBrowserTab('firefox')">Firefox</button>
       </div>
 
       <!-- Chrome steps -->
@@ -825,41 +825,6 @@
         </div>
       </div>
 
-      <!-- Firefox steps -->
-      <div class="btab-panel" id="panel-firefox">
-        <div class="step-list">
-          <div class="step">
-            <div class="step__num">1</div>
-            <div class="step__body">
-              <div class="step__title">Download Extension</div>
-              <div class="step__desc">Click "Download ZIP" and extract the folder.</div>
-              <div class="step__action"><button class="dl-btn dl-btn--sm dl-btn--primary" onclick="downloadExtension()">Download Now</button></div>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step__num">2</div>
-            <div class="step__body">
-              <div class="step__title">Open Firefox Debugging</div>
-              <div class="step__desc">In Firefox's address bar, type:</div>
-              <div class="step__code">about:debugging#/runtime/this-firefox</div>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step__num">3</div>
-            <div class="step__body">
-              <div class="step__title">Load Temporary Add-on</div>
-              <div class="step__desc">Click "Load Temporary Add-on" and select the <strong>manifest.json</strong> file inside the extracted folder.</div>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step__num done">✓</div>
-            <div class="step__body">
-              <div class="step__title">Pair Your Account</div>
-              <div class="step__desc">The extension icon will appear. Enter the pairing code to link your profile.</div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Card 2: Pairing / Status -->
@@ -1050,13 +1015,13 @@ function detectBrowser() {
 
   if (isMobile) {
     browser = 'Mobile Browser (Desktop Required)'; svgKey = 'generic'; tabKey = 'edge'; compatible = false;
-    sub = 'Browser extensions require desktop Edge, Chrome, Brave, or Firefox. All JobXApply web tools work on mobile!';
+    sub = 'Use a desktop Chromium browser to install the extension.';
   } else if (isBrave) {
     browser = 'Brave'; svgKey = 'brave'; tabKey = 'brave'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/OPR\/|Opera\//.test(ua)) {
     browser = 'Opera'; svgKey = 'opera'; tabKey = 'opera'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/Edg\//.test(ua)) {
-    browser = 'Microsoft Edge'; svgKey = 'edge'; tabKey = 'edge'; sub = 'Primary Release Target — Edge Add-ons & ZIP supported';
+    browser = 'Microsoft Edge'; svgKey = 'edge'; tabKey = 'edge'; sub = 'Chromium-based — manual ZIP installation';
   } else if (/Arc\//.test(ua)) {
     browser = 'Arc Browser'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/Perplexity/i.test(ua) || /Comet/i.test(ua)) {
@@ -1064,12 +1029,12 @@ function detectBrowser() {
   } else if (/Vivaldi\//.test(ua)) {
     browser = 'Vivaldi'; svgKey = 'perplexity'; tabKey = 'perplexity'; sub = 'Chromium-based — Manual ZIP install supported';
   } else if (/Firefox\//.test(ua)) {
-    browser = 'Mozilla Firefox'; svgKey = 'firefox'; tabKey = 'firefox'; sub = 'Gecko-based — Temporary developer install supported';
+    browser = 'Mozilla Firefox'; svgKey = 'firefox'; tabKey = 'chrome'; compatible = false; sub = 'The available extension package requires a desktop Chromium browser';
   } else if (/Chrome\//.test(ua)) {
     browser = 'Google Chrome'; svgKey = 'chrome'; tabKey = 'chrome'; sub = 'Manual ZIP install supported (Chrome Web Store planned after Edge launch)';
   } else if (/Safari\//.test(ua) && !/Chrome/.test(ua)) {
     browser = 'Safari'; svgKey = 'generic'; compatible = false;
-    sub = 'Safari has limited extension support. Use desktop Microsoft Edge, Chrome, Brave, or Firefox.';
+    sub = 'Use desktop Microsoft Edge, Chrome, or Brave to install this extension.';
   } else {
     browser = 'Chromium Browser'; svgKey = 'generic'; sub = 'Chromium compatibility enabled.';
   }
@@ -1110,8 +1075,8 @@ function handleAddToBrowser() {
     managerUrl = 'edge://extensions';
     browserName = 'Edge';
   } else if (/Firefox\//.test(ua)) {
-    managerUrl = 'about:debugging#/runtime/this-firefox';
-    browserName = 'Firefox';
+    showToast('Use a desktop Chromium browser for this extension package.', 'error');
+    return;
   } else if (/Arc\//.test(ua)) {
     managerUrl = 'arc://extensions';
     browserName = 'Arc';
@@ -1278,7 +1243,7 @@ function setExtStatus(connected) {
   const dot   = badge.querySelector('.ext-dot');
   if (connected) {
     badge.className = 'ext-status connected';
-    text.textContent = 'CONNECTED';
+    text.textContent = 'EXTENSION DETECTED';
     dot.classList.add('pulse');
   } else {
     badge.className = 'ext-status disconnected';
@@ -1293,7 +1258,7 @@ let extensionDetected = false;
 window.addEventListener('jobxapply:pongExtension', (e) => {
   extensionDetected = true;
   setExtStatus(true);
-  addLog('[DETECT] Active browser extension detected and synced.', 'success');
+  addLog('[DETECT] Browser extension responded to the presence check.', 'success');
 });
 
 function pingExtension() {

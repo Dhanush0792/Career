@@ -55,7 +55,9 @@ function escPdf(str) {
     } else if ((code >= 0x20 && code <= 0x7E) || (code >= 0xA0 && code <= 0xFF)) {
       out += s[i];
     } else {
-      out += " ";
+      const error = new Error("This PDF exporter cannot represent some characters in the selected content. The draft is intact.");
+      error.code = "UNSUPPORTED_PDF_CHARACTERS";
+      throw error;
     }
   }
   return out;
@@ -141,6 +143,8 @@ function renderPass(normalized, tpl, layout) {
   const fullName = String(normalized.contact.fullName || "").trim();
   if (fullName) {
     const nameSize = layout.nameSizePt;
+    // PDF text coordinates use a baseline. Keep the top of the name inside the page margin.
+    y -= nameSize;
     const nw = measureWidth(fullName, nameSize, true, isSerif);
     const nx = layout.headerAlign === "left" ? MARGIN : Math.max(MARGIN, (PAGE_W - nw) / 2);
     drawText(fullName, nx, y, "F2", nameSize);
@@ -285,6 +289,7 @@ function renderPass(normalized, tpl, layout) {
               y -= lineH;
             }
           }
+          for (const achievement of e.achievements || []) drawBullet(achievement);
           y -= layout.entrySpacingPt;
         }
       }
@@ -418,7 +423,6 @@ function generateResumePdfBuffer(normalized, templateId) {
   if (!layout.manualLayout && !hasManualBreaks && pass.pages.length === 2 && pass.pages[1].ops.length <= 4) {
     const tighter = {
       ...layout,
-      marginIn: Math.max(0.50, layout.marginIn - 0.08),
       sectionSpacingPt: Math.max(6, layout.sectionSpacingPt - 2),
       entrySpacingPt: Math.max(3, layout.entrySpacingPt - 1.5),
       lineHeight: Math.max(1.12, layout.lineHeight - 0.06),

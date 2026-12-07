@@ -1,10 +1,11 @@
 import { getPortalRule, PORTAL_MAPS, generatePasscodeHash, decryptProfileData, encryptProfileData, isAuthorizedAppOriginUrl } from "./shared.js";
 import { MOCK_PROFILE_DATA } from "./mock-profile-data.js";
+import { inspectPage, portalLabel } from "./workspace-page.js";
 
 const SYNC_API = "https://jobxapply-backend.onrender.com/api";
 
 if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
-  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
 }
 
 const ENTITLEMENT_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h max offline grace
@@ -512,6 +513,41 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true;
   }
+  if (message?.type === "jobxapply:generateTargetedResume") {
+    const allowedPage = ["popup.html", "sidepanel.html"].some(page => sender.url === chrome.runtime.getURL(page));
+    if (!allowedPage) {
+      sendResponse({ ok: false, error: "Resume generation is available from the extension popup or side panel." });
+      return false;
+    }
+    (async () => {
+      try {
+        const { jobxapplyToken } = await chrome.storage.local.get(["jobxapplyToken"]);
+        if (!jobxapplyToken) return sendResponse({ ok: false, error: "Sign in to JobXApply first." });
+        const response = await fetch(`${SYNC_API}/resume/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jobxapplyToken}` },
+          body: JSON.stringify({
+            mode: "targeted", format: "pdf", templateId: message.templateId,
+            jdText: message.jdText, operationId: message.operationId
+          })
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          return sendResponse({ ok: false, error: error.error || "Resume generation failed." });
+        }
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const segments = [];
+        for (let offset = 0; offset < bytes.length; offset += 8192) {
+          segments.push(String.fromCharCode(...bytes.subarray(offset, offset + 8192)));
+        }
+        const disposition = response.headers.get("Content-Disposition") || "";
+        sendResponse({ ok: true, fileData: btoa(segments.join("")), fileName: disposition.match(/filename="([^"]+)"/)?.[1] || "Resume.pdf" });
+      } catch {
+        sendResponse({ ok: false, error: "The resume service is unavailable. Try again." });
+      }
+    })();
+    return true;
+  }
   if (message?.type === "jobxapply:authorizeUsage") {
     chrome.storage.local.get(["jobxapplyToken"], async (res) => {
       if (!res.jobxapplyToken) {
@@ -645,7 +681,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true;
   }
-async function syncTrackerAppToBackend(appRecord) {
+async function syncTrackerAppToBackend(appRecord, confirmSubmission = false) {
   const result = await new Promise((r) => chrome.storage.local.get(["jobxapplyToken", "jobxapplyPasscode"], r));
   let token = result.jobxapplyToken || "";
   if (!token && result.jobxapplyPasscode) {
@@ -655,10 +691,10 @@ async function syncTrackerAppToBackend(appRecord) {
 
   const normalized = {
     id: appRecord.id || ("app_" + Date.now().toString(36)),
-    company: appRecord.company || "Target Company",
-    role: appRecord.role || "Target Role",
+    company: appRecord.company,
+    role: appRecord.role,
     portal: appRecord.portal || "Web Portal",
-    status: String(appRecord.status || "applied").toLowerCase(),
+    status: String(appRecord.status || "saved").toLowerCase(),
     date: appRecord.date || appRecord.appliedDate || new Date().toISOString().split("T")[0],
     dateApplied: appRecord.dateApplied || new Date().toLocaleDateString(),
     appliedAt: appRecord.appliedAt || Date.now(),
@@ -669,21 +705,28 @@ async function syncTrackerAppToBackend(appRecord) {
     snapshot: appRecord.snapshot || null
   };
 
+  if (!normalized.company || !normalized.role) return { ok: false, error: "A company and job title are required" };
   try {
     const getRes = await fetch(`${SYNC_API}/tracker`, {
       headers: { "Authorization": `Bearer ${token}` }
     });
-    let apps = [];
-    if (getRes.ok) {
-      const data = await getRes.json();
-      apps = Array.isArray(data.applications) ? data.applications : [];
-    }
-    const exists = apps.some(a =>
+    if (!getRes.ok) return { ok: false, error: "Could not read the synced tracker" };
+    const data = await getRes.json();
+    const apps = Array.isArray(data.applications) ? data.applications : [];
+    const index = apps.findIndex(a =>
       String(a.id) === String(normalized.id) ||
       (normalized.url && a.url === normalized.url)
     );
-    if (!exists) {
+    const editable = ["saved", "preparing", "documents generated", "autofilled"];
+    if (confirmSubmission && index >= 0) {
+      if (!editable.includes(String(apps[index].status).toLowerCase())) {
+        return { ok: false, error: "The synced tracker already has a later status" };
+      }
+      apps[index] = { ...apps[index], status: "submitted" };
+    } else if (index < 0) {
       apps.unshift(normalized);
+    }
+    if (index < 0 || confirmSubmission) {
       const postRes = await fetch(`${SYNC_API}/tracker`, {
         method: "POST",
         headers: {
@@ -704,7 +747,9 @@ async function syncTrackerAppToBackend(appRecord) {
 }
 
   if (message?.type === "jobxapply:syncTrackerApp") {
-    syncTrackerAppToBackend(message.app || {}).then(sendResponse);
+    const confirmSubmission = message.confirmSubmission === true &&
+      sender.url === chrome.runtime.getURL("sidepanel.html") && message.app?.status === "submitted";
+    syncTrackerAppToBackend(message.app || {}, confirmSubmission).then(sendResponse);
     return true;
   }
 
@@ -712,10 +757,10 @@ async function syncTrackerAppToBackend(appRecord) {
     const { company, role, portal, snapshot } = message;
     syncTrackerAppToBackend({
       id: Date.now(),
-      company: company || "Unknown Company",
-      role: role || "Software Engineer",
+      company,
+      role,
       portal: portal || "Direct",
-      status: "applied",
+      status: "saved",
       date: new Date().toISOString().split("T")[0],
       dateApplied: new Date().toLocaleDateString(),
       followUp: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString(),
@@ -1036,7 +1081,7 @@ if (chrome.contextMenus && chrome.contextMenus.onClicked) {
           return;
         }
 
-        chrome.tabs.sendMessage(tab.id, { type: "jobxapply:autofill", payload: profile }, (outcome) => {
+        chrome.tabs.sendMessage(tab.id, { type: "jobxapply:autofill", payload: profile, fillDocuments: false, expectedUrl: tab.url }, { frameId: 0 }, (outcome) => {
           if (chrome.runtime.lastError || !outcome || !(outcome.filledCount > 0)) {
             settleAutofillRequest("release", authRes.operationId);
             return;
@@ -1045,30 +1090,24 @@ if (chrome.contextMenus && chrome.contextMenus.onClicked) {
         });
       });
     } else if (info.menuItemId === "jxa_track") {
-      chrome.tabs.sendMessage(tab.id, { type: "jobxapply:getJobMetadata" }, (metaRes) => {
-        const meta = metaRes?.metadata || {
-          title: tab.title || "Software Engineer",
-          company: "Target Company",
-          url: tab.url
+      try {
+        const job = await inspectPage(tab);
+        if (!job.title || !job.company) return;
+        const { jobxapplyApplications: apps = [] } = await chrome.storage.local.get("jobxapplyApplications");
+        if (apps.some(app => app.url === job.url)) return;
+        const app = {
+          id: "app_" + crypto.randomUUID(),
+          company: job.company,
+          role: job.title,
+          portal: portalLabel(job.rule) || new URL(job.url).hostname,
+          status: "saved",
+          appliedAt: Date.now(),
+          url: job.url,
+          location: job.location
         };
-        chrome.storage.local.get(["jobxapplyApplications"], (appRes) => {
-          const apps = appRes.jobxapplyApplications || [];
-          const newApp = {
-            id: "app_" + Date.now().toString(36),
-            company: meta.company || "Target Company",
-            role: meta.title || "Target Role",
-            portal: meta.host ? meta.host.replace("www.", "") : "Online Portal",
-            status: "applied",
-            date: new Date().toISOString().split("T")[0],
-            appliedAt: Date.now(),
-            url: meta.url || tab.url,
-            notes: "Logged via right-click context menu."
-          };
-          apps.unshift(newApp);
-          chrome.storage.local.set({ jobxapplyApplications: apps });
-          syncTrackerAppToBackend(newApp).catch(() => {});
-        });
-      });
+        await chrome.storage.local.set({ jobxapplyApplications: [app, ...apps] });
+        await syncTrackerAppToBackend(app);
+      } catch (_) {}
     } else if (info.menuItemId === "jxa_open_panel") {
       if (chrome.sidePanel && chrome.sidePanel.open) {
         chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => {

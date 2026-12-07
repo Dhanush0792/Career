@@ -11,3 +11,15 @@ database/careerhub-sync-state.json
 database/users/*
 !database/users/.gitkeep
 *.log
+
+# Personal documents retained locally
+/10734c73-f575-4a39-8a48-28be6a50eaa1.pdf
+/NARASIMHA.pdf
+/OBULRDDDY.pdf
+/OBULREDDY.pdf
+/SAVITHRAMMA.pdf
+# Local credential exports and private keys
+*.pem
+*.key
+*.pfx
+*.p12

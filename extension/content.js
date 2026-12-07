@@ -1117,9 +1117,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const inputs = Array.from(document.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']), textarea, select"));
       const visible = inputs.filter(el => {
         const style = window.getComputedStyle(el);
-        return style.display !== "none" && style.visibility !== "hidden" && el.type !== "hidden";
-      }).length;
-      sendResponse({ ok: true, count: visible });
+        return el.getClientRects().length && !el.matches(":disabled, [readonly], [type=password], [type=search]") &&
+          style.display !== "none" && style.visibility !== "hidden";
+      });
+      const labels = visible.map(el => [el.name, el.id, el.autocomplete, getElementLabelText(el)].join(" "));
+      const identity = labels.filter(label => /(?:first|last|full|given|family)[\s_-]*name|e.?mail|phone/i.test(label)).length;
+      const resume = labels.some(label => /resume|curriculum\s*vitae|\bcv\b/i.test(label));
+      const application = visible.some(el => /\b(?:apply|application|candidate|applicant)\b/i.test(
+        [el.form?.id, el.form?.getAttribute("aria-label"), el.form?.getAttribute("action")].join(" ")
+      ));
+      sendResponse({ ok: true, count: visible.length, applicationLikely: resume || identity >= 3 || (application && visible.length > 0) });
     } catch (err) {
       sendResponse({ ok: true, count: 0 });
     }
@@ -1127,13 +1134,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message?.type === "jobxapply:autofill") {
     try {
+      if (message.expectedUrl && message.expectedUrl !== location.href) {
+        sendResponse({ ok: false, error: "The active page changed. Refresh and try again." });
+        return true;
+      }
       const rawProfile = message.payload?.payload ? message.payload.payload : (message.payload || {});
       const host = window.location.hostname.toLowerCase();
       const baseDomain = getBaseDomain(host);
       
       chrome.storage.local.get("portalMaps", (store) => {
         const portalMaps = store.portalMaps || {};
-        const outcome = performAutofill(rawProfile, portalMaps[baseDomain] || {}, message.fields);
+        const outcome = performAutofill(rawProfile, portalMaps[baseDomain] || {}, message.fields, message.fillDocuments !== false);
         showToastNotification(`JobXApply filled ${outcome.filledCount} field${outcome.filledCount === 1 ? '' : 's'}!`);
         sendResponse(outcome);
       });
@@ -1249,12 +1260,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message?.type === "jobxapply:injectResumeFile") {
     try {
-      const { fileData, fileName, mimeType } = message;
-      if (!fileData) {
-        sendResponse({ ok: false, error: "No file data received" });
+      const { fileData, fileName, expectedUrl } = message;
+      if (expectedUrl !== location.href) {
+        sendResponse({ ok: false, error: "The active job page changed. Reopen the job before attaching." });
+        return true;
+      }
+      if (typeof fileData !== "string" || fileData.length > Math.ceil(10 * 1024 * 1024 * 4 / 3) + 4) {
+        sendResponse({ ok: false, error: "The resume file is missing or too large." });
         return true;
       }
       const binaryStr = atob(fileData);
+      if (!binaryStr.startsWith("%PDF-") || binaryStr.length > 10 * 1024 * 1024) {
+        sendResponse({ ok: false, error: "The generated file is not a supported PDF." });
+        return true;
+      }
       const len = binaryStr.length;
       const bytes = new Uint8Array(len);
       for (let i = 0; i < len; i++) {
@@ -1262,7 +1281,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       const safeName = fileName || "Resume.pdf";
       const file = new File([bytes], safeName, {
-        type: mimeType || "application/pdf",
+        type: "application/pdf",
         lastModified: Date.now()
       });
 
@@ -1272,17 +1291,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
       }
 
-      const resumeRegex = /resume|cv|curriculum|vitae|application|document|file/i;
-      let targetInput = fileInputs.find(input => {
-        const id = input.id || "";
-        const name = input.name || "";
-        const aria = input.getAttribute("aria-label") || "";
-        const accept = input.accept || "";
-        const labelText = input.labels ? Array.from(input.labels).map(l => l.innerText).join(" ") : "";
-        const containerText = input.closest("label, div, section")?.innerText || "";
-        return resumeRegex.test(id) || resumeRegex.test(name) || resumeRegex.test(aria) ||
-               resumeRegex.test(accept) || resumeRegex.test(labelText) || resumeRegex.test(containerText.slice(0, 300));
-      }) || fileInputs[0];
+      const candidates = fileInputs.filter(input => {
+        const labelledBy = (input.getAttribute("aria-labelledby") || "").split(/\s+/)
+          .map(id => document.getElementById(id)?.textContent || "").join(" ");
+        const labels = Array.from(input.labels || [], label => label.textContent).join(" ");
+        const context = [input.id, input.name, input.getAttribute("aria-label"), labelledBy, labels].join(" ");
+        return /resume|curriculum\s*vitae|\bcv\b/i.test(context) &&
+          !/cover.?letter|portfolio|photo|headshot/i.test(context) &&
+          (!input.accept || input.accept.split(",").some(type => /^(?:application\/pdf|\.pdf|\*\/\*)$/i.test(type.trim())));
+      });
+      const targetInput = candidates.length === 1 ? candidates[0] : null;
+      if (!targetInput || targetInput.files?.length) {
+        sendResponse({ ok: false, error: targetInput ? "A file is already selected. Download the resume for manual replacement." : "A unique PDF resume field could not be verified. Download and attach it manually." });
+        return true;
+      }
 
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(file);
@@ -1303,8 +1325,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }, 3000);
       } catch (err) {}
 
-      showToastNotification("Attached " + safeName + " to form!");
-      sendResponse({ ok: true, fileName: safeName, inputId: targetInput.id || targetInput.name || "input[type='file']" });
+      const selected = targetInput.files?.[0];
+      if (selected?.name !== safeName || selected.size !== file.size) {
+        sendResponse({ ok: false, error: "The portal did not retain the file selection. Attach it manually." });
+        return true;
+      }
+      showToastNotification("Resume selected. Check the portal upload status.");
+      sendResponse({ ok: true, status: "file_selected", fileName: safeName, inputId: targetInput.id || targetInput.name || "" });
     } catch (e) {
       sendResponse({ ok: false, error: e.message });
     }
@@ -1328,6 +1355,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message?.type === "jobxapply:applyAutofill") {
     try {
+      if (message.expectedUrl && message.expectedUrl !== location.href) {
+        sendResponse({ ok: false, error: "The active page changed. Refresh and try again." });
+        return true;
+      }
       const profile = message.profile || {};
       const rawProfile = profile.payload ? profile.payload : profile;
       const host = window.location.hostname.toLowerCase();
@@ -1336,7 +1367,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       chrome.storage.local.get("portalMaps", (store) => {
         const portalMaps = store.portalMaps || {};
         const customMap = { ...(portalMaps[baseDomain] || {}), ...(message.portalMap || {}) };
-        const outcome = performAutofill(rawProfile, customMap, message.fields);
+        const outcome = performAutofill(rawProfile, customMap, message.fields, message.fillDocuments !== false);
         sendResponse(outcome);
       });
     } catch (e) {
@@ -1651,7 +1682,7 @@ window.addEventListener("message", (e) => {
 // removed per F-01/F-11; use externally_connectable background.js handler instead.
 
 // Floating Quick-Fill Action Pill
-function performAutofill(rawProfile, customPortalMap, requestedFields) {
+function performAutofill(rawProfile, customPortalMap, requestedFields, fillDocuments = true) {
   if (!rawProfile) return { ok: false, filledCount: 0, reason: 'Profile is empty' };
   
   const hasData = Object.values(rawProfile).some(v => v && String(v).trim().length > 0);
@@ -1834,7 +1865,7 @@ function performAutofill(rawProfile, customPortalMap, requestedFields) {
   // Phase 3: Automatic Document & Marksheet File Input Uploads
   try {
     const fileInputs = Array.from(document.querySelectorAll('input[type="file"]:not([disabled])'));
-    if (fileInputs.length > 0) {
+    if (fillDocuments && fileInputs.length > 0) {
       // Find candidate documents from profile (supporting both web profile-setup keys and extension keys)
       const docs = rawProfile.uploadedDocs || rawProfile.documents || {};
       const resumeCandidate = docs.masterResume_doc || docs.masterResume || docs.resume || rawProfile.resumeDraft || rawProfile.resume || null;
@@ -1844,7 +1875,7 @@ function performAutofill(rawProfile, customPortalMap, requestedFields) {
       const degreeCandidate = docs.eduGrad_doc || docs.degreeCertificate || docs.eduGrad_certificate || docs.eduPG_doc || docs.eduPhD_doc || null;
 
       for (const fi of fileInputs) {
-        if (claimedElements.has(fi)) continue;
+        if (claimedElements.has(fi) || fi.files?.length) continue;
         const fiId = fi.id || '';
         const fiName = fi.name || '';
         const fiAria = fi.getAttribute('aria-label') || '';

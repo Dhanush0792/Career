@@ -178,7 +178,7 @@
   }
 
   function parseJobDescription(rawText, portalMeta = {}) {
-    const normalizedText = Layout.reconstructWrappedLines(rawText || "");
+    const normalizedText = Layout.reconstructWrappedLines(rawText || "", line => Classifier.isSectionHeading(line, "jd"));
     const classification = Classifier.classifyDocumentType(normalizedText, "jd");
     const sections = Classifier.detectSections(normalizedText, "jd");
     const evidence = [];

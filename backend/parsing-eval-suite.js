@@ -173,6 +173,44 @@ runUnit('Safe profile merge preserves manual fields & longer descriptions', () =
   assert.ok(mergedKeep.skills.includes('Docker'));
 });
 
+runUnit('Title-case headings and adjacent dates preserve separate experience records', () => {
+  const parsed = ResumeParser.parseResume([
+    "Example Candidate", "fixture@example.org", "Experience", "Developer at Example Systems",
+    "Jan 2022 - Dec 2024", "- Maintained internal services.", "Data Intern at Example Labs",
+    "Jan 2021 - Jun 2021", "- Created monthly reports.", "Education", "BSc | Example College",
+    "2021", "CGPA: 8.83/10", "Additional Information", "Available immediately."
+  ].join("\n"));
+  assert.strictEqual(parsed.contact.firstName, "");
+  assert.deepStrictEqual(parsed.experience.map(item => [item.role, item.startDate, item.bullets[0]]), [
+    ["Developer", "Jan 2022", "Maintained internal services."],
+    ["Data Intern", "Jan 2021", "Created monthly reports."]
+  ]);
+  assert.strictEqual(parsed.education[0].cgpaScale, "10");
+  assert.strictEqual(parsed.noticePeriodDays, "Immediately");
+});
+
+runUnit('Explicit record selection preserves legacy values and prevents repeat import', () => {
+  const baseline = {
+    skills: "Copy editing",
+    experience: "Designer at Studio\nBuilt visual assets.",
+    certifications: [{ name: "Existing credential" }]
+  };
+  const parsed = {
+    skills: ["SQL", "SQL"],
+    experience: [{ role: "Developer", organization: "Example Company", bullets: ["Created reports."] }],
+    certifications: [{ name: "New credential" }]
+  };
+  const plan = ProfileMapper.computeProfileMergePlan(baseline, parsed);
+  assert.deepStrictEqual(ProfileMapper.applyConfirmedMerge(baseline, plan, new Set(), new Set()), baseline);
+  const chosen = new Set(plan.recordProposals.filter(proposal => proposal.field !== "experienceList").map(proposal => proposal.id));
+  const merged = ProfileMapper.applyConfirmedMerge(baseline, plan, new Set(), chosen);
+  assert.deepStrictEqual(merged.skillsList, ["Copy editing", "SQL"]);
+  assert.deepStrictEqual(merged.certifications.map(item => item.name), ["Existing credential", "New credential"]);
+  assert.strictEqual(merged.experience, baseline.experience);
+  const repeat = ProfileMapper.computeProfileMergePlan(merged, parsed);
+  assert.ok(repeat.recordProposals.every(proposal => proposal.field === "experienceList"));
+});
+
 // ============================================================================
 // 2. ADVERSARIAL & INVALID DOCUMENT CHECKS
 // ============================================================================

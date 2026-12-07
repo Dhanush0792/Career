@@ -3132,60 +3132,80 @@ function scoreResumeData(profile, targetRole, textOverride = null, fileType = 'p
   const missingKeywords = [];
   let keywordEarned = 0;
   let keywordTotal = 0;
+  let atsMatchDetail = null;
 
-  // Extract keywords directly from custom pasted JD if available
+  // Use deterministic JXA_JdParser + JXA_AtsMatcher when JD text is supplied
+  if (jdText && typeof jdText === 'string' && jdText.trim().length > 25 &&
+      typeof window !== 'undefined' && window.JXA_JdParser && window.JXA_AtsMatcher) {
+    const parsedJd = window.JXA_JdParser.parseJobDescription(jdText);
+    const parsedResumeObj = (window.JXA_ResumeParser && typeof window.JXA_ResumeParser.parseResume === 'function')
+      ? window.JXA_ResumeParser.parseResume(resumeText)
+      : { summary: resumeText, skills: resumeText, experience: resumeText };
+    // Also ensure skills mentioned anywhere in full resumeText are discoverable
+    if (window.JXA_SkillTaxonomy && typeof window.JXA_SkillTaxonomy.extractSkillsFromText === 'function') {
+      const fullHits = window.JXA_SkillTaxonomy.extractSkillsFromText(resumeText, { isSkillsSection: false }).map(h => h.canonical);
+      parsedResumeObj.skills = Array.from(new Set([...(Array.isArray(parsedResumeObj.skills) ? parsedResumeObj.skills : []), ...fullHits]));
+    }
+    const m = window.JXA_AtsMatcher.matchResumeToJd(parsedResumeObj, parsedJd);
+    atsMatchDetail = m;
+    (m.matchedRequired || []).forEach(k => matchedKeywords.push(k));
+    (m.matchedPreferred || []).forEach(k => { if (!matchedKeywords.includes(k)) matchedKeywords.push(k); });
+    (m.matchedUnspecified || []).forEach(k => { if (!matchedKeywords.includes(k)) matchedKeywords.push(k); });
+    (m.missingRequired || []).forEach(k => missingKeywords.push(k));
+    (m.missingPreferred || []).forEach(k => { if (!missingKeywords.includes(k)) missingKeywords.push(k); });
+    if (matchedKeywords.length === 0 && missingKeywords.length === 0) {
+      (m.missingUnspecified || []).forEach(k => missingKeywords.push(k));
+    }
+  }
+
+  // Fallback / Preset keyword matching when no JD parser or no JD skills detected
   let targetMustHave = [];
   let targetNiceToHave = [];
+  let keywordCoverageScore = 0;
 
-  if (jdText && typeof jdText === 'string' && jdText.trim().length > 25) {
-    const jdKeywords = extractKeywordsFromJD(jdText);
-    targetMustHave = jdKeywords.mustHave;
-    targetNiceToHave = jdKeywords.niceToHave;
+  if (atsMatchDetail && (matchedKeywords.length + missingKeywords.length > 0)) {
+    const reqPct = atsMatchDetail.breakdown ? atsMatchDetail.breakdown.requiredMatchPct : 0;
+    const prefPct = atsMatchDetail.breakdown ? atsMatchDetail.breakdown.preferredMatchPct : 100;
+    const hasPref = (atsMatchDetail.matchedPreferred.length + atsMatchDetail.missingPreferred.length) > 0;
+    keywordCoverageScore = hasPref ? Math.round(reqPct * 0.75 + prefPct * 0.25) : reqPct;
   } else {
-    targetMustHave = [...(preset.mustHave || [])];
-    targetNiceToHave = [...(preset.niceToHave || [])];
-  }
-
-  // Synonyms variant search helper
-  function checkKeyword(kw) {
-    const kwLow = kw.toLowerCase();
-    const exactRegex = new RegExp('\\b' + kwLow.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i');
-    if (exactRegex.test(cleanText)) {
-      return 1.0; // 100% credit
-    }
-    
-    const variants = ATS_KEYWORD_SYNONYMS[kwLow] || [];
-    for (const variant of variants) {
-      const variantRegex = new RegExp('\\b' + variant.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i');
-      if (variantRegex.test(cleanText)) {
-        return 0.85; // 85% credit
-      }
-    }
-
-    if (kwLow.length > 3 && /^[a-z0-9.+#]+$/.test(kwLow) && cleanText.includes(kwLow)) {
-      return 0.5; // 50% credit
-    }
-
-    return 0.0;
-  }
-
-  targetMustHave.forEach(kw => {
-    const credit = checkKeyword(kw);
-    keywordTotal += 1.0;
-    keywordEarned += credit;
-    if (credit >= 0.85) {
-      matchedKeywords.push(kw);
+    if (jdText && typeof jdText === 'string' && jdText.trim().length > 25) {
+      const jdKeywords = extractKeywordsFromJD(jdText);
+      targetMustHave = jdKeywords.mustHave;
+      targetNiceToHave = jdKeywords.niceToHave;
     } else {
-      missingKeywords.push(kw);
+      targetMustHave = [...(preset.mustHave || [])];
+      targetNiceToHave = [...(preset.niceToHave || [])];
     }
-  });
 
-  targetNiceToHave.forEach(kw => {
-    const credit = checkKeyword(kw);
-    keywordEarned += credit * 0.5;
-  });
+    function checkKeyword(kw) {
+      const kwLow = kw.toLowerCase();
+      const exactRegex = new RegExp('\\b' + kwLow.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i');
+      if (exactRegex.test(cleanText)) return 1.0;
+      const variants = ATS_KEYWORD_SYNONYMS[kwLow] || [];
+      for (const variant of variants) {
+        const variantRegex = new RegExp('\\b' + variant.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i');
+        if (variantRegex.test(cleanText)) return 0.85;
+      }
+      if (kwLow.length > 3 && /^[a-z0-9.+#]+$/.test(kwLow) && cleanText.includes(kwLow)) return 0.5;
+      return 0.0;
+    }
 
-  const keywordCoverageScore = Math.min(100, Math.round((keywordEarned / Math.max(1, keywordTotal)) * 100));
+    targetMustHave.forEach(kw => {
+      const credit = checkKeyword(kw);
+      keywordTotal += 1.0;
+      keywordEarned += credit;
+      if (credit >= 0.85) matchedKeywords.push(kw);
+      else missingKeywords.push(kw);
+    });
+
+    targetNiceToHave.forEach(kw => {
+      const credit = checkKeyword(kw);
+      keywordEarned += credit * 0.5;
+    });
+
+    keywordCoverageScore = Math.min(100, Math.round((keywordEarned / Math.max(1, keywordTotal)) * 100));
+  }
 
   if (keywordCoverageScore < 80 && missingKeywords.length > 0) {
     suggestions.push(`**Keyword Coverage alert**: Missing key technical or role requirements. Integrate target keywords like: ${missingKeywords.slice(0, 6).join(", ")}.`);
@@ -3232,15 +3252,29 @@ function scoreResumeData(profile, targetRole, textOverride = null, fileType = 'p
     ]
   };
 
-  const METRIC_REGEX = /(?:\b\d+(?:\.\d+)?(?:%|k|m|b|\$|₹|x|\+)?\b|\b[1-9]\d*\b)/i;
+  const METRIC_REGEX = /(?:\b\d+(?:\.\d+)?\s*(?:%|ms|s|sec|x|k|m|b|\+|users?|requests?|apis?|records?|queries?|clients?|hours?|days?)\b|[₹$€£]\s*\d+(?:\.\d+)?)/i;
 
   let strongVerbCount = 0;
   let moderateVerbCount = 0;
   let weakVerbCount = 0;
   const weakVerbExamples = [];
 
-  // Split text by standard bullet point characters or line breaks
-  const bulletLines = resumeText.split(/[\n•\-\*]/).map(line => line.trim()).filter(line => line.length > 20 && !line.includes("@") && !line.includes("http"));
+  // Split strictly on newlines (never mid-word hyphens) and filter out headers, contact, education, and skill lines
+  const rawLines = resumeText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const bulletLines = rawLines
+    .map(l => ({ raw: l, clean: l.replace(/^[•▪◦\-\*]\s+/, "").trim(), isExplicitBullet: /^[•▪◦\-\*]\s+/.test(l) }))
+    .filter(item => {
+      const l = item.clean;
+      if (l.length < 22) return false;
+      if (/@|http|linkedin\.com|github\.com/i.test(l)) return false;
+      if (/^(summary|education|experience|projects|skills|certifications|achievements|languages|additional information)\s*:?$/i.test(l)) return false;
+      if (/^(programming|frontend|backend|databases|cloud|tools|concepts|domain)\s*:/i.test(l)) return false;
+      if (/\b(?:cgpa|gpa|b\.tech|intermediate|ssc|class\s*10|class\s*12)\b/i.test(l)) return false;
+      const firstWord = l.toLowerCase().replace(/[^a-z\s]/g, " ").trim().split(/\s+/)[0] || "";
+      const startsWithAction = ACTION_VERBS.strong.includes(firstWord) || ACTION_VERBS.moderate.includes(firstWord) || ACTION_VERBS.weak.includes(firstWord);
+      return item.isExplicitBullet || startsWithAction;
+    })
+    .map(item => item.clean);
 
   bulletLines.forEach(line => {
     totalBullets++;
@@ -3360,10 +3394,13 @@ function analyzeSummaryFourLines(candidateSummary, roleKey) {
   const wordCount = cleanSummary ? cleanSummary.split(/\s+/).length : 0;
 
   // Criteria checks
-  const hasSeniority = /\b(years|experienced|senior|junior|lead|graduate|student|intern|engineer|developer|specialist)\b/i.test(cleanSummary);
-  const hasTechOrStack = preset.mustHave.some(kw => new RegExp('\\b' + kw.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i').test(cleanSummary));
-  const hasMetrics = /\b(\d+|%|\$|thousand|million|reduced|increased|improved|scaled|growth)\b/i.test(cleanSummary);
-  const hasValueProp = /\b(passionate|dedicated|seeking|aiming|committed|focus|collaborative)\b/i.test(cleanSummary);
+  const hasSeniority = /\b(years?|yrs?|experienced|senior|junior|lead|graduate|student|intern|engineer|developer|specialist|fresher)\b/i.test(cleanSummary);
+  const taxStackHits = (typeof window !== 'undefined' && window.JXA_SkillTaxonomy && typeof window.JXA_SkillTaxonomy.extractSkillsFromText === 'function')
+    ? window.JXA_SkillTaxonomy.extractSkillsFromText(cleanSummary, { isSkillsSection: false }).length
+    : 0;
+  const hasTechOrStack = taxStackHits > 0 || preset.mustHave.some(kw => new RegExp('\\b' + kw.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i').test(cleanSummary));
+  const hasMetrics = /(?:\b\d+(?:\.\d+)?\s*(?:%|ms|s|x|k|m|b|\+|years?|yrs?|users?|requests?|apis?)\b|[₹$€£]\s*\d+)/i.test(cleanSummary);
+  const hasValueProp = /\b(passionate|dedicated|seeking|aiming|committed|focus|focused|collaborative|eager|motivated|interest in)\b/i.test(cleanSummary);
 
   let qualityScore = 0;
   if (hasSeniority) qualityScore += 25;
@@ -3550,56 +3587,8 @@ function reconstructPdfPageText(textContent) {
  * Extracts role, hiring company, required experience, skills, and qualifications.
  */
 function validateJobDescription(text) {
-  if (!text || typeof text !== "string") {
-    return { valid: false, reason: "Job description text is empty." };
-  }
-  const clean = text.trim();
-  const words = clean.split(/\s+/).filter(Boolean);
-  if (clean.length < 40 || words.length < 8) {
-    return { valid: false, reason: "Text is too short to be a valid job description (minimum 40 characters and 8 words)." };
-  }
-
-  // Reject repetitive gibberish (e.g. "asdf asdf asdf..." or single repeated word)
-  const uniqueWords = new Set(words.map(w => w.toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean));
-  if (uniqueWords.size < 5) {
-    return { valid: false, reason: "Text lacks meaningful variety and does not appear to be a real job description." };
-  }
-
-  const lower = clean.toLowerCase();
-  const jdSignals = [
-    "responsibilities", "requirements", "qualifications", "experience", "skills",
-    "candidate", "role", "position", "job", "hiring", "apply", "team", "company",
-    "salary", "compensation", "benefits", "full-time", "part-time", "internship",
-    "contract", "remote", "hybrid", "on-site", "onsite", "bachelor", "master",
-    "degree", "years", "yrs", "proficient", "knowledge", "ability to", "looking for",
-    "we are seeking", "job description", "about the role", "what you will do",
-    "who you are", "must have", "nice to have", "preferred", "work with", "manage",
-    "develop", "design", "analyze", "collaborate", "support", "operations"
-  ];
-  let signalHits = 0;
-  for (const sig of jdSignals) {
-    if (lower.includes(sig)) signalHits++;
-  }
-
-  let skillHits = 0;
-  if (typeof EXTENSIVE_SKILLS_TAXONOMY !== "undefined" && Array.isArray(EXTENSIVE_SKILLS_TAXONOMY)) {
-    for (const skill of EXTENSIVE_SKILLS_TAXONOMY) {
-      const rx = new RegExp('(^|[^a-zA-Z0-9])' + skill.replace(/[.+]/g, '\\$&') + '(?![a-zA-Z0-9])', 'i');
-      if (rx.test(clean)) {
-        skillHits++;
-        if (skillHits >= 2) break;
-      }
-    }
-  }
-
-  if (signalHits < 2 && skillHits === 0) {
-    return {
-      valid: false,
-      reason: "This text does not appear to be a job description (missing role, responsibilities, requirements, or job-related terms)."
-    };
-  }
-
-  return { valid: true, reason: "" };
+  return window.JXA_SectionClassifier?.validateJobDescription(text) ||
+    { valid: false, reason: "Job description validation is unavailable. Reload and try again." };
 }
 
 function parseJdToStructuredData(text) {

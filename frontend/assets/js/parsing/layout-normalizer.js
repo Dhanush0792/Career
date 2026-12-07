@@ -9,11 +9,15 @@
 
   const MAX_TEXT_CHARS = 250000;
   const MAX_PDF_PAGES = 25;
+  const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
   function validateUploadedFileBytes(fileName, arrayBuffer) {
     const name = String(fileName || "").toLowerCase();
     if (!arrayBuffer || arrayBuffer.byteLength === 0) {
       return { ok: false, code: "EMPTY_FILE", error: "The uploaded file is empty." };
+    }
+    if (arrayBuffer.byteLength > MAX_FILE_BYTES) {
+      return { ok: false, code: "FILE_TOO_LARGE", error: "Choose a document smaller than 10 MB." };
     }
     const bytes = new Uint8Array(arrayBuffer.slice(0, 16));
     const ascii = String.fromCharCode(...bytes.slice(0, 8));
@@ -73,7 +77,7 @@
    * Reconstruct wrapped sentences and hyphenated line endings without merging
    * separate bullets, headings, or blank-line paragraphs.
    */
-  function reconstructWrappedLines(text) {
+  function reconstructWrappedLines(text, isSectionHeading = () => false) {
     const lines = normalizeUnicodeAndTypography(text).split("\n");
     const out = [];
     const isBullet = (l) => /^\s*(?:•|-|\*|\d+[.)])\s+/.test(l);
@@ -81,7 +85,7 @@
     const isHeadingLike = (l) => {
       const t = l.trim();
       if (!t || t.length > 55) return false;
-      if (/^[A-Z][A-Z0-9 &/+_-]{2,}$/.test(t)) return true;
+      if (isSectionHeading(t) || /^[A-Z][A-Z0-9 &/+_-]{2,}$/.test(t)) return true;
       if (/^[A-Za-z][A-Za-z &/+-]{1,40}:$/.test(t)) return true;
       return false;
     };
@@ -109,7 +113,7 @@
       }
       // Wrapped sentence continuation: previous line doesn't end in terminal punctuation or date
       const endsWithTerminal = /[.!?:;)]$/.test(prev) || /\b(?:19|20)\d{2}\s*$/.test(prev) || /\bpresent\s*$/i.test(prev);
-      const startsLowerOrContinuation = /^[a-z(,]/.test(trimmed) || (!endsWithTerminal && prev.length > 28 && !/\|/.test(prev) && !/\|/.test(trimmed));
+      const startsLowerOrContinuation = !endsWithTerminal && (/^[a-z,]/.test(trimmed) || (isBullet(prev) && prev.length > 65 && /^(?:and|or|with|using)\b/i.test(trimmed)));
       if (startsLowerOrContinuation) {
         out[out.length - 1] = prev + " " + trimmed;
       } else {
@@ -291,7 +295,7 @@
    */
   function extractStructuredTextFromDocxHtml(html, fallbackRawText = "") {
     if (!html || typeof html !== "string") {
-      return { text: reconstructWrappedLines(fallbackRawText), links: [] };
+      return { text: reconstructWrappedLines(fallbackRawText).slice(0, MAX_TEXT_CHARS), links: [] };
     }
     const links = [];
     const linkRe = /<a\s+[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
@@ -319,9 +323,52 @@
     };
   }
 
+  async function extractDocumentBytes(fileName, bytes, { pdf, docx, inspectPdfPage } = {}) {
+    const validation = validateUploadedFileBytes(fileName, bytes);
+    if (!validation.ok) throw new Error(validation.error);
+    const format = validation.format;
+    if (format === "txt") {
+      return { format, text: normalizeUnicodeAndTypography(new TextDecoder().decode(bytes)).slice(0, MAX_TEXT_CHARS), links: [] };
+    }
+    if (format === "docx") {
+      if (!docx) throw new Error("DOCX extraction is unavailable. Reload the page and try again.");
+      const html = await docx.convertToHtml({ arrayBuffer: bytes }).catch(() => null);
+      const raw = !html?.value ? await docx.extractRawText({ arrayBuffer: bytes }) : null;
+      const extracted = extractStructuredTextFromDocxHtml(html?.value, raw?.value || "");
+      return { format, ...extracted };
+    }
+
+    if (!pdf) throw new Error("PDF extraction is unavailable. Reload the page and try again.");
+    const task = pdf.getDocument({ data: bytes.slice(0), isEvalSupported: false });
+    try {
+      const doc = await task.promise;
+      if (doc.numPages > MAX_PDF_PAGES) throw new Error(`Choose a PDF with at most ${MAX_PDF_PAGES} pages.`);
+      const pages = [];
+      for (let number = 1; number <= doc.numPages; number++) {
+        const page = await doc.getPage(number);
+        const content = await page.getTextContent({ normalizeWhitespace: true });
+        const annotations = await page.getAnnotations().catch(() => []);
+        pages.push(reconstructPdfPage(content, annotations));
+        if (inspectPdfPage) await inspectPdfPage(page, content, number);
+      }
+      const result = reconstructMultiPagePdf(pages);
+      if (result.isImageOnly) throw new Error("No readable text was found in this PDF. Upload a text-based PDF or DOCX.");
+      return { format, ...result };
+    } catch (error) {
+      if (error.name === "PasswordException") {
+        throw new Error("This PDF is password protected. Upload an unlocked copy.");
+      }
+      throw error;
+    } finally {
+      await task.destroy().catch(() => {});
+    }
+  }
+
   return {
     MAX_TEXT_CHARS,
     MAX_PDF_PAGES,
+    MAX_FILE_BYTES,
+    extractDocumentBytes,
     validateUploadedFileBytes,
     normalizeUnicodeAndTypography,
     reconstructWrappedLines,

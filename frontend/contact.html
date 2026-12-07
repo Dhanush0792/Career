@@ -107,6 +107,7 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
 @media(max-width:860px){.contact-layout,.form-row-2{grid-template-columns:1fr}.fg{grid-template-columns:1fr 1fr}.contact-card,.info-box{padding:22px 18px}}
 </style>
 <script src="claude-nav.js?v=2"></script>
+<link rel="stylesheet" href="workspace-tools.css">
 </head>
 <body>
 <nav id="main-nav"></nav>
@@ -124,7 +125,7 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
   </div>
 </header>
 
-<main>
+<main class="support-main">
   <div class="ph">
     <div class="rib" aria-hidden="true"></div>
     <div class="c">
@@ -242,6 +243,7 @@ if (localStorage.getItem('jxa_token') && typeof renderNav === 'function') {
   const pubHd = document.getElementById('pub-hd');
   if (pubHd) pubHd.style.display = 'none';
   renderNav(document.getElementById('main-nav'), 'contact.html');
+  document.querySelector('.support-main').classList.add('jxa-main');
 }
 
 const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')

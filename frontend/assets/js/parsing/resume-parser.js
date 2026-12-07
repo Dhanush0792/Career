@@ -93,9 +93,10 @@
       }
     }
 
-    const nameParts = fullName ? fullName.split(/\s+/) : [];
-    const firstName = nameParts[0] || "";
-    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(" ") : "";
+    const firstName = headerText.match(/^\s*(?:first|given) name\s*:\s*([^\n]+)$/im)?.[1]?.trim() || "";
+    const lastName = headerText.match(/^\s*(?:last|family) name\s*:\s*([^\n]+)$/im)?.[1]?.trim() || "";
+    if (firstName) addEvidence(evidence, "contact.firstName", firstName, firstName, "header", "explicit-name-label", "high");
+    if (lastName) addEvidence(evidence, "contact.lastName", lastName, lastName, "header", "explicit-name-label", "high");
 
     // Location: look for "City, State" or "City, Country" in header
     let location = "", city = "", state = "", country = "";
@@ -246,6 +247,13 @@
 
       const dr = line.match(DATE_RANGE_RE);
       const cleanHeader = line.replace(DATE_RANGE_RE, "").replace(/\s{2,}/g, " | ").trim();
+      if (dr && current && !current.startDate && !current.endDate && !cleanHeader.replace(/[()|,\s]/g, "")) {
+        current.startDate = dr[1].trim();
+        current.endDate = dr[2].trim();
+        current.isCurrent = /present|current|ongoing/i.test(dr[2]);
+        addEvidence(evidence, "experience.dates", line, line, "Experience", "adjacent-date-range", "high");
+        continue;
+      }
       const empM = cleanHeader.match(EMP_TYPE_RE);
       const empType = empM ? empM[1] : "";
 
@@ -370,12 +378,13 @@
 
   function parseCertificationsSection(text, evidence = []) {
     if (!text) return [];
-    const lines = text.split(/\r?\n/).map(l => l.replace(/^(?:•|-|\*)\s+/, "").trim()).filter(Boolean);
+    const lines = text.split(/\r?\n/).map(l => l.replace(/^(?:•|-|\*)\s+/, "").trim()).filter(line =>
+      line && !SENSITIVE_ID_RE.test(line) && !/^(?:available|availability|notice period|open to relocation|willing to relocate|interests?|additional information)\b/i.test(line));
     return lines.map(line => {
       const urlM = line.match(/https?:\/\/\S+/);
       const yrM = line.match(DATE_RANGE_RE) || line.match(SINGLE_YEAR_RE);
       const clean = line.replace(/https?:\/\/\S+/g, "").replace(DATE_RANGE_RE, "").trim();
-      const parts = clean.split(/\s*(?:--|–|—|\||by|from)\s*/i).map(s => s.trim()).filter(Boolean);
+      const parts = clean.split(/\s*(?:--|–|—|\|)\s*|\s+(?:by|from)\s+/i).map(s => s.trim()).filter(Boolean);
       const cert = {
         name: parts[0] || clean,
         issuer: parts[1] || "",
@@ -412,7 +421,7 @@
    * Parse normalized resume text into canonical structured resume model + evidence + coverage report.
    */
   function parseResume(rawText, options = {}) {
-    const normalizedText = Layout.reconstructWrappedLines(rawText || "");
+    const normalizedText = Layout.reconstructWrappedLines(rawText || "", line => Classifier.isSectionHeading(line, "resume"));
     const classification = Classifier.classifyDocumentType(normalizedText, options.destinationHint || "resume");
     const sections = Classifier.detectSections(normalizedText, "resume");
     const evidence = [];
@@ -458,6 +467,20 @@
     const achievements = (bySection.get("achievements") || "")
       .split(/\r?\n/).map(l => l.replace(/^(?:•|-|\*)\s+/, "").trim()).filter(Boolean);
 
+    let noticePeriodDays = "";
+    const additionalInformation = (bySection.get("additional") || "")
+      .split(/\r?\n/).map(line => line.replace(/^(?:•|-|\*)\s+/, "").trim())
+      .filter(line => {
+        if (!line || SENSITIVE_ID_RE.test(line)) return false;
+        const duration = line.match(/^notice\s+period\s*:?\s*(\d+)\s*days?\.?$/i);
+        const immediate = /^(?:available\s+immediately|immediately\s+available|notice\s+period\s*:\s*immediate(?:ly)?)\.?$/i.test(line);
+        if (!duration && !immediate) return true;
+        const value = immediate ? "Immediately" : duration[1];
+        if (noticePeriodDays && noticePeriodDays !== value) return true;
+        noticePeriodDays = value;
+        addEvidence(evidence, "noticePeriodDays", value, line, "Additional information", "explicit-availability", "high");
+        return false;
+      });
     for (const key of ["publications", "volunteering", "interests"]) {
       if (bySection.get(key)) {
         const items = bySection.get(key).split(/\r?\n/).map(l => l.replace(/^(?:•|-|\*)\s+/, "").trim()).filter(Boolean);
@@ -482,6 +505,8 @@
       certifications,
       languages,
       achievements,
+      noticePeriodDays,
+      additionalInformation,
       customSections,
       unclassifiedBlocks,
       evidence,

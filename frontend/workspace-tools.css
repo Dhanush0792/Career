@@ -1,0 +1,38 @@
+/* Reference cards for authenticated tools without dedicated prototype pages. */
+.jxa-workspace .lab-grid,
+.jxa-workspace .setup-top-grid,
+.jxa-workspace .negotiator-grid,
+.jxa-workspace .contact-layout { gap: 16px; }
+
+.jxa-workspace :is(.lab-container .pane, .setup-container .card, .setup-container .pairing-card, .salary-container .card, .contact-card, .job-card) {
+  min-width: 0;
+  background: #fff;
+  border-radius: 16px;
+  border: none;
+  padding: 20px;
+  box-shadow: 0 0 0 1px var(--hair), 0 14px 30px -24px rgba(50, 50, 93, .35);
+}
+.jxa-workspace :is(.lab-container .pane__title, .setup-container .card__title, .salary-container .card__title, .contact-card h2, .job-title) {
+  color: var(--ink);
+  font: 500 14.5px/1.55 var(--jxa-font-sans);
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+.jxa-workspace :is(.lab-container, .setup-container, .salary-container) { max-width: 1360px; }
+.jxa-workspace .lab-container button.portal-item { width: 100%; text-align: left; font-family: inherit; }
+.jxa-workspace .support-main .ph { padding: 14px 0 22px; border: none; }
+.jxa-workspace .support-main .ph .c,
+.jxa-workspace .support-main .sec { max-width: none; padding: 0; }
+.jxa-workspace .support-main .rib,
+.jxa-workspace .support-main .eyebrow { display: none; }
+.jxa-workspace .support-main h1 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.035em; line-height: 1.15; }
+.jxa-workspace .support-main .meta-sub { margin: 4px 0 0; font-size: 15px; }
+.jxa-workspace .search-box { gap: 16px; }
+.jxa-workspace :is(.search-input, .search-select) { border-radius: 10px; }
+.jxa-workspace :is(.btn-search, .btn-apply) { border-radius: 99px; }
+.jxa-workspace .negotiator-grid { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+.jxa-workspace .negotiator-grid > * { min-width: 0; }
+.jxa-workspace .salary-container .card__title { flex-wrap: wrap; }
+@media (max-width: 1120px) {
+  .jxa-workspace .negotiator-grid { grid-template-columns: minmax(0, 1fr); }
+}
