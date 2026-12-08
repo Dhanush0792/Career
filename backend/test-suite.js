@@ -209,8 +209,8 @@ async function runTestSuite() {
 
     // GET /api/resume/templates
     const templatesRes = await request({ path: '/api/resume/templates' });
-    logTest(templatesRes.statusCode === 200 && Array.isArray(templatesRes.json) && templatesRes.json.length === 6,
-      `GET /api/resume/templates returns 6 authoritative templates (F01..E03)`, `status: ${templatesRes.statusCode}`);
+    logTest(templatesRes.statusCode === 200 && Array.isArray(templatesRes.json) && templatesRes.json.length === 16,
+      `GET /api/resume/templates returns all 16 authoritative templates`, `status: ${templatesRes.statusCode}`);
 
 
     // ── 2. TELEMETRY & INPUT VALIDATION ─────────────────────────

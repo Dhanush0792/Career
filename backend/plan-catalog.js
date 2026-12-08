@@ -13,8 +13,9 @@
 const PLAN_VERSION = "2026-11-v3";
 
 const COVER_LETTER_TEMPLATES_ALL = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"];
-const RESUME_TEMPLATES_FREE = ["F01", "E01"];
-const RESUME_TEMPLATES_ALL = ["F01", "F02", "F03", "E01", "E02", "E03"];
+const PROFESSIONAL_RESUME_TEMPLATES = Array.from({ length: 10 }, (_, index) => `J${String(index + 1).padStart(2, "0")}`);
+const RESUME_TEMPLATES_FREE = ["F01", "E01", ...PROFESSIONAL_RESUME_TEMPLATES];
+const RESUME_TEMPLATES_ALL = ["F01", "F02", "F03", "E01", "E02", "E03", ...PROFESSIONAL_RESUME_TEMPLATES];
 
 const PLAN_CATALOG = Object.freeze({
   free: Object.freeze({
@@ -52,7 +53,7 @@ const PLAN_CATALOG = Object.freeze({
       "Universal form detection & existing document attachment",
       "10 ATS / JD matches per 30-day period",
       "5 tailored Resume PDFs & 5 Cover Letters per 30-day period",
-      "2 saved resume drafts & 2 core ATS-safe templates (F01, E01)"
+      "2 saved resume drafts, 10 professional templates and 2 legacy templates"
     ])
   }),
   pro: Object.freeze({

@@ -6,6 +6,48 @@
 
 const TEMPLATE_VERSION = "2026-11-27-v1.0";
 
+const PROFESSIONAL_TEMPLATE_SPECS = [
+  ["J01", "Executive Slate", "#263B4B", "left", "experienced", "Strategy, analytics and general professional roles", ["summary","skills","experience","projects","education"], { skills:"Core skills", experience:"Professional experience", projects:"Selected projects" }],
+  ["J02", "Graduate Professional", "#263B4B", "left", "fresher", "Graduates, students and early-career applicants", ["summary","education","skills","projects","experience"], { skills:"Core skills", projects:"Academic projects" }],
+  ["J03", "Technical Specialist", "#233E56", "left", "experienced", "Software, engineering and IT roles", ["summary","skills","experience","projects","education"], { skills:"Technical skills", projects:"Technical projects" }],
+  ["J04", "Corporate Professional", "#343C45", "center", "experienced", "Operations, HR, sales and customer support", ["summary","experience","skills","achievements","education"], { skills:"Core competencies", experience:"Professional experience" }],
+  ["J05", "Finance & Consulting", "#243E39", "left", "experienced", "Finance, economics and advisory roles", ["summary","skills","experience","education","projects"], { skills:"Core skills" }],
+  ["J06", "Academic & Research", "#263B4B", "left", "experienced", "Academic, postgraduate and research roles", ["summary","education","experience","projects","skills"], {}],
+  ["J07", "Leadership Executive", "#303A46", "left", "experienced", "Leadership and management roles", ["summary","experience","achievements","skills","education","projects"], { achievements:"Key achievements", skills:"Competencies" }],
+  ["J08", "Project Professional", "#304B51", "left", "fresher", "Freelance, design and portfolio-based roles", ["summary","projects","skills","experience","education"], { skills:"Core skills", projects:"Selected projects" }],
+  ["J09", "Career Transition", "#263B4B", "left", "experienced", "Career changers with transferable experience", ["summary","skills","projects","experience","education"], { skills:"Transferable skills", projects:"Relevant projects" }],
+  ["J10", "Modern Minimal", "#292929", "center", "experienced", "A neutral layout for technical and non-technical roles", ["summary","skills","experience","education","projects"], {}]
+];
+
+const PROFESSIONAL_TEMPLATES = Object.fromEntries(PROFESSIONAL_TEMPLATE_SPECS.map(
+  ([id, name, headingColor, headerAlign, careerVariant, description, order, sectionTitles]) => {
+    const defaultSectionOrder = [...new Set([...order, "skills", "education", "experience", "projects", "certifications", "achievements", "additional", "languages"])];
+    return [id, Object.freeze({
+      id, name, headingColor, headerAlign, careerVariant, description, sectionTitles,
+      designFamily: "professional", collection: "professional", version: "V4",
+      splitHeader: ["J01", "J05", "J07"].includes(id),
+      thumbnail: `assets/resume-templates/${id}.png`, pageSize: "A4",
+      margins: { topIn: 12 / 25.4, rightIn: 13 / 25.4, bottomIn: 12 / 25.4, leftIn: 13 / 25.4 },
+      typography: { fontFamily: "sans", baseSizePt: 10.8, nameSizePt: 24, sectionSizePt: 10.5, smallSizePt: 9 },
+      showHeadline: true, sectionRule: true, sectionUppercase: true,
+      defaultSectionOrder, supportedSections: [...defaultSectionOrder, "custom"]
+    })];
+  }
+));
+
+function recommendProfessionalTemplate(role, careerVariant) {
+  const text = String(role || "").toLowerCase();
+  if (/career chang|career transition/.test(text)) return PROFESSIONAL_TEMPLATES.J09;
+  if (/academic|research|doctoral|postdoc/.test(text)) return PROFESSIONAL_TEMPLATES.J06;
+  if (/freelanc|portfolio|designer/.test(text)) return PROFESSIONAL_TEMPLATES.J08;
+  if (careerVariant === "fresher") return PROFESSIONAL_TEMPLATES.J02;
+  if (/director|head of|vice president|chief|manager/.test(text)) return PROFESSIONAL_TEMPLATES.J07;
+  if (/finance|accountant|investment|consulting|economist/.test(text)) return PROFESSIONAL_TEMPLATES.J05;
+  if (/software|developer|engineer|devops|security/.test(text)) return PROFESSIONAL_TEMPLATES.J03;
+  if (/customer|operations|sales|human resources|administrator/.test(text)) return PROFESSIONAL_TEMPLATES.J04;
+  return PROFESSIONAL_TEMPLATES.J01;
+}
+
 const TEMPLATE_REGISTRY = Object.freeze({
   F01: Object.freeze({
     id: "F01",
@@ -114,7 +156,8 @@ const TEMPLATE_REGISTRY = Object.freeze({
     headingColor: "#243B53",
     defaultSectionOrder: ["summary", "experience", "skills", "projects", "education", "certifications", "additional", "languages"],
     supportedSections: ["summary", "experience", "skills", "projects", "education", "certifications", "achievements", "additional", "languages", "custom"]
-  })
+  }),
+  ...PROFESSIONAL_TEMPLATES
 });
 
 const SENSITIVE_FIELDS = new Set([
@@ -788,7 +831,7 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   const customSections = overrides.customSections ?? safeProfile.customSections;
   const baseNormalized = {
     schemaVersion: 1,
-    contact: { fullName, email, phone, location, links },
+    contact: { fullName, email, phone, location, links, headerMetadata: cleanMultiline(overrides.headerMetadata, 240).split("\n").filter(Boolean).slice(0, 4) },
     professional: { headline, summary, targetRole, careerLevel: "", experienceCategory: cleanStr(overrides.experienceCategory, 32) },
     education,
     experience,
@@ -861,15 +904,16 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
     (!normalized.sectionOrder?.length || normalized.sectionOrder.includes(key));
   const rows = key => scrollVisible(key) ? (normalized[key] || []).filter(item => item.selected !== false) : [];
   const exps = rows("experience"), projs = rows("projects"), certs = rows("certifications");
+  const professional = tpl.collection === "professional";
   const manualLayout = Boolean(ov.manualLayout);
   const densityMode = ["compact", "balanced", "comfortable"].includes(ov.density) ? ov.density : "balanced";
   const common = {
     fontFamily: ["sans", "serif"].includes(ov.fontFamily) ? ov.fontFamily : tpl.typography.fontFamily,
-    nameSizePt: clampNum(ov.nameSizePt, 17, 24, 19),
+    nameSizePt: clampNum(ov.nameSizePt, 17, 24, professional ? 24 : 19),
     headlineSizePt: clampNum(ov.headlineSizePt, 9.5, 12, 10.2),
-    contactSizePt: clampNum(ov.contactSizePt, 8.8, 10.5, 9.2),
+    contactSizePt: clampNum(ov.contactSizePt, 8.8, 10.5, professional ? 9.5 : 9.2),
     marginIn: clampNum(ov.marginIn, 0.50, 0.85, tpl.margins.leftIn),
-    verticalMarginIn: clampNum(ov.verticalMarginIn ?? ov.marginIn, 0.47, 0.85, 0.55),
+    verticalMarginIn: clampNum(ov.verticalMarginIn ?? ov.marginIn, 0.47, 0.85, professional ? tpl.margins.topIn : 0.55),
     headerAlign: ["left", "center"].includes(ov.headerAlign) ? ov.headerAlign : tpl.headerAlign,
     sectionRule: typeof ov.sectionRule === "boolean" ? ov.sectionRule : tpl.sectionRule,
     bulletStyle: ["disc", "circle", "square", "none"].includes(ov.bulletStyle) ? ov.bulletStyle : "disc",
@@ -883,10 +927,10 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
   const make = ([body, heading, line, section, entry, bullet]) => ({
     ...common,
     bodySizePt: clampNum(ov.bodySizePt, 9.5, 12, body),
-    headingSizePt: clampNum(ov.headingSizePt, 11, 13, heading),
+    headingSizePt: clampNum(ov.headingSizePt, professional ? 10.5 : 11, 13, heading),
     lineHeight: clampNum(ov.lineHeight, 1.10, 1.45, line),
     sectionSpacingPt: clampNum(ov.sectionSpacingPt, 6, 14, section),
-    entrySpacingPt: clampNum(ov.entrySpacingPt, 3, 9, entry),
+    entrySpacingPt: clampNum(ov.entrySpacingPt, professional ? 1 : 3, 9, entry),
     bulletGapPt: clampNum(ov.bulletGapPt, 0, 4, bullet),
     headingGapPt: clampNum(ov.headingGapPt, 3, 8, 4.5),
     headerGapPt: clampNum(ov.headerGapPt, 3, 14, 6)
@@ -897,10 +941,10 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
     return { layout, flow, utilization: flow.pages.reduce((sum, page) => sum + page.usedPt, 0) / (flow.PAGE_H * flow.pages.length) };
   };
 
-  const moderate = [10.8, 12, 1.32, 10, 6, 2];
-  const dense = [10.25, 11.7, 1.25, 8, 4.5, 1];
+  const moderate = professional ? [10.8, 10.5, 1.2222, 7, 2, 1.3] : [10.8, 12, 1.32, 10, 6, 2];
+  const dense = professional ? [10.25, 10.5, 1.2, 7, 1, 0.8] : [10.25, 11.7, 1.25, 8, 4.5, 1];
   const compact = [10, 11.5, 1.20, 7, 4, 0.5];
-  const sparse = [11.5, 13, 1.38, 12, 7, 2.5];
+  const sparse = professional ? [11, 10.5, 1.28, 8, 3, 1.3] : [11.5, 13, 1.38, 12, 7, 2.5];
   const comfortable = [11, 12.2, 1.36, 11, 7, 2.5];
   let chosen = measure(densityMode === "compact" ? dense : densityMode === "comfortable" ? comfortable : moderate);
   let densityClass = "moderate";
@@ -986,25 +1030,27 @@ function escHtml(str) {
 
 function escapeLatex(str) {
   if (!str) return "";
+  const escape = {
+    "\\": "\\textbackslash{}", "^": "\\textasciicircum{}", "~": "\\textasciitilde{}",
+    "<": "\\textless{}", ">": "\\textgreater{}", "\n": " "
+  };
   return String(str)
     .replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, "")
-    .replace(/\\/g, "\\textbackslash{}")
-    .replace(/([&%$#_{}])/g, "\\$1")
-    .replace(/\^/g, "\\textasciicircum{}")
-    .replace(/~/g, "\\textasciitilde{}")
-    .replace(/</g, "\\textless{}")
-    .replace(/>/g, "\\textgreater{}")
-    .replace(/\n/g, " ");
+    .replace(/[\\&%$#_{}^~<>\n]/g, char => escape[char] ?? "\\" + char);
 }
 
 function renderResumeHtml(normalized, templateId) {
   const tpl = routeTemplate({ explicitTemplateId: templateId || normalized.templateId });
   const { layout } = computeAdaptiveLayout(normalized, tpl);
   const fontStack = layout.fontFamily === "sans"
-    ? "'Inter', 'Helvetica Neue', Arial, sans-serif"
+    ? (tpl.collection === 'professional' ? 'Helvetica, Arial, sans-serif' : "'Inter', 'Helvetica Neue', Arial, sans-serif")
     : "'Georgia', 'Times New Roman', Times, serif";
   const align = layout.headerAlign === "left" ? "left" : "center";
-  const headingStyle = `font-size:${layout.headingSizePt}pt;font-weight:700;color:${layout.accentColor};margin:${layout.sectionSpacingPt}pt 0 ${layout.headingGapPt}pt;break-after:avoid;${tpl.sectionUppercase ? "text-transform:uppercase;letter-spacing:0.4pt;" : ""}${layout.sectionRule ? `border-bottom:1px solid ${layout.accentColor};padding-bottom:2pt;` : ""}`;
+  const headerMetadata = tpl.splitHeader && align === "left" ? normalized.contact.headerMetadata || [] : [];
+  const headingStyle = `font-size:${layout.headingSizePt}pt;font-weight:700;color:${layout.accentColor};margin:${layout.sectionSpacingPt}pt 0 ${layout.headingGapPt}pt;break-after:avoid;${tpl.sectionUppercase ? "text-transform:uppercase;letter-spacing:0.4pt;" : ""}${layout.sectionRule ? `border-bottom:${tpl.collection === "professional" ? "0.45pt solid #D0D2D4" : `1px solid ${layout.accentColor}`};padding-bottom:2pt;` : ""}`;
+  const htmlBullet = text => tpl.collection === "professional"
+    ? resumeLayoutFlow.evidenceParts(text).map((part, index) => index % 2 ? `<strong>${escHtml(part)}</strong>` : escHtml(part)).join("")
+    : escHtml(text);
   const bulletListCss = layout.bulletStyle === "none" ? "list-style-type:none;padding-left:0;" : `list-style-type:${layout.bulletStyle};padding-left:14pt;`;
   const pageBreaks = normalized.manualPageBreaks || {};
 
@@ -1026,7 +1072,7 @@ function renderResumeHtml(normalized, templateId) {
     if (vis[key] === false) return "";
     const breakStyle = pageBreaks[key] ? "page-break-before:always;border-top:1px dashed #cbd5e1;padding-top:6pt;" : "";
     if (key === "summary" && normalized.professional.summary) {
-      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">Summary</h2><p style="margin:0;line-height:${layout.lineHeight};">${escHtml(normalized.professional.summary)}</p></section>`;
+      return `<section class="jxa-sec" style="${breakStyle}">${tpl.collection === "professional" ? "" : `<h2 style="${headingStyle}">Summary</h2>`}<p style="margin:0;line-height:${layout.lineHeight};">${escHtml(normalized.professional.summary)}</p></section>`;
     }
     if (key === "education") {
       const edus = normalized.education.filter(e => e.selected !== false);
@@ -1053,7 +1099,7 @@ function renderResumeHtml(normalized, templateId) {
       const rows = exps.map(e => {
         const title = [e.role, e.organization].filter(Boolean).join(" \u2013 ") + (e.employmentType && !String(e.role).toLowerCase().includes(e.employmentType.toLowerCase()) ? ` (${e.employmentType})` : "");
         const dt = formatDateRange(e.startDate, e.endDate, e.current);
-        const bullets = (e.bullets || []).length ? `<ul style="margin:2pt 0 ${layout.entrySpacingPt}pt;${bulletListCss}">${e.bullets.map(b => `<li style="margin-bottom:${layout.bulletGapPt}pt;">${escHtml(b)}</li>`).join("")}</ul>` : "";
+        const bullets = (e.bullets || []).length ? `<ul style="margin:2pt 0 ${layout.entrySpacingPt}pt;${bulletListCss}">${e.bullets.map(b => `<li style="margin-bottom:${layout.bulletGapPt}pt;">${htmlBullet(b)}</li>`).join("")}</ul>` : "";
         return `<div style="margin-bottom:${layout.entrySpacingPt}pt;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12pt;">
             <strong style="font-weight:700;">${escHtml(title)}</strong>
@@ -1062,7 +1108,7 @@ function renderResumeHtml(normalized, templateId) {
           ${bullets}
         </div>`;
       }).join("");
-      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">Experience</h2>${rows}</section>`;
+      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">${escHtml(tpl.sectionTitles?.experience || "Experience")}</h2>${rows}</section>`;
     }
     if (key === "projects") {
       const projs = normalized.projects.filter(p => p.selected !== false);
@@ -1071,7 +1117,7 @@ function renderResumeHtml(normalized, templateId) {
         const links = resumeLayoutFlow.projectLinks(p);
         const linkHtml = links.map(link => `<a href="${escHtml(link.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">${link.label}</a>`).join(" &nbsp;|&nbsp; ");
         const stack = (p.technologies || []).join(", ");
-        const sub = (p.bullets || []).length ? `<ul style="margin:0;${bulletListCss}">${p.bullets.map(b => `<li style="margin-bottom:${layout.bulletGapPt}pt;">${escHtml(b)}</li>`).join("")}</ul>` : "";
+        const sub = (p.bullets || []).length ? `<ul style="margin:0;${bulletListCss}">${p.bullets.map(b => `<li style="margin-bottom:${layout.bulletGapPt}pt;">${htmlBullet(b)}</li>`).join("")}</ul>` : "";
         return `<div style="margin-bottom:${layout.entrySpacingPt}pt;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10pt;break-after:avoid;">
             <strong>${escHtml(p.name)}</strong>
@@ -1082,16 +1128,16 @@ function renderResumeHtml(normalized, templateId) {
           ${sub}
         </div>`;
       }).join("");
-      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">Projects</h2>${items}</section>`;
+      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">${escHtml(tpl.sectionTitles?.projects || "Projects")}</h2>${items}</section>`;
     }
     if (key === "skills") {
       const groups = (normalized.skillGroups || []).filter(g => g.items && g.items.length > 0);
       if (!groups.length) return "";
       if (groups.length === 1 && groups[0].category === "Skills") {
-        return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">Skills</h2><p style="margin:0;line-height:${layout.lineHeight};">${escHtml(groups[0].items.join(", "))}</p></section>`;
+        return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">${escHtml(tpl.sectionTitles?.skills || "Skills")}</h2><p style="margin:0;line-height:${layout.lineHeight};">${escHtml(groups[0].items.join(", "))}</p></section>`;
       }
       const items = groups.map(g => `<div style="margin-bottom:2pt;"><strong>${escHtml(g.category)}:</strong> ${escHtml(g.items.join(", "))}</div>`).join("");
-      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">Skills</h2>${items}</section>`;
+      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">${escHtml(tpl.sectionTitles?.skills || "Skills")}</h2>${items}</section>`;
     }
     if (key === "certifications") {
       const certs = (normalized.certifications || []).filter(c => c.selected !== false);
@@ -1104,7 +1150,7 @@ function renderResumeHtml(normalized, templateId) {
     }
     if (key === "achievements" && (normalized.achievements || []).length > 0) {
       const items = normalized.achievements.map(a => `<li style="margin-bottom:2pt;">${escHtml(a)}</li>`).join("");
-      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">Achievements</h2><ul style="margin:0;${bulletListCss}">${items}</ul></section>`;
+      return `<section class="jxa-sec" style="${breakStyle}"><h2 style="${headingStyle}">${escHtml(tpl.sectionTitles?.achievements || "Achievements")}</h2><ul style="margin:0;${bulletListCss}">${items}</ul></section>`;
     }
     if (key === "additional" && (normalized.additionalInformation || []).length > 0) {
       const items = normalized.additionalInformation.map(a => `<li style="margin-bottom:2pt;">${escHtml(a)}</li>`).join("");
@@ -1131,11 +1177,14 @@ function renderResumeHtml(normalized, templateId) {
 
   const pageW = layout.pageSize === "LETTER" ? "215.9mm" : "210mm";
   const pageH = layout.pageSize === "LETTER" ? "279.4mm" : "297mm";
-  return `<div class="jxa-resume-doc" data-template="${escHtml(tpl.id)}" style="width:${pageW};min-height:${pageH};box-sizing:border-box;padding:${layout.verticalMarginIn}in ${layout.marginIn}in;background:#ffffff;color:#000000;font-family:${fontStack};font-size:${layout.bodySizePt}pt;line-height:${layout.lineHeight};overflow-wrap:anywhere;">
-    <header style="text-align:${align};margin-bottom:${layout.headerGapPt}pt;">
-      <h1 style="margin:0;font-size:${layout.nameSizePt}pt;font-weight:700;color:#000000;line-height:1.2;">${escHtml(normalized.contact.fullName)}</h1>
+  return `<div class="jxa-resume-doc" data-template="${escHtml(tpl.id)}" style="width:${pageW};min-height:${pageH};box-sizing:border-box;padding:${layout.verticalMarginIn}in ${layout.marginIn}in;background:#ffffff;color:${tpl.collection === "professional" ? "#292929" : "#000000"};font-family:${fontStack};font-size:${layout.bodySizePt}pt;line-height:${layout.lineHeight};overflow-wrap:anywhere;">
+    <header style="text-align:${align};margin-bottom:${layout.headerGapPt}pt;${headerMetadata.length ? "display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12pt;" : ""}">
+      <div>
+      <h1 style="margin:0;font-size:${layout.nameSizePt}pt;font-weight:700;color:${tpl.collection === "professional" ? layout.accentColor : "#000000"};line-height:1.2;">${escHtml(normalized.contact.fullName)}</h1>
       ${(tpl.showHeadline && normalized.professional.headline) ? `<div style="font-size:${layout.headlineSizePt}pt;color:#222222;margin-top:2pt;">${escHtml(normalized.professional.headline)}</div>` : ""}
       ${contactParts.length ? `<div style="font-size:${layout.contactSizePt}pt;margin-top:4pt;line-height:1.35;word-break:break-word;">${contactParts.join(" &nbsp;|&nbsp; ")}</div>` : ""}
+      </div>
+      ${headerMetadata.length ? `<div style="font-size:${layout.contactSizePt}pt;color:#626262">${headerMetadata.map(line => `<div>${escHtml(line)}</div>`).join("")}</div>` : ""}
     </header>
     ${sections.join("\n")}
   </div>`;
@@ -1147,6 +1196,9 @@ function renderResumeLatex(normalized, templateId) {
   const paper = layout.pageSize === "LETTER" ? "letterpaper" : "a4paper";
   const baseline = (layout.bodySizePt * layout.lineHeight).toFixed(2);
   const headerSize = Math.max(9, layout.contactSizePt);
+  const latexBullet = text => tpl.collection === "professional"
+    ? resumeLayoutFlow.evidenceParts(text).map((part, index) => index % 2 ? `\\textbf{${escapeLatex(part)}}` : escapeLatex(part)).join("")
+    : escapeLatex(text);
   const sectionStyle = `\\fontsize{${layout.headingSizePt}}{${layout.headingSizePt + layout.headingGapPt}}\\selectfont\\bfseries`;
   const lines = [
     `\\documentclass[${paper},10pt]{article}`,
@@ -1158,10 +1210,12 @@ function renderResumeLatex(normalized, templateId) {
     `\\titlespacing*{\\section}{0pt}{${layout.sectionSpacingPt}pt}{${layout.headingGapPt}pt}`,
     `\\setlist[itemize]{leftmargin=0.15in,itemsep=${layout.bulletGapPt}pt,topsep=0pt${layout.bulletStyle === "none" ? ",label={}" : ""}}`
   ];
-  if (layout.fontFamily === "sans") lines.push("\\usepackage{lmodern}", "\\renewcommand{\\familydefault}{\\sfdefault}");
+  if (layout.fontFamily === "sans") lines.push(tpl.collection === "professional" ? "\\usepackage{helvet}" : "\\usepackage{lmodern}", "\\renewcommand{\\familydefault}{\\sfdefault}");
   lines.push("\\begin{document}", `\\fontsize{${layout.bodySizePt}}{${baseline}}\\selectfont`);
   const alignEnv = layout.headerAlign === "left" ? "flushleft" : "center";
+  const headerMetadata = tpl.splitHeader && alignEnv === "flushleft" ? normalized.contact.headerMetadata || [] : [];
   lines.push(`\\begin{${alignEnv}}`);
+  if (headerMetadata.length) lines.push("\\begin{minipage}[t]{.59\\linewidth}\\raggedright");
   if (normalized.contact.fullName) lines.push(`  {\\fontsize{${layout.nameSizePt}}{${layout.nameSizePt * 1.2}}\\selectfont\\textbf{${escapeLatex(normalized.contact.fullName)}}}\\[4pt]`);
   if (tpl.showHeadline && normalized.professional.headline) {
     lines.push(`  {\\fontsize{${layout.headlineSizePt}}{${layout.headlineSizePt * 1.2}}\\selectfont ${escapeLatex(normalized.professional.headline)}}\\[4pt]`);
@@ -1172,6 +1226,11 @@ function renderResumeLatex(normalized, templateId) {
   if (normalized.contact.location) cParts.push(escapeLatex(normalized.contact.location));
   (normalized.contact.links || []).forEach(l => cParts.push(`\\href{${escapeLatex(l.url)}}{${escapeLatex(l.label)}}`));
   if (cParts.length) lines.push(`  {\\fontsize{${headerSize}}{${headerSize * 1.35}}\\selectfont ${cParts.join(" \\,|\\, ")}\\par}`);
+  if (headerMetadata.length) {
+    lines.push("\\end{minipage}\\hfill\\begin{minipage}[t]{.38\\linewidth}\\raggedright",
+      `{\\color[HTML]{626262}\\fontsize{${headerSize}}{${headerSize * 1.25}}\\selectfont ${headerMetadata.map(escapeLatex).join("\\par ")}\\par}`,
+      "\\end{minipage}");
+  }
   lines.push(`\\end{${alignEnv}}`, `\\vspace{${layout.headerGapPt}pt}`);
 
   const vis = normalized.sectionVisibility || {};
@@ -1179,7 +1238,8 @@ function renderResumeLatex(normalized, templateId) {
     if (vis[key] === false) continue;
     if (normalized.manualPageBreaks?.[key]) lines.push("\\newpage");
     if (key === "summary" && normalized.professional.summary) {
-      lines.push("\\section*{Summary}", escapeLatex(normalized.professional.summary));
+      if (tpl.collection !== "professional") lines.push("\\section*{Summary}");
+      lines.push(escapeLatex(normalized.professional.summary) + "\\par");
     } else if (key === "education") {
       const edus = normalized.education.filter(e => e.selected !== false);
       if (edus.length) {
@@ -1198,14 +1258,14 @@ function renderResumeLatex(normalized, templateId) {
     } else if (key === "experience") {
       const exps = normalized.experience.filter(e => e.selected !== false);
       if (exps.length) {
-        lines.push("\\section*{Experience}");
+        lines.push(`\\section*{${escapeLatex(tpl.sectionTitles?.experience || "Experience")}}`);
         exps.forEach(e => {
           const title = [e.role, e.organization].filter(Boolean).join(" -- ");
           const dt = formatDateRange(e.startDate, e.endDate, e.current);
           lines.push("\\Needspace{3\\baselineskip}", "\\begin{tabularx}{\\linewidth}{X r}", `\\textbf{${escapeLatex(title)}} & ${escapeLatex(dt)} \\\\`, "\\end{tabularx}");
           if ((e.bullets || []).length) {
             lines.push("\\begin{itemize}");
-            e.bullets.forEach(b => lines.push(`  \\item ${escapeLatex(b)}`));
+            e.bullets.forEach(b => lines.push(`  \\item ${latexBullet(b)}`));
             lines.push("\\end{itemize}");
           }
         });
@@ -1213,7 +1273,7 @@ function renderResumeLatex(normalized, templateId) {
     } else if (key === "projects") {
       const projs = normalized.projects.filter(p => p.selected !== false);
       if (projs.length) {
-        lines.push("\\section*{Projects}");
+        lines.push(`\\section*{${escapeLatex(tpl.sectionTitles?.projects || "Projects")}}`);
         projs.forEach(p => {
           const links = resumeLayoutFlow.projectLinks(p);
           const stack = (p.technologies || []).join(", ");
@@ -1223,7 +1283,7 @@ function renderResumeLatex(normalized, templateId) {
           if (stack) lines.push(`{\\small ${escapeLatex(stack)}}\\par`);
           if ((p.bullets || []).length) {
             lines.push("\\begin{itemize}");
-            p.bullets.forEach(b => lines.push(`  \\item ${escapeLatex(b)}`));
+            p.bullets.forEach(b => lines.push(`  \\item ${latexBullet(b)}`));
             lines.push("\\end{itemize}");
           }
           lines.push(`\\addvspace{${layout.entrySpacingPt}pt}`);
@@ -1232,9 +1292,9 @@ function renderResumeLatex(normalized, templateId) {
     } else if (key === "skills" && (normalized.skillGroups || []).length) {
       const groups = normalized.skillGroups.filter(g => g.items && g.items.length > 0);
       if (groups.length === 1 && groups[0].category === "Skills") {
-        lines.push("\\section*{Skills}", escapeLatex(groups[0].items.join(", ")));
+        lines.push(`\\section*{${escapeLatex(tpl.sectionTitles?.skills || "Skills")}}`, escapeLatex(groups[0].items.join(", ")));
       } else if (groups.length) {
-        lines.push("\\section*{Skills}");
+        lines.push(`\\section*{${escapeLatex(tpl.sectionTitles?.skills || "Skills")}}`);
         groups.forEach(g => lines.push(`\\textbf{${escapeLatex(g.category)}:} ${escapeLatex(g.items.join(", "))}\\\\`));
       }
     } else if (key === "certifications" && (normalized.certifications || []).some(c => c.selected !== false)) {
@@ -1245,7 +1305,7 @@ function renderResumeLatex(normalized, templateId) {
       });
       lines.push("\\end{itemize}");
     } else if (key === "achievements" && (normalized.achievements || []).length) {
-      lines.push("\\section*{Achievements}", "\\begin{itemize}");
+      lines.push(`\\section*{${escapeLatex(tpl.sectionTitles?.achievements || "Achievements")}}`, "\\begin{itemize}");
       normalized.achievements.forEach(achievement => lines.push("  \\item " + escapeLatex(achievement)));
       lines.push("\\end{itemize}");
     } else if (key === "additional" && (normalized.additionalInformation || []).length) {
@@ -1286,6 +1346,7 @@ const _exports = {
   validateNormalizedResume,
   renderResumeHtml,
   renderResumeLatex,
+  recommendProfessionalTemplate,
   escapeLatex,
   escHtml,
   sanitizeUrl

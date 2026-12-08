@@ -94,13 +94,27 @@
         <div class="field">
           <label for="spCopilotTemplate">Resume template</label>
           <select id="spCopilotTemplate">
-            <option value="F01">Classic Professional · Early career</option>
+                    <optgroup label="Professional collection">
+                      <option value="J01">J01 — Executive Slate</option>
+                      <option value="J02">J02 — Graduate Professional</option>
+                      <option value="J03">J03 — Technical Specialist</option>
+                      <option value="J04">J04 — Corporate Professional</option>
+                      <option value="J05">J05 — Finance &amp; Consulting</option>
+                      <option value="J06">J06 — Academic &amp; Research</option>
+                      <option value="J07">J07 — Leadership Executive</option>
+                      <option value="J08">J08 — Project Professional</option>
+                      <option value="J09">J09 — Career Transition</option>
+                      <option value="J10">J10 — Modern Minimal</option>
+                    </optgroup>
+                    <optgroup label="Legacy templates">
+                      <option value="F01">Classic Professional · Early career</option>
             <option value="E01">Classic Professional · Experienced</option>
             <option value="F02">Modern Minimal · Early career (Pro)</option>
             <option value="E02">Modern Minimal · Experienced (Pro)</option>
             <option value="F03">Technical Professional · Early career (Pro)</option>
             <option value="E03">Technical Professional · Experienced (Pro)</option>
-          </select>
+                    </optgroup>
+                  </select>
         </div>
         <div class="sp-grid-2">
           <button type="button" class="button primary" id="spResTabDownloadBtn" disabled>Download PDF</button>

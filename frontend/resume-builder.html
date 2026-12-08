@@ -1374,7 +1374,7 @@ body.jxa-workspace .accordion-section {
 
             <div class="intake-field">
               <label for="intake-role">Target Role <span class="hint">Tech &amp; Non-Tech</span></label>
-              <input type="text" id="intake-role" placeholder="e.g. Software Developer, Business Analyst, HR, Accountant" value="">
+              <input type="text" id="intake-role" oninput="onIntakeTemplateChange()" placeholder="e.g. Software Developer, Business Analyst, HR, Accountant" value="">
 
             </div>
 
@@ -1505,12 +1505,26 @@ function switchResumeTopTab(mode) {
                 <div class="fg" style="grid-column:1 / -1;">
                   <label for="res-template-id">Template</label>
                   <select id="res-template-id" onchange="onEditorTemplateChange()">
-                    <option value="F01">F01 — Classic Professional (Fresher)</option>
+                    <optgroup label="Professional collection">
+                      <option value="J01">J01 — Executive Slate</option>
+                      <option value="J02">J02 — Graduate Professional</option>
+                      <option value="J03">J03 — Technical Specialist</option>
+                      <option value="J04">J04 — Corporate Professional</option>
+                      <option value="J05">J05 — Finance &amp; Consulting</option>
+                      <option value="J06">J06 — Academic &amp; Research</option>
+                      <option value="J07">J07 — Leadership Executive</option>
+                      <option value="J08">J08 — Project Professional</option>
+                      <option value="J09">J09 — Career Transition</option>
+                      <option value="J10">J10 — Modern Minimal</option>
+                    </optgroup>
+                    <optgroup label="Legacy templates">
+                      <option value="F01">F01 — Classic Professional (Fresher)</option>
                     <option value="E01">E01 — Classic Professional (Experienced)</option>
                     <option value="F02">F02 — Modern Minimal (Fresher)</option>
                     <option value="E02">E02 — Modern Minimal (Experienced)</option>
                     <option value="F03">F03 — Technical Professional (Fresher)</option>
                     <option value="E03">E03 — Technical Professional (Experienced)</option>
+                    </optgroup>
                   </select>
                 </div>
                 <div class="fg" style="grid-column:1 / -1;">
@@ -1533,6 +1547,11 @@ function switchResumeTopTab(mode) {
                 <div class="fg">
                   <label for="res-headline">Headline (F03/E03 Subtitle)</label>
                   <input type="text" id="res-headline" placeholder="e.g. Computer Science Graduate / Backend Developer">
+                </div>
+                <div class="fg">
+                  <label for="res-header-metadata">Optional split-header details</label>
+                  <textarea id="res-header-metadata" maxlength="240" rows="2" placeholder="Enter only details you want printed on this resume"></textarea>
+                  <small>J01, J05 and J07 can show up to four lines alongside your contact details.</small>
                 </div>
                 <div class="fg">
                   <label for="res-title">Target Role</label>
@@ -1833,8 +1852,8 @@ function switchResumeTopTab(mode) {
 
 
   <script src="shared-shell.js?v=8"></script>
-  <script src="assets/js/resume-layout-flow.js?v=3"></script>
-  <script src="assets/js/resume-engine.js?v=8"></script>
+  <script src="assets/js/resume-layout-flow.js?v=4"></script>
+  <script src="assets/js/resume-engine.js?v=9"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
   <script src="assets/js/parsing/skill-taxonomy.js"></script>
   <script src="assets/js/resume-roles.js"></script>
@@ -2623,6 +2642,7 @@ function switchResumeTopTab(mode) {
         roleId: window.JXA_ResumeIntelligence.resolve(document.getElementById("res-title")?.value)?.id || null,
         fullName: document.getElementById("res-name")?.value.trim() || "",
         headline: document.getElementById("res-headline")?.value.trim() || "",
+        headerMetadata: document.getElementById("res-header-metadata")?.value || "",
         email: document.getElementById("res-email")?.value.trim() || "",
         phone: document.getElementById("res-phone")?.value.trim() || "",
         location: document.getElementById("res-location")?.value.trim() || "",
@@ -2648,6 +2668,7 @@ function switchResumeTopTab(mode) {
     }
 
     function applyNormalizedToEditor(norm) {
+      document.getElementById("res-header-metadata").value = (norm.contact.headerMetadata || []).join("\n");
       document.getElementById("res-template-id").value = norm.templateId || "F01";
       document.getElementById("res-name").value = norm.contact.fullName || "";
       document.getElementById("res-headline").value = norm.professional.headline || "";
@@ -2883,12 +2904,12 @@ function switchResumeTopTab(mode) {
       if (!lvl) { markUnsavedAndUpdate(); return; }
       const curTpl = Engine.routeTemplate({ explicitTemplateId: document.getElementById("res-template-id").value });
       const variant = (lvl === "experienced") ? "experienced" : "fresher";
-      const routed = Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
+      const routed = curTpl.collection === "professional" ? curTpl : Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
       document.getElementById("res-template-id").value = routed.id;
       markUnsavedAndUpdate();
     }
 
-    const FREE_RESUME_TPLS = new Set(["F01", "E01"]);
+    const FREE_RESUME_TPLS = new Set(["F01", "E01", ...Object.keys(Engine?.TEMPLATE_REGISTRY || {}).filter(id => /^J(?:0[1-9]|10)$/.test(id))]);
 
     function resolveIntakeTemplateId() {
       const raw = document.getElementById("intake-template")?.value || "auto";
@@ -2896,7 +2917,7 @@ function switchResumeTopTab(mode) {
       const variant = (lvl === "experienced") ? "experienced" : "fresher";
       if (raw === "auto") {
         if (Engine && typeof Engine.routeTemplate === "function") {
-          return Engine.routeTemplate({ designFamily: "classic", careerVariant: variant }).id;
+          return Engine.recommendProfessionalTemplate(document.getElementById("intake-role")?.value || activeUserProfile?.targetRole, variant).id;
         }
         return variant === "experienced" ? "E01" : "F01";
       }
@@ -2906,7 +2927,7 @@ function switchResumeTopTab(mode) {
     function updateIntakeTemplateHint() {
       const hint = document.getElementById("intake-tpl-resolved-hint");
       const template = Engine.TEMPLATE_REGISTRY[resolveIntakeTemplateId()];
-      if (hint && template) hint.textContent = `Selected: ${template.name.replace(/ \(.*\)$/, "")} · ${FREE_RESUME_TPLS.has(template.id) ? "Free" : "Pro"}`;
+      if (hint && template) hint.textContent = `Selected: ${template.name.replace(/ \(.*\)$/, "")} · ${FREE_RESUME_TPLS.has(template.id) ? "Free" : "Pro"}${template.description ? ` · ${template.description}` : ""}`;
     }
 
     function jumpToResumeSection(select) {
@@ -2925,8 +2946,9 @@ function switchResumeTopTab(mode) {
         return;
       }
       const prev = sel.value || "auto";
-      const opts = ['<option value="auto">Default — Auto-select by experience level</option>'];
-      Object.values(Engine.TEMPLATE_REGISTRY).forEach(tpl => {
+      const opts = ['<option value="auto">Recommended for your role and career stage</option>'];
+      const templates = Object.values(Engine.TEMPLATE_REGISTRY).sort((a, b) => Number(b.collection === "professional") - Number(a.collection === "professional"));
+      templates.forEach(tpl => {
         const isFree = FREE_RESUME_TPLS.has(tpl.id);
         const variantLabel = tpl.careerVariant === "experienced" ? "Experienced" : "Fresher";
         opts.push(`<option value="${tpl.id}">${tpl.id} — ${Engine.escHtml(tpl.name)} (${variantLabel} · ${isFree ? "Free" : "Pro"})</option>`);
@@ -2938,7 +2960,7 @@ function switchResumeTopTab(mode) {
 
       const gallery = document.getElementById("resume-template-gallery");
       gallery.replaceChildren();
-      for (const template of Object.values(Engine.TEMPLATE_REGISTRY)) {
+      for (const template of templates) {
         const isFree = FREE_RESUME_TPLS.has(template.id);
         const variantLabel = template.careerVariant === "experienced" ? "Experienced" : "Fresher";
         const card = document.createElement("button");
@@ -2947,11 +2969,11 @@ function switchResumeTopTab(mode) {
         card.dataset.templateId = template.id;
         card.dataset.careerVariant = template.careerVariant;
         card.innerHTML = `
-          <div class="studio-template-thumb" aria-hidden="true"><b></b><i></i><i></i><i></i></div>
+          <div class="studio-template-thumb" aria-hidden="true">${template.thumbnail ? `<img src="${template.thumbnail}" alt="" loading="lazy" width="132" height="187" style="width:100%;height:100%;object-fit:contain;">` : '<b></b><i></i><i></i><i></i>'}</div>
           <strong>${Engine.escHtml(template.name.replace(/ \(.*\)$/, ""))}</strong>
           <small class="studio-template-tier${isFree ? " free" : ""}">${variantLabel} · ${isFree ? "Free" : "Pro"}</small>`;
         card.addEventListener("click", () => {
-          document.getElementById("intake-experience").value = template.careerVariant;
+          if (template.collection !== "professional") document.getElementById("intake-experience").value = template.careerVariant;
           sel.value = template.id;
           onIntakeTemplateChange();
         });
@@ -2982,7 +3004,7 @@ function switchResumeTopTab(mode) {
       const variant = (lvl === "experienced") ? "experienced" : "fresher";
       if (sel && sel.value !== "auto") {
         const curTpl = Engine.routeTemplate({ explicitTemplateId: sel.value });
-        const routed = Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
+        const routed = curTpl.collection === "professional" ? curTpl : Engine.routeTemplate({ designFamily: curTpl.designFamily, careerVariant: variant });
         sel.value = routed.id;
       }
       updateIntakeTemplateHint();

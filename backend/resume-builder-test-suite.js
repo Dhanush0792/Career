@@ -61,7 +61,7 @@ async function run() {
 
   // 1. Template Registry & Routing
   const tplIds = Object.keys(resumeEngine.TEMPLATE_REGISTRY);
-  assert(tplIds.length === 6 && tplIds.join(",") === "F01,E01,F02,E02,F03,E03", "Registry contains exact 6 templates F01..E03");
+  assert(tplIds.length === 16 && tplIds.slice(0, 6).join(",") === "F01,E01,F02,E02,F03,E03" && tplIds.slice(6).join(",") === "J01,J02,J03,J04,J05,J06,J07,J08,J09,J10", "Registry preserves all 6 legacy IDs and adds J01–J10");
   assert(resumeEngine.routeTemplate({ designFamily: "modern", careerVariant: "experienced" }).id === "E02", "Routes modern+experienced -> E02");
   assert(resumeEngine.routeTemplate({ designFamily: "technical", careerVariant: "fresher" }).id === "F03", "Routes technical+fresher -> F03");
   assert(resumeEngine.routeTemplate({ explicitTemplateId: "__proto__" }).id === "F01", "Prototype key __proto__ does not resolve as template");
@@ -268,7 +268,7 @@ async function run() {
     const tok = jwt.sign({ sub: uid, email: "res@example.org", role: "authenticated", email_confirmed_at: new Date().toISOString(), app_metadata: { provider: "google" } }, jwtSecret, { expiresIn: "1h" });
 
     const tRes = await reqRaw(PORT, "GET", "/resume/templates");
-    assert(tRes.status === 200 && Array.isArray(tRes.json) && tRes.json.length === 6, "API GET /api/resume/templates returns 6 templates");
+    assert(tRes.status === 200 && Array.isArray(tRes.json) && tRes.json.length === 16, "API GET /api/resume/templates returns all 16 templates");
 
     await reqRaw(PORT, "GET", "/profile", null, tok);
     const legalAcc = await reqRaw(PORT, "POST", "/legal/accept", { acceptTerms: true, acceptPrivacy: true, ageConfirmed18Plus: true, analyticsOptIn: false }, tok);
@@ -313,7 +313,7 @@ async function run() {
     const prevBypass = await reqRaw(PORT, "POST", "/resume/generate", { templateId: "F01", preview: true, data: { fullName: "Anon" } });
     assert(prevBypass.status === 200 && prevBypass.headers["x-jobxapply-preview"] === "truncated", "Preview mode remains truncated and cannot bypass export");
 
-    const targeted = { templateId: "F01", format: "pdf", mode: "targeted",
+    const targeted = { templateId: "J03", format: "pdf", mode: "targeted",
       jdText: "Job Title: Backend Developer\nWe are hiring a full-time engineer. Responsibilities include building REST APIs. Requirements: Java or Python and PostgreSQL." };
     const websiteTargeted = await reqRaw(PORT, "POST", "/resume/generate", targeted, tok, "https://jobxapply.netlify.app");
     assert(websiteTargeted.status === 403, "Website origin cannot request an extension-only targeted export");

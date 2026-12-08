@@ -55,6 +55,7 @@ function escPdf(str) {
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/\u2026/g, "...")
+    .replace(/\u2212/g, "-")
     .replace(/\u20B9/g, "INR ")
     .replace(/\u20AC/g, "EUR ")
     .replace(/\u00A0/g, " ");
@@ -85,7 +86,8 @@ function escPdf(str) {
 
 function printableText(text) {
   return String(text || "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
-    .replace(/\u2026/g, "...").replace(/\u20B9/g, "INR ").replace(/\u20AC/g, "EUR ").replace(/\u00A0/g, " ");
+    .replace(/\u2026/g, "...")
+    .replace(/\u2212/g, "-").replace(/\u20B9/g, "INR ").replace(/\u20AC/g, "EUR ").replace(/\u00A0/g, " ");
 }
 
 function measureWidth(text, fontSize, isBold = false, isSerif = false) {
@@ -122,6 +124,12 @@ function wrapLines(text, fontSize, maxWidth, isBold = false, isSerif = false) {
   }
   if (current) lines.push(current);
   return lines;
+}
+
+// Emphasize quantities only when their text already names a measured outcome.
+function evidenceParts(text) {
+  const pattern = /(\b\d+(?:[,.]\d+)*%\s+(?:(?:organic\s+)?(?:follower\s+)?growth|reduction|increase|decrease)\b|\b\d[\d,]*\+?\s+(?:empirical studies|state budgets|household-quarter observations|survey responses)\b)/gi;
+  return String(text).split(pattern);
 }
 
 function formatDateRangePdf(start, end, isCurrent) {
@@ -175,7 +183,7 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
     if (textCount && y - neededPt < VERTICAL) newPage();
   };
 
-  const drawText = (text, x, yPos, fontRef, size, rgb = "0 0 0") => {
+  const drawText = (text, x, yPos, fontRef, size, rgb = tpl.collection === "professional" ? hexToPdfRgb("#292929") : "0 0 0") => {
     if (!text) return;
     lowest = Math.min(lowest, yPos - size * 0.2);
     highest = Math.max(highest, yPos + size * 0.82);
@@ -195,21 +203,24 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
 
   // ── Header ──
   const fullName = String(normalized.contact.fullName || "").trim();
+  const headerMetadata = tpl.splitHeader && layout.headerAlign === "left" ? normalized.contact.headerMetadata || [] : [];
+  const headerWidth = USABLE_WIDTH * (headerMetadata.length ? 0.59 : 1);
+  const headerTop = y;
   if (fullName) {
     const nameSize = layout.nameSizePt;
     // PDF text coordinates use a baseline. Keep the top of the name inside the page margin.
     y -= nameSize;
-    const names = wrapLines(fullName, nameSize, USABLE_WIDTH, true, isSerif);
+    const names = wrapLines(fullName, nameSize, headerWidth, true, isSerif);
     names.forEach((name, index) => {
       if (index) y -= nameSize * 1.18;
       const width = measureWidth(name, nameSize, true, isSerif);
-      drawText(name, layout.headerAlign === "left" ? MARGIN : (PAGE_W - width) / 2, y, "F2", nameSize);
+      drawText(name, layout.headerAlign === "left" ? MARGIN : (PAGE_W - width) / 2, y, "F2", nameSize, tpl.collection === "professional" ? headRgb : undefined);
     });
     y -= tpl.showHeadline && normalized.professional.headline ? (nameSize * 0.85) : (nameSize * 0.95);
   }
 
   if (tpl.showHeadline && normalized.professional.headline) {
-    for (const line of wrapLines(normalized.professional.headline, layout.headlineSizePt, USABLE_WIDTH, false, isSerif)) {
+    for (const line of wrapLines(normalized.professional.headline, layout.headlineSizePt, headerWidth, false, isSerif)) {
       const width = measureWidth(line, layout.headlineSizePt, false, isSerif);
       drawText(line, layout.headerAlign === "left" ? MARGIN : (PAGE_W - width) / 2, y, "F1", layout.headlineSizePt, "0.18 0.18 0.18");
       y -= layout.headlineSizePt * 1.3;
@@ -231,10 +242,10 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
     const rows = [];
     let row = [];
     let rowW = 0;
-    for (const item of contactItems.flatMap(item => wrapLines(item.text, cSize, USABLE_WIDTH, false, isSerif).map(text => ({...item, text})))) {
+    for (const item of contactItems.flatMap(item => wrapLines(item.text, cSize, headerWidth, false, isSerif).map(text => ({...item, text})))) {
       const iw = measureWidth(item.text, cSize, false, isSerif);
       const addW = row.length ? sepW + iw : iw;
-      if (row.length && rowW + addW > USABLE_WIDTH) {
+      if (row.length && rowW + addW > headerWidth) {
         rows.push({ items: row, width: rowW });
         row = [{ ...item, w: iw }];
         rowW = iw;
@@ -259,6 +270,17 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
       y -= cSize * 1.35;
     }
   }
+  if (headerMetadata.length) {
+    let metaY = headerTop - layout.contactSizePt;
+    const metaX = MARGIN + USABLE_WIDTH * 0.62;
+    for (const text of headerMetadata) {
+      for (const line of wrapLines(text, layout.contactSizePt, USABLE_WIDTH * 0.38, false, isSerif)) {
+        drawText(line, metaX, metaY, "F1", layout.contactSizePt, hexToPdfRgb("#626262"));
+        metaY -= layout.contactSizePt * 1.25;
+      }
+    }
+    y = Math.min(y, metaY);
+  }
   y -= layout.headerGapPt;
 
   const drawSectionHeading = (title, minBodySpace = 22) => {
@@ -269,7 +291,7 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
     drawText(label, MARGIN, y, "F2", layout.headingSizePt, headRgb);
     if (layout.sectionRule) {
       const ruleY = y - 3;
-      if (!measureOnly) curOps.push(`${headRgb} RG 0.7 w ${MARGIN.toFixed(2)} ${ruleY.toFixed(2)} m ${(PAGE_W - MARGIN).toFixed(2)} ${ruleY.toFixed(2)} l S`);
+      if (!measureOnly) curOps.push(`${tpl.collection === "professional" ? hexToPdfRgb("#D0D2D4") : headRgb} RG ${tpl.collection === "professional" ? 0.45 : 0.7} w ${MARGIN.toFixed(2)} ${ruleY.toFixed(2)} m ${(PAGE_W - MARGIN).toFixed(2)} ${ruleY.toFixed(2)} l S`);
       y -= (layout.headingSizePt + layout.headingGapPt);
     } else {
       y -= (layout.headingSizePt + layout.headingGapPt);
@@ -289,16 +311,26 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
     const bx = MARGIN + indent;
     const tx = bulletChar ? bx + 9 : bx;
     const maxW = USABLE_WIDTH - indent - (bulletChar ? 9 : 0);
-    const lines = wrapLines(text, fontSize, maxW, false, isSerif);
+    const useEmphasis = tpl.collection === "professional" && evidenceParts(text).length > 1;
+    const lines = wrapLines(text, fontSize, maxW, useEmphasis, isSerif);
     if (!lines.length) return;
+    const paintLine = line => {
+      let x = tx;
+      for (const [index, part] of (useEmphasis ? evidenceParts(line) : [line]).entries()) {
+        if (!part) continue;
+        const bold = index % 2 === 1;
+        drawText(part, x, y, bold ? "F2" : "F1", fontSize);
+        x += measureWidth(part, fontSize, bold, isSerif);
+      }
+    };
     ensureSpace(lineH * Math.min(lines.length, 2));
     if (bulletChar) drawText(bulletChar, bx, y, "F1", fontSize);
-    drawText(lines[0], tx, y, "F1", fontSize);
+    paintLine(lines[0]);
     if (url) addLinkAnnot(tx, y, measureWidth(lines[0], fontSize, false, isSerif), fontSize, url);
     y -= lineH;
     for (let i = 1; i < lines.length; i++) {
       ensureSpace(lineH);
-      drawText(lines[i], tx, y, "F1", fontSize);
+      paintLine(lines[i]);
       if (url) addLinkAnnot(tx, y, measureWidth(lines[i], fontSize, false, isSerif), fontSize, url);
       y -= lineH;
     }
@@ -351,7 +383,7 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
       if (index) ensureSpace(required(record));
       for (const row of record.rows) {
         ensureSpace(lineH);
-        drawText(row.text, MARGIN, y, row.bold ? "F2" : "F1", row.size, row.secondary ? "0.25 0.25 0.25" : "0 0 0");
+        drawText(row.text, MARGIN, y, row.bold ? "F2" : "F1", row.size, tpl.collection === "professional" ? (row.bold ? headRgb : hexToPdfRgb("#626262")) : (row.secondary ? "0.25 0.25 0.25" : "0 0 0"));
         if (row.right) drawText(row.right, PAGE_W - MARGIN - row.rightWidth, y, "F1", Math.max(9, bodySize - 0.5));
         let x = MARGIN;
         for (const link of row.links || []) {
@@ -375,18 +407,18 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
     if (pageBreaks[key] && textCount) newPage();
 
     if (key === "summary" && normalized.professional.summary) {
-      drawSectionHeading("Summary", lineH * 2);
+      if (tpl.collection !== "professional") drawSectionHeading("Summary", lineH * 2);
       drawWrappedParagraph(normalized.professional.summary, MARGIN, bodySize, USABLE_WIDTH, "F1", lineH);
     } else if (key === "education") {
       drawRecords("Education", (normalized.education || []).filter(item => item.selected !== false).map(educationRecord));
     } else if (key === "experience") {
-      drawRecords("Experience", (normalized.experience || []).filter(item => item.selected !== false).map(employmentRecord));
+      drawRecords(tpl.sectionTitles?.experience || "Experience", (normalized.experience || []).filter(item => item.selected !== false).map(employmentRecord));
     } else if (key === "projects") {
-      drawRecords("Projects", (normalized.projects || []).filter(item => item.selected !== false).map(projectRecord));
+      drawRecords(tpl.sectionTitles?.projects || "Projects", (normalized.projects || []).filter(item => item.selected !== false).map(projectRecord));
     } else if (key === "skills" && (normalized.skillGroups || []).length) {
       const groups = normalized.skillGroups.filter(g => g.items && g.items.length > 0);
       if (groups.length) {
-        drawSectionHeading("Skills", lineH * 1.5);
+        drawSectionHeading(tpl.sectionTitles?.skills || "Skills", lineH * 1.5);
         if (groups.length === 1 && groups[0].category === "Skills") {
           drawWrappedParagraph(groups[0].items.join(", "), MARGIN, bodySize, USABLE_WIDTH, "F1", lineH);
         } else {
@@ -423,7 +455,7 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
         }
       }
     } else if (key === "achievements" && (normalized.achievements || []).length) {
-      drawSectionHeading("Achievements", lineH * 1.5);
+      drawSectionHeading(tpl.sectionTitles?.achievements || "Achievements", lineH * 1.5);
       for (const a of normalized.achievements) drawBullet(a, 8, bodySize, bulletGlyph);
     } else if (key === "additional" && (normalized.additionalInformation || []).length) {
       drawSectionHeading("Additional Information", lineH * 1.5);
@@ -446,7 +478,7 @@ function renderPass(normalized, tpl, layout, measureOnly = false) {
   return { pages, PAGE_W, PAGE_H, isSerif };
 }
 
-const api = { renderPass, wrapLines, measureWidth, educationDate, projectLinks };
+const api = { renderPass, wrapLines, measureWidth, educationDate, projectLinks, evidenceParts };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.JobXApplyResumeLayoutFlow = api;
 })(globalThis);

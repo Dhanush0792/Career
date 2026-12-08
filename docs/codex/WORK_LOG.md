@@ -154,3 +154,8 @@
 - Added hosted portal detection for Workable, Recruitee, Teamtailor, Personio, Breezy HR, Jobvite, Oracle Recruiting and SAP SuccessFactors. Fixed shared Ashby recognition and aligned iCIMS, SmartRecruiters, BambooHR, Rippling and Taleo with the catalog. Lab labels form-based support separately from mapped support.
 - Autofill now scopes writes to a single qualifying candidate form and recognizes standard contact autocomplete attributes. It avoids unrelated newsletter, sign-in and search forms, and skips multiple plausible candidate forms.
 - Edge fixtures verified Greenhouse, a Workable-shaped application, a custom career site, portal URL recognition, and the homepage and Lab catalog. The existing verifier passed 104 checks. Rebuilt the three allowlisted extension ZIPs at version 0.1.1. Hosted employer forms and marketplace releases were outside the test.
+
+## 2026-12-08 - Professional résumé templates V4
+
+- Added J01–J10 to the shared renderer and existing selection screens. Preserved the six legacy IDs and existing export gates. Generated production PDF thumbnails and local comparison artifacts from the supplied references.
+- Resume Builder 60/60, layout 128 fixtures and extension 104/104 passed. Edge verified gallery selection and switching. Full Unicode PDF embedding, compiled LaTeX parity and a hosted extension end-to-end pass remain open.
