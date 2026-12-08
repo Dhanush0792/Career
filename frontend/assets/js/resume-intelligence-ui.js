@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const intelligence = window.JXA_ResumeIntelligence;
+  const engine = window.JXA_ResumeReadiness;
   const byId = id => document.getElementById(id);
   function element(name, text) {
     const node = document.createElement(name);
@@ -110,10 +111,11 @@
   Object.entries(intelligence.levels).forEach(([value, label]) => level.append(new Option(label, value)));
   const readiness = byId("resume-readiness");
   const readinessContent = byId("readiness-content");
-  readinessContent.tabIndex = 0;
+
   const guidance = byId("role-guidance-content");
   const summary = byId("res-summary");
-  let timer, latest, undo;
+  let timer, latest, undo, validated, pendingEdit = false;
+  const dismissed = new Set();
   const writing = element("details");
   writing.className = "role-guidance";
   writing.append(element("summary", "Write an experience or project bullet"));
@@ -177,46 +179,108 @@
     writing.open = false;
   }), outcome);
   guidance.after(writing);
-  // Build the assessment from the exact snapshot emitted by the preview.
-  document.addEventListener("jxa:resume-model", event => {
-    latest = event.detail;
-    clearTimeout(timer);
-    byId("readiness-label").textContent = "ATS readiness · Updating…";
+  function showPending(label) {
+    byId("readiness-label").textContent = `Resume readiness · ${label}`;
     byId("readiness-meter").replaceChildren();
     readinessContent.replaceChildren();
-    timer = setTimeout(refresh, 350);
+  }
+
+  document.addEventListener("jxa:resume-edit-pending", () => {
+    pendingEdit = true;
+    clearTimeout(timer);
+    showPending("Updating…");
   });
+  document.addEventListener("jxa:resume-model", event => {
+    latest = event.detail;
+    pendingEdit = false;
+    if (validated?.revision !== latest.revision) validated = null;
+    clearTimeout(timer);
+    showPending("Assessing…");
+    timer = setTimeout(refresh, 300);
+  });
+  document.addEventListener("jxa:resume-pdf", event => {
+    if (pendingEdit || !latest || event.detail.revision !== latest.revision) return;
+    validated = event.detail;
+    clearTimeout(timer);
+    refresh();
+  });
+
+  const questions = element("details");
+  questions.className = "role-guidance";
+  questions.append(element("summary", "Find useful evidence"));
+  const questionList = element("ul");
+  const questionNote = element("p");
+  questionNote.setAttribute("role", "status");
+  questions.append(questionList, button("No relevant example to add", () => {
+    questions.open = false;
+    questionNote.textContent = "Continue with the information you have.";
+  }), questionNote);
+  guidance.closest("details").after(questions);
+
+  function reviewField(id) {
+    const field = byId(id);
+    if (!field) return;
+    if (!byId("mode-fields-pane").getClientRects().length) byId("tab-mode-fields").click();
+    const accordion = field.closest(".accordion-section") || (field.matches(".accordion-section") ? field : null);
+    const heading = accordion?.querySelector(".accordion-header");
+    if (accordion && !accordion.classList.contains("open")) heading?.click();
+    (field.matches(".accordion-section") ? heading : field)?.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center" });
+  }
+
   function refresh() {
-    const model = latest;
+    const { model, revision } = latest;
     const role = intelligence.resolve(model.professional.targetRole);
     const selected = level.value || intelligence.recommendLevel(model);
-    const assessment = intelligence.assess(model, role, selected);
+    const assessment = intelligence.assess(model, role, selected, { documentRevision: revision, documentValidation: validated?.validation });
     const score = assessment.score;
-    byId("readiness-label").textContent = score === null ? "ATS readiness · Add resume details" :
-      `ATS readiness · ${score}/100 · ${score < 40 ? "Needs substantial improvement" : score < 60 ? "Needs improvement" : score < 80 ? "Good foundation" : score < 90 ? "Strong" : "Excellent"}`;
-    readiness.style.setProperty("--readiness-tone", score < 40 ? "#AD252D" : score < 80 ? "#805117" : "#0E7A38");
+    const band = score < 45 ? "Incomplete" : score < 65 ? "Needs improvement" : score < 80 ? "Good foundation" : score < 90 ? "Strong" : "Excellent";
+    byId("readiness-label").textContent = score === null ? "Resume readiness · Insufficient evidence" :
+      `Resume readiness · ${score}/100 · ${assessment.status === "provisional" ? "Provisional" : band}`;
+    readiness.style.setProperty("--readiness-tone", score === null ? "#526B82" : score < 45 ? "#AD252D" : score < 80 ? "#805117" : "#0E7A38");
     byId("readiness-meter").replaceChildren(...Array.from({length:20}, (_, index) => {
       const segment = element("i");
       if (score !== null && (index + 1) * 5 <= score) segment.className = "filled";
       return segment;
     }));
-    readinessContent.replaceChildren(element("p", "Internal estimate of resume readiness. An employer’s ATS may evaluate it differently."));
+    readinessContent.replaceChildren(element("p", "Readiness evaluates this resume and its documented evidence. Use ATS Checker to compare it with a job listing."));
     if (score !== null) {
-      readinessContent.append(element("p", assessment.coverage === "document only" ? "Document checks. Select a recognized role to include role relevance." : "Document and role checks."));
-      for (const area of assessment.breakdown) readinessContent.append(element("p", `${area.name} · ${area.points.toFixed(1)} / ${area.weight}`));
-      for (const strength of assessment.strengths.slice(0, 3)) readinessContent.append(element("p", strength));
-      for (const issue of assessment.recommendations) {
-        const line = element("p", issue.text + " ");
-        line.append(button("Review", () => {
-          const field = byId(issue.field);
-          const accordion = field?.closest(".accordion-section");
-          if (accordion && !accordion.classList.contains("open")) accordion.querySelector(".accordion-header")?.click();
-          field?.focus();
-          field?.scrollIntoView({ block: "center" });
-        }));
-        readinessContent.append(line);
+      const coverage = Math.round(assessment.evaluationCoverage * 100);
+      readinessContent.append(element("p", `Assessment coverage ${coverage}%. ${assessment.unevaluatedPoints ? `Pending checks account for ${assessment.unevaluatedPoints} points.` : band + "."}`));
+      if (validated?.error) readinessContent.append(element("p", validated.error));
+      if (validated?.validation) {
+        const pdf = validated.validation;
+        readinessContent.append(element("p", `Export checked. ${pdf.expected - pdf.missing} of ${pdf.expected} expected text fragments recovered. ${pdf.lostLinks} missing link targets.`));
       }
+      for (const area of assessment.breakdown) {
+        const row = element("details");
+        row.append(element("summary", `${area.name} · ${area.points.toFixed(1)} / ${area.weight}`));
+        for (const check of area.checks) {
+          const label = check.evaluationStatus.replaceAll("_", " ").toLowerCase();
+          const paragraph = element("p", `${check.description} · ${check.points.toFixed(1)}/${check.maximumPoints} · ${label}. ${check.explanation}`);
+          row.append(paragraph);
+          const excerpt = check.evidenceReferences.find(item => item.excerpt)?.excerpt;
+          if (excerpt) row.append(element("p", `Evidence: ${excerpt}`));
+        }
+        readinessContent.append(row);
+      }
+      const next = element("details");
+      next.append(element("summary", "Suggested improvements"));
+      const visibleIssues = assessment.recommendations.filter(item => !dismissed.has(item.checkId));
+      const more = element("details");
+      more.append(element("summary", "More improvements"));
+      visibleIssues.forEach((issue, index) => {
+        const line = element("div");
+        const repeatsAction = issue.finding.startsWith(issue.text);
+        line.append(element("p", issue.text), element("p", `${repeatsAction ? "" : issue.finding + " "}Up to ${issue.pointsAvailable.toFixed(1)} points available.`),
+          button("Review", () => reviewField(issue.field)));
+        if (issue.priority > 2) line.append(button("Dismiss", () => { dismissed.add(issue.checkId); line.remove(); }));
+        (index < 4 ? next : more).append(line);
+      });
+      if (visibleIssues.length > 4) next.append(more);
+      if (visibleIssues.length) readinessContent.append(next);
     }
+    questionList.replaceChildren(...engine.questions(role, selected).map(text => element("li", text)));
     const skills = intelligence.skillsFor(model, role);
     guidance.replaceChildren(element("p", `Experience guidance: ${intelligence.levels[selected]}`));
     if (role) {

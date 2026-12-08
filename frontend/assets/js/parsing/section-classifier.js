@@ -26,7 +26,7 @@
     { canonical: "about_company", patterns: [/^(?:about\s+the\s+company|about\s+us|company\s+overview|who\s+we\s+are)$/i] },
     { canonical: "about_role", patterns: [/^(?:about\s+the\s+role|job\s+overview|role\s+summary|job\s+summary|overview|position\s+summary|the\s+opportunity)$/i] },
     { canonical: "responsibilities", patterns: [/^(?:responsibilities|key\s+responsibilities|what\s+you\s+will\s+do|role\s+responsibilities|duties|day\s+to\s+day|your\s+impact)$/i] },
-    { canonical: "required_qualifications", patterns: [/^(?:requirements|required\s+qualifications|minimum\s+qualifications|essential\s+skills|mandatory\s+skills|must\s+have|what\s+we\s+are\s+looking\s+for|basic\s+qualifications|required\s+skills)$/i] },
+    { canonical: "required_qualifications", patterns: [/^(?:requirements|required\s+qualifications|minimum\s+qualifications|essential\s+skills|mandatory\s+skills|must\s+have|what\s+we\s+are\s+looking\s+for|basic\s+qualifications|required\s+skills|educational\s+qualifications|education\s+requirements|additional\s+requirements|minimum\s+requirements)$/i] },
     { canonical: "preferred_qualifications", patterns: [/^(?:preferred\s+qualifications|desirable\s+skills|nice\s+to\s+have|bonus\s+points|preferred\s+skills|good\s+to\s+have|added\s+advantage)$/i] },
     { canonical: "benefits", patterns: [/^(?:benefits|perks|compensation|salary\s*&\s*benefits|what\s+we\s+offer|rewards)$/i] },
     { canonical: "eligibility", patterns: [/^(?:eligibility|work\s+location|employment\s+type|how\s+to\s+apply|application\s+instructions)$/i] }
@@ -85,7 +85,9 @@
         }
       }
       // Also detect uppercase custom heading (2-4 words, not in catalog) in resumes
-      if (docType === "resume" && /^[A-Z][A-Z &/+-]{3,35}$/.test(trimmed) && !/[0-9]{4}/.test(trimmed) && trimmed.split(/\s+/).length <= 4) {
+      const contactHeader = current.canonical === "header" && i < 4 &&
+        /(?:[\w.%+-]+@[\w.-]+\.[a-z]{2,}|linkedin\.com|github\.com)/i.test(lines.slice(i + 1, i + 5).join(" "));
+      if (docType === "resume" && !contactHeader && /^[A-Z][A-Z &/+-]{3,35}$/.test(trimmed) && !/[0-9]{4}/.test(trimmed) && trimmed.split(/\s+/).length <= 4) {
         if (current.lines.length > 0 || current.canonical !== "header") {
           sections.push({ ...current, endLine: i - 1, text: current.lines.join("\n").trim() });
         }

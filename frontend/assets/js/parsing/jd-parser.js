@@ -19,6 +19,11 @@
   const PREFERRED_CUE_RE = /\b(?:preferred|desirable|nice\s+to\s+have|advantageous|bonus|added\s+advantage|familiarity\s+is\s+a\s+plus|good\s+to\s+have|plus)\b/i;
   const NEGATION_CUE_RE = /\b(?:no\s+prior\s+experience|freshers\s+are\s+welcome|not\s+mandatory|not\s+required|no\s+degree\s+requirement|without\s+prior\s+experience|optional)\b/i;
 
+  function isNegatedRequirement(text) {
+    if (PREFERRED_CUE_RE.test(text) && /(?:\b(?:preferred|desirable|a plus|nice to have)\b[^.;]{0,40}\bnot\s+(?:required|mandatory)\b|\bnot\s+(?:required|mandatory)\b[^.;]{0,40}\bbut\s+(?:preferred|desirable)\b)/i.test(text)) return false;
+    return NEGATION_CUE_RE.test(text);
+  }
+
   function addEvidence(evidence, field, value, sourceText, sourceSection, rule, confidence) {
     evidence.push({ field, value, sourceText: String(sourceText || "").slice(0, 300), sourceSection, rule, confidence });
   }
@@ -148,37 +153,46 @@
     const hits = Taxonomy.extractSkillsFromText(sentence, { isSkillsSection: sectionCanonical === "required_qualifications" || sectionCanonical === "preferred_qualifications" });
     if (!hits.length) return;
 
-    const isNegated = NEGATION_CUE_RE.test(sentence);
+    const isNegated = isNegatedRequirement(sentence);
     if (isNegated) {
       buckets.negatedRequirements.push(sentence.trim());
       addEvidence(evidence, "negatedRequirements", sentence.trim(), sentence, sectionCanonical, "negation-cue", "high");
       return;
     }
 
-    // Detect "A or B" / "one of A, B or C" alternative groups
-    if (/\b(?:or|one\s+of)\b/i.test(sentence) && hits.length >= 2) {
-      const group = { label: sentence.trim(), options: hits.map(h => h.canonical) };
-      buckets.alternativeGroups.push(group);
-      addEvidence(evidence, "alternativeGroups", group.options.join(" OR "), sentence, sectionCanonical, "alternative-group", "high");
-    }
-
-    // Determine sentence-level strength overriding section default
     let strength = "unspecified";
-    if (REQUIRED_CUE_RE.test(sentence)) strength = "required";
-    else if (PREFERRED_CUE_RE.test(sentence)) strength = "preferred";
-    else if (sectionCanonical === "required_qualifications") strength = "required";
+    if (PREFERRED_CUE_RE.test(sentence)) strength = "preferred";
+    else if (REQUIRED_CUE_RE.test(sentence) || sectionCanonical === "required_qualifications") strength = "required";
     else if (sectionCanonical === "preferred_qualifications") strength = "preferred";
+
+    const ordered = [...hits].sort((a, b) => a.index - b.index);
+    const alternativeSkills = new Set();
+    for (let i = 0; i < ordered.length - 1; i++) {
+      const first = ordered[i];
+      let last = i;
+      while (last < ordered.length - 1 &&
+        /^\s*(?:,|,?\s*\bor\b)\s*$/i.test(sentence.slice(ordered[last].index + ordered[last].matchedSurface.length, ordered[last + 1].index))) last++;
+      const phrase = sentence.slice(first.index, ordered[last].index + ordered[last].matchedSurface.length);
+      if (last === i || !/\bor\b/i.test(phrase)) continue;
+      const options = ordered.slice(i, last + 1).map(hit => hit.canonical);
+      options.forEach(skill => alternativeSkills.add(skill));
+      buckets.alternativeGroups.push({ label: sentence.trim(), options, strength });
+      addEvidence(evidence, "alternativeGroups", options.join(" OR "), sentence, sectionCanonical, "alternative-group", "high");
+      i = last;
+    }
 
     for (const h of hits) {
       if (strength === "required") buckets.requiredSkills.add(h.canonical);
       else if (strength === "preferred") buckets.preferredSkills.add(h.canonical);
       else buckets.unspecifiedSkills.add(h.canonical);
+      if (!alternativeSkills.has(h.canonical)) buckets.standaloneSkills[strength].add(h.canonical);
       addEvidence(evidence, `${strength}Skills`, h.canonical, sentence, sectionCanonical, `explicit-${strength}-skill`, "high");
     }
   }
 
   function parseJobDescription(rawText, portalMeta = {}) {
-    const normalizedText = Layout.reconstructWrappedLines(rawText || "", line => Classifier.isSectionHeading(line, "jd"));
+    const cleanText = String(rawText || "").replace(/\*\*|__/g, "").replace(/^\s*#{1,6}[ \t]+/gm, "");
+    const normalizedText = Layout.reconstructWrappedLines(cleanText, line => Classifier.isSectionHeading(line, "jd"));
     const classification = Classifier.classifyDocumentType(normalizedText, "jd");
     const sections = Classifier.detectSections(normalizedText, "jd");
     const evidence = [];
@@ -193,18 +207,23 @@
       preferredSkills: new Set(),
       unspecifiedSkills: new Set(),
       alternativeGroups: [],
+      standaloneSkills: { required: new Set(), preferred: new Set(), unspecified: new Set() },
       negatedRequirements: []
     };
     const responsibilities = [];
     const benefits = [];
     const requiredEducation = [];
+    const qualificationClauses = [];
 
     for (const sec of sections) {
       const lines = sec.text.split(/\r?\n/).map(l => l.replace(/^(?:•|-|\*)\s+/, "").trim()).filter(Boolean);
       for (const ln of lines) {
         // Split multi-sentence lines cleanly on period+space
-        const sentences = ln.split(/(?<=[.!?])\s+(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
+        const sentences = ln.split(/;\s+|(?<=[.!?])\s+(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
         for (const sent of sentences) {
+          qualificationClauses.push({ text: sent, section: sec.canonical, strength: isNegatedRequirement(sent) ? "negated" :
+            PREFERRED_CUE_RE.test(sent) || sec.canonical === "preferred_qualifications" ? "preferred" :
+            REQUIRED_CUE_RE.test(sent) || sec.canonical === "required_qualifications" || sec.canonical === "eligibility" ? "required" : "unspecified" });
           if (sec.canonical === "responsibilities") {
             responsibilities.push(sent);
             continue; // Do not auto-convert pure responsibility sentences into mandatory skills without cue
@@ -214,7 +233,8 @@
             continue;
           }
           if (/\b(?:bachelor|master|b\.?tech|b\.?e\.?|b\.?sc|mba|degree|graduate)\b/i.test(sent)) {
-            requiredEducation.push(sent);
+            if (!isNegatedRequirement(sent) && !PREFERRED_CUE_RE.test(sent) && sec.canonical !== "preferred_qualifications") requiredEducation.push(sent);
+            continue;
           }
           classifySentenceSkills(sent, sec.canonical, buckets, evidence);
         }
@@ -240,6 +260,8 @@
       maxExperienceYears: expReq.maxYears,
       isFresher: expReq.isFresher,
       requiredEducation,
+      qualificationClauses,
+      standaloneSkills: Object.fromEntries(Object.entries(buckets.standaloneSkills).map(([key, values]) => [key, [...values]])),
       requiredSkills: Array.from(buckets.requiredSkills),
       preferredSkills: Array.from(buckets.preferredSkills),
       unspecifiedSkills: Array.from(buckets.unspecifiedSkills),

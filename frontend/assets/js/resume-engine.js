@@ -140,6 +140,12 @@ function cleanStr(val, maxLen = 600) {
   return s.slice(0, maxLen);
 }
 
+// Remove explicit absence markers from the document, without changing the source profile.
+function documentField(value, maxLen) {
+  const text = cleanStr(value, maxLen);
+  return /^(?:n\/?a|none|nil|not applicable|no (?:experience|employment|projects?|education)|[-–—]+)$/i.test(text) ? "" : text;
+}
+
 function cleanMultiline(val, maxLen = 3000) {
   if (val === null || val === undefined || typeof val === "object") return "";
   const s = String(val)
@@ -289,9 +295,9 @@ function normalizeEducation(profile) {
   if (Array.isArray(profile.education) && profile.education.length > 0) {
     profile.education.forEach((e, idx) => {
       if (!e || typeof e !== "object") return;
-      const degree = cleanStr(e.degree || e.qualification || e.area || "", 160);
+      const degree = documentField(e.degree || e.qualification || e.area || "", 160);
       const stream = cleanStr(e.stream || e.specialization || e.branch || "", 120);
-      const institution = cleanStr(e.institution || e.school || e.college || e.university || "", 180);
+      const institution = documentField(e.institution || e.school || e.college || e.university || "", 180);
       const board = cleanStr(e.board || "", 80);
       const startDate = cleanStr(e.startDate || "", 30);
       const endDate = cleanStr(e.endDate || e.year || e.graduationYear || "", 30);
@@ -403,9 +409,9 @@ function normalizeExperience(profile) {
     raw.forEach((item, idx) => {
       if (!item || typeof item !== "object") return;
       const role = [item.role, item.position, item.title]
-        .map(value => cleanStr(value, 140))
+        .map(value => documentField(value, 140))
         .find(value => value && !isObjectPlaceholder(value)) || "";
-      const organization = cleanStr(item.organization || item.company || item.employer || "", 140);
+      const organization = documentField(item.organization || item.company || item.employer || "", 140);
       const employmentType = cleanStr(item.employmentType || item.type || "", 40);
       const location = cleanStr(item.location || "", 100);
       const startDate = cleanStr(item.startDate || item.dates || "", 40);
@@ -442,7 +448,8 @@ function normalizeExperience(profile) {
     blocks.forEach((blk, idx) => {
       const lines = blk.split("\n").map(l => l.trim()).filter(Boolean);
       if (lines.length === 0) return;
-      const header = lines[0];
+      const header = documentField(lines[0], 400);
+      if (!header) return;
       const bulletLines = lines.slice(1).map(l => cleanStr(l.replace(/^[\-\*•]\s*/, ""), 400)).filter(Boolean);
       const dateMatch = header.match(/((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)?\s*\d{4}\s*(?:--|–|-|to)\s*(?:present|current|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)?\s*\d{4}))$/i);
       const dateStr = dateMatch ? dateMatch[1].trim() : "";
@@ -485,12 +492,12 @@ function normalizeProjects(profile) {
     raw.forEach((p, idx) => {
       if (!p) return;
       if (typeof p === "string") {
-        const name = cleanStr(p, 160);
+        const name = documentField(p, 160);
         if (name) list.push({ id: `proj_${idx + 1}`, name, description: "", bullets: [], technologies: [], githubUrl: "", liveUrl: "", duration: "", teamType: "", selected: true });
         return;
       }
       if (typeof p === "object") {
-        const name = cleanStr(p.name || p.title || "", 160);
+        const name = documentField(p.name || p.title || "", 160);
         const description = cleanStr(p.description || "", 500);
         const suppliedBullets = splitBullets(p.bullets);
         const summaryBullets = splitBullets(p.summary);
@@ -617,7 +624,7 @@ function classifyCareerLevel(normalized, userOverride = "") {
     }
     if (/\bfreelance\b/.test(typeLower)) freelanceCount++;
     const s = parseMonthYearToMonths(exp.startDate);
-    const e = parseMonthYearToMonths(exp.endDate) || (exp.current ? parseMonthYearToMonths("Present") : s);
+    const e = parseMonthYearToMonths(exp.endDate) ?? (exp.current ? parseMonthYearToMonths("Present") : null);
     if (s !== null && e !== null && e >= s) {
       nonInternIntervals.push([s, Math.max(s + 1, e)]);
     }
@@ -683,12 +690,12 @@ function buildDeterministicSummary(profile, experience, education, skillGroups) 
   const topEdu = education[0];
   const parts = [];
   if (role) parts.push(`${role} candidate`);
-  else if (topEdu && topEdu.degree) parts.push(`${topEdu.degree} graduate`);
+  else if (topEdu && topEdu.degree) parts.push(topEdu.pursuing ? `Currently pursuing ${topEdu.degree}` : `Education includes ${topEdu.degree}`);
   if (experience.length > 0 && experience[0].role) {
     parts.push(`with experience as ${experience[0].role}${experience[0].organization ? ` at ${experience[0].organization}` : ""}`);
   }
   if (topSkills.length > 0) {
-    parts.push(`skilled in ${topSkills.join(", ")}`);
+    parts.push(`with listed skills in ${topSkills.join(", ")}`);
   }
   return parts.length > 0 ? `${parts.join(" ")}.` : "";
 }
@@ -702,10 +709,10 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   }
   const overrides = (draftOverrides && typeof draftOverrides === "object") ? draftOverrides : {};
 
-  const fullName = cleanStr(overrides.fullName || safeProfile.fullName || safeProfile.name || `${cleanStr(safeProfile.firstName, 60)} ${cleanStr(safeProfile.lastName, 60)}`.trim(), 120);
-  const email = cleanStr(overrides.email || safeProfile.email || "", 160);
+  const fullName = cleanStr(overrides.fullName ?? (safeProfile.fullName || safeProfile.name || `${cleanStr(safeProfile.firstName, 60)} ${cleanStr(safeProfile.lastName, 60)}`.trim()), 120);
+  const email = cleanStr(overrides.email ?? safeProfile.email, 160);
   const phoneCode = cleanStr(overrides.phoneCode || safeProfile.phoneCode || "", 12);
-  const rawPhone = cleanStr(overrides.phone || safeProfile.phone || "", 32);
+  const rawPhone = cleanStr(overrides.phone ?? safeProfile.phone, 32);
   const phone = rawPhone ? (phoneCode && !rawPhone.startsWith("+") ? `${phoneCode}-${rawPhone}` : rawPhone) : "";
   const locationParts = [cleanStr(safeProfile.city, 60), cleanStr(safeProfile.state, 60), cleanStr(safeProfile.country, 60)].filter(Boolean);
   const location = cleanStr(overrides.location ?? (locationParts.join(", ") || safeProfile.location || safeProfile.currentLocation), 120);
@@ -770,11 +777,15 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
     extraNotes.forEach(n => additionalInformation.push(n));
   }
 
-  const targetRole = cleanStr(config.targetRole || overrides.targetRole || (typeof safeProfile.targetRoles === "string" ? safeProfile.targetRoles.split(",")[0] : "") || "", 120);
-  const headline = cleanStr(overrides.headline || safeProfile.headline || targetRole || "", 140);
+  const targetRole = cleanStr(config.targetRole ?? overrides.targetRole ?? (typeof safeProfile.targetRoles === "string" ? safeProfile.targetRoles.split(",")[0] : ""), 120);
+  const headline = cleanStr(overrides.headline ?? (safeProfile.headline || targetRole), 140);
+  const selectedForDocument = (key, entries) =>
+    overrides.sectionVisibility?.[key] === false || (overrides.sectionOrder?.length && !overrides.sectionOrder.includes(key)) ?
+      [] : entries.filter(entry => entry.selected !== false);
   const summary = overrides.summary !== undefined
     ? cleanMultiline(overrides.summary, 1500)
-    : buildDeterministicSummary({ ...safeProfile, targetRole }, experience, education, skillGroups);
+    : buildDeterministicSummary({ ...safeProfile, targetRole },
+      selectedForDocument("experience", experience), selectedForDocument("education", education), selectedForDocument("skills", skillGroups));
 
   const customSections = overrides.customSections ?? safeProfile.customSections;
   const baseNormalized = {
@@ -805,7 +816,11 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
     templateId: ""
   };
 
-  const careerInfo = classifyCareerLevel(baseNormalized, config.careerLevel || overrides.careerLevel);
+  const careerInfo = classifyCareerLevel({
+    ...baseNormalized,
+    experience: baseNormalized.sectionVisibility.experience === false ? [] : experience,
+    education: baseNormalized.sectionVisibility.education === false ? [] : education.filter(entry => entry.selected !== false)
+  }, config.careerLevel || overrides.careerLevel);
   const template = routeTemplate({
     designFamily: config.designFamily,
     careerVariant: careerInfo.careerVariant,
@@ -815,6 +830,7 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   baseNormalized.professional.careerLevel = careerInfo.effectiveLevel;
   baseNormalized.professional.careerClassification = careerInfo;
   baseNormalized.templateId = template.id;
+  baseNormalized.sectionOrder = [...new Set(baseNormalized.sectionOrder)];
   if (baseNormalized.sectionOrder.length === 0) {
     baseNormalized.sectionOrder = [...template.defaultSectionOrder];
   }
@@ -844,13 +860,16 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
     : (normalized.layout || {});
 
   // Estimate content lines from actual structured entries
+  const visible = key => normalized.sectionVisibility?.[key] !== false &&
+    (!normalized.sectionOrder?.length || normalized.sectionOrder.includes(key));
+  const rows = (key, items = normalized[key]) => visible(key) ? (items || []).filter(item => item.selected !== false) : [];
   let estLines = 4; // header
-  if (normalized.professional?.summary) {
+  if (visible("summary") && normalized.professional?.summary) {
     estLines += Math.ceil(normalized.professional.summary.length / 88) + 2;
   }
-  const edus = (normalized.education || []).filter(e => e.selected !== false);
+  const edus = rows("education");
   estLines += edus.length ? (2 + edus.length * 2.5) : 0;
-  const exps = (normalized.experience || []).filter(e => e.selected !== false);
+  const exps = rows("experience");
   if (exps.length) {
     estLines += 2;
     for (const e of exps) {
@@ -858,7 +877,7 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
       for (const b of (e.bullets || [])) estLines += Math.max(1, Math.ceil(b.length / 84));
     }
   }
-  const projs = (normalized.projects || []).filter(p => p.selected !== false);
+  const projs = rows("projects");
   if (projs.length) {
     estLines += 2;
     for (const p of projs) {
@@ -866,15 +885,15 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
       for (const b of (p.bullets || [])) estLines += Math.max(1, Math.ceil(b.length / 82));
     }
   }
-  const groups = (normalized.skillGroups || []).filter(g => g.items && g.items.length > 0);
+  const groups = rows("skills", normalized.skillGroups).filter(g => g.items && g.items.length > 0);
   if (groups.length) estLines += 2 + groups.length * 1.4;
-  const certs = (normalized.certifications || []).filter(c => c.selected !== false);
+  const certs = rows("certifications");
   if (certs.length) estLines += 2 + certs.length * 1.2;
-  if ((normalized.achievements || []).length) estLines += 2 + normalized.achievements.length * 1.2;
-  if ((normalized.additionalInformation || []).length) estLines += 2 + normalized.additionalInformation.length * 1.2;
-  if ((normalized.languages || []).length) estLines += 3;
+  if (visible("achievements") && (normalized.achievements || []).length) estLines += 2 + normalized.achievements.length * 1.2;
+  if (visible("additional") && (normalized.additionalInformation || []).length) estLines += 2 + normalized.additionalInformation.length * 1.2;
+  if (visible("languages") && (normalized.languages || []).length) estLines += 3;
   for (const cs of (normalized.customSections || [])) {
-    if (cs.selected === false) continue;
+    if (cs.selected === false || !visible(cs.id)) continue;
     estLines += 2 + (cs.paragraphs ? Math.ceil(cs.paragraphs.length / 88) : 0) + (cs.items || []).length * 1.2;
   }
 

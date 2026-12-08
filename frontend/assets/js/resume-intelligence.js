@@ -1,13 +1,14 @@
 (function (root, factory) {
   const node = typeof module === "object" && module.exports;
   const api = factory(node ? require("./resume-roles") : root.JXA_ResumeRoles,
-    node ? require("./parsing/skill-taxonomy") : root.JXA_SkillTaxonomy);
+    node ? require("./parsing/skill-taxonomy") : root.JXA_SkillTaxonomy,
+    node ? require("./resume-readiness") : root.JXA_ResumeReadiness);
   if (node) module.exports = api;
   else root.JXA_ResumeIntelligence = api;
-})(globalThis, function (catalog, taxonomy) {
+})(globalThis, function (catalog, taxonomy, readiness) {
   "use strict";
   const levels = {
-    student: "Student / Intern", fresher: "Fresher", early_career: "Early career", intermediate: "Intermediate",
+    student: "Student", internship: "Internship candidate", vocational: "Vocational / Non-degree", fresher: "Fresher", early_career: "Early career", intermediate: "Intermediate",
     experienced: "Experienced", senior: "Senior", career_switcher: "Career switcher",
     returning: "Returning professional", freelance: "Freelance / Independent"
   };
@@ -63,12 +64,15 @@
   function recommendLevel(model) {
     const classification = model.professional.careerClassification || {};
     const months = classification.totalProfessionalMonths || 0;
-    if (months >= 120) return "senior";
+    const work = section(model, "experience");
+    if (work.length && work.every(x => /freelanc|self.employ|independent contractor/i.test(x.employmentType + " " + x.role))) return "freelance";
+    if (months >= 84 && work.some(x => /\b(?:senior|lead|manager|head|director)\b/i.test(x.role) && x.bullets?.length)) return "senior";
     if (months >= 60) return "experienced";
     if (months >= 24) return "intermediate";
     if (months > 0) return "early_career";
-    if (classification.recommendedLevel === "student" || classification.internshipCount) return "student";
-    if (section(model, "experience").some(x => /freelanc|self.employ/i.test(x.employmentType))) return "freelance";
+    if (classification.internshipCount) return "internship";
+    if (classification.recommendedLevel === "student") return "student";
+    if (section(model, "education").some(x => /vocational|trade school|apprenticeship/i.test(x.degree + " " + x.institution))) return "vocational";
     return "fresher";
   }
   function summaries(model, role, experienceLevel) {
@@ -83,68 +87,24 @@
     const projectText = project && `Project: ${project.name}.`;
     const skillText = evidence.length && `Skills include ${evidence.join(", ")}.`;
     const focus = skills.matching.length && `Relevant skills include ${skills.matching.slice(0, 4).join(", ")}.`;
-    const early = ["student", "fresher", "early_career"].includes(experienceLevel);
+    const early = ["student", "internship", "vocational", "fresher", "early_career"].includes(experienceLevel);
     if (!work && !studies && !projectText && !skillText) return [];
     const variants = [
       ["professional", early ? [studies, projectText, work, skillText] : [work, skillText, studies]],
       ["concise", [work || studies || projectText, skillText]],
-      ["role-focused", [target && `Seeking a role as ${target}.`, focus || skillText, work || projectText || studies]]
+      [experienceLevel === "career_switcher" ? "career-transition" : "career-objective",
+        [target && `Seeking a role as ${target}.`, focus || skillText, work || projectText || studies]],
+      ...(early && (studies || projectText) ? [["entry-level", [studies, projectText, focus || skillText]]] : []),
+      ...(employment && experienceLevel === "senior" && /\b(?:lead|manager|head|director)\b/i.test(employment.role) &&
+        employment.bullets?.length ? [["leadership", [work, employment.bullets[0], focus]]] : []),
+      ...(skills.matching.length >= 2 && (work || projectText) ? [["specialist-focus", [focus, work || projectText]]] : [])
     ];
     const seen = new Set();
     return variants.map(([style, parts]) => ({style, text: parts.filter(Boolean).join(" ")}))
       .filter(x => x.text && !seen.has(x.text) && seen.add(x.text));
   }
-  function assess(model, role, level) {
-    const experience = section(model, "experience"), projects = section(model, "projects"), education = section(model, "education");
-    const summary = model.sectionVisibility?.summary === false ? "" : model.professional.summary;
-    const skills = skillsFor(model, role);
-    const records = [...experience, ...projects];
-    const readers = [];
-    const areas = [];
-    const evaluation = (name, weight, checks) => {
-      if (!checks.length) return;
-      const passed = checks.filter(([ok]) => ok).length;
-      areas.push({ name, points: weight * passed / checks.length, weight });
-      for (const [ok, text, field, strength] of checks) readers.push({ ok, text, field, strength });
-    };
-    const supported = experience.length || projects.length || education.length;
-    if (!supported) return { schemaVersion: 1, assessmentType: "resume_readiness", status: "unavailable", score: null, breakdown: [], recommendations: [] };
-    const bullets = records.flatMap(x => x.bullets || []);
-    const unique = new Set(bullets.map(key));
-    const hasContribution = bullets.some(text => String(text).trim().split(/\s+/).length >= 5);
-    const early = ["student", "fresher", "early_career"].includes(level);
-    evaluation("Structure and formatting", 25, [
-      [Boolean(model.templateId), "Choose a supported template.", "res-template-id", "Supported template selected."],
-      [Boolean(education.length || records.length), "Add a relevant education, project, or employment record.", "res-title", "An evidence section is visible."],
-      [!bullets.some(x => /\[(?:insert|company|metric|your)\b|lorem ipsum/i.test(x)), "Resolve placeholder text in descriptions.", "experience-list", "No common placeholders found in descriptions."]
-    ]);
-    evaluation("Content quality", 25, [
-      [Boolean(summary?.trim()), "Add a short professional summary.", "res-summary", "Professional summary is visible."],
-      [hasContribution, "Describe what you did in a project, internship, job or other verified activity.", experience.length ? "resume-add-experience" : "resume-add-project", "At least one record describes a contribution."],
-      ...(records.length ? [[records.every(x => x.bullets?.some(Boolean)), "Complete descriptions for visible experience and projects.", "experience-list", "Experience and project records have descriptions."]] : []),
-      ...(bullets.length ? [[unique.size === bullets.length, "Remove repeated bullets.", "experience-list", "Description bullets are distinct."]] : [])
-    ]);
-    evaluation("Target-role relevance", 25, role ? [
-      [skills.matching.length > 0, "If applicable, add a verified skill from the role guidance.", "res-skills", "At least one suggested role skill is already evidenced."],
-      [skills.matching.length >= new Set(role.skills.map(canonicalSkill)).size, "Review which additional role skills you can demonstrate.", "res-skills", "The role guidance skills are evidenced."]
-    ] : []);
-    evaluation("Relevant profile completeness", 15, [
-      [skills.matching.length + skills.transferable.length > 0, "List skills you can demonstrate.", "res-skills", "Skills are visible."],
-      [early ? Boolean(education.length || projects.length || experience.length) : Boolean(records.length), "Add a relevant record you can verify.", "res-title", "Background evidence is visible."]
-    ]);
-    evaluation("Contact information", 10, [
-      [Boolean(model.contact.fullName), "Add your name.", "res-name", "Name is present."],
-      [/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(model.contact.email) || (model.contact.phone.match(/\d/g)?.length || 0) >= 7,
-        "Add a valid email or phone number.", "res-email", "A contact method is present."]
-    ]);
-    const max = areas.reduce((n, area) => n + area.weight, 0);
-    return {
-      schemaVersion: 1, scoringVersion: 2, assessmentType: "resume_readiness", status: "assessed",
-      score: Math.round(100 * areas.reduce((n, area) => n + area.points, 0) / max),
-      roleId: role?.id || null, experienceLevel: level, coverage: role ? "role and document" : "document only",
-      breakdown: areas, strengths: readers.filter(x => x.ok).map(x => x.strength),
-      recommendations: readers.filter(x => !x.ok).map(({text, field}) => ({text, field}))
-    };
+  function assess(model, role, level, options) {
+    return readiness.assess(model, role, level, options);
   }
   return { version: 1, levels, search, resolve, recommendLevel, skillsFor, summaries, assess };
 });

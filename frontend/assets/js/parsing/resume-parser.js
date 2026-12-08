@@ -81,7 +81,10 @@
 
     // Candidate name: first clean header line without email/phone/URL/title/org indicators
     let fullName = "";
-    for (const ln of lines.slice(0, 5)) {
+    for (const sourceLine of lines.slice(0, 5)) {
+      const inlineName = email && sourceLine.includes(email) ? sourceLine.slice(0, sourceLine.indexOf(email))
+        .replace(/(?:[|•·]|\bemail\s*:)[ \t]*$/gi, "").trim() : "";
+      const ln = inlineName && /^[\p{L}.’' -]{4,100}$/u.test(inlineName) ? inlineName : sourceLine;
       if (/@|https?:\/\/|linkedin\.com|github\.com|\d{5,}/i.test(ln)) continue;
       if (/^(?:resume|curriculum\s+vitae|cv|profile|summary|contact)$/i.test(ln)) continue;
       if (ORG_INDICATOR_RE.test(ln) || TITLE_INDICATOR_RE.test(ln)) continue;
@@ -195,7 +198,11 @@
         .replace(/[|•]/g, " ")
         .trim();
 
-      if (strippedMeta && !current.institution && (ORG_INDICATOR_RE.test(strippedMeta) || !/^•/.test(line))) {
+      if (current.degree && !current.stream && !current.institution &&
+        /^(?:major\s*:\s*|in\s+)?(?:[A-Za-z &]{1,48} Engineering|Computer Science|Information Technology|Business Administration|ECE|CSE|EEE)$/i.test(strippedMeta)) {
+        current.stream = strippedMeta.replace(/^(?:major\s*:\s*|in\s+)/i, "");
+        addEvidence(evidence, "education.stream", current.stream, line, "Education", "discipline-line", "high");
+      } else if (strippedMeta && !current.institution && (ORG_INDICATOR_RE.test(strippedMeta) || !/^•/.test(line))) {
         current.institution = strippedMeta;
       } else if (strippedMeta && /^•/.test(line)) {
         current.achievements.push(strippedMeta);

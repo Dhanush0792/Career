@@ -53,13 +53,17 @@
 <link rel="stylesheet" href="workspace-design.css?v=3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
-<script src="shared-shell.js?v=5"></script>
-<script src="assets/js/parsing/skill-taxonomy.js"></script>
+<script src="shared-shell.js?v=7"></script>
+<script src="assets/js/parsing/skill-taxonomy.js?v=2"></script>
 <script src="assets/js/parsing/layout-normalizer.js?v=2"></script>
-<script src="assets/js/parsing/section-classifier.js"></script>
-<script src="assets/js/parsing/resume-parser.js"></script>
-<script src="assets/js/parsing/jd-parser.js"></script>
-<script src="assets/js/parsing/ats-matcher.js"></script>
+<script src="assets/js/parsing/section-classifier.js?v=3"></script>
+<script src="assets/js/parsing/resume-parser.js?v=3"></script>
+<script src="assets/js/parsing/jd-parser.js?v=3"></script>
+<script src="assets/js/parsing/profile-mapper.js"></script>
+<script src="assets/js/resume-roles.js"></script>
+<script src="assets/js/resume-readiness.js?v=1"></script>
+<script src="assets/js/resume-intelligence.js?v=3"></script>
+<script src="assets/js/parsing/ats-assessment.js?v=1"></script>
 <style>
 body {
   padding-top: 0;
@@ -818,6 +822,12 @@ body .results-panel {
 .ats-score-ring svg { display: block; width: 100%; }
 .ats-score-ring .score-val { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 38px; font-weight: 400; }
 #ats-score-arc { transition: stroke-dashoffset 1.4s var(--out); }
+#ats-evidence, #ats-document { display: grid; gap: 8px; overflow-wrap: anywhere; }
+#ats-evidence > :is(p, h3), #ats-document > p { margin: 0; }
+#results-panel { scroll-margin-top: 92px; }
+#ats-evidence details { border-top: 1px solid var(--hair, #E3E8EE); padding-top: 8px; }
+#ats-evidence summary { cursor: pointer; color: #0A2540; font-weight: 600; }
+.ats-evidence-list { padding-inline-start: 19px; margin: 5px 0; display: grid; gap: 5px; color: #33465C; }
 .ats-breakdown { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .ats-radar { flex: 1 1 180px; width: min(100%, 240px); max-width: 240px; margin-inline: auto; }
 .ats-radar-values { transform-origin: 120px 120px; animation: ats-radar-reveal 1s var(--out) both; }
@@ -989,8 +999,8 @@ body .results-panel {
             <div class="score-val" id="score-number">-</div>
           </div>
           <div class="score-desc">
-            <span style="color:#0A2540;font-weight:700;">ATS COMPATIBILITY SCORE</span><br>
-            Estimated from six checks. Employer systems may evaluate the same resume differently.<br>
+            <span style="color:#0A2540;font-weight:700;">JOB COMPATIBILITY</span><br>
+            Estimated from the stated job requirements and the evidence in your resume.<br>
             <span id="score-detail" style="color:var(--dim);">-</span>
           </div>
         </div>
@@ -1003,73 +1013,22 @@ body .results-panel {
 
         <!-- View 1: Summary Breakdown -->
         <div id="view-summary" style="display: flex; flex-direction: column; gap: 20px;">
-          <!-- Progress breakdown -->
-          <div class="ats-breakdown cd">
-            <svg class="ats-radar" id="ats-radar" viewBox="0 0 240 240" aria-hidden="true"></svg>
-            <div class="ats-breakdown-bars">
-              <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
-                  <span>Parseability & Formatting (20%)</span>
-                  <span id="score-parseability" style="color:#0A2540;">0%</span>
-                </div>
-                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-parseability" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
-                </div>
-              </div>
-              <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
-                  <span>Job Title Alignment (10%)</span>
-                  <span id="score-title" style="color:#0A2540;">0%</span>
-                </div>
-                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-title" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
-                </div>
-              </div>
-              <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
-                  <span>Keyword & Skill Coverage (30%)</span>
-                  <span id="score-keyword" style="color:#0A2540;">0%</span>
-                </div>
-                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-keyword" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
-                </div>
-              </div>
-              <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
-                  <span>Placement & Density (10%)</span>
-                  <span id="score-density" style="color:#0A2540;">0%</span>
-                </div>
-                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-density" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
-                </div>
-              </div>
-              <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
-                  <span>Achievement Quality (15%)</span>
-                  <span id="score-achievement" style="color:#0A2540;">0%</span>
-                </div>
-                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-achievement" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
-                </div>
-              </div>
-              <div>
-                <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
-                  <span>Completeness & Hygiene (15%)</span>
-                  <span id="score-completeness" style="color:#0A2540;">0%</span>
-                </div>
-                <div style="height: 6px; background:#F8FAFC; border-radius: 3px; overflow: hidden;">
-                  <div id="bar-completeness" style="width: 0%; height: 100%; background: #635BFF; transition: width 0.4s;"></div>
-                </div>
-              </div>
-            </div>
+          <section class="card" aria-labelledby="qualification-heading">
+            <h2 class="card__title" id="qualification-heading">Qualification evidence</h2>
+            <div id="ats-evidence"></div>
+          </section>
+          <section class="card" aria-labelledby="ats-readiness-heading">
+            <h2 class="card__title" id="ats-readiness-heading">ATS readiness</h2>
+            <div id="ats-document"></div>
+          </section>
           <!-- 03: 4-Line Summary Diagnostic & Role Alignment Card -->
           <div class="card" id="summary-diagnostic-card" style="border:1px solid #E3E8EE; background: #F6F9FC;">
             <div class="card__title" style="display:flex; justify-content:space-between; align-items:center;">
-              <span>4-LINE SUMMARY & ROLE HOOK DIAGNOSIS</span>
+              <span>Professional summary</span>
               <span id="summary-quality-score" style="color:#635BFF; font-size:10px; font-weight:700;">Score: -</span>
             </div>
             
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 235px),1fr)); gap:14px; margin-bottom:12px;">
               <div style="background:#FFFFFF; border:1px solid #E3E8EE; border-radius:8px; padding:12px;">
                 <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; color:#5F7089; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
                   Detected in Your Resume
@@ -1081,11 +1040,10 @@ body .results-panel {
               </div>
 
               <div style="background:#F4F2FF; border:1px solid #DDD6FE; border-radius:12px; padding:14px;">
-                <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; color:#635BFF; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
-                  Recommended 4-Line Role Formula
+                <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; color:#4036C6; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.06em;">
+                  Summary alternatives from your resume
                 </div>
                 <div id="recommended-summary-text" style="font-size:12px; color:#0A2540; line-height:1.55; display:flex; flex-direction:column; gap:4px;">
-                  <!-- Populated dynamically with 4-line formula -->
                 </div>
               </div>
             </div>
@@ -1095,18 +1053,18 @@ body .results-panel {
           <div id="gated-results" style="position: relative; display: flex; flex-direction: column; gap: 20px;">
             <div class="scanned-keywords">
               <div class="kw-box">
-                <div class="kw-title" style="color:#15BE53;">MATCHED KEYWORDS & SKILLS</div>
+                <div class="kw-title" style="color:#0E7A38;">MATCHED REQUIRED AND PREFERRED SKILLS</div>
                 <div id="matched-tags"></div>
               </div>
               <div class="kw-box">
-                <div class="kw-title" style="color:#635BFF;">MISSING / UNMATCHED SKILLS GAP</div>
+                <div class="kw-title" style="color:#4036C6;">MISSING AND PARTIAL SKILL EVIDENCE</div>
                 <div id="missing-tags"></div>
               </div>
             </div>
 
             <div class="card" style="margin-bottom: 4px;">
               <div class="card__title">ATS DIAGNOSTIC RECOMMENDATIONS</div>
-              <div class="suggestions-box">
+              <div class="suggestions-box" tabindex="0" role="region" aria-label="Prioritized recommendations">
                 <ul id="suggestions-list" style="margin-left: 20px; font-family: 'Geist', system-ui, sans-serif; font-size: 13px; color: #5F7089; line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
                   <!-- Populated dynamically -->
                 </ul>
@@ -1117,22 +1075,22 @@ body .results-panel {
             <div class="card" style="border:1px solid #DDD6FE !important; background:linear-gradient(115deg, #F8F9FE 0%, #F1EEFF 60%, #FCE7D8 100%) !important; padding:22px 24px; border-radius:20px !important; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
               <div style="max-width:580px;">
                 <div style="font-family:'Geist Mono', ui-monospace, monospace; font-size:11px; font-weight:600; color:#635BFF; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:4px;">
-                  One-Click Resolution
+                  Resume Builder
                 </div>
                 <div style="font-family:'Geist', system-ui, sans-serif; font-size:19px; font-weight:700; color:#0A2540; letter-spacing:-0.02em; margin-bottom:6px;">
-                  Fix Formatting &amp; Add Missing Skills in Builder
+                  Review improvements in Resume Builder
                 </div>
                 <div style="font-size:13px; color:#33465C; line-height:1.55;">
-                  We have extracted your resume details. Transfer this document into our live ATS Resume Builder to automatically format single-column typography, insert missing keywords, and export a recruiter-ready PDF.
+                  Open a separate draft from the extracted resume. Review the imported details and choose any changes yourself.
                 </div>
               </div>
 
               <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                 <button type="button" onclick="transferToResumeBuilder()" style="background:#635BFF; color:#FFFFFF; border:none; font-family:'Geist', system-ui, sans-serif; font-size:13px; font-weight:600; padding:11px 20px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:background .15s; white-space:nowrap;">
-                  <span>Fix in ATS Builder</span>
+                  <span>Open review draft</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
-                <button type="button" onclick="applyResumeToProfile()" style="background:#E3F7EA; color:#15803D; border:1px solid #A7F3D0; font-family:'Geist', system-ui, sans-serif; font-size:13px; font-weight:600; padding:11px 18px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:all .15s; white-space:nowrap;">
+                <button type="button" onclick="applyResumeToProfile()" style="background:#E3F7EA; color:#0E7133; border:1px solid #A7F3D0; font-family:'Geist', system-ui, sans-serif; font-size:13px; font-weight:600; padding:11px 18px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:all .15s; white-space:nowrap;">
                   <span>Auto-Fill Profile</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                 </button>
@@ -1340,34 +1298,27 @@ function extractJdDetails(explicitText) {
     return;
   }
 
-  // Use centralized deterministic parser
-  const parsedJd = typeof parseJdToStructuredData === 'function' 
-    ? parseJdToStructuredData(text) 
-    : { role: 'Software Development Engineer', roleKey: 'sde', company: '', experience: '', skills: [] };
-
-  const roleSelect = document.getElementById('select-role');
-  if (!roleOverride && roleSelect && Array.from(roleSelect.options).some(option => option.value === parsedJd.roleKey)) {
-    roleSelect.value = parsedJd.roleKey;
-  }
-
-  const expStr = parsedJd.experience ? ` (${parsedJd.experience})` : '';
-  const compStr = parsedJd.company ? ` @ ${parsedJd.company}` : '';
+  const validation = validateJobDescription(text);
+  const parsedJd = JXA_JdParser.parseJobDescription(text);
+  const compStr = parsedJd.companyName ? ` · ${parsedJd.companyName}` : '';
+  const expStr = parsedJd.minExperienceYears === null ? '' :
+    ` · ${parsedJd.minExperienceYears}${parsedJd.maxExperienceYears === null ? '+' : '–' + parsedJd.maxExperienceYears} years`;
 
   if (jdExtractedPreview && jdRoleDetectedBadge && jdSkillsPreviewTags) {
-    if (parsedJd.isValidJd === false) {
+    if (!validation.valid) {
       jdRoleDetectedBadge.textContent = 'Invalid Job Description';
       jdRoleDetectedBadge.style.color = '#DC2626';
       jdExtractedPreview.style.background = '#FEF2F2';
       jdExtractedPreview.style.borderColor = '#FECACA';
-      jdSkillsPreviewTags.textContent = parsedJd.invalidReason || 'Enter a job listing or role requirements.';
+      jdSkillsPreviewTags.textContent = validation.reason || 'Enter a job listing or role requirements.';
       jdExtractedPreview.style.display = 'block';
       return;
     }
     jdExtractedPreview.style.background = '';
     jdExtractedPreview.style.borderColor = '';
     jdRoleDetectedBadge.style.color = '';
-    jdRoleDetectedBadge.textContent = `${parsedJd.role}${compStr}${expStr}`;
-    const skillsToShow = Array.isArray(parsedJd.skills) ? parsedJd.skills : [];
+    jdRoleDetectedBadge.textContent = `${parsedJd.jobTitle || "Job title not identified"}${compStr}${expStr}`;
+    const skillsToShow = [...new Set([...parsedJd.requiredSkills, ...parsedJd.preferredSkills])];
     if (skillsToShow.length > 0) {
       jdSkillsPreviewTags.replaceChildren(...skillsToShow.slice(0, 12).map(skill => {
         const tag = document.createElement('span');
@@ -1376,7 +1327,7 @@ function extractJdDetails(explicitText) {
         return tag;
       }));
     } else {
-      jdSkillsPreviewTags.innerHTML = '<span style="color:#5F7089; font-size:11px;">No specific technical skills detected in this JD.</span>';
+      jdSkillsPreviewTags.innerHTML = '<span style="color:#5F7089; font-size:11px;">No cataloged skills identified in the qualifications.</span>';
     }
     jdExtractedPreview.style.display = 'block';
   }
@@ -1481,16 +1432,6 @@ function updateStatus(text, mode = "idle") {
   }
 }
 
-let activeProfileData = {};
-
-(async () => {
-  try {
-    const state = await loadProfile();
-    activeProfileData = state?.profile || {};
-  } catch (_) {}
-})();
-
-// Core extractors
 async function parsePdfTextAndLayout(arrayBuffer) {
   let imageCount = 0;
   const multiWordBlocks = [];
@@ -1552,59 +1493,69 @@ async function parsePdfTextAndLayout(arrayBuffer) {
   };
 }
 
-/**
- * Extract summary snippet from raw resume text
- */
-function extractSummaryFromText(rawText) {
-  if (!rawText) return "";
-  const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
-  let capturing = false;
-  let summaryLines = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i];
-    if (/^(summary|professional summary|profile|about me|executive summary)/i.test(l)) {
-      capturing = true;
-      continue;
-    }
-    if (capturing) {
-      if (/^(experience|work experience|employment|education|skills|projects|certifications)/i.test(l)) {
-        break;
-      }
-      summaryLines.push(l);
-      if (summaryLines.length >= 6) break;
-    }
-  }
-
-  if (summaryLines.length === 0) {
-    // Fallback: look at first 3 non-header paragraphs
-    const candidateLines = lines.slice(1, 5).filter(line => line.length > 30 && !/^(contact|phone|email|linkedin|github)/i.test(line));
-    return candidateLines.slice(0, 3).join(" ");
-  }
-
-  return summaryLines.join(" ");
-}
-
-function renderAtsScoreChart(score, values) {
-  const arc = document.getElementById('ats-score-arc');
-  const radar = document.getElementById('ats-radar');
-  const chartColor = score >= 75 ? '#0E7A38' : score >= 50 ? '#9A5A0B' : '#B4234F';
-  arc.style.color = chartColor;
-  arc.style.strokeDashoffset = String(100 - score);
-  const points = scales => scales.map((scale, index) => {
-    const angle = (-90 + index * 60) * Math.PI / 180;
-    const radius = 92 * Math.max(0, Math.min(1, scale));
-    return `${120 + Math.cos(angle) * radius},${120 + Math.sin(angle) * radius}`;
-  }).join(' ');
-  const svgTag = (tag, attrs) => {
-    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+function renderAssessment(result, jd) {
+  const node = (tag, content) => {
+    const element = document.createElement(tag);
+    if (content) element.textContent = content;
     return element;
   };
-  radar.replaceChildren(
-    ...[.25, .5, .75, 1].map(scale => svgTag('polygon', { points: points(values.map(() => scale)), fill: 'none', stroke: '#E3E8EE' })),
-    svgTag('polygon', { points: points(values.map(value => value / 100)), fill: '#EDEBFF', stroke: '#635BFF', 'stroke-width': '2', class: 'ats-radar-values' })
-  );
+  const mount = (id, ...children) => document.getElementById(id).replaceChildren(...children);
+  const list = values => {
+    const ul = node('ul');
+    ul.className = 'ats-evidence-list';
+    ul.append(...values.map(value => node('li', value)));
+    return ul;
+  };
+  const showStatus = { exact: 'Matched', equivalent: 'Equivalent', partial: 'Partial evidence', missing: 'Missing evidence', unconfirmed: 'Unconfirmed' };
+  const name = row => row.skill && row.status !== 'missing' ? `${row.label} · ${row.skill}` : row.label;
+  const score = result.score;
+  document.getElementById('score-number').textContent = score === null ? '—' : `${score}%`;
+  document.getElementById('ats-score-arc').style.strokeDashoffset = String(100 - (score || 0));
+  document.getElementById('score-detail').textContent = `Assessed criteria account for ${result.coverage}% of the default weighting. Applicant evidence may be incomplete.`;
+  const eligibility = [...result.experience.filter(row => row.strength !== 'preferred'), ...result.education, ...result.other].filter(row => !['exact', 'equivalent'].includes(row.status));
+  const job = [node('p', `Listing title · ${result.originalTitle || 'Unidentified'}`),
+    node('p', `Assessment role · ${result.normalizedRole || 'Unmapped'}${result.titleOverride ? ' (selected)' : ''}`)];
+  if (jd.employmentType || jd.location || jd.workArrangement !== 'unspecified') {
+    job.push(node('p', [jd.employmentType, jd.location, jd.workArrangement === 'unspecified' ? '' : jd.workArrangement].filter(Boolean).join(' · ')));
+  }
+  if (eligibility.length) job.push(node('h3', 'Eligibility to verify'), list(eligibility.map(row => name(row))));
+  for (const area of result.breakdown) {
+    const detail = node('details');
+    const pct = area.percent === null ? 'No scorable evidence in listing' : `${Math.round(area.percent)}% · weight ${area.weight}`;
+    detail.append(node('summary', `${area.label} · ${pct}`));
+    if (area.rows.length) detail.append(list(area.rows.map(row => {
+      const duration = row.months === undefined ? '' : ` · ${row.months} months supported by dated records`;
+      const records = row.records?.length ? ` · ${row.records.map(item => [item.title, item.start, item.end].filter(Boolean).join(' ')).join('; ')}` : '';
+      const evidence = row.evidence?.excerpt ? ` · “${row.evidence.excerpt}”` : '';
+      return `${name(row)} · ${showStatus[row.status]}${duration}${records}${evidence}`;
+    })));
+    job.push(detail);
+  }
+  const unscored = result.unscoredClauses.filter(clause => !result.other.some(row => row.label === clause));
+  if (unscored.length) {
+    const detail = node('details');
+    detail.append(node('summary', 'Qualifications for manual review'), list(unscored));
+    job.push(detail);
+  }
+  if (result.transferables.length) {
+    const detail = node('details');
+    detail.append(node('summary', 'Other documented skills'), list(result.transferables.map(row => `${row.label} · “${row.evidence.excerpt}”`)));
+    job.push(detail);
+  }
+  mount('ats-evidence', ...job);
+  const { readiness } = result;
+  mount('ats-document', node('p', `${readiness.score}% across checks with available evidence. Document check coverage ${readiness.coverage}%.`),
+    list(readiness.checks.map(row => `${row.label} · ${row.value === null ? 'Unverified' : Math.round(row.value * 100) + '%'}`)),
+    node('p', `Contribution statements identified · ${readiness.counts.experience.length} in experience and ${readiness.counts.projects.length} in projects. Metrics are optional.`));
+  mount('detected-summary-text', node('p', result.summary || 'No distinct summary section was identified.'));
+  mount('recommended-summary-text', ...(result.summaries.length ? result.summaries.map(item => node('p', item.text)) : [node('p', 'Add confirmed resume details to generate alternatives.')]));
+  document.getElementById('summary-quality-score').textContent = result.summary ? 'Summary detected' : 'Summary unavailable';
+  mount('summary-criteria-pills', ...result.summaryChecks.map(text => node('p', text)),
+    node('p', 'Keep your existing summary or use an alternative after reviewing it.'));
+  const scored = result.skillRows.filter(row => row.strength !== 'unspecified');
+  mount('matched-tags', list(scored.filter(row => ['exact', 'equivalent'].includes(row.status)).map(row => `${name(row)} · ${row.strength}`)));
+  mount('missing-tags', list(scored.filter(row => !['exact', 'equivalent'].includes(row.status)).map(row => `${row.label} · ${row.strength} · ${showStatus[row.status]}`)));
+  mount('suggestions-list', ...result.recommendations.map(item => node('li', `${item.severity} · ${item.issue}. ${item.evidence} ${item.action}`)));
 }
 
 runBtn.addEventListener('click', async () => {
@@ -1638,8 +1589,6 @@ runBtn.addEventListener('click', async () => {
     console.error(error);
     return;
   }
-
-  const role = roleSelect.value;
 
   runBtn.disabled = true;
   const inputs = document.querySelectorAll('.ats-input-card :is(button, textarea, select, input)');
@@ -1678,174 +1627,26 @@ runBtn.addEventListener('click', async () => {
         }
       }
 
-      updateStatus('Computing ATS keyword match score...', 'working');
-      
-      // Calculate score using shared-shell logic with custom pasted JD text
-      const result = scoreResumeData(activeProfileData, role, extractedText, fileType, layoutData, jdText);
-      
-      if (result.isValidResume === false) {
+      updateStatus('Comparing qualifications with resume evidence…', 'working');
+      const parsedResume = JXA_ResumeParser.parseResume(extractedText, { links: layoutData.links || [] });
+      if (parsedResume.classification.docType !== 'resume') {
         clearResults();
-        setInputError('resume', 'This content could not be recognized as a resume. Use the full resume, including section headings and details.');
+        setInputError('resume', 'This content could not be recognized as a resume. Include the full resume with section headings and details.');
         requestAnimationFrame(() => resumeText.focus());
         return;
       }
+      const parsedJd = JXA_JdParser.parseJobDescription(jdText);
+      const result = JXA_AtsAssessment.assess(parsedResume, parsedJd, {
+        layout: layoutData, fileType, titleOverride: roleOverride ? roleSelect.selectedOptions[0]?.textContent.trim() : ''
+      });
+      renderAssessment(result, parsedJd);
+      const satisfied = result.skillRows.filter(row => row.status === 'exact' || row.status === 'equivalent');
+      const unmatched = result.skillRows.filter(row => row.status === 'missing' && row.strength === 'required');
+      renderSideBySideVisualizer(jdText, extractedText,
+        [...new Set(satisfied.map(row => row.skill || row.label))],
+        [...new Set(unmatched.flatMap(row => row.options?.map(option => option.skill) || [row.label]))]);
+      lastParsedResumePayload = parsedResume;
       const score = result.score;
-      const scoreEl = document.getElementById('score-number');
-      scoreEl.textContent = score + '%';
-      scoreEl.style.color = score >= 85 ? '#15BE53' : score >= 50 ? 'var(--alert)' : '#ef4444';
-
-      document.getElementById('score-detail').textContent =
-        `${result.matchedKeywords.length} keywords matched. Full diagnostic scoring complete.`;
-
-      // Update Breakdown bars
-      const breakdown = result.breakdown;
-      const categories = ['parseability', 'title', 'keyword', 'density', 'achievement', 'completeness'];
-      renderAtsScoreChart(score, categories.map(category => breakdown[category]));
-      categories.forEach(cat => {
-        if (document.getElementById(`score-${cat}`)) {
-          document.getElementById(`score-${cat}`).textContent = breakdown[cat] + '%';
-        }
-        if (document.getElementById(`bar-${cat}`)) {
-          document.getElementById(`bar-${cat}`).style.width = breakdown[cat] + '%';
-        }
-      });
-
-      // ── Dedicated 4-Line Summary Diagnostic ────────────────────────
-      const detectedSummary = extractSummaryFromText(extractedText);
-      const summaryDiagnosis = typeof analyzeSummaryFourLines === "function" 
-        ? analyzeSummaryFourLines(detectedSummary, role) 
-        : { detectedSummary, idealSummary: [] };
-
-      const summaryScoreEl = document.getElementById('summary-quality-score');
-      if (summaryScoreEl) {
-        summaryScoreEl.textContent = result.isValidResume === false 
-          ? "Quality Score: 0% (Invalid Document)"
-          : Number.isFinite(summaryDiagnosis.qualityScore)
-            ? `Quality Score: ${summaryDiagnosis.qualityScore}% (${summaryDiagnosis.lineCountAssessment || "Standard"})`
-            : 'Summary score unavailable';
-      }
-
-      const detSumEl = document.getElementById('detected-summary-text');
-      if (detSumEl) {
-        detSumEl.textContent = result.isValidResume === false
-          ? "No resume sections or summary detected. Please upload a legitimate resume file with work history and education."
-          : (summaryDiagnosis.detectedSummary 
-              ? `"${summaryDiagnosis.detectedSummary}"` 
-              : "No distinct summary section detected. Recruiters and ATS scanners heavily prioritize a 3-5 line technical framing hook.");
-      }
-
-      const pillsEl = document.getElementById('summary-criteria-pills');
-      if (pillsEl && summaryDiagnosis.checks) {
-        const c = summaryDiagnosis.checks;
-        pillsEl.innerHTML = result.isValidResume === false
-          ? `<span class="kw-tag missing">Invalid Document Format</span>`
-          : `
-            <span class="kw-tag ${c.hasSeniority ? 'match' : 'missing'}">${c.hasSeniority ? '[OK] Seniority Stated' : 'Missing Seniority'}</span>
-            <span class="kw-tag ${c.hasTechOrStack ? 'match' : 'missing'}">${c.hasTechOrStack ? '[OK] Stack Present' : 'Missing Stack'}</span>
-            <span class="kw-tag ${c.hasMetrics ? 'match' : 'missing'}">${c.hasMetrics ? '[OK] Metrics Included' : 'Missing Numbers'}</span>
-            <span class="kw-tag ${c.hasValueProp ? 'match' : 'missing'}">${c.hasValueProp ? '[OK] Value Prop' : 'Needs Hook'}</span>
-          `;
-      }
-
-      const recSumEl = document.getElementById('recommended-summary-text');
-      if (recSumEl) {
-        recSumEl.innerHTML = (summaryDiagnosis.idealSummary || []).map((line, idx) => `
-          <div style="display:flex; gap:8px;">
-            <span style="color:#635BFF; font-family:'Geist Mono', ui-monospace, monospace; font-size:10px; font-weight:700;">L0${idx+1}:</span>
-            <span>${escapeHtml(line)}</span>
-          </div>
-        `).join("");
-      }
-
-      // Render tags (100% Free Public Access: completely unblurred)
-      const matchedEl = document.getElementById('matched-tags');
-      const missingEl = document.getElementById('missing-tags');
-      matchedEl.innerHTML = '';
-      missingEl.innerHTML = '';
-
-      if (result.isValidResume === false) {
-        matchedEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">None (Invalid document uploaded).</span>';
-        missingEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">Upload a legitimate resume to detect missing keywords.</span>';
-      } else {
-        if (result.matchedKeywords.length === 0) {
-          matchedEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">No keywords matched.</span>';
-        } else {
-          result.matchedKeywords.forEach(k => {
-            matchedEl.innerHTML += `<span class="kw-tag match">${escapeHtml(k)}</span>`;
-          });
-        }
-
-        if (result.missingKeywords.length === 0) {
-          missingEl.innerHTML = '<span style="color:#5F7089;font-size:10px;">All target keywords matched!</span>';
-        } else {
-          result.missingKeywords.forEach(k => {
-            missingEl.innerHTML += `<span class="kw-tag missing">${escapeHtml(k)}</span>`;
-          });
-        }
-      }
-
-      // Render Suggestions
-      const suggestionsEl = document.getElementById('suggestions-list');
-      suggestionsEl.innerHTML = '';
-      
-      result.suggestions.forEach(s => {
-        const formatted = escapeHtml(s).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        suggestionsEl.innerHTML += `<li style="margin-bottom: 8px;">${formatted}</li>`;
-      });
-
-      if (result.suggestions.length === 0) {
-        suggestionsEl.innerHTML = '<li style="color:#15BE53;">[OK] Perfect compatibility! No optimization changes required.</li>';
-      }
-
-      // Render Visualizer data
-      renderSideBySideVisualizer(jdText, extractedText, result.matchedKeywords, result.missingKeywords);
-
-      // Package full-fidelity payload for 1-click transfer to Resume Builder
-      if (result.isValidResume !== false) {
-        const parsedFull = (window.JXA_ResumeParser && typeof window.JXA_ResumeParser.parseResume === "function")
-          ? window.JXA_ResumeParser.parseResume(extractedText, { links: layoutData.links || [] })
-          : null;
-        const mappedDraft = (parsedFull && window.JXA_ProfileMapper && typeof window.JXA_ProfileMapper.mapParsedResumeToProfileDraft === "function")
-          ? window.JXA_ProfileMapper.mapParsedResumeToProfileDraft(parsedFull)
-          : null;
-        const structuredResume = (!mappedDraft && typeof parseResumeToStructuredData === "function")
-          ? parseResumeToStructuredData(extractedText)
-          : (mappedDraft || {});
-
-        lastParsedResumePayload = {
-          role: role,
-          extractedText: extractedText,
-          detectedSummary: detectedSummary || (mappedDraft ? mappedDraft.summary : ""),
-          recommendedSummary: (summaryDiagnosis.idealSummary || []).join(" "),
-          matchedKeywords: result.matchedKeywords,
-          missingKeywords: result.missingKeywords,
-          score: score,
-          fullName: structuredResume.fullName || "",
-          headline: structuredResume.headline || "",
-          email: structuredResume.email || "",
-          phone: structuredResume.phone || "",
-          location: structuredResume.location || "",
-          linkedin: structuredResume.linkedin || "",
-          github: structuredResume.github || "",
-          portfolio: structuredResume.portfolio || "",
-          summary: structuredResume.summary || detectedSummary || "",
-          skills: structuredResume.skills || (result.matchedKeywords || []).join(", "),
-          skillsList: structuredResume.skillsList || [],
-          experience: structuredResume.experience || [],
-          experienceList: structuredResume.experienceList || [],
-          education: structuredResume.education || [],
-          educationEntries: structuredResume.educationEntries || [],
-          projects: structuredResume.projects || "",
-          projectsList: structuredResume.projectsList || [],
-          certifications: structuredResume.certifications || "",
-          certificationsList: structuredResume.certificationsList || [],
-          languages: structuredResume.languages || "",
-          achievements: structuredResume.achievements || "",
-          _parsedResume: parsedFull || undefined
-        };
-      } else {
-        lastParsedResumePayload = null;
-      }
 
       // Record scan in backend telemetry (rate-limited and non-blocking)
       try {
@@ -1857,7 +1658,7 @@ runBtn.addEventListener('click', async () => {
         }).catch(() => {});
       } catch (e) {}
 
-      updateStatus(`Analysis complete · ${score}% estimated match`);
+      updateStatus(score === null ? "Analysis complete · Limited job criteria" : `Analysis complete · ${score}% estimated compatibility`);
       if (placeholderPanel) placeholderPanel.style.display = 'none';
       resultsPanel.style.display = 'flex';
       resultsPanel.scrollIntoView({ block: 'start' });
@@ -1880,13 +1681,18 @@ runBtn.addEventListener('click', async () => {
 });
 
 function transferToResumeBuilder() {
-  const parsed = lastParsedResumePayload?._parsedResume;
+  const parsed = lastParsedResumePayload;
   const email = localStorage.getItem("jxa_user_email");
   if (!email || parsed?.classification?.docType !== "resume" || !window.JXA_ProfileMapper) {
     showToast("Sign in and analyze a readable resume before creating a draft.", "error");
     return;
   }
 
+  const records = [
+    [parsed.experience.length, "experience"], [parsed.education.length, "education"],
+    [parsed.projects.length, "project"], [parsed.certifications.length, "certification"]
+  ].filter(([count]) => count).map(([count, name]) => `${count} ${name}`).join(", ");
+  if (!window.confirm(`Open a separate draft with the extracted resume details${records ? " (" + records + ")" : ""}? You can review the fields before saving to your Career Profile.`)) return;
   try {
     const profile = JXA_ProfileMapper.mapParsedResumeToProfileDraft(parsed);
     sessionStorage.setItem("jxa_import_draft", JSON.stringify({ email, profile }));
@@ -1897,7 +1703,7 @@ function transferToResumeBuilder() {
 }
 
 function applyResumeToProfile() {
-  const parsed = lastParsedResumePayload?._parsedResume;
+  const parsed = lastParsedResumePayload;
   const email = localStorage.getItem("jxa_user_email");
   if (!email || parsed?.classification?.docType !== "resume") {
     showToast("Sign in and analyze a readable resume before importing it.", "error");

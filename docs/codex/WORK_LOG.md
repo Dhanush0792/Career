@@ -100,3 +100,15 @@
 - Show PDF progress and errors in the preview toolbar, suppress overlapping exports, and time out stalled generation. Preserve the existing server PDF endpoint and export entitlements.
 - Require a documented contribution for full content points and distinguish role relevance from overall readiness.
 - PASS — Resume API suite 48/48, extension verifier 104/104, intelligence regression and Chrome with delayed profile sync and delayed PDF response. Chrome also covered keyboard role selection, editor navigation, draft persistence, and four viewport sizes. Axe still reports contrast and accessible-name issues. Live signed-in profile and export remain unverified.
+
+## 2026-12-08 — ATS Checker scoring and recommendation accuracy
+
+- Reproduced 63% in the legacy Chrome flow with the supplied SDE JD, original PDF and Backend Developer option. Separated ATS readiness from job compatibility. Added evidence-backed skill groups, dated relevant experience, education, and safe summary alternatives and draft handoff.
+- Chrome on the original PDF returned 26% compatibility and 94% readiness. It identified 4 experience and 6 project statements. An independent retail JD produced 0% compatibility without generated retail claims. Synthetic PDF, DOCX and text scored identically.
+- PASS — ATS assessment, parsing 18/18, Resume API 48/48, role intelligence, extension 104/104 and Chrome across four viewport sizes. Axe reported one moderate shared-navigation landmark issue. See [remediation report](../JOBXAPPLY_ATS_INTELLIGENCE_ACCURACY_AND_SCORING_REMEDIATION_REPORT.md). Local only under this brief's approval constraint.
+
+## 2026-12-08 — Adaptive Resume Readiness V2
+
+- Reproduced the historical 100/100 sparse draft with a synthetic fixture. Replaced binary readiness with versioned scoring for selected content, practical evidence, role alignment, career stage, contact integrity and actual PDF checks.
+- Added contextual optional questions, reviewable summary and improvement actions, adaptive section order for new drafts, and revision-specific PDF validation. Deliberately cleared draft fields remain blank.
+- PASS — 144 fixtures, 12/12 paired rankings, Resume API 48/48, role intelligence, ATS assessment, extension 104/104 and delayed-export Chrome with revision checks. Inspected 12 sample resumes across all six templates. See [V2 report](../JOBXAPPLY_ADAPTIVE_RESUME_INTELLIGENCE_AND_SCORING_V2_REPORT.md). No commit, push or deployment.

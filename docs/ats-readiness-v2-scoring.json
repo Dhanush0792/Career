@@ -1,0 +1,190 @@
+{
+  "algorithmVersion": "readiness-2.0.0",
+  "schemaVersion": 2,
+  "totalPoints": 100,
+  "statuses": [
+    "PASS",
+    "PARTIAL",
+    "FAIL",
+    "NOT_APPLICABLE",
+    "UNKNOWN",
+    "NOT_EVALUATED"
+  ],
+  "dimensions": [
+    {
+      "id": "document",
+      "name": "Document structure and parseability",
+      "checks": [
+        {
+          "id": "text-recovery",
+          "points": 6,
+          "description": "Recover selected content from the exported PDF",
+          "editorField": "btn-export-pdf"
+        },
+        {
+          "id": "reading-order",
+          "points": 4,
+          "description": "Recover section headings in the selected order",
+          "editorField": "btn-export-pdf"
+        },
+        {
+          "id": "layout",
+          "points": 4,
+          "description": "Check PDF text bounds and overlapping lines",
+          "editorField": "acc-layout-settings"
+        },
+        {
+          "id": "headings",
+          "points": 3,
+          "description": "Use distinct headings for meaningful sections",
+          "editorField": "res-template-id"
+        },
+        {
+          "id": "typography",
+          "points": 3,
+          "description": "Check the effective PDF body font size",
+          "editorField": "acc-layout-settings"
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "name": "Professional content quality",
+      "checks": [
+        {
+          "id": "introduction",
+          "points": 4,
+          "description": "Write a focused introduction grounded in the resume",
+          "editorField": "res-summary"
+        },
+        {
+          "id": "specificity",
+          "points": 5,
+          "description": "Describe actual actions and their context",
+          "editorField": "resume-add-project"
+        },
+        {
+          "id": "clarity",
+          "points": 4,
+          "description": "Use complete, understandable descriptions",
+          "editorField": "resume-add-project"
+        },
+        {
+          "id": "repetition",
+          "points": 3,
+          "description": "Remove repeated descriptions",
+          "editorField": "resume-add-project"
+        },
+        {
+          "id": "density",
+          "points": 4,
+          "description": "Provide enough context across selected records",
+          "editorField": "resume-add-project"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence and demonstrated competencies",
+      "checks": [
+        {
+          "id": "application",
+          "points": 10,
+          "description": "Show how you applied a competency in real work or study",
+          "editorField": "resume-add-project"
+        },
+        {
+          "id": "contribution",
+          "points": 6,
+          "description": "Identify your personal contribution",
+          "editorField": "resume-add-project"
+        },
+        {
+          "id": "outcomes",
+          "points": 5,
+          "description": "Document a deliverable or outcome where available",
+          "editorField": "resume-add-project"
+        },
+        {
+          "id": "evidence-context",
+          "points": 4,
+          "description": "Connect a contribution to its project, activity or organization",
+          "editorField": "resume-add-project"
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "name": "Target-role relevance",
+      "checks": [
+        {
+          "id": "role-competencies",
+          "points": 6,
+          "description": "Document relevant competencies from your actual background",
+          "editorField": "res-skills"
+        },
+        {
+          "id": "role-application",
+          "points": 5,
+          "description": "Show application of relevant competencies",
+          "editorField": "resume-add-project"
+        },
+        {
+          "id": "direction",
+          "points": 4,
+          "description": "Choose a target role and make the direction clear in the resume",
+          "editorField": "res-title"
+        }
+      ]
+    },
+    {
+      "id": "stage",
+      "name": "Career-stage completeness",
+      "checks": [
+        {
+          "id": "background",
+          "points": 4,
+          "description": "Add relevant education, training, or work if available",
+          "editorField": "resume-section-menu"
+        },
+        {
+          "id": "stage-evidence",
+          "points": 6,
+          "description": "Describe practical experience appropriate to your career stage",
+          "editorField": "resume-add-project"
+        }
+      ]
+    },
+    {
+      "id": "integrity",
+      "name": "Contact and data integrity",
+      "checks": [
+        {
+          "id": "name",
+          "points": 2,
+          "description": "Enter your name as it should appear on the resume",
+          "editorField": "res-name"
+        },
+        {
+          "id": "contact",
+          "points": 4,
+          "description": "Provide a usable email address or international phone number",
+          "editorField": "res-email"
+        },
+        {
+          "id": "links",
+          "points": 2,
+          "description": "Review the syntax and duplication of contact methods and links",
+          "editorField": "res-email"
+        },
+        {
+          "id": "conflicts",
+          "points": 2,
+          "description": "Review placeholders, reversed dates and invalid grades",
+          "editorField": "resume-section-menu"
+        }
+      ]
+    }
+  ],
+  "computation": "Sum full precision earned points, divide by applicable maximum, multiply by 100 and round down. Unassessed applicable checks earn zero pending evaluation. Produce separate coverage and possible score."
+}

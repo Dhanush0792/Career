@@ -1203,7 +1203,8 @@ body.jxa-workspace .accordion-section {
   #readiness-meter { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin-top: 4px; max-width: 130px; }
   #readiness-meter i { height: 4px; background: #DCE3EC; border-radius: 2px; }
   #readiness-meter .filled { background: var(--readiness-tone, #0E7A38); }
-  #readiness-content { max-height: 210px; overflow: auto; padding-top: 6px; }
+  #readiness-content { padding-top: 6px; max-height: none; overflow-wrap: anywhere; }
+  #readiness-content details { padding-block: 6px; border-top: 1px solid #E3E8EE; }
   #readiness-content:empty { display: none; }
   .role-guidance { padding: 9px; border: 1px solid #E3E8EE; border-radius: 8px; }
   .role-guidance summary { margin-bottom: 5px; }
@@ -1289,6 +1290,9 @@ body.jxa-workspace .accordion-section {
   }
   .resume-studio #live-preview-sheet { flex-shrink: 0; max-width: none; }
   .resume-studio #resume-builder-app .sticky-preview { max-height: calc(100dvh - 92px); }
+  .resume-studio #resume-builder-app .preview-col:has(#resume-readiness[open]) { overflow: visible; height: auto; }
+  .resume-studio #resume-builder-app .sticky-preview:has(#resume-readiness[open]) { max-height: none; height: auto; }
+  .resume-studio #resume-builder-app .sticky-preview:has(#resume-readiness[open]) .preview-container { max-height: 62dvh; min-height: 240px; }
   .resume-studio #resume-builder-app :is(#btn-export-pdf, .zoom-btn) { min-height: 34px; }
   .resume-studio #btn-export-pdf { font-family: inherit !important; font-size: 12px !important; }
   .resume-studio #resume-builder-app .editor-utility {
@@ -1809,7 +1813,7 @@ function switchResumeTopTab(mode) {
               </div>
               <div id="resume-export-status" role="status"></div>
               <details id="resume-readiness" class="resume-readiness">
-                <summary><span id="readiness-label">ATS readiness · Not assessed</span><span id="readiness-meter" aria-hidden="true"></span></summary>
+                <summary><span id="readiness-label" aria-live="polite">Resume readiness · Pending</span><span id="readiness-meter" aria-hidden="true"></span></summary>
                 <div id="readiness-content"></div>
               </details>
             </div>
@@ -1826,12 +1830,14 @@ function switchResumeTopTab(mode) {
 
 
   <script src="shared-shell.js?v=6"></script>
-  <script src="assets/js/resume-engine.js?v=5"></script>
+  <script src="assets/js/resume-engine.js?v=6"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
   <script src="assets/js/parsing/skill-taxonomy.js"></script>
   <script src="assets/js/resume-roles.js"></script>
-  <script src="assets/js/resume-intelligence.js?v=2"></script>
-  <script src="assets/js/resume-intelligence-ui.js?v=2" defer></script>
+  <script src="assets/js/parsing/layout-normalizer.js?v=2"></script>
+  <script src="assets/js/resume-readiness.js?v=1"></script>
+  <script src="assets/js/resume-intelligence.js?v=3"></script>
+  <script src="assets/js/resume-intelligence-ui.js?v=3" defer></script>
   <script>
     if (typeof requireAuth === "function") {
       requireAuth();
@@ -2679,10 +2685,10 @@ function switchResumeTopTab(mode) {
         careerLevel: draft.careerLevel,
         targetRole: draft.targetRole
       });
+      const previousDocument = currentNormalized && JSON.stringify(currentNormalized);
       currentNormalized = norm;
-      document.dispatchEvent(new CustomEvent("jxa:resume-model", { detail: norm }));
-
-      const myRev = ++previewRevisionCounter;
+      const myRev = previousDocument === JSON.stringify(norm) ? previewRevisionCounter : ++previewRevisionCounter;
+      document.dispatchEvent(new CustomEvent("jxa:resume-model", { detail: { model: norm, revision: myRev } }));
       const tplObj = Engine.routeTemplate({ explicitTemplateId: tplId });
       const adaptive = Engine.computeAdaptiveLayout ? Engine.computeAdaptiveLayout(norm, tplObj, norm.layout) : null;
       const dPill = document.getElementById("preview-density-pill");
@@ -2716,6 +2722,7 @@ function switchResumeTopTab(mode) {
 
     function markUnsavedAndUpdate() {
       setSyncBadge("unsaved", "Unsaved Resume Changes");
+      document.dispatchEvent(new Event("jxa:resume-edit-pending"));
       clearTimeout(previewDebounceTimer);
       previewDebounceTimer = setTimeout(updatePreview, 80);
     }
@@ -2942,7 +2949,10 @@ function switchResumeTopTab(mode) {
       const userId = getActiveUserId();
       const store = studio.loadAllDrafts(userId);
       const id = "draft_" + (crypto.randomUUID?.() || Date.now());
-      const authoringState = { templateId: tplId, careerLevel: lvl, targetRole: role || model.professional.targetRole };
+      const level = lvl === "experienced" ? "experienced" : window.JXA_ResumeIntelligence.recommendLevel(model);
+      const composition = window.JXA_ResumeReadiness.compose(model, level);
+      const authoringState = { templateId: tplId, careerLevel: lvl, targetRole: role || model.professional.targetRole,
+        sectionOrder: composition.sectionOrder };
       const entry = { id, title: role || "New resume", updatedAt: Date.now(), draft: authoringState };
       store.drafts.push(entry);
       store.activeDraftId = id;
@@ -2994,6 +3004,57 @@ function switchResumeTopTab(mode) {
       if (container.clientWidth && sheet.offsetWidth) applyZoom(userZoomScale ?? autoScale, sheet);
     }
 
+    let pdfLibrary;
+    function loadResumePdfLibrary() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      pdfLibrary ||= new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        script.integrity = "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e";
+        script.crossOrigin = "anonymous";
+        script.onload = () => resolve(window.pdfjsLib);
+        script.onerror = () => reject(new Error("PDF validation library unavailable."));
+        document.head.appendChild(script);
+      }).catch(error => { pdfLibrary = null; throw error; });
+      return pdfLibrary;
+    }
+
+    async function validateResumeExport(blob, model, revision) {
+      const send = (validation, error) => document.dispatchEvent(new CustomEvent("jxa:resume-pdf", {
+        detail: { revision, validation, error }
+      }));
+      try {
+        const pdf = await loadResumePdfLibrary();
+        pdf.GlobalWorkerOptions.workerSrc = new URL("assets/vendor/pdfjs-3.11.174/pdf.worker.min.js", location.href).href;
+        let outside = false, overlap = false, smallestBodyPt = Infinity;
+        const file = await window.JXA_LayoutNormalizer.extractDocumentBytes("resume.pdf", await blob.arrayBuffer(), {
+          pdf, signal: AbortSignal.timeout(15000),
+          inspectPdfPage(page, content) {
+            const viewport = page.getViewport({ scale: 1 });
+            const boxes = [];
+            for (const item of content.items) {
+              if (!/[\p{L}\d]/u.test(item.str || "") || !item.transform) continue;
+              const [x, y] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+              const height = Math.abs(item.transform[3]) || item.height;
+              if (!height) continue;
+              const box = { x, y, right: x + item.width, height };
+              outside ||= x < -2 || box.right > viewport.width + 2 || y - height < -2 || y > viewport.height + 2;
+              if (/\p{L}{2}/u.test(item.str)) smallestBodyPt = Math.min(smallestBodyPt, height);
+              overlap ||= boxes.some(prev => Math.abs(prev.y - y) > 1 && Math.abs(prev.y - y) < Math.min(prev.height, height) * 0.55 &&
+                Math.min(prev.right, box.right) - Math.max(prev.x, box.x) > 3);
+              boxes.push(box);
+            }
+          }
+        });
+        const snapshot = window.JXA_ResumeReadiness.documentSnapshot(model);
+        send(window.JXA_ResumeReadiness.validateDocument(snapshot, {
+          text: file.originalText || file.text, links: file.links, geometry: { outside, overlap, smallestBodyPt }
+        }));
+      } catch (_) {
+        send(null, "This export could not be checked. Document checks remain pending.");
+      }
+    }
+
     async function exportPDF() {
       const btn = document.getElementById("btn-export-pdf");
       if (btn.disabled) return;
@@ -3004,6 +3065,9 @@ function switchResumeTopTab(mode) {
       status.textContent = "Generating your PDF. The download will start automatically.";
       delete status.dataset.error;
       try {
+        updatePreview();
+        const revision = previewRevisionCounter;
+        const model = currentNormalized;
         const draft = collectEditorDraft();
         delete draft.customLatexSource;
         const apiBase = window.CareerBridgeSync?.SYNC_API || (typeof SYNC_API !== "undefined" ? SYNC_API : "/api");
@@ -3051,6 +3115,7 @@ function switchResumeTopTab(mode) {
         URL.revokeObjectURL(url);
         saveResumeDraft(false);
         status.textContent = "PDF download started.";
+        void validateResumeExport(blob, model, revision);
       } catch (err) {
         status.textContent = err.name === "TimeoutError"
           ? "PDF generation timed out. Check your downloads before trying again."
