@@ -369,6 +369,8 @@
 
   .console-box { display: none !important; }
   .console-line { font-family: 'Geist Mono', monospace; font-size: 11px; color: #5F7089; }
+.lab-skeleton { height: 12px; width: 78%; margin-top: 12px; border-radius: 4px; background: #E3E8EE; }
+.lab-skeleton:nth-child(odd) { width: 58%; }
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
 <link rel="stylesheet" href="workspace-tools.css">
@@ -417,7 +419,7 @@
               <circle class="coverage-ring-track" cx="38" cy="38" r="30"></circle>
               <circle class="coverage-ring-fill" cx="38" cy="38" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
             </svg>
-            <div class="coverage-ring-center">0%</div>
+            <div class="coverage-ring-center">—</div>
           </div>
           <div class="coverage-meta">
             <div class="coverage-meta__title">Live Coverage Ring</div>
@@ -439,7 +441,7 @@
         <a href="profile-setup.html" style="font-size:12px;font-weight:600;color:#635BFF;text-decoration:none;">Edit</a>
       </div>
       <div id="profile-snap">
-        <div class="console-line">Loading profile...</div>
+        <div class="console-line" role="status">Loading profile…</div><div class="lab-skeleton" aria-hidden="true"></div><div class="lab-skeleton" aria-hidden="true"></div><div class="lab-skeleton" aria-hidden="true"></div>
       </div>
       <div class="console-box" id="console">
         <div class="console-line">[SYS_INIT] Autofill lab loaded. Select a portal to begin.</div>
@@ -586,21 +588,40 @@ const PROFILE_DISPLAY_FIELDS = [
 ];
 
 let currentProfile = {};
+let profileLoaded = false;
 let currentMaps = BUILT_IN_PORTAL_MAPS;
 let activePortal = null;
 
 // Load profile + portal maps
-async function init() {
-  const state = await loadProfile();
-  currentProfile = state?.profile || {};
-  renderProfileSnap(currentProfile);
+function init() {
+  renderPortalList();
+  const cached = getCachedProfileState()?.profile;
+  if (cached && Object.keys(cached).length && !cached.encryptedBlob) updateLabProfile(cached);
+  loadProfile().then(state => {
+    if (state?.profile && !state.profile.encryptedBlob) updateLabProfile(state.profile);
+    else if (!cached || cached.encryptedBlob) document.getElementById('profile-snap').textContent = 'Profile unavailable. Open Career Profile to check sync.';
+  }).catch(() => {
+    if (!cached || cached.encryptedBlob) document.getElementById('profile-snap').textContent = 'Could not load your profile. Reload to retry.';
+  });
+  refreshLabMaps();
+}
 
+function updateLabProfile(profile) {
+  profileLoaded = true;
+  currentProfile = profile;
+  renderProfileSnap(profile);
+  if (activePortal) renderFieldMap(activePortal);
+}
+
+async function refreshLabMaps() {
   try {
-    const res = await fetch((typeof SYNC_API !== 'undefined' ? SYNC_API : 'https://jobxapply-backend.onrender.com/api') + '/maps', { cache: 'no-store' });
+    const res = await fetch((typeof SYNC_API !== 'undefined' ? SYNC_API : 'https://jobxapply-backend.onrender.com/api') + '/maps', { signal: AbortSignal.timeout(10000) });
     if (res.ok) {
       const data = await res.json();
       if (data?.maps && typeof data.maps === 'object') {
         currentMaps = { ...BUILT_IN_PORTAL_MAPS, ...data.maps };
+        renderPortalList();
+        if (activePortal) renderFieldMap(activePortal);
         addLog('[MAPS] Portal maps loaded from server. ' + Object.keys(currentMaps).length + ' portals.', 'info');
       }
     }
@@ -608,8 +629,6 @@ async function init() {
     addLog('[MAPS] Using built-in portal maps (server offline).', 'warn');
   }
 
-  renderPortalList();
-  addLog('[SYS_READY] Lab ready. ' + Object.keys(currentProfile).filter(k => currentProfile[k]).length + ' profile fields filled.', 'info');
 }
 
 function escapeLabText(value) {
@@ -682,7 +701,7 @@ function renderFieldMap(portalKey) {
     const profileVal = currentProfile[fieldKey];
     const hasVal = profileVal && String(profileVal).trim().length > 0;
     if (hasVal) filledCount++;
-    const displayVal = hasVal ? String(profileVal).slice(0, 60) + (String(profileVal).length > 60 ? '...' : '') : 'Not in profile';
+    const displayVal = hasVal ? String(profileVal).slice(0, 60) + (String(profileVal).length > 60 ? '...' : '') : profileLoaded ? 'Not in profile' : '—';
     return `<tr>
       <td class="field-label">${escapeLabText(fieldKey)}</td>
       <td><span class="field-selector-chip" title="${escapeLabText(selectors[0])}">${escapeLabText(selectors[0])}</span></td>
@@ -696,9 +715,9 @@ function renderFieldMap(portalKey) {
   const ringClass = pct >= 70 ? 'good' : (pct < 40 ? 'warn' : '');
   const portalName = portalKey.charAt(0).toUpperCase() + portalKey.slice(1);
 
-  document.getElementById('coverage-label').textContent = `${pct}% covered`;
+  document.getElementById('coverage-label').textContent = profileLoaded ? `${pct}% covered` : "Coverage pending";
   const heroPill = document.getElementById('hero-coverage-pill');
-  if (heroPill) heroPill.textContent = `${portalName}: ${pct}% coverage`;
+  if (heroPill) heroPill.textContent = profileLoaded ? `${portalName}: ${pct}% coverage` : portalName;
 
   wrap.innerHTML = `
     <div class="coverage-summary">
@@ -709,11 +728,11 @@ function renderFieldMap(portalKey) {
             stroke-dasharray="${circumference.toFixed(1)}"
             stroke-dashoffset="${offset.toFixed(1)}"></circle>
         </svg>
-        <div class="coverage-ring-center">${pct}%</div>
+        <div class="coverage-ring-center">${profileLoaded ? pct + "%" : "—"}</div>
       </div>
       <div class="coverage-meta">
         <div class="coverage-meta__title">${escapeLabText(portalName)} Field Coverage</div>
-        <div class="coverage-meta__sub">${filledCount} of ${keys.length} mapped fields have profile data</div>
+        <div class="coverage-meta__sub">${profileLoaded ? `${filledCount} of ${keys.length} mapped fields have profile data` : "Waiting for profile data"}</div>
         <div class="coverage-bar"><div class="coverage-fill ${pct >= 70 ? 'good' : ''}" style="width:${pct}%"></div></div>
       </div>
     </div>
@@ -724,16 +743,15 @@ function renderFieldMap(portalKey) {
       </table>
     </div>`;
 
-  addLog(`[MAP] ${portalKey}: ${filledCount}/${keys.length} fields covered (${pct}%).`, pct >= 70 ? 'success' : 'info');
+  if (profileLoaded) addLog(`[MAP] ${portalKey}: ${filledCount}/${keys.length} fields covered (${pct}%).`, pct >= 70 ? 'success' : 'info');
 }
 
 init();
 
 // Listen for live profile updates via SSE
 document.addEventListener('jobxapply:profile', (e) => {
-  currentProfile = getCachedProfileState()?.profile || currentProfile;
-  renderProfileSnap(currentProfile);
-  if (activePortal) renderFieldMap(activePortal);
+  const profile = getCachedProfileState()?.profile;
+  if (profile && !profile.encryptedBlob) updateLabProfile(profile);
   addLog('[SSE] Profile updated via live sync.', 'success');
 });
 connectSSE();

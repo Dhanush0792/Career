@@ -142,3 +142,9 @@
 - Coverage now recognizes the master resume metadata already saved in Career Profile and links the incomplete check to its upload control. The profile refreshes coverage when the document is added or removed.
 - Added optional job source, interview availability, work schedule and travel answers to the existing persona-specific answer vault and server normalizer. Employer-specific answers remain for manual review.
 - Four focused coverage assertions and the Career Profile intelligence suite passed.
+
+## 2026-12-08 - Loading states and Render incident
+
+- Autofill Lab renders bundled maps immediately, refreshes remote maps independently, and shows profile loading feedback before computing coverage.
+- Admin access verification uses a visible skeleton and an error/retry state. Overview requests run concurrently and reuse the initial verification response for statistics. The user detail dialog clears stale controls, aborts outdated requests and exposes a retry on failure.
+- Edge fixtures verified the access skeleton, statistics rendering while health was pending, one stats request on cold entry, profile fetch failure and successful retry, and Lab selection before profile sync. The public backend health endpoint returned HTTP 200 in 0.37 seconds. The private Render crash logs were unavailable, so the exit cause remains unverified.

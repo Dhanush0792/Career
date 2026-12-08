@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
 <link rel="stylesheet" href="admin-design.css?v=1">
 <script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js?v=3"></script>
+<script src="admin-shell.js?v=4"></script>
 <script src="admin-charts.js?v=1"></script>
 </head>
 <body>
@@ -140,9 +140,11 @@
       <div id="drawerAppsList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
+    <p id="drawerProfileStatus" role="status" hidden></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-      <button type="button" class="btn btn-secondary btn-sm" id="drawerRevokeBtn">Revoke Sessions</button>
-      <button type="button" class="btn btn-danger btn-sm" id="drawerSuspendBtn">Suspend</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="drawerRetryBtn" hidden>Retry</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="drawerRevokeBtn" disabled>Revoke Sessions</button>
+      <button type="button" class="btn btn-danger btn-sm" id="drawerSuspendBtn" disabled>Suspend</button>
     </div>
   </div>
 </div>
@@ -247,7 +249,19 @@ function applyFilters() {
   renderTable(filtered);
 }
 
+let drawerRequest;
 async function inspectUserProfile(userId) {
+  drawerRequest?.abort();
+  const request = new AbortController();
+  drawerRequest = request;
+  const status = document.getElementById('drawerProfileStatus');
+  const retry = document.getElementById('drawerRetryBtn');
+  const revoke = document.getElementById('drawerRevokeBtn');
+  const suspend = document.getElementById('drawerSuspendBtn');
+  status.hidden = retry.hidden = true;
+  revoke.disabled = suspend.disabled = true;
+  for (const el of [retry, revoke, suspend]) el.onclick = null;
+  document.getElementById('drawerAppsTitle').textContent = '03 // TRACKED APPLICATIONS';
   const backdrop = document.getElementById('userDrawerBackdrop');
   backdrop.classList.add('open');
   document.getElementById('drawerUserName').textContent = 'Loading profile...';
@@ -257,9 +271,12 @@ async function inspectUserProfile(userId) {
   document.getElementById('drawerAppsList').innerHTML = 'Loading...';
 
   try {
-    const res = await adminFetch(`/admin/users/${encodeURIComponent(userId)}/profile`);
+    const res = await adminFetch(`/admin/users/${encodeURIComponent(userId)}/profile`, {
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)])
+    });
     if (!res.ok) throw new Error('Could not load user profile');
     const data = await res.json();
+    if (drawerRequest !== request) return;
     const u = data.user || {};
     const profile = data.profile || {};
     const apps = data.applications || [];
@@ -285,8 +302,9 @@ async function inspectUserProfile(userId) {
         </div>`).join('')
       : '<div style="color:var(--dim);font-size:13px;">No applications tracked yet.</div>';
 
-    document.getElementById('drawerRevokeBtn').onclick = () => revokeUserSessions(userId, false);
-    const suspBtn = document.getElementById('drawerSuspendBtn');
+    revoke.onclick = () => revokeUserSessions(userId, false);
+    const suspBtn = suspend;
+    revoke.disabled = suspend.disabled = false;
     if (u.status === 'suspended') {
       suspBtn.textContent = 'Reinstate';
       suspBtn.className = 'btn btn-primary btn-sm';
@@ -296,13 +314,22 @@ async function inspectUserProfile(userId) {
       suspBtn.className = 'btn btn-danger btn-sm';
       suspBtn.onclick = () => { closeDrawer(); suspendUser(userId); };
     }
-  } catch (e) {
-    showToast(e.message, 'error');
+  } catch {
+    if (drawerRequest !== request) return;
+    document.getElementById('drawerUserName').textContent = 'Profile unavailable';
+    for (const id of ['drawerContactBox', 'drawerSummaryBox', 'drawerAppsList']) {
+      document.getElementById(id).textContent = 'Unavailable';
+    }
+    status.hidden = retry.hidden = false;
+    status.textContent = 'The backend did not return this profile. Try again.';
+    retry.onclick = () => inspectUserProfile(userId);
   }
 }
 
 function closeDrawer(e) {
   if (e && e.target !== document.getElementById('userDrawerBackdrop')) return;
+  drawerRequest?.abort();
+  drawerRequest = null;
   document.getElementById('userDrawerBackdrop').classList.remove('open');
 }
 

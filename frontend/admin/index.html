@@ -8,8 +8,12 @@
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
 <link rel="stylesheet" href="admin-design.css?v=1">
 <script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js?v=3"></script>
+<script src="admin-shell.js?v=4"></script>
 <script src="admin-charts.js?v=1"></script>
+<style>
+  .kpi-val:empty::before { content: ""; display: block; width: 62%; height: .76em;
+    margin: .12em 0; border-radius: 6px; background: #E3E8EE; }
+</style>
 </head>
 <body>
 <div class="admin-wrap">
@@ -31,15 +35,15 @@
     <div class="kpi-card">
       <div>
         <div class="kpi-label">Total Users</div>
-        <div class="kpi-val" id="stat-total-users">--</div>
-        <div class="kpi-sub" id="stat-tier-ratio">-- Free / -- Pro</div>
+        <div class="kpi-val" id="stat-total-users"></div>
+        <div class="kpi-sub" id="stat-tier-ratio"></div>
       </div>
       <div class="kpi-icon ind">US</div>
     </div>
     <div class="kpi-card">
       <div>
         <div class="kpi-label">Master Profiles</div>
-        <div class="kpi-val" id="stat-profiles">--</div>
+        <div class="kpi-val" id="stat-profiles"></div>
         <div class="kpi-sub">Encrypted vaults</div>
       </div>
       <div class="kpi-icon ok">PR</div>
@@ -47,7 +51,7 @@
     <div class="kpi-card">
       <div>
         <div class="kpi-label">Tracked Applications</div>
-        <div class="kpi-val" id="stat-apps">--</div>
+        <div class="kpi-val" id="stat-apps"></div>
         <div class="kpi-sub">Pipeline records</div>
       </div>
       <div class="kpi-icon sky">AP</div>
@@ -55,7 +59,7 @@
     <div class="kpi-card">
       <div>
         <div class="kpi-label">Open Portal Reports</div>
-        <div class="kpi-val" id="stat-pending-reports">--</div>
+        <div class="kpi-val" id="stat-pending-reports"></div>
         <div class="kpi-sub"><a href="feedback.html">Review inbox &rarr;</a></div>
       </div>
       <div class="kpi-icon or">RP</div>
@@ -63,7 +67,7 @@
     <div class="kpi-card">
       <div>
         <div class="kpi-label">Page Views</div>
-        <div class="kpi-val" id="stat-page-views">--</div>
+        <div class="kpi-val" id="stat-page-views"></div>
         <div class="kpi-sub">Total tracked</div>
       </div>
       <div class="kpi-icon ind">PV</div>
@@ -71,7 +75,7 @@
     <div class="kpi-card">
       <div>
         <div class="kpi-label">API Requests</div>
-        <div class="kpi-val" id="stat-api-requests">--</div>
+        <div class="kpi-val" id="stat-api-requests"></div>
         <div class="kpi-sub" id="banner-status-val">Banner: --</div>
       </div>
       <div class="kpi-icon ok">API</div>
@@ -132,14 +136,22 @@
 
 <script>
 renderAdminNav('index.html');
-verifyAdminAccess(loadDashboardData);
+document.getElementById('btn-refresh-overview').addEventListener('click', () => verifyAdminAccess(loadDashboardData));
 
-document.getElementById('btn-refresh-overview').addEventListener('click', loadDashboardData);
+let overviewRequest;
+function loadDashboardData(initialStats) {
+  if (overviewRequest) return overviewRequest;
+  overviewRequest = Promise.allSettled([
+    loadServerStatus(), loadStats(initialStats), loadEnvironment(), loadToolUsage(),
+    loadGrowth(), loadBanner(), loadActivityLog()
+  ]).finally(() => { overviewRequest = null; });
+  return overviewRequest;
+}
 
-async function loadDashboardData() {
+async function loadServerStatus() {
   const hBadge = document.getElementById('server-badge');
   try {
-    const hRes = await fetch(`${ADMIN_API}/status`);
+    const hRes = await fetch(`${ADMIN_API}/status`, { signal: AbortSignal.timeout(12000) });
     if (hRes.ok) {
       hBadge.textContent = 'ONLINE';
       hBadge.className = 'badge badge-ok';
@@ -152,6 +164,9 @@ async function loadDashboardData() {
     hBadge.className = 'badge badge-rose';
   }
 
+}
+
+async function loadStats(initialStats) {
   try {
     const renderStats = (data) => {
       const s = data.stats || {};
@@ -168,17 +183,25 @@ async function loadDashboardData() {
         { label: 'Pro Pass', value: Number(s.paidUsers || 0), color: '#15BE53' }
       ], { centerValue: fmtNum(s.totalUsers), centerLabel: 'Users' });
     };
-    if (typeof adminSWR === 'function') {
-      await adminSWR('/admin/stats', renderStats);
+    if (initialStats) {
+      const data = await initialStats.json();
+      renderStats(data);
+      adminCacheSet('/admin/stats', data);
+    } else if (typeof adminSWR === 'function') {
+      await adminSWR('/admin/stats', renderStats, { signal: AbortSignal.timeout(12000) });
     } else {
       const sRes = await adminFetch('/admin/stats');
       if (sRes.ok) renderStats(await sRes.json());
     }
   } catch (e) {
+    document.querySelectorAll('.kpi-val:empty').forEach(el => { el.textContent = 'Unavailable'; });
     showToast('Failed to load stats: ' + e.message, 'error');
   }
 
-  adminFetch('/admin/overview').then(r => r.ok ? r.json() : null).then(ov => {
+}
+
+function loadEnvironment() {
+  return overviewFetch('/admin/overview').then(r => r.ok ? r.json() : null).then(ov => {
     if (ov?.environment) {
       const el = document.getElementById('env-badge');
       el.textContent = 'ENV: ' + ov.environment.toUpperCase();
@@ -186,9 +209,15 @@ async function loadDashboardData() {
     }
   }).catch(() => {});
 
-  // Tool Usage
+}
+
+function overviewFetch(path) {
+  return adminFetch(path, { signal: AbortSignal.timeout(12000) });
+}
+
+async function loadToolUsage() {
   try {
-    const tRes = await adminFetch('/admin/tool-usage');
+    const tRes = await overviewFetch('/admin/tool-usage');
     if (tRes.ok) {
       const tData = await tRes.json();
       const t = tData.tools || {};
@@ -203,9 +232,11 @@ async function loadDashboardData() {
     }
   } catch (_) {}
 
-  // Growth trend
+}
+
+async function loadGrowth() {
   try {
-    const gRes = await adminFetch('/admin/analytics/growth');
+    const gRes = await overviewFetch('/admin/analytics/growth');
     if (gRes.ok) {
       const g = await gRes.json();
       const days = g.dailySignups || g.series || [];
@@ -220,9 +251,11 @@ async function loadDashboardData() {
     AdminCharts.areaTrend('chart-growth-trend', [], { emptyText: 'Growth trend unavailable' });
   }
 
-  // Banner status
+}
+
+async function loadBanner() {
   try {
-    const bRes = await adminFetch('/admin/banner');
+    const bRes = await overviewFetch('/admin/banner');
     if (bRes.ok) {
       const bData = await bRes.json();
       const bEl = document.getElementById('banner-status-val');
@@ -235,12 +268,12 @@ async function loadDashboardData() {
     }
   } catch (_) {}
 
-  loadActivityLog();
 }
+
 
 async function loadActivityLog() {
   try {
-    const aRes = await adminFetch('/admin/activity-log');
+    const aRes = await overviewFetch('/admin/activity-log');
     if (aRes.ok) {
       const aData = await aRes.json();
       const logs = aData.logs || [];
@@ -260,7 +293,12 @@ async function loadActivityLog() {
   } catch (_) {}
 }
 
-setInterval(loadActivityLog, 15000);
+verifyAdminAccess(initialStats => {
+  loadDashboardData(initialStats);
+  setInterval(() => {
+    if (!document.hidden) loadActivityLog();
+  }, 15000);
+});
 </script>
 </body>
 </html>

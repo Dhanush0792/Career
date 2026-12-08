@@ -53,14 +53,30 @@ function _clearAdminVerified() {
   if (!document.getElementById("jxa-admin-auth-gate")) {
     const gate = document.createElement("style");
     gate.id = "jxa-admin-auth-gate";
-    gate.textContent = "html, body { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }";
-    (document.head || document.documentElement).appendChild(gate);
+    gate.textContent = `
+      body > :not(#jxa-admin-loading) { visibility: hidden !important; }
+      #jxa-admin-loading { visibility: visible; position: fixed; inset: 0; z-index: 99999;
+        overflow: auto; padding: clamp(24px, 6vw, 80px); background: #F6F9FC; color: #0A2540;
+        font: 500 15px system-ui, sans-serif; }
+      #jxa-admin-loading .admin-loading-cards { display: grid; gap: 16px; margin-top: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+      #jxa-admin-loading .admin-loading-cards span { height: 104px; border: 1px solid #E3E8EE;
+        border-radius: 16px; background: linear-gradient(#E3E8EE,#E3E8EE) 16px 20px / 55% 12px no-repeat,
+        linear-gradient(#EEF2F7,#EEF2F7) 16px 52px / 36% 18px no-repeat, #fff; }
+    `;
+    document.head.appendChild(gate);
+    const loading = document.createElement("div");
+    loading.id = "jxa-admin-loading";
+    loading.setAttribute("role", "status");
+    loading.innerHTML = '<p>Verifying admin access…</p><div class="admin-loading-cards" aria-hidden="true"><span></span><span></span></div>';
+    document.documentElement.appendChild(loading);
   }
 })();
 
 function unlockAdminPageRender() {
   const gate = document.getElementById("jxa-admin-auth-gate");
   if (gate) gate.remove();
+  document.getElementById("jxa-admin-loading")?.remove();
 }
 
 const ADMIN_API = (typeof SYNC_API !== "undefined")
@@ -362,11 +378,11 @@ async function verifyAdminAccess(onSuccess) {
 
   // Cold tab: unlock & run data load in parallel with lightweight stats check, redirecting if 401/403
   try {
-    const res = await adminFetch("/admin/stats");
+    const res = await adminFetch("/admin/stats", { signal: AbortSignal.timeout(15000) });
     if (res.ok) {
-      _markAdminVerified(token);
+      _markAdminVerified(adminToken());
       unlockAdminPageRender();
-      if (typeof onSuccess === "function") onSuccess();
+      if (typeof onSuccess === "function") onSuccess(res);
       return;
     }
     if (res.status === 401 || res.status === 403) {
@@ -376,8 +392,20 @@ async function verifyAdminAccess(onSuccess) {
     }
     window.location.replace("../dashboard.html");
   } catch (e) {
-    unlockAdminPageRender();
-    showToast("Backend unreachable: " + e.message, "error");
+    const loading = document.getElementById("jxa-admin-loading");
+    if (!loading) return;
+    loading.replaceChildren();
+    const message = document.createElement("p");
+    message.textContent = "Could not verify admin access. Try again.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Retry";
+    retry.onclick = () => {
+      retry.disabled = true;
+      message.textContent = "Verifying admin access…";
+      verifyAdminAccess(onSuccess);
+    };
+    loading.append(message, retry);
   }
 }
 
