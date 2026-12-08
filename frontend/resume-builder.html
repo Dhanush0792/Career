@@ -1444,6 +1444,8 @@ function switchResumeTopTab(mode) {
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <button type="button" onclick="saveResumeDraft(true)" style="background:#635BFF;border:1px solid #635BFF;color:#FFFFFF;font-size:12.5px;font-weight:500;height:32px;padding:0 14px;border-radius:999px;cursor:pointer;">Save Draft</button>
                 <button type="button" class="editor-utility" onclick="refreshFromProfile()">Fill missing from profile</button>
+                <button type="button" class="editor-utility" onclick="reviewAvailableProfileRecords()">Review profile records</button>
+                <div id="profile-record-review" class="role-guidance" hidden></div>
                 <a class="editor-utility preview-jump" href="#resume-preview">Go to preview</a>
                 <button type="button" onclick="saveSelectedToMasterProfile()" style="background:#E3F7EA;border:1px solid #BBF7D0;color:#15803D;font-size:12.5px;font-weight:600;height:32px;padding:0 12px;border-radius:999px;cursor:pointer;">Save to Profile</button>
                 <div style="position:relative;">
@@ -1590,6 +1592,7 @@ function switchResumeTopTab(mode) {
                   <button type="button" onclick="resetSectionToProfile('skills')" style="background:none;border:none;color:#635BFF;font-size:10px;cursor:pointer;text-decoration:underline;">Reset</button>
                 </label>
                 <textarea id="res-skills" rows="3" placeholder="Java, Python, SQL, PostgreSQL, Docker, Git"></textarea>
+                <div id="resume-skill-review" class="role-guidance" hidden></div>
               </div>
             </div>
           </div>
@@ -1722,7 +1725,7 @@ function switchResumeTopTab(mode) {
                 <div class="fg"><label for="lay-pagesize">Page Size</label><select id="lay-pagesize" onchange="onLayoutSettingChange()"><option value="A4">A4 (Default)</option><option value="LETTER">US Letter</option></select></div>
                 <div class="fg"><label for="lay-align">Header Alignment</label><select id="lay-align" onchange="onLayoutSettingChange()"><option value="">Template Default</option><option value="center">Centered</option><option value="left">Left Aligned</option></select></div>
                 <div class="fg"><label for="lay-namesize">Name Size (pt)</label><input type="number" id="lay-namesize" min="18" max="24" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
-                <div class="fg"><label for="lay-bodysize">Body Size (pt)</label><input type="number" id="lay-bodysize" min="9.5" max="11.5" step="0.2" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
+                <div class="fg"><label for="lay-bodysize">Body Size (pt)</label><input type="number" id="lay-bodysize" min="9.5" max="12" step="0.2" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
                 <div class="fg"><label for="lay-headsize">Heading Size (pt)</label><input type="number" id="lay-headsize" min="11" max="13" step="0.5" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
                 <div class="fg"><label for="lay-lineheight">Line Spacing</label><input type="number" id="lay-lineheight" min="1.10" max="1.40" step="0.02" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
                 <div class="fg"><label for="lay-margin">Margins (in)</label><input type="number" id="lay-margin" min="0.50" max="0.85" step="0.05" placeholder="Auto" onchange="onLayoutSettingChange(true)"></div>
@@ -1829,15 +1832,17 @@ function switchResumeTopTab(mode) {
   </div>
 
 
-  <script src="shared-shell.js?v=6"></script>
-  <script src="assets/js/resume-engine.js?v=6"></script>
+  <script src="shared-shell.js?v=8"></script>
+  <script src="assets/js/resume-layout-flow.js?v=3"></script>
+  <script src="assets/js/resume-engine.js?v=8"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
   <script src="assets/js/parsing/skill-taxonomy.js"></script>
   <script src="assets/js/resume-roles.js"></script>
   <script src="assets/js/parsing/layout-normalizer.js?v=2"></script>
-  <script src="assets/js/resume-readiness.js?v=1"></script>
-  <script src="assets/js/resume-intelligence.js?v=3"></script>
-  <script src="assets/js/resume-intelligence-ui.js?v=3" defer></script>
+  <script src="assets/js/resume-readiness.js?v=2"></script>
+  <script src="assets/js/resume-intelligence.js?v=4"></script>
+  <script src="assets/js/resume-improvements.js?v=1"></script>
+  <script src="assets/js/resume-intelligence-ui.js?v=6" defer></script>
   <script>
     if (typeof requireAuth === "function") {
       requireAuth();
@@ -2371,6 +2376,7 @@ function switchResumeTopTab(mode) {
       if (!list) return;
       const row = document.createElement("div");
       row.className = "experience-item";
+      if (exp.id) row.dataset.recordId = exp.id;
       editorRecordSources.set(row, exp);
       row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
       row.innerHTML = `
@@ -2411,6 +2417,7 @@ function switchResumeTopTab(mode) {
       if (!list) return;
       const row = document.createElement("div");
       row.className = "education-item";
+      if (edu.id) row.dataset.recordId = edu.id;
       editorRecordSources.set(row, edu);
       row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
       row.innerHTML = `
@@ -2418,7 +2425,9 @@ function switchResumeTopTab(mode) {
           <div class="fg"><label>Qualification / Degree</label><input type="text" data-f="degree" placeholder="e.g. B.Tech, CSE / SSC (Class 10)"></div>
           <div class="fg"><label>Institution / School</label><input type="text" data-f="institution" placeholder="e.g. Example Institute of Technology"></div>
           <div class="fg"><label>Start Year</label><input type="text" data-f="startDate" placeholder="2022"></div>
-          <div class="fg"><label>End Year / Pursuing</label><input type="text" data-f="endDate" placeholder="2026 or Pursuing"></div>
+          <div class="fg"><label>Graduation or End Date</label><input type="text" data-f="endDate" placeholder="2026"></div>
+          <div class="fg"><label>Board or University</label><input type="text" data-f="board"></div>
+          <div class="fg"><label><input type="checkbox" data-f="pursuing"> Currently pursuing</label></div>
           <div class="fg cf-full"><label>Grade (CGPA / Percentage)</label><input type="text" data-f="grade" placeholder="CGPA: 8.7/10 or 91%"></div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
@@ -2429,6 +2438,8 @@ function switchResumeTopTab(mode) {
       row.querySelector('[data-f="institution"]').value = edu.institution || edu.school || "";
       row.querySelector('[data-f="startDate"]').value = edu.startDate || "";
       row.querySelector('[data-f="endDate"]').value = edu.endDate || edu.year || "";
+      row.querySelector('[data-f="board"]').value = edu.board || "";
+      row.querySelector('[data-f="pursuing"]').checked = Boolean(edu.pursuing);
       row.querySelector('[data-f="grade"]').value = edu.grade || edu.cgpa || "";
       row.querySelector('[data-f="selected"]').checked = edu.selected !== false;
       attachRowControls(row, list);
@@ -2440,11 +2451,13 @@ function switchResumeTopTab(mode) {
       if (!list) return;
       const row = document.createElement("div");
       row.className = "project-item";
+      if (proj.id) row.dataset.recordId = proj.id;
       editorRecordSources.set(row, proj);
       row.style.cssText = "padding:10px;margin-bottom:10px;border:1px solid #E3E8EE;border-radius:8px;background:#F8FAFC;";
       row.innerHTML = `
         <div class="cf">
           <div class="fg"><label>Project Name</label><input type="text" data-f="name" placeholder="Task Manager -- REST API"></div>
+          <div class="fg"><label>Project Date or Duration</label><input type="text" data-f="duration" placeholder="e.g. Mar–May 2025"></div>
           <div class="fg"><label>Technologies</label><input type="text" data-f="technologies" placeholder="Java, PostgreSQL, Docker"></div>
           <div class="fg"><label>Live / Demo URL</label><input type="url" data-f="liveUrl" placeholder="https://..."></div>
           <div class="fg"><label>GitHub URL</label><input type="url" data-f="githubUrl" placeholder="https://github.com/..."></div>
@@ -2456,6 +2469,7 @@ function switchResumeTopTab(mode) {
       `;
       row.querySelector('[data-f="name"]').value = proj.name || "";
       row.querySelector('[data-f="technologies"]').value = Array.isArray(proj.technologies) ? proj.technologies.join(", ") : (proj.tech || "");
+      row.querySelector('[data-f="duration"]').value = proj.duration || "";
       row.querySelector('[data-f="liveUrl"]').value = proj.liveUrl || "";
       row.querySelector('[data-f="githubUrl"]').value = proj.githubUrl || "";
       row.querySelector('[data-f="bullets"]').value = Array.isArray(proj.bullets) ? proj.bullets.join("\n") : (proj.summary || "");
@@ -2564,12 +2578,15 @@ function switchResumeTopTab(mode) {
         startDate: r.querySelector('[data-f="startDate"]').value.trim(),
         endDate: r.querySelector('[data-f="endDate"]').value.trim(),
         grade: r.querySelector('[data-f="grade"]').value.trim(),
+        board: r.querySelector('[data-f="board"]').value.trim(),
+        pursuing: r.querySelector('[data-f="pursuing"]').checked,
         selected: r.querySelector('[data-f="selected"]').checked
       }));
       const projects = Array.from(document.querySelectorAll("#projects-list .project-item")).map(r => ({
         ...editorRecordSources.get(r),
         name: r.querySelector('[data-f="name"]').value.trim(),
         technologies: r.querySelector('[data-f="technologies"]').value.trim(),
+        duration: r.querySelector('[data-f="duration"]').value.trim(),
         liveUrl: r.querySelector('[data-f="liveUrl"]').value.trim(),
         githubUrl: r.querySelector('[data-f="githubUrl"]').value.trim(),
         bullets: r.querySelector('[data-f="bullets"]').value,
@@ -2692,7 +2709,7 @@ function switchResumeTopTab(mode) {
       const tplObj = Engine.routeTemplate({ explicitTemplateId: tplId });
       const adaptive = Engine.computeAdaptiveLayout ? Engine.computeAdaptiveLayout(norm, tplObj, norm.layout) : null;
       const dPill = document.getElementById("preview-density-pill");
-      if (dPill && adaptive) dPill.textContent = `${adaptive.layout.density} • ~${adaptive.utilizationPct}% (${adaptive.estimatedPages}p)`;
+      if (dPill && adaptive) dPill.textContent = `${adaptive.densityClass} · ${adaptive.layout.bodySizePt} pt · ${adaptive.estimatedPages} ${adaptive.estimatedPages === 1 ? "page" : "pages"}`;
       const compBox = document.getElementById("completeness-assistant-banner");
       if (compBox && adaptive && adaptive.sparseGuidance && adaptive.sparseGuidance.length) {
         compBox.style.display = "block";
@@ -2758,6 +2775,50 @@ function switchResumeTopTab(mode) {
         setSyncBadge("error", "Draft Save Failed");
         return false;
       }
+    }
+
+    async function reviewAvailableProfileRecords() {
+      const panel = document.getElementById("profile-record-review");
+      const draftId = currentDraftId;
+      panel.hidden = false;
+      panel.textContent = "Checking Career Profile records…";
+      const state = await window.CareerBridgeSync.loadProfile();
+      if (draftId !== currentDraftId) { panel.hidden = true; return; }
+      const draft = collectEditorDraft();
+      const profile = Engine.normalizeProfileToResume(state?.profile || {});
+      const groups = {
+        experience: [addExperienceRow, row => [row.role, row.organization, row.startDate].filter(Boolean).join(" · ")],
+        education: [addEducationRow, row => [row.degree, row.institution].filter(Boolean).join(" · ")],
+        projects: [addProjectRow, row => row.name],
+        certifications: [addCertificationRow, row => [row.name, row.issuer].filter(Boolean).join(" · ")]
+      };
+      panel.replaceChildren();
+      const note = document.createElement("p");
+      note.textContent = "Include confirmed records in this draft. Career Profile and other drafts keep their existing data.";
+      panel.append(note);
+      for (const [section, [add, describe]] of Object.entries(groups)) {
+        for (const row of profile[section].filter(row => row.selected !== false)) {
+          if (draft[section].some(item => item.id === row.id || describe(item).toLowerCase() === describe(row).toLowerCase())) continue;
+          const line = document.createElement("p");
+          const include = document.createElement("button");
+          include.type = "button";
+          include.className = "editor-utility";
+          include.textContent = "Include in this draft";
+          include.onclick = () => {
+            const current = collectEditorDraft();
+            if (draftId !== currentDraftId || current[section].some(item => item.id === row.id || describe(item).toLowerCase() === describe(row).toLowerCase())) {
+              line.textContent = "The draft changed. Review its profile records again.";
+              return;
+            }
+            add(row);
+            line.textContent = "Included: " + describe(row);
+            markUnsavedAndUpdate();
+          };
+          line.append(document.createTextNode(describe(row) + " "), include);
+          panel.append(line);
+        }
+      }
+      if (panel.childElementCount === 1) note.textContent = "No additional selected profile records were found.";
     }
 
     async function refreshFromProfile() {
@@ -3190,7 +3251,7 @@ function switchResumeTopTab(mode) {
         const state = await window.CareerBridgeSync.loadProfile();
         activeUserProfile = state?.profile || {};
         activeProfileRevision = state?.updatedAt || state?.version || 0;
-        setSyncBadge("synced", "Synced with Profile");
+        setSyncBadge(state?.pending ? "offline" : "synced", state?.pending ? "Local profile changes pending" : "Synced with Profile");
       } catch (e) {
         try {
           const rawLocal = localStorage.getItem("jxa_local_profile");

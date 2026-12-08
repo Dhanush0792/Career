@@ -44,7 +44,7 @@
       (exact.length === 1 ? exact[0].role : null);
   }
   function section(model, name) {
-    return model.sectionVisibility?.[name] === false ? [] : (model[name] || []).filter(x => x?.selected !== false);
+    return model.sectionVisibility?.[name] === false || (model.sectionOrder?.length && !model.sectionOrder.includes(name === "skillGroups" ? "skills" : name)) ? [] : (model[name] || []).filter(x => x?.selected !== false);
   }
   function canonicalSkill(value) {
     const parsed = taxonomy?.parseExplicitSkillList(String(value || ""));
@@ -61,6 +61,29 @@
       recommended: (role?.skills || []).filter(skill => !evidence.has(canonicalSkill(skill)))
     };
   }
+  function skillsToReview(model) {
+    const listed = new Set((model.skillGroups || []).flatMap(group => group.items || []).map(canonicalSkill));
+    const suggestions = new Map();
+    for (const field of ["projects", "experience"]) {
+      for (const row of section(model, field)) {
+        const title = row.name || row.role || row.organization;
+        const exact = (row.technologies || []).filter(item => String(item).trim() && !/^(?:none|n\/?a)$/i.test(String(item).trim()));
+        const text = (row.bullets || []).filter(bullet => !/\b(?:no|not|never|without|learning|planned|considered)\b/i.test(bullet));
+        const tokens = text.flatMap(bullet => {
+          const hits = taxonomy.extractSkillsFromText(bullet).filter(hit => key(hit.matchedSurface) !== "rest");
+          if (/\b(?:jwt|json web tokens?)\b/i.test(bullet)) hits.push({ canonical: "JWT" });
+          return hits.map(hit => hit.canonical);
+        });
+        for (const skill of [...exact, ...tokens]) {
+          const id = canonicalSkill(skill);
+          if (listed.has(id) || suggestions.has(id)) continue;
+          suggestions.set(id, { skill, title });
+        }
+      }
+    }
+    return [...suggestions.values()];
+  }
+
   function recommendLevel(model) {
     const classification = model.professional.careerClassification || {};
     const months = classification.totalProfessionalMonths || 0;
@@ -106,5 +129,5 @@
   function assess(model, role, level, options) {
     return readiness.assess(model, role, level, options);
   }
-  return { version: 1, levels, search, resolve, recommendLevel, skillsFor, summaries, assess };
+  return { version: 1, levels, search, resolve, recommendLevel, skillsFor, skillsToReview, summaries, assess };
 });

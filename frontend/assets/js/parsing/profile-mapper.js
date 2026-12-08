@@ -48,6 +48,7 @@
   }
 
   function existingRecords(profile, field, definition) {
+    if (profile.careerRecordsVersion === 1 && ["experienceList", "projectsList"].includes(field) && Array.isArray(profile[field])) return profile[field];
     for (const key of [field, ...definition.aliases]) {
       if (Array.isArray(profile[key]) && profile[key].length) return profile[key];
     }
@@ -221,6 +222,16 @@
           }
           merged.skillGroups = groups;
         }
+      } else if (existingProfile.careerRecordsVersion === 1 && ["experienceList", "projectsList"].includes(field)) {
+        // Keep original legacy notes. The user selected which parsed records to add.
+        const used = new Set();
+        merged[field] = records.map((record, index) => {
+          const base = /^[A-Za-z0-9_-]{1,80}$/.test(record.id || "") ? record.id : `import_${field}_${index + 1}`;
+          let id = base;
+          for (let suffix = 2; used.has(id); suffix++) id = `${base}_${suffix}`;
+          used.add(id);
+          return { ...record, id };
+        });
       } else if (field === "experienceList") {
         const existingText = typeof existingProfile.experience === "string" && !/\[object Object\]/i.test(existingProfile.experience) ? existingProfile.experience.trim() : "";
         merged.experience = existingText ? [existingText, formatExperience(additions)].join("\n\n") : formatExperience(records);

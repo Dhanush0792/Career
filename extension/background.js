@@ -224,9 +224,9 @@ async function syncProfileFromServer(passcode, callback = () => {}) {
     let profiles = state.profiles || {};
     let activeProfileId = state.activeProfileId || "default";
 
-    if (state.profiles && passcode) {
+    if (Object.keys(profiles).length && passcode) {
       profiles = await decryptAllProfiles(profiles, passcode);
-    } else if (state.profile) {
+    } else if (!Object.keys(profiles).length && state.profile) {
       let decryptedProfile = state.profile;
       if (state.profile.encryptedBlob && passcode) {
         try {
@@ -463,10 +463,23 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
       sendResponse({ ok: false, error: "Invalid profile" });
       return false;
     }
-    chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyActiveProfileId"], (res) => {
-      const activeId = res.jobxapplyActiveProfileId || "default";
+    chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyState"], (res) => {
+      const activeId = typeof message.activeProfileId === "string" && /^[A-Za-z0-9_-]{1,120}$/.test(message.activeProfileId)
+        ? message.activeProfileId : res.jobxapplyActiveProfileId || "default";
+      if (["__proto__", "constructor", "prototype"].includes(activeId)) {
+        sendResponse({ ok: false, error: "Invalid persona" });
+        return;
+      }
+      const version = Number(message.version);
+      const knownVersion = Number(res.jobxapplyState?.version || 0);
+      if (Number.isFinite(version) && version < knownVersion) {
+        sendResponse({ ok: false, error: "Outdated profile" });
+        return;
+      }
       const profiles = { ...(res.jobxapplyProfiles || {}), [activeId]: incoming };
-      chrome.storage.local.set({ jobxapplyProfile: incoming, jobxapplyProfiles: profiles }, () => {
+      const state = { ...(res.jobxapplyState || {}), profiles, activeProfileId: activeId,
+        ...(Number.isSafeInteger(version) && version >= 0 ? { version } : {}) };
+      chrome.storage.local.set({ jobxapplyProfile: incoming, jobxapplyProfiles: profiles, jobxapplyActiveProfileId: activeId, jobxapplyState: state }, () => {
         sendResponse({ ok: true });
       });
     });
@@ -806,16 +819,33 @@ async function syncTrackerAppToBackend(appRecord, confirmSubmission = false) {
     return true;
   }
   if (message?.type === "jobxapply:setProfile") {
-    chrome.storage.local.get(["jobxapplyState", "jobxapplyPasscode"], (result) => {
-      const knownVersion = result.jobxapplyState?.version || 0;
+    chrome.storage.local.get(["jobxapplyState", "jobxapplyPasscode", "jobxapplyActiveProfileId"], async (result) => {
+      const knownVersion = Number(result.jobxapplyState?.version || 0);
       const passcode = result.jobxapplyPasscode || "";
       
       let payloadProfiles = message.profiles;
       let activeProfileId = message.activeProfileId || "default";
 
       if (!payloadProfiles && message.profile) {
-        payloadProfiles = { "default": message.profile };
-        activeProfileId = "default";
+        try {
+          const response = await authenticatedFetch(`${SYNC_API}/profile`);
+          if (!response.ok) throw new Error("Cloud profile could not be read.");
+          const server = await response.json();
+          if (Number(server.version || 0) !== knownVersion) {
+            sendResponse({ ok: false, conflict: true, error: "Refresh the cloud profile before applying local edits." });
+            return;
+          }
+          const profiles = server.profiles || (server.profile ? { default: server.profile } : {});
+          activeProfileId = result.jobxapplyActiveProfileId || server.activeProfileId || "default";
+          const stored = profiles[activeProfileId] || {};
+          const previous = stored.encryptedBlob ? await decryptProfileData(stored, passcode) : stored;
+          const incoming = message.profile.encryptedBlob ? await decryptProfileData(message.profile, passcode) : message.profile;
+          const merged = { ...previous, ...incoming, id: activeProfileId };
+          payloadProfiles = { ...profiles, [activeProfileId]: passcode ? await encryptProfileData(merged, passcode) : merged };
+        } catch (_) {
+          sendResponse({ ok: false, error: "Cloud changes could not be verified. Local edits were kept." });
+          return;
+        }
       }
 
       const payload = { 
@@ -823,7 +853,8 @@ async function syncTrackerAppToBackend(appRecord, confirmSubmission = false) {
         activeProfileId: activeProfileId,
         passcodeHash: message.passcodeHash || "", 
         origin: "extension", 
-        version: knownVersion 
+        version: knownVersion,
+        expectedVersion: knownVersion
       };
       
       const headers = { "Content-Type": "application/json" };
@@ -831,7 +862,7 @@ async function syncTrackerAppToBackend(appRecord, confirmSubmission = false) {
         headers["Authorization"] = `Bearer ${message.passcodeHash}`;
       }
       
-      fetch(`${SYNC_API}/profile`, {
+      authenticatedFetch(`${SYNC_API}/profile`, {
         method: "POST",
         headers: headers,
         body: JSON.stringify(payload)

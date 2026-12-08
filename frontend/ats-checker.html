@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="workspace-design.css?v=3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
-<script src="shared-shell.js?v=7"></script>
+<script src="shared-shell.js?v=8"></script>
 <script src="assets/js/parsing/skill-taxonomy.js?v=2"></script>
 <script src="assets/js/parsing/layout-normalizer.js?v=2"></script>
 <script src="assets/js/parsing/section-classifier.js?v=3"></script>
@@ -61,7 +61,7 @@
 <script src="assets/js/parsing/jd-parser.js?v=3"></script>
 <script src="assets/js/parsing/profile-mapper.js"></script>
 <script src="assets/js/resume-roles.js"></script>
-<script src="assets/js/resume-readiness.js?v=1"></script>
+<script src="assets/js/resume-readiness.js?v=2"></script>
 <script src="assets/js/resume-intelligence.js?v=3"></script>
 <script src="assets/js/parsing/ats-assessment.js?v=1"></script>
 <style>
@@ -1521,6 +1521,7 @@ function renderAssessment(result, jd) {
   if (eligibility.length) job.push(node('h3', 'Eligibility to verify'), list(eligibility.map(row => name(row))));
   for (const area of result.breakdown) {
     const detail = node('details');
+    detail.id = `ats-detail-${area.id}`;
     const pct = area.percent === null ? 'No scorable evidence in listing' : `${Math.round(area.percent)}% · weight ${area.weight}`;
     detail.append(node('summary', `${area.label} · ${pct}`));
     if (area.rows.length) detail.append(list(area.rows.map(row => {
@@ -1555,7 +1556,31 @@ function renderAssessment(result, jd) {
   const scored = result.skillRows.filter(row => row.strength !== 'unspecified');
   mount('matched-tags', list(scored.filter(row => ['exact', 'equivalent'].includes(row.status)).map(row => `${name(row)} · ${row.strength}`)));
   mount('missing-tags', list(scored.filter(row => !['exact', 'equivalent'].includes(row.status)).map(row => `${row.label} · ${row.strength} · ${showStatus[row.status]}`)));
-  mount('suggestions-list', ...result.recommendations.map(item => node('li', `${item.severity} · ${item.issue}. ${item.evidence} ${item.action}`)));
+  mount('suggestions-list', ...result.recommendations.map(item => {
+    const entry = node('li');
+    entry.append(node('strong', `${item.severity} · ${item.issue}`), node('p', item.evidence), node('p', item.action));
+    if (item.severity === 'Resume writing') {
+      const review = node('button', 'Open resume review draft');
+      review.type = 'button';
+      review.className = 'btn btn-outline';
+      review.addEventListener('click', transferToResumeBuilder);
+      entry.append(review);
+    } else {
+      const review = node('button', 'Review qualification evidence');
+      review.type = 'button';
+      review.className = 'btn btn-outline';
+      review.addEventListener('click', () => {
+        const area = result.breakdown.find(area => area.rows.some(row => row.label === item.issue));
+        const target = area && document.getElementById(`ats-detail-${area.id}`);
+        if (!target) return;
+        target.open = true;
+        target.querySelector('summary')?.focus();
+        target.scrollIntoView({ block: 'center' });
+      });
+      entry.append(review);
+    }
+    return entry;
+  }));
 }
 
 runBtn.addEventListener('click', async () => {

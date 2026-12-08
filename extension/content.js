@@ -863,6 +863,16 @@ function getParsedLocationField(profile, fieldKey) {
 
 // F-07: Password synthesis and autofill intentionally removed; sensitive inputs are blocked.
 
+// Only an explicitly current, unambiguous employment record can supply an employer.
+function currentEmployerFromRecords(profile) {
+  if (!Array.isArray(profile?.experienceList)) return "";
+  const active = profile.experienceList.filter(row => row &&
+    (row.current === true || /^(?:present|current)$/i.test(row.endDate || "")) &&
+    !/academic|project|volunteer|coursework/i.test(row.employmentType || ""));
+  if (active.length !== 1) return "";
+  return typeof active[0].organization === "string" ? active[0].organization.trim() : "";
+}
+
 function buildAutofillPayload(profile, requestedFields) {
   const fields = requestedFields && requestedFields.length ? requestedFields : Object.keys(profile || {});
   const payload = {};
@@ -1691,6 +1701,7 @@ function performAutofill(rawProfile, customPortalMap, requestedFields, fillDocum
   }
 
   const payload = buildAutofillPayload(rawProfile, requestedFields || Object.keys(rawProfile));
+  const currentEmployment = currentEmployerFromRecords(rawProfile);
   const activeATSMap = getActivePortalMap();
   const portalMap = { ...activeATSMap, ...(customPortalMap || {}) };
   const normalizedPortalMap = {};
@@ -1710,7 +1721,7 @@ function performAutofill(rawProfile, customPortalMap, requestedFields, fillDocum
     { field: 'lastname', value: rawProfile.lastName || '' },
     { field: 'email', value: rawProfile.email || '' },
     { field: 'phone', value: rawProfile.phone || '' },
-    { field: 'currentcompany', value: rawProfile.currentCompany || rawProfile.company || '' },
+    { field: 'currentcompany', value: rawProfile.currentCompany || currentEmployment || rawProfile.company || '' },
     { field: 'city', value: rawProfile.city || rawProfile.currentLocation || rawProfile.location || '' },
     { field: 'linkedin', value: rawProfile.linkedin || '' },
     { field: 'github', value: rawProfile.github || '' },

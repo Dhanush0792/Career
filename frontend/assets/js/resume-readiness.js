@@ -131,25 +131,36 @@
     const order = model.sectionOrder?.length ? model.sectionOrder : [...heading.keys()];
     const headings = order.map(id => heading.get(id)).filter(item => item?.[1]?.length).map(item => item[0]);
     const contact = model.contact || {};
-    const fragments = [contact.fullName, contact.email, contact.phone, contact.location, view.summary,
-      ...view.experience.flatMap(row => [row.role, row.organization, ...(row.bullets || [])]),
-      ...view.education.flatMap(row => [row.degree, row.institution, row.grade, ...(row.achievements || [])]),
-      ...view.projects.flatMap(row => [row.name, ...(row.technologies || []), ...(row.bullets || [])]),
-      ...view.skillGroups.flatMap(row => row.items || []),
-      ...view.certifications.flatMap(row => [row.name, row.issuer]),
-      ...view.custom.flatMap(row => [row.paragraphs, ...(row.items || [])]),
-      ...selected(model, "languages").map(row => row.name),
-      ...selected(model, "achievements"), ...selected(model, "additional", model.additionalInformation)];
+    const references = [];
+    const add = (section, values, record = null) => {
+      for (const value of values) if (usable(value)) references.push({ section, record, excerpt: value });
+    };
+    add("contact", [contact.fullName, contact.email, contact.phone, contact.location]);
+    add("summary", [view.summary]);
+    for (const row of view.experience) add("experience", [row.role, row.organization, ...(row.bullets || [])], row.id);
+    for (const row of view.education) add("education", [row.degree, row.institution, row.board, row.grade, ...(row.achievements || [])], row.id);
+    for (const row of view.projects) add("projects", [row.name, row.duration, ...(row.technologies || []), ...(row.bullets || [])], row.id);
+    for (const row of view.skillGroups) add("skills", row.items || []);
+    for (const row of view.certifications) add("certifications", [row.name, row.issuer], row.id);
+    for (const row of view.custom) add(row.id, [row.paragraphs, ...(row.items || [])], row.id);
+    add("languages", selected(model, "languages").map(row => row.name));
+    add("achievements", selected(model, "achievements"));
+    add("additional", selected(model, "additional", model.additionalInformation));
     const links = [...(contact.links || []).map(link => link.url),
-      ...view.projects.map(row => row.liveUrl || row.githubUrl), ...view.certifications.map(row => row.credentialUrl)].filter(Boolean);
-    return { headings, fragments: fragments.filter(usable), links };
+      ...view.projects.flatMap(row => [row.liveUrl, row.githubUrl]), ...view.certifications.map(row => row.credentialUrl)].filter(Boolean);
+    return { headings, fragments: references.map(item => item.excerpt), references, links };
   }
 
   function validateDocument(snapshot, { text = "", links = [], geometry } = {}) {
-    const normalize = value => key(value).replace(/[^\p{L}\p{N}]/gu, "");
+    const normalize = value => key(value)
+      // The existing PDF writer spells these currency characters out.
+      .replace(/₹/g, "inr ").replace(/€/g, "eur ").replace(/[^\p{L}\p{N}]/gu, "");
     const recovered = normalize(text);
     const fragments = [...new Set(snapshot.fragments.map(normalize).filter(Boolean))];
-    const missing = fragments.filter(value => !recovered.includes(value)).length;
+    const missingKeys = new Set(fragments.filter(value => !recovered.includes(value)));
+    const missing = missingKeys.size;
+    const missingFragments = (snapshot.references || snapshot.fragments.map(excerpt => ({excerpt})))
+      .filter(item => missingKeys.delete(normalize(item.excerpt)));
     const lines = String(text).split(/\r?\n/).map(key);
     let cursor = -1, ordered = 0;
     for (const label of snapshot.headings) {
@@ -160,12 +171,12 @@
     const lostLinks = [...new Set(snapshot.links.map(link => key(link).replace(/\/$/, "")))].filter(link => !linkIds.has(link)).length;
     const expected = fragments.length;
     return {
-      assessmentType: "document_parseability", schemaVersion: 2, algorithmVersion: "pdf-validation-1.0.0",
+      assessmentType: "document_parseability", schemaVersion: 2, algorithmVersion: "pdf-validation-1.1.0",
       recovery: expected ? (expected - missing) / expected : 0,
       order: snapshot.headings.length ? ordered / snapshot.headings.length : null,
       bounds: typeof geometry?.outside === "boolean" ? (geometry.outside || geometry.overlap ? 0 : 1) : null,
       typography: Number.isFinite(geometry?.smallestBodyPt) ? ratio(geometry.smallestBodyPt, 9) : null,
-      missing, expected, lostLinks, unexpectedCharacters: /\uFFFD|\blorem ipsum\b/i.test(text)
+      missing, missingFragments, expected, lostLinks, unexpectedCharacters: /\uFFFD|\blorem ipsum\b/i.test(text)
     };
   }
 
@@ -304,7 +315,11 @@
     const recommendations = checks.filter(item => ["FAIL", "PARTIAL"].includes(item.evaluationStatus)).map(item => {
       const priority = important.has(item.id) ? 1 : ["text-recovery", "reading-order", "layout"].includes(item.id) ? 2 :
         ["application", "contribution", "outcomes", "evidence-context", "stage-evidence"].includes(item.id) ? 3 : item.id.startsWith("role-") ? 5 : 6;
-      return { checkId: item.id, priority, section: item.field,
+      const target = item.evidenceReferences.find(source => source.record);
+      return { id: `readiness:${item.id}`, checkId: item.id, priority, section: target?.section || item.field,
+        affectedRecordId: target?.record || null, fieldId: item.field, category: breakdown.find(area => area.checks.includes(item))?.id,
+        actionType: item.id === "introduction" ? "reviewable" : "manual",
+        confirmation: item.id === "introduction" ? "review" : "manual", revision: options.documentRevision ?? null, resolutionStatus: "available",
         text: item.id === "application" ? (graph.skills.length ? "Describe what you did with a listed skill in a real project, assignment, training exercise, volunteer activity or job." :
           "Describe what you did in a project, internship, job or other verified activity.") : item.improvementAction + ".",
         finding: item.explanation, why: item.explanation, evidenceReferences: item.evidenceReferences,
@@ -316,7 +331,7 @@
       earnedPoints, applicableMaximum, evaluationCoverage: (applicableMaximum - unevaluatedPoints) / applicableMaximum,
       unevaluatedPoints, nonApplicablePoints: 100 - applicableMaximum,
       unevaluatedChecks: unevaluatedChecks.map(item => item.id), breakdown, individualChecks: checks, states,
-      recommendations, evidenceReferences: references, evidence: graph, document, documentValidation: pdf || null, strengths: [] };
+      recommendations, evidenceReferences: references, evidence: graph, document, documentValidation: pdf || null, strengths: checks.filter(check => check.evaluationStatus === "PASS").map(check => check.description) };
   }
 
   function questions(role, level) {

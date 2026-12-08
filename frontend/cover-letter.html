@@ -1671,8 +1671,7 @@ document.getElementById('opt-enclosure').addEventListener('change', (e) => {
 
   // Listen for real-time SSE broadcasts from other tabs/devices
   document.addEventListener('jobxapply:profile', (e) => {
-    const state = e.detail;
-    const incomingProfile = state?.profile || {};
+    const incomingProfile = getCachedProfileState()?.profile || {};
     if (incomingProfile.coverLetter) {
       updateFieldsFromSync(incomingProfile.coverLetter);
     }

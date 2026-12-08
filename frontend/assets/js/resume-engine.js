@@ -172,11 +172,6 @@ function sanitizeUrl(raw) {
   }
 }
 
-function displayUrl(url) {
-  if (!url) return "";
-  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "");
-}
-
 function splitBullets(raw) {
   if (!raw) return [];
   if (Array.isArray(raw)) {
@@ -298,7 +293,7 @@ function normalizeEducation(profile) {
       const degree = documentField(e.degree || e.qualification || e.area || "", 160);
       const stream = cleanStr(e.stream || e.specialization || e.branch || "", 120);
       const institution = documentField(e.institution || e.school || e.college || e.university || "", 180);
-      const board = cleanStr(e.board || "", 80);
+      const board = cleanStr(e.board || (e.university && e.university !== institution ? e.university : ""), 80);
       const startDate = cleanStr(e.startDate || "", 30);
       const endDate = cleanStr(e.endDate || e.year || e.graduationYear || "", 30);
       const pursuing = Boolean(e.pursuing || e.isPursuing);
@@ -316,7 +311,7 @@ function normalizeEducation(profile) {
         institution,
         board,
         startDate,
-        endDate: pursuing && !endDate ? "Pursuing" : endDate,
+        endDate,
         pursuing,
         grade,
         gradeScale,
@@ -404,7 +399,7 @@ function isObjectPlaceholder(value) {
 
 function normalizeExperience(profile) {
   const list = [];
-  const raw = (Array.isArray(profile.experienceList) && profile.experienceList.length) ? profile.experienceList : profile.experience;
+  const raw = Array.isArray(profile.experienceList) && (profile.careerRecordsVersion === 1 || profile.experienceList.length) ? profile.experienceList : profile.experience;
   if (Array.isArray(raw)) {
     raw.forEach((item, idx) => {
       if (!item || typeof item !== "object") return;
@@ -482,7 +477,7 @@ function normalizeExperience(profile) {
 
 function normalizeProjects(profile) {
   const list = [];
-  const raw = (Array.isArray(profile.projectsList) && profile.projectsList.length)
+  const raw = (Array.isArray(profile.projectsList) && (profile.careerRecordsVersion === 1 || profile.projectsList.length))
     ? profile.projectsList
     : ((Array.isArray(profile.projects) && profile.projects.length)
         ? profile.projects
@@ -719,13 +714,13 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
 
   const links = [];
   const linkedinUrl = sanitizeUrl(overrides.linkedinUrl ?? (safeProfile.linkedin || safeProfile.linkedinUrl || safeProfile.linkedInUrl || ""));
-  if (linkedinUrl) links.push({ type: "linkedin", label: displayUrl(linkedinUrl), url: linkedinUrl });
+  if (linkedinUrl) links.push({ type: "linkedin", label: "LinkedIn", url: linkedinUrl });
   const githubUrl = sanitizeUrl(overrides.githubUrl ?? (safeProfile.github || safeProfile.githubUrl || ""));
-  if (githubUrl) links.push({ type: "github", label: displayUrl(githubUrl), url: githubUrl });
+  if (githubUrl) links.push({ type: "github", label: "GitHub", url: githubUrl });
   const rawPortfolio = sanitizeUrl(overrides.portfolioUrl ?? (safeProfile.portfolio || safeProfile.portfolioUrl || safeProfile.website || ""));
   const isBareWebmail = /^https?:\/\/(?:www\.)?(?:gmail\.com|yahoo\.com|outlook\.com|hotmail\.com|icloud\.com|proton\.me|protonmail\.com)\/?$/i.test(rawPortfolio);
   const portfolioUrl = isBareWebmail ? "" : rawPortfolio;
-  if (portfolioUrl) links.push({ type: "portfolio", label: displayUrl(portfolioUrl), url: portfolioUrl });
+  if (portfolioUrl) links.push({ type: "portfolio", label: "Portfolio", url: portfolioUrl });
 
   const eduSource = (Array.isArray(safeProfile.education) && safeProfile.education.length)
     ? safeProfile.education
@@ -733,6 +728,9 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   const education = Array.isArray(overrides.education)
     ? normalizeEducation({ education: overrides.education })
     : (eduSource ? normalizeEducation({ ...safeProfile, education: eduSource }) : normalizeEducation(safeProfile));
+  for (const row of education) row.degree = row.degree
+    .replace(/^(SSC|SSLC)\s*\(Class 10\)\s*\(\1\)$/i, "$1 (Class 10)")
+    .replace(/^(HSC|PUC)\s*\(Class 12\)\s*\(\1\)$/i, "$1 (Class 12)");
   let experience = normalizeExperience(safeProfile);
   if (Array.isArray(overrides.experience) || typeof overrides.experience === "string") {
     const draftExperience = normalizeExperience({ experience: overrides.experience });
@@ -854,88 +852,25 @@ function clampNum(val, min, max, fallback) {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 }
 
+const resumeLayoutFlow = typeof module === "object" && module.exports
+  ? require("./resume-layout-flow") : globalThis.JobXApplyResumeLayoutFlow;
+
 function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
-  const ov = (layoutOverrides && typeof layoutOverrides === "object" && Object.keys(layoutOverrides).length > 0)
-    ? layoutOverrides
-    : (normalized.layout || {});
-
-  // Estimate content lines from actual structured entries
-  const visible = key => normalized.sectionVisibility?.[key] !== false &&
+  const ov = layoutOverrides && Object.keys(layoutOverrides).length ? layoutOverrides : normalized.layout || {};
+  const scrollVisible = key => normalized.sectionVisibility?.[key] !== false &&
     (!normalized.sectionOrder?.length || normalized.sectionOrder.includes(key));
-  const rows = (key, items = normalized[key]) => visible(key) ? (items || []).filter(item => item.selected !== false) : [];
-  let estLines = 4; // header
-  if (visible("summary") && normalized.professional?.summary) {
-    estLines += Math.ceil(normalized.professional.summary.length / 88) + 2;
-  }
-  const edus = rows("education");
-  estLines += edus.length ? (2 + edus.length * 2.5) : 0;
-  const exps = rows("experience");
-  if (exps.length) {
-    estLines += 2;
-    for (const e of exps) {
-      estLines += 2;
-      for (const b of (e.bullets || [])) estLines += Math.max(1, Math.ceil(b.length / 84));
-    }
-  }
-  const projs = rows("projects");
-  if (projs.length) {
-    estLines += 2;
-    for (const p of projs) {
-      estLines += 1.5;
-      for (const b of (p.bullets || [])) estLines += Math.max(1, Math.ceil(b.length / 82));
-    }
-  }
-  const groups = rows("skills", normalized.skillGroups).filter(g => g.items && g.items.length > 0);
-  if (groups.length) estLines += 2 + groups.length * 1.4;
-  const certs = rows("certifications");
-  if (certs.length) estLines += 2 + certs.length * 1.2;
-  if (visible("achievements") && (normalized.achievements || []).length) estLines += 2 + normalized.achievements.length * 1.2;
-  if (visible("additional") && (normalized.additionalInformation || []).length) estLines += 2 + normalized.additionalInformation.length * 1.2;
-  if (visible("languages") && (normalized.languages || []).length) estLines += 3;
-  for (const cs of (normalized.customSections || [])) {
-    if (cs.selected === false || !visible(cs.id)) continue;
-    estLines += 2 + (cs.paragraphs ? Math.ceil(cs.paragraphs.length / 88) : 0) + (cs.items || []).length * 1.2;
-  }
-
-  let densityClass = "normal";
-  let preset = { headingSizePt: 11.5, bodySizePt: 10.0, lineHeight: 1.26, sectionSpacingPt: 8.0, entrySpacingPt: 4.5 };
-  if (estLines <= 15) {
-    densityClass = "extremely_sparse";
-    preset = { headingSizePt: 12.2, bodySizePt: 10.8, lineHeight: 1.36, sectionSpacingPt: 11.5, entrySpacingPt: 6.5 };
-  } else if (estLines <= 27) {
-    densityClass = "moderately_sparse";
-    preset = { headingSizePt: 12.0, bodySizePt: 10.4, lineHeight: 1.32, sectionSpacingPt: 9.5, entrySpacingPt: 5.5 };
-  } else if (estLines > 46) {
-    densityClass = "dense";
-    preset = { headingSizePt: 11.2, bodySizePt: 9.7, lineHeight: 1.18, sectionSpacingPt: 6.5, entrySpacingPt: 3.5 };
-  }
-
-  const densityMode = ["compact", "balanced", "comfortable"].includes(ov.density) ? ov.density : "balanced";
-  if (densityMode === "compact") {
-    preset.bodySizePt = Math.max(9.5, preset.bodySizePt - 0.5);
-    preset.lineHeight = Math.max(1.12, preset.lineHeight - 0.08);
-    preset.sectionSpacingPt = Math.max(6, preset.sectionSpacingPt - 2);
-    preset.entrySpacingPt = Math.max(3, preset.entrySpacingPt - 1.5);
-  } else if (densityMode === "comfortable") {
-    preset.bodySizePt = Math.min(11.0, preset.bodySizePt + 0.4);
-    preset.lineHeight = Math.min(1.40, preset.lineHeight + 0.08);
-    preset.sectionSpacingPt = Math.min(14, preset.sectionSpacingPt + 2);
-    preset.entrySpacingPt = Math.min(8, preset.entrySpacingPt + 1.5);
-  }
-
+  const rows = key => scrollVisible(key) ? (normalized[key] || []).filter(item => item.selected !== false) : [];
+  const exps = rows("experience"), projs = rows("projects"), certs = rows("certifications");
   const manualLayout = Boolean(ov.manualLayout);
-  const layout = {
-    fontFamily: ov.fontFamily === "sans" || ov.fontFamily === "serif" ? ov.fontFamily : tpl.typography.fontFamily,
-    nameSizePt: clampNum(ov.nameSizePt, 17, 24, tpl.typography.nameSizePt),
+  const densityMode = ["compact", "balanced", "comfortable"].includes(ov.density) ? ov.density : "balanced";
+  const common = {
+    fontFamily: ["sans", "serif"].includes(ov.fontFamily) ? ov.fontFamily : tpl.typography.fontFamily,
+    nameSizePt: clampNum(ov.nameSizePt, 17, 24, 19),
     headlineSizePt: clampNum(ov.headlineSizePt, 9.5, 12, 10.2),
     contactSizePt: clampNum(ov.contactSizePt, 8.8, 10.5, 9.2),
-    headingSizePt: clampNum(ov.headingSizePt, 11, 13, preset.headingSizePt),
-    bodySizePt: clampNum(ov.bodySizePt, 9.5, 11.5, preset.bodySizePt),
-    lineHeight: clampNum(ov.lineHeight, 1.10, 1.40, preset.lineHeight),
-    sectionSpacingPt: clampNum(ov.sectionSpacingPt, 6, 14, preset.sectionSpacingPt),
-    entrySpacingPt: clampNum(ov.entrySpacingPt, 3, 8, preset.entrySpacingPt),
     marginIn: clampNum(ov.marginIn, 0.50, 0.85, tpl.margins.leftIn),
-    headerAlign: ov.headerAlign === "left" || ov.headerAlign === "center" ? ov.headerAlign : tpl.headerAlign,
+    verticalMarginIn: clampNum(ov.verticalMarginIn ?? ov.marginIn, 0.47, 0.85, 0.55),
+    headerAlign: ["left", "center"].includes(ov.headerAlign) ? ov.headerAlign : tpl.headerAlign,
     sectionRule: typeof ov.sectionRule === "boolean" ? ov.sectionRule : tpl.sectionRule,
     bulletStyle: ["disc", "circle", "square", "none"].includes(ov.bulletStyle) ? ov.bulletStyle : "disc",
     accentColor: SAFE_ACCENT_PALETTE.has(ov.accentColor) ? ov.accentColor : tpl.headingColor,
@@ -945,12 +880,53 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
     manualLayout
   };
 
-  const pageCapLines = (layout.pageSize === "LETTER" ? 792 : 841.89) - (layout.marginIn * 144);
-  const linePt = layout.bodySizePt * layout.lineHeight;
-  const maxLinesPerPage = Math.max(20, Math.floor(pageCapLines / linePt));
-  const estimatedPages = Math.max(1, Math.ceil(estLines / maxLinesPerPage));
-  const utilizationPct = Math.min(100, Math.round((estLines / (estimatedPages * maxLinesPerPage)) * 100));
+  const make = ([body, heading, line, section, entry, bullet]) => ({
+    ...common,
+    bodySizePt: clampNum(ov.bodySizePt, 9.5, 12, body),
+    headingSizePt: clampNum(ov.headingSizePt, 11, 13, heading),
+    lineHeight: clampNum(ov.lineHeight, 1.10, 1.45, line),
+    sectionSpacingPt: clampNum(ov.sectionSpacingPt, 6, 14, section),
+    entrySpacingPt: clampNum(ov.entrySpacingPt, 3, 9, entry),
+    bulletGapPt: clampNum(ov.bulletGapPt, 0, 4, bullet),
+    headingGapPt: clampNum(ov.headingGapPt, 3, 8, 4.5),
+    headerGapPt: clampNum(ov.headerGapPt, 3, 14, 6)
+  });
+  const measure = values => {
+    const layout = make(values);
+    const flow = resumeLayoutFlow.renderPass(normalized, tpl, layout, true);
+    return { layout, flow, utilization: flow.pages.reduce((sum, page) => sum + page.usedPt, 0) / (flow.PAGE_H * flow.pages.length) };
+  };
 
+  const moderate = [10.8, 12, 1.32, 10, 6, 2];
+  const dense = [10.25, 11.7, 1.25, 8, 4.5, 1];
+  const compact = [10, 11.5, 1.20, 7, 4, 0.5];
+  const sparse = [11.5, 13, 1.38, 12, 7, 2.5];
+  const comfortable = [11, 12.2, 1.36, 11, 7, 2.5];
+  let chosen = measure(densityMode === "compact" ? dense : densityMode === "comfortable" ? comfortable : moderate);
+  let densityClass = "moderate";
+  if (!manualLayout && common.autoFit) {
+    if (chosen.flow.pages.length === 1 && chosen.utilization < 0.43 && densityMode !== "compact") {
+      const candidate = measure(sparse);
+      if (candidate.flow.pages.length === 1) { chosen = candidate; densityClass = "sparse"; }
+    } else if (chosen.flow.pages.length > 1) {
+      const denser = measure(dense);
+      const last = chosen.flow.pages[chosen.flow.pages.length - 1];
+      if (denser.flow.pages.length < chosen.flow.pages.length && (densityMode === "compact" || last.usedPt < 175)) {
+        chosen = denser;
+        densityClass = "dense";
+      }
+      const trailing = chosen.flow.pages[chosen.flow.pages.length - 1];
+      if (chosen.flow.pages.length > 1 && trailing.usedPt < 105 && !Object.values(normalized.manualPageBreaks || {}).some(Boolean)) {
+        const tighter = measure(compact);
+        if (tighter.flow.pages.length < chosen.flow.pages.length) { chosen = tighter; densityClass = "dense"; }
+      }
+    }
+  }
+  const { layout, flow, utilization } = chosen;
+  const estimatedPages = flow.pages.length;
+  if (estimatedPages > 1) densityClass = "multi-page";
+  else if (densityMode === "compact") densityClass = "dense";
+  const utilizationPct = Math.round(utilization * 100);
   const sparseGuidance = [];
   if (exps.length === 0) {
     if (projs.length === 0) sparseGuidance.push({ section: "projects", label: "Academic Projects", message: "Add academic or personal projects to demonstrate applied skills." });
@@ -958,7 +934,7 @@ function computeAdaptiveLayout(normalized, tpl, layoutOverrides = null) {
     if (!(normalized.languages || []).length) sparseGuidance.push({ section: "additional", label: "Languages", message: "Add spoken languages or volunteer/leadership experience." });
   }
 
-  return { layout, densityClass, estLines, estimatedPages, utilizationPct, sparseGuidance };
+  return { layout, densityClass, estimatedPages, utilizationPct, sparseGuidance };
 }
 
 function analyzeTargetRoleRelevance(normalized, targetRole = "", jdText = "", mode = "comprehensive") {
@@ -1028,7 +1004,7 @@ function renderResumeHtml(normalized, templateId) {
     ? "'Inter', 'Helvetica Neue', Arial, sans-serif"
     : "'Georgia', 'Times New Roman', Times, serif";
   const align = layout.headerAlign === "left" ? "left" : "center";
-  const headingStyle = `font-size:${layout.headingSizePt}pt;font-weight:700;color:${layout.accentColor};margin:${layout.sectionSpacingPt}pt 0 4pt;${tpl.sectionUppercase ? "text-transform:uppercase;letter-spacing:0.4pt;" : ""}${layout.sectionRule ? `border-bottom:1px solid ${layout.accentColor};padding-bottom:2pt;` : ""}`;
+  const headingStyle = `font-size:${layout.headingSizePt}pt;font-weight:700;color:${layout.accentColor};margin:${layout.sectionSpacingPt}pt 0 ${layout.headingGapPt}pt;break-after:avoid;${tpl.sectionUppercase ? "text-transform:uppercase;letter-spacing:0.4pt;" : ""}${layout.sectionRule ? `border-bottom:1px solid ${layout.accentColor};padding-bottom:2pt;` : ""}`;
   const bulletListCss = layout.bulletStyle === "none" ? "list-style-type:none;padding-left:0;" : `list-style-type:${layout.bulletStyle};padding-left:14pt;`;
   const pageBreaks = normalized.manualPageBreaks || {};
 
@@ -1039,7 +1015,7 @@ function renderResumeHtml(normalized, templateId) {
   if (normalized.contact.phone) contactParts.push(escHtml(normalized.contact.phone));
   if (normalized.contact.location) contactParts.push(escHtml(normalized.contact.location));
   for (const link of (normalized.contact.links || [])) {
-    contactParts.push(`<a href="${escHtml(link.url)}" target="_blank" rel="noopener" style="color:#000;text-decoration:none;">${escHtml(link.label)}</a>`);
+    contactParts.push(`<a href="${escHtml(link.url)}" target="_blank" rel="noopener" style="color:#000;text-decoration:none;">${escHtml(({ linkedin: "LinkedIn", github: "GitHub", portfolio: "Portfolio" })[link.type] || link.label)}</a>`);
   }
 
   const vis = normalized.sectionVisibility || {};
@@ -1056,14 +1032,14 @@ function renderResumeHtml(normalized, templateId) {
       const edus = normalized.education.filter(e => e.selected !== false);
       if (!edus.length) return "";
       const rows = edus.map(e => {
-        const dt = formatDateRange(e.startDate, e.endDate, e.pursuing);
+        const dt = resumeLayoutFlow.educationDate(e);
         return `<div style="margin-bottom:${layout.entrySpacingPt}pt;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12pt;">
             <strong style="font-weight:700;">${escHtml(e.degree)}</strong>
             ${dt ? `<span style="flex-shrink:0;white-space:nowrap;">${escHtml(dt)}</span>` : ""}
           </div>
-          ${(e.institution || e.grade) ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12pt;">
-            <span>${escHtml(e.institution)}</span>
+          ${(e.institution || e.board || e.grade) ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12pt;">
+            <span>${escHtml([e.institution, e.board].filter(Boolean).join(" | "))}</span>
             ${e.grade ? `<span style="flex-shrink:0;white-space:nowrap;">${escHtml(e.grade)}</span>` : ""}
           </div>` : ""}
           ${e.achievements.length ? `<ul style="margin:2pt 0;${bulletListCss}">${e.achievements.map(item => `<li>${escHtml(item)}</li>`).join("")}</ul>` : ""}
@@ -1077,7 +1053,7 @@ function renderResumeHtml(normalized, templateId) {
       const rows = exps.map(e => {
         const title = [e.role, e.organization].filter(Boolean).join(" \u2013 ") + (e.employmentType && !String(e.role).toLowerCase().includes(e.employmentType.toLowerCase()) ? ` (${e.employmentType})` : "");
         const dt = formatDateRange(e.startDate, e.endDate, e.current);
-        const bullets = (e.bullets || []).length ? `<ul style="margin:2pt 0 ${layout.entrySpacingPt}pt;${bulletListCss}">${e.bullets.map(b => `<li style="margin-bottom:2pt;">${escHtml(b)}</li>`).join("")}</ul>` : "";
+        const bullets = (e.bullets || []).length ? `<ul style="margin:2pt 0 ${layout.entrySpacingPt}pt;${bulletListCss}">${e.bullets.map(b => `<li style="margin-bottom:${layout.bulletGapPt}pt;">${escHtml(b)}</li>`).join("")}</ul>` : "";
         return `<div style="margin-bottom:${layout.entrySpacingPt}pt;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12pt;">
             <strong style="font-weight:700;">${escHtml(title)}</strong>
@@ -1092,15 +1068,17 @@ function renderResumeHtml(normalized, templateId) {
       const projs = normalized.projects.filter(p => p.selected !== false);
       if (!projs.length) return "";
       const items = projs.map(p => {
-        const url = p.liveUrl || p.githubUrl;
-        const linkHtml = url ? `<a href="${escHtml(url)}" target="_blank" rel="noopener" style="flex-shrink:0;color:#000;text-decoration:underline;font-size:9pt;">Demo</a>` : "";
-        const techLine = (p.technologies || []).length ? ` <span style="font-weight:400;">(${escHtml(p.technologies.join(", "))})</span>` : "";
-        const sub = (p.bullets || []).length ? `<ul style="margin:2pt 0 3pt;${bulletListCss}">${p.bullets.map(b => `<li style="margin-bottom:1.5pt;">${escHtml(b)}</li>`).join("")}</ul>` : "";
+        const links = resumeLayoutFlow.projectLinks(p);
+        const linkHtml = links.map(link => `<a href="${escHtml(link.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">${link.label}</a>`).join(" &nbsp;|&nbsp; ");
+        const stack = (p.technologies || []).join(", ");
+        const sub = (p.bullets || []).length ? `<ul style="margin:0;${bulletListCss}">${p.bullets.map(b => `<li style="margin-bottom:${layout.bulletGapPt}pt;">${escHtml(b)}</li>`).join("")}</ul>` : "";
         return `<div style="margin-bottom:${layout.entrySpacingPt}pt;">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10pt;">
-            <span><strong>${escHtml(p.name)}</strong>${techLine}</span>
-            ${linkHtml}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10pt;break-after:avoid;">
+            <strong>${escHtml(p.name)}</strong>
+            ${p.duration ? `<span style="flex-shrink:0">${escHtml(p.duration)}</span>` : ""}
           </div>
+          ${linkHtml ? `<div style="font-size:${layout.bodySizePt - 0.5}pt;break-after:avoid;">${linkHtml}</div>` : ""}
+          ${stack ? `<div style="color:#404040;font-size:${layout.bodySizePt - 0.5}pt;break-after:avoid;">${escHtml(stack)}</div>` : ""}
           ${sub}
         </div>`;
       }).join("");
@@ -1153,8 +1131,8 @@ function renderResumeHtml(normalized, templateId) {
 
   const pageW = layout.pageSize === "LETTER" ? "215.9mm" : "210mm";
   const pageH = layout.pageSize === "LETTER" ? "279.4mm" : "297mm";
-  return `<div class="jxa-resume-doc" data-template="${escHtml(tpl.id)}" style="width:${pageW};min-height:${pageH};box-sizing:border-box;padding:${layout.marginIn}in;background:#ffffff;color:#000000;font-family:${fontStack};font-size:${layout.bodySizePt}pt;line-height:${layout.lineHeight};overflow-wrap:anywhere;">
-    <header style="text-align:${align};margin-bottom:8pt;">
+  return `<div class="jxa-resume-doc" data-template="${escHtml(tpl.id)}" style="width:${pageW};min-height:${pageH};box-sizing:border-box;padding:${layout.verticalMarginIn}in ${layout.marginIn}in;background:#ffffff;color:#000000;font-family:${fontStack};font-size:${layout.bodySizePt}pt;line-height:${layout.lineHeight};overflow-wrap:anywhere;">
+    <header style="text-align:${align};margin-bottom:${layout.headerGapPt}pt;">
       <h1 style="margin:0;font-size:${layout.nameSizePt}pt;font-weight:700;color:#000000;line-height:1.2;">${escHtml(normalized.contact.fullName)}</h1>
       ${(tpl.showHeadline && normalized.professional.headline) ? `<div style="font-size:${layout.headlineSizePt}pt;color:#222222;margin-top:2pt;">${escHtml(normalized.professional.headline)}</div>` : ""}
       ${contactParts.length ? `<div style="font-size:${layout.contactSizePt}pt;margin-top:4pt;line-height:1.35;word-break:break-word;">${contactParts.join(" &nbsp;|&nbsp; ")}</div>` : ""}
@@ -1165,56 +1143,57 @@ function renderResumeHtml(normalized, templateId) {
 
 function renderResumeLatex(normalized, templateId) {
   const tpl = routeTemplate({ explicitTemplateId: templateId || normalized.templateId });
+  const { layout } = computeAdaptiveLayout(normalized, tpl, normalized.layout);
+  const paper = layout.pageSize === "LETTER" ? "letterpaper" : "a4paper";
+  const baseline = (layout.bodySizePt * layout.lineHeight).toFixed(2);
+  const headerSize = Math.max(9, layout.contactSizePt);
+  const sectionStyle = `\\fontsize{${layout.headingSizePt}}{${layout.headingSizePt + layout.headingGapPt}}\\selectfont\\bfseries`;
   const lines = [
-    "\\documentclass[a4paper,10pt]{article}",
-    "\\usepackage[a4paper,margin=0.65in]{geometry}",
-    "\\usepackage[T1]{fontenc}"
+    `\\documentclass[${paper},10pt]{article}`,
+    `\\usepackage[${paper},hmargin=${layout.marginIn}in,vmargin=${layout.verticalMarginIn}in]{geometry}`,
+    "\\usepackage[T1]{fontenc}", "\\usepackage{titlesec}", "\\usepackage{enumitem}", "\\usepackage{hyperref}",
+    "\\usepackage{tabularx}", "\\usepackage{needspace}", "\\usepackage{xcolor}", "\\setlength{\\parindent}{0pt}",
+    `\\definecolor{heading}{HTML}{${layout.accentColor.slice(1)}}`,
+    `\\titleformat{\\section}{${sectionStyle}\\color{heading}}{}{0em}{${tpl.sectionUppercase ? "\\MakeUppercase" : ""}}[${layout.sectionRule ? "\\titlerule" : ""}]`,
+    `\\titlespacing*{\\section}{0pt}{${layout.sectionSpacingPt}pt}{${layout.headingGapPt}pt}`,
+    `\\setlist[itemize]{leftmargin=0.15in,itemsep=${layout.bulletGapPt}pt,topsep=0pt${layout.bulletStyle === "none" ? ",label={}" : ""}}`
   ];
-  if (tpl.designFamily === "technical") {
-    lines.push("\\usepackage{xcolor}", "\\definecolor{heading}{HTML}{243B53}");
-  }
-  lines.push("\\usepackage{titlesec}", "\\usepackage{enumitem}", "\\usepackage{hyperref}", "\\usepackage{tabularx}", "\\setlength{\\parindent}{0pt}");
-  if (tpl.designFamily === "classic") {
-    lines.push("\\titleformat{\\section}{\\large\\bfseries}{}{0em}{}[\\titlerule]", "\\titlespacing*{\\section}{0pt}{0.6em}{0.4em}");
-  } else if (tpl.designFamily === "modern") {
-    lines.push("\\titleformat{\\section}{\\large\\bfseries}{}{0em}{}", "\\titlespacing*{\\section}{0pt}{0.8em}{0.35em}", "\\usepackage{lmodern}", "\\renewcommand{\\familydefault}{\\sfdefault}");
-  } else {
-    lines.push("\\titleformat{\\section}{\\large\\bfseries\\color{heading}}{}{0em}{\\MakeUppercase}[\\titlerule]", "\\titlespacing*{\\section}{0pt}{0.6em}{0.4em}");
-  }
-  lines.push("\\setlist[itemize]{leftmargin=0.15in, itemsep=0.2em}", "\\begin{document}");
-
-  const alignEnv = tpl.headerAlign === "left" ? "flushleft" : "center";
+  if (layout.fontFamily === "sans") lines.push("\\usepackage{lmodern}", "\\renewcommand{\\familydefault}{\\sfdefault}");
+  lines.push("\\begin{document}", `\\fontsize{${layout.bodySizePt}}{${baseline}}\\selectfont`);
+  const alignEnv = layout.headerAlign === "left" ? "flushleft" : "center";
   lines.push(`\\begin{${alignEnv}}`);
-  lines.push(`  {\\LARGE\\textbf{${escapeLatex(normalized.contact.fullName)}}}\\\\[${tpl.showHeadline && normalized.professional.headline ? "2pt" : "4pt"}]`);
+  if (normalized.contact.fullName) lines.push(`  {\\fontsize{${layout.nameSizePt}}{${layout.nameSizePt * 1.2}}\\selectfont\\textbf{${escapeLatex(normalized.contact.fullName)}}}\\[4pt]`);
   if (tpl.showHeadline && normalized.professional.headline) {
-    lines.push(`  {\\small ${escapeLatex(normalized.professional.headline)}}\\\\[4pt]`);
+    lines.push(`  {\\fontsize{${layout.headlineSizePt}}{${layout.headlineSizePt * 1.2}}\\selectfont ${escapeLatex(normalized.professional.headline)}}\\[4pt]`);
   }
   const cParts = [];
   if (normalized.contact.email) cParts.push(`\\href{mailto:${escapeLatex(normalized.contact.email)}}{${escapeLatex(normalized.contact.email)}}`);
   if (normalized.contact.phone) cParts.push(escapeLatex(normalized.contact.phone));
   if (normalized.contact.location) cParts.push(escapeLatex(normalized.contact.location));
   (normalized.contact.links || []).forEach(l => cParts.push(`\\href{${escapeLatex(l.url)}}{${escapeLatex(l.label)}}`));
-  if (cParts.length) lines.push(`  {\\small ${cParts.join(" \\,|\\, ")}}`);
-  lines.push(`\\end{${alignEnv}}`);
+  if (cParts.length) lines.push(`  {\\fontsize{${headerSize}}{${headerSize * 1.35}}\\selectfont ${cParts.join(" \\,|\\, ")}\\par}`);
+  lines.push(`\\end{${alignEnv}}`, `\\vspace{${layout.headerGapPt}pt}`);
 
   const vis = normalized.sectionVisibility || {};
   for (const key of (normalized.sectionOrder || tpl.defaultSectionOrder)) {
     if (vis[key] === false) continue;
+    if (normalized.manualPageBreaks?.[key]) lines.push("\\newpage");
     if (key === "summary" && normalized.professional.summary) {
       lines.push("\\section*{Summary}", escapeLatex(normalized.professional.summary));
     } else if (key === "education") {
       const edus = normalized.education.filter(e => e.selected !== false);
       if (edus.length) {
-        lines.push("\\section*{Education}", "\\begin{tabularx}{\\linewidth}{X r}");
-        edus.forEach((e, idx) => {
-          const dt = formatDateRange(e.startDate, e.endDate, e.pursuing);
+        lines.push("\\section*{Education}");
+        edus.forEach(e => {
+          lines.push("\\Needspace{3\\baselineskip}", "\\begin{tabularx}{\\linewidth}{X r}");
+          const dt = resumeLayoutFlow.educationDate(e);
           lines.push(`\\textbf{${escapeLatex(e.degree)}} & ${escapeLatex(dt)} \\\\`);
-          lines.push(`${escapeLatex(e.institution)} & ${escapeLatex(e.grade)}${idx < edus.length - 1 && !e.achievements.length ? " \\\\[4pt]" : " \\\\"}`);
+          lines.push(`\\textnormal{${escapeLatex([e.institution, e.board].filter(Boolean).join(" | "))}} & ${escapeLatex(e.grade)} \\\\`);
           for (const achievement of e.achievements) {
             lines.push(`\\textbullet{} ${escapeLatex(achievement)} & \\\\`);
           }
+          lines.push("\\end{tabularx}", `\\addvspace{${layout.entrySpacingPt}pt}`);
         });
-        lines.push("\\end{tabularx}");
       }
     } else if (key === "experience") {
       const exps = normalized.experience.filter(e => e.selected !== false);
@@ -1223,7 +1202,7 @@ function renderResumeLatex(normalized, templateId) {
         exps.forEach(e => {
           const title = [e.role, e.organization].filter(Boolean).join(" -- ");
           const dt = formatDateRange(e.startDate, e.endDate, e.current);
-          lines.push("\\begin{tabularx}{\\linewidth}{X r}", `\\textbf{${escapeLatex(title)}} & ${escapeLatex(dt)} \\\\`, "\\end{tabularx}");
+          lines.push("\\Needspace{3\\baselineskip}", "\\begin{tabularx}{\\linewidth}{X r}", `\\textbf{${escapeLatex(title)}} & ${escapeLatex(dt)} \\\\`, "\\end{tabularx}");
           if ((e.bullets || []).length) {
             lines.push("\\begin{itemize}");
             e.bullets.forEach(b => lines.push(`  \\item ${escapeLatex(b)}`));
@@ -1234,17 +1213,21 @@ function renderResumeLatex(normalized, templateId) {
     } else if (key === "projects") {
       const projs = normalized.projects.filter(p => p.selected !== false);
       if (projs.length) {
-        lines.push("\\section*{Projects}", "\\begin{itemize}");
+        lines.push("\\section*{Projects}");
         projs.forEach(p => {
-          const url = p.liveUrl || p.githubUrl;
-          lines.push(`  \\item \\textbf{${escapeLatex(p.name)}}${url ? ` \\hfill \\href{${escapeLatex(url)}}{Demo}` : ""}`);
+          const links = resumeLayoutFlow.projectLinks(p);
+          const stack = (p.technologies || []).join(", ");
+          lines.push("\\Needspace{3\\baselineskip}",
+            `\\textbf{${escapeLatex(p.name)}}${p.duration ? ` \\hfill ${escapeLatex(p.duration)}` : ""}\\par`);
+          if (links.length) lines.push(links.map(link => `\\href{${escapeLatex(link.url)}}{${link.label}}`).join(" \\,|\\, ") + "\\par");
+          if (stack) lines.push(`{\\small ${escapeLatex(stack)}}\\par`);
           if ((p.bullets || []).length) {
-            lines.push("    \\begin{itemize}");
-            p.bullets.forEach(b => lines.push(`      \\item ${escapeLatex(b)}`));
-            lines.push("    \\end{itemize}");
+            lines.push("\\begin{itemize}");
+            p.bullets.forEach(b => lines.push(`  \\item ${escapeLatex(b)}`));
+            lines.push("\\end{itemize}");
           }
+          lines.push(`\\addvspace{${layout.entrySpacingPt}pt}`);
         });
-        lines.push("\\end{itemize}");
       }
     } else if (key === "skills" && (normalized.skillGroups || []).length) {
       const groups = normalized.skillGroups.filter(g => g.items && g.items.length > 0);
@@ -1254,10 +1237,11 @@ function renderResumeLatex(normalized, templateId) {
         lines.push("\\section*{Skills}");
         groups.forEach(g => lines.push(`\\textbf{${escapeLatex(g.category)}:} ${escapeLatex(g.items.join(", "))}\\\\`));
       }
-    } else if (key === "certifications" && (normalized.certifications || []).length) {
+    } else if (key === "certifications" && (normalized.certifications || []).some(c => c.selected !== false)) {
       lines.push("\\section*{Certifications}", "\\begin{itemize}");
       normalized.certifications.filter(c => c.selected !== false).forEach(c => {
-        lines.push(`  \\item ${escapeLatex([c.name, c.issuer, c.issueDate].filter(Boolean).join(" -- "))}`);
+        const label = escapeLatex([c.name, c.issuer, c.issueDate].filter(Boolean).join(" -- "));
+        lines.push(`  \\item ${c.credentialUrl ? `\\href{${escapeLatex(c.credentialUrl)}}{${label}}` : label}`);
       });
       lines.push("\\end{itemize}");
     } else if (key === "achievements" && (normalized.achievements || []).length) {

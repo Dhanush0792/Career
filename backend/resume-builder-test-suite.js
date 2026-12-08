@@ -288,6 +288,16 @@ async function run() {
       usageAfter.status === 200 && usageBefore.json?.usage?.resumeExports?.used === usageAfter.json?.usage?.resumeExports?.used,
       `POST /api/resume/normalize reads authoritative saved profile without deducting export quota (HTTP ${normApi.status}${normApi.json?.error ? `: ${normApi.json.error}` : ""})`);
 
+    const staleProfile = await reqRaw(PORT, "POST", "/profile", { profile: { ...cleanSavedProfile, fullName: "Stale client" }, expectedVersion: 0 }, tok);
+    const unchangedProfile = await reqRaw(PORT, "GET", "/profile", null, tok);
+    assert(staleProfile.status === 409 && unchangedProfile.json?.profile?.fullName === cleanSavedProfile.fullName,
+      "POST /api/profile rejects a stale revision without replacing the saved profile");
+    const invalidRecords = await reqRaw(PORT, "POST", "/profile", { profile: {
+      ...cleanSavedProfile, careerRecordsVersion: 1, experienceList: [],
+      projectsList: [{ id: "test-project", name: "Example", liveUrl: "file:///private" }]
+    }, expectedVersion: saved.json.state.version }, tok);
+    assert(invalidRecords.status === 400, "POST /api/profile validates versioned career records");
+
     const badProto = await reqRaw(PORT, "POST", "/resume/generate", { templateId: "constructor" }, tok);
     assert(badProto.status === 400, "POST /api/resume/generate rejects prototype property templateId");
 

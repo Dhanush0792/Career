@@ -114,7 +114,8 @@
 
   const guidance = byId("role-guidance-content");
   const summary = byId("res-summary");
-  let timer, latest, undo, validated, pendingEdit = false;
+  let timer, latest, undo, validated, pendingEdit = false, batchUndo;
+  const operations = window.JXA_ResumeImprovements;
   const dismissed = new Set();
   const writing = element("details");
   writing.className = "role-guidance";
@@ -217,15 +218,77 @@
   }), questionNote);
   guidance.closest("details").after(questions);
 
-  function reviewField(id) {
-    const field = byId(id);
+  const draftId = () => byId("draft-selector").value;
+  const matchesRecord = (section, id) => Array.from(byId(`${section}-list`)?.children || []).find(row => row.dataset.recordId === String(id));
+
+  function reviewField(id, section, record) {
+    const row = record && matchesRecord(section, record);
+    const field = row?.querySelector('[data-f="bullets"], textarea, input') || byId(id);
     if (!field) return;
     if (!byId("mode-fields-pane").getClientRects().length) byId("tab-mode-fields").click();
-    const accordion = field.closest(".accordion-section") || (field.matches(".accordion-section") ? field : null);
+    const accordion = field.closest(".accordion-section");
     const heading = accordion?.querySelector(".accordion-header");
     if (accordion && !accordion.classList.contains("open")) heading?.click();
     (field.matches(".accordion-section") ? heading : field)?.focus({ preventScroll: true });
     field.scrollIntoView({ block: "center" });
+  }
+
+  function batchControls(revision) {
+    const fields = [];
+    const add = (field, section, record, input, kind) => {
+      if (input) fields.push({ field, section, record, input, kind, value: input.value });
+    };
+    const visible = section => latest.model.sectionVisibility?.[section] !== false &&
+      (!latest.model.sectionOrder?.length || latest.model.sectionOrder.includes(section));
+    if (visible("summary")) add("res-summary", "summary", "", summary, "trim");
+    for (const section of ["experience", "projects"].filter(visible)) {
+      for (const row of byId(`${section}-list`)?.children || []) {
+        if (!row.dataset.recordId || !row.querySelector('[data-f="selected"]')?.checked) continue;
+        add("bullets", section, row.dataset.recordId, row.querySelector('[data-f="bullets"]'), "lines");
+      }
+    }
+    const changes = operations.safeChanges(fields, revision);
+    const controls = element("div");
+    const status = element("p");
+    status.setAttribute("role", "status");
+    if (changes.length) {
+      const panel = element("details");
+      panel.append(element("summary", `Review ${changes.length} safe formatting ${changes.length === 1 ? "fix" : "fixes"}`));
+      const appliedDraft = draftId();
+      for (const change of changes) {
+        panel.append(element("p", `${change.section}: ${change.explanation}`), element("p", `Current: ${change.current}`),
+          element("p", `Proposed: ${change.replacement}`));
+      }
+      const inputFor = change => fields.find(item => item.field === change.field && item.record === change.record && item.section === change.section)?.input;
+      panel.append(button("Apply all safe fixes", () => {
+        const check = operations.checkChanges(changes, latest?.revision, item => inputFor(item)?.isConnected ? inputFor(item).value : undefined);
+        if (!check.ok || pendingEdit || draftId() !== appliedDraft) {
+          status.textContent = "The draft changed. Review the fixes again.";
+          return;
+        }
+        const affected = changes.map(change => ({ ...change, input: inputFor(change) }));
+        for (const change of affected) change.input.value = change.replacement;
+        batchUndo = { draft: appliedDraft, affected };
+        affected[0].input.dispatchEvent(new Event("input", { bubbles: true }));
+      }));
+      controls.append(panel);
+    }
+    if (batchUndo?.draft === draftId()) controls.append(button("Undo safe fixes", () => {
+      if (batchUndo.affected.some(item => !item.input.isConnected || item.input.value !== item.replacement)) {
+        status.textContent = "Later edits touch these fields. Undo requires manual review.";
+        return;
+      }
+      const { affected } = batchUndo;
+      for (const item of affected) item.input.value = item.current;
+      batchUndo = null;
+      affected[0].input.dispatchEvent(new Event("input", { bubbles: true }));
+    }));
+    controls.append(status);
+    return controls;
+  }
+
+  function scorePoints(value, maximum) {
+    return value < maximum && Number(value.toFixed(2)) === maximum ? `< ${maximum}` : value.toFixed(2);
   }
 
   function refresh() {
@@ -251,30 +314,47 @@
       if (validated?.validation) {
         const pdf = validated.validation;
         readinessContent.append(element("p", `Export checked. ${pdf.expected - pdf.missing} of ${pdf.expected} expected text fragments recovered. ${pdf.lostLinks} missing link targets.`));
+        if (pdf.missingFragments?.length) {
+          const reviewPdf = element("details");
+          reviewPdf.append(element("summary", "Review unrecovered PDF text"), element("p", "Compare each excerpt with the exported document. A difference can reflect extraction or layout."));
+          const fields = { contact: "res-name", summary: "res-summary", skills: "res-skills", education: "acc-education", experience: "acc-experience", projects: "acc-projects", certifications: "acc-certs" };
+          for (const item of pdf.missingFragments) {
+            reviewPdf.append(element("p", `${item.section || "Document"} · ${item.excerpt}`),
+              button("Go to source", () => reviewField(fields[item.section] || "resume-section-menu", item.section, item.record)));
+          }
+          readinessContent.append(reviewPdf);
+        }
       }
       for (const area of assessment.breakdown) {
         const row = element("details");
-        row.append(element("summary", `${area.name} · ${area.points.toFixed(1)} / ${area.weight}`));
+        row.append(element("summary", `${area.name} · ${scorePoints(area.points, area.weight)} / ${area.weight}`));
         for (const check of area.checks) {
           const label = check.evaluationStatus.replaceAll("_", " ").toLowerCase();
-          const paragraph = element("p", `${check.description} · ${check.points.toFixed(1)}/${check.maximumPoints} · ${label}. ${check.explanation}`);
+          const paragraph = element("p", `${check.description} · ${scorePoints(check.points, check.maximumPoints)}/${check.maximumPoints} · ${label}. ${check.explanation}`);
           row.append(paragraph);
           const excerpt = check.evidenceReferences.find(item => item.excerpt)?.excerpt;
           if (excerpt) row.append(element("p", `Evidence: ${excerpt}`));
         }
         readinessContent.append(row);
       }
+      readinessContent.append(batchControls(revision));
+      const positive = element("details");
+      positive.append(element("summary", "Positive findings"), ...assessment.strengths.slice(0, 8).map(text => element("p", text)));
+      if (assessment.strengths.length) readinessContent.append(positive);
       const next = element("details");
       next.append(element("summary", "Suggested improvements"));
-      const visibleIssues = assessment.recommendations.filter(item => !dismissed.has(item.checkId));
+      const visibleIssues = assessment.recommendations.filter(item => !dismissed.has(draftId() + ":" + item.id));
       const more = element("details");
       more.append(element("summary", "More improvements"));
       visibleIssues.forEach((issue, index) => {
         const line = element("div");
         const repeatsAction = issue.finding.startsWith(issue.text);
         line.append(element("p", issue.text), element("p", `${repeatsAction ? "" : issue.finding + " "}Up to ${issue.pointsAvailable.toFixed(1)} points available.`),
-          button("Review", () => reviewField(issue.field)));
-        if (issue.priority > 2) line.append(button("Dismiss", () => { dismissed.add(issue.checkId); line.remove(); }));
+          button(issue.actionType === "reviewable" ? "Review summary" : "Go to field", () => {
+            reviewField(issue.field, issue.section, issue.affectedRecordId);
+            if (issue.actionType === "reviewable") guidance.closest("details").open = true;
+          }));
+        if (issue.priority > 2) line.append(button("Dismiss", () => { dismissed.add(draftId() + ":" + issue.id); line.remove(); }));
         (index < 4 ? next : more).append(line);
       });
       if (visibleIssues.length > 4) next.append(more);
@@ -282,6 +362,20 @@
     }
     questionList.replaceChildren(...engine.questions(role, selected).map(text => element("li", text)));
     const skills = intelligence.skillsFor(model, role);
+    const review = byId("resume-skill-review");
+    const omitted = intelligence.skillsToReview(model);
+    if (review) {
+      review.hidden = omitted.length === 0;
+      review.replaceChildren();
+      if (omitted.length) {
+        const list = element("ul");
+        list.append(...omitted.map(item => element("li", item.title ? `${item.skill} · ${item.title}` : item.skill)));
+        const details = element("details");
+        details.append(element("summary", "Technologies to review"), list,
+          element("p", "These appear in selected work or projects. Add a skill to the list only if it accurately describes your work."));
+        review.append(details);
+      }
+    }
     guidance.replaceChildren(element("p", `Experience guidance: ${intelligence.levels[selected]}`));
     if (role) {
       guidance.append(element("p", role.prompt));
@@ -293,10 +387,33 @@
     for (const candidate of suggestions) {
       const block = element("div");
       block.append(element("strong", candidate.style.replace("-", " ")), element("p", candidate.text));
-      block.append(button("Use summary", () => {
-        undo = { previous: summary.value, applied: candidate.text, draft: byId("draft-selector").value };
-        summary.value = candidate.text;
-        summary.dispatchEvent(new Event("input", { bubbles: true }));
+      block.append(button("Review summary change", () => {
+        const original = summary.value;
+        const currentDraft = draftId();
+        const review = element("div");
+        review.className = "role-guidance";
+        const label = element("label", "Proposed summary");
+        const proposal = element("textarea");
+        proposal.rows = 4;
+        proposal.value = candidate.text;
+        label.append(proposal);
+        const status = element("p");
+        status.setAttribute("role", "status");
+        for (const type of ["input", "change"]) proposal.addEventListener(type, event => event.stopPropagation());
+        review.append(element("p", original ? `Current summary: ${original}` : "Current summary is blank."), label,
+          button("Apply summary", () => {
+            if (draftId() !== currentDraft || summary.value !== original || pendingEdit || latest?.revision !== revision) {
+              status.textContent = "The draft changed. Open a fresh review.";
+              return;
+            }
+            const text = proposal.value.trim();
+            if (!text) return;
+            undo = { previous: original, applied: text, draft: currentDraft };
+            summary.value = text;
+            summary.dispatchEvent(new Event("input", { bubbles: true }));
+          }), button("Cancel review", () => review.remove()), status);
+        block.append(review);
+        proposal.focus();
       }));
       guidance.append(block);
     }

@@ -294,7 +294,7 @@ function normalizeProfile(profile = {}) {
 
   // Preserve any additional custom properties on profile
   for (const extraKey of Object.keys(profile)) {
-    if (normalized[extraKey] === undefined && extraKey !== "encryptedBlob") {
+    if (!Object.hasOwn(normalized, extraKey) && !["__proto__", "prototype", "constructor", "encryptedBlob"].includes(extraKey)) {
       normalized[extraKey] = profile[extraKey];
     }
   }
@@ -337,11 +337,12 @@ function loadPortalMaps() {
 loadPortalMaps();
 
 function normalizeState(candidate = {}) {
-  let profiles = {};
+  let profiles = Object.create(null);
   let activeProfileId = typeof candidate.activeProfileId === "string" ? candidate.activeProfileId : "default";
 
   if (candidate.profiles && typeof candidate.profiles === "object") {
     for (const key of Object.keys(candidate.profiles)) {
+      if (!/^[A-Za-z0-9_-]{1,120}$/.test(key) || ["__proto__", "constructor", "prototype"].includes(key)) continue;
       const p = candidate.profiles[key] || {};
       profiles[key] = normalizeProfile(p);
       profiles[key].id = key;
@@ -381,6 +382,8 @@ function normalizeState(candidate = {}) {
   };
 }
 
+const careerRecords = require("../frontend/assets/js/career-records");
+
 function validateProfile(profile) {
   const errors = [];
   if (!profile.fullName || String(profile.fullName).trim().length === 0) {
@@ -391,6 +394,7 @@ function validateProfile(profile) {
   if ((profile.targetRole || "").length > 160) errors.push("targetRole too long");
 
   if (!profile.encryptedBlob) {
+    errors.push(...careerRecords.validate(profile));
     if ((profile.summary || "").length > 1200) errors.push("summary too long");
     if ((profile.location || "").length > 120) errors.push("location too long");
     if ((profile.portfolio || "").length > 280) errors.push("portfolio too long");
@@ -2168,9 +2172,21 @@ const server = http.createServer(async (req, res) => {
         }
       });
 
+      if (incoming.profiles && Object.keys(incoming.profiles).some(key =>
+        !/^[A-Za-z0-9_-]{1,120}$/.test(key) || ["__proto__", "constructor", "prototype"].includes(key))) {
+        return sendJson(res, 400, { ok: false, error: "Invalid persona identifier." });
+      }
       const stateData = normalizeState(incoming);
       PROTECTED_ENTITLEMENT_KEYS.forEach(k => delete stateData[k]);
-      stateData.version = (stateData.version || 0) + 1;
+      const stored = await db.getProfile(activeUser.id);
+      const revision = Number(stored?.version || 0);
+      if (incoming.expectedVersion !== undefined && (!Number.isSafeInteger(incoming.expectedVersion) || incoming.expectedVersion < 0)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid profile revision." });
+      }
+      if (incoming.expectedVersion !== undefined && incoming.expectedVersion !== revision) {
+        return sendJson(res, 409, { ok: false, code: "PROFILE_CONFLICT", error: "The server profile changed. Your local draft has been retained." });
+      }
+      stateData.version = revision + 1;
       stateData.updatedAt = Date.now();
       stateData.origin = incoming.origin || "server";
 
@@ -2179,12 +2195,10 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { ok: false, errors });
       }
 
-      if (incoming.passcodeHash) {
-        await db.updateUserPasscodeHash(activeUser.id, incoming.passcodeHash);
-      }
-
-      await db.saveProfile(activeUser.id, stateData);
-      logAdminActivity(`Profile synced for ${activeUser.email}`);
+      const saved = await db.saveProfile(activeUser.id, stateData, revision);
+      if (!saved) return sendJson(res, 409, { ok: false, code: "PROFILE_CONFLICT", error: "The server profile changed. Retry after reviewing the latest profile." });
+      if (incoming.passcodeHash) await db.updateUserPasscodeHash(activeUser.id, incoming.passcodeHash);
+      logAdminActivity("Profile synchronized");
       recordToolUsage("profileSync");
 
       const responsePayload = {

@@ -1,0 +1,2422 @@
+{
+  "careerRecordsVersion": 1,
+  "scope": "Career Profile form inventory and bounded structured records",
+  "fields": [
+    {
+      "field": "fullName",
+      "uiId": "f-fullName",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\"",
+        "required"
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "fullName",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "fullname",
+        "full name",
+        "applicant name",
+        "candidate name",
+        "candidate's name",
+        "your name",
+        "full_name",
+        "applicant_name",
+        "cand_name",
+        "complete name",
+        "legal name",
+        "legal full name",
+        "first and last name",
+        "first & last name",
+        "name"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "email",
+      "uiId": "f-email",
+      "section": "section-basics",
+      "uiType": "email",
+      "htmlConstraints": [
+        "type=\"email\"",
+        "required"
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "email",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "email",
+        "email address",
+        "e-mail",
+        "e-mail address",
+        "user email",
+        "primary email",
+        "email_address",
+        "cand_email",
+        "applicant email",
+        "electronic mail"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "firstName",
+      "uiId": "f-firstName",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "firstName",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "first",
+        "firstname",
+        "given name",
+        "first name",
+        "fname",
+        "first_name",
+        "forename",
+        "legal first name",
+        "preferred first name"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "lastName",
+      "uiId": "f-lastName",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "lastName",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "last",
+        "lastname",
+        "surname",
+        "family name",
+        "last name",
+        "lname",
+        "last_name",
+        "legal last name"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "legalName",
+      "uiId": "f-legalName",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "legalName",
+      "extensionRegistry": false,
+      "extensionAliases": [],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "phoneCode",
+      "uiId": "f-phoneCode",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "phoneCode",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phone code",
+        "country code",
+        "country/region code",
+        "dial code",
+        "calling code",
+        "phone prefix",
+        "isd code",
+        "dialling code",
+        "std code"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "phone",
+      "uiId": "f-phone",
+      "section": "section-basics",
+      "uiType": "tel",
+      "htmlConstraints": [
+        "type=\"tel\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "phone",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phone",
+        "phone number",
+        "mobile",
+        "mobile number",
+        "telephone",
+        "cell",
+        "cell phone",
+        "contact number",
+        "primary phone",
+        "cand_phone",
+        "applicant phone",
+        "contact no",
+        "mobile no",
+        "phone no",
+        "cell number"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "dob",
+      "uiId": "f-dob",
+      "section": "section-basics",
+      "uiType": "date",
+      "htmlConstraints": [
+        "type=\"date\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "dob",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "dob",
+        "date of birth",
+        "birthdate",
+        "birthday",
+        "birth date",
+        "d.o.b",
+        "d.o.b.",
+        "date_of_birth"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "city",
+      "uiId": "f-city",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "city",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "city",
+        "town",
+        "district",
+        "current city",
+        "current location",
+        "location",
+        "present location",
+        "present city",
+        "residing city",
+        "residing in",
+        "currently located",
+        "where are you currently located",
+        "where are you located",
+        "city, state",
+        "base location"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "state",
+      "uiId": "f-state",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "state",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "state",
+        "province",
+        "region",
+        "state/province",
+        "state / province"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "country",
+      "uiId": "f-country",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "country",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "country",
+        "nation",
+        "citizenship country",
+        "country/region",
+        "nationality"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "pincode",
+      "uiId": "f-pincode",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "pincode",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "pincode",
+        "pin code",
+        "postal code",
+        "zip",
+        "zip code",
+        "area pincode"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "preferredLocationsCustom",
+      "uiId": "f-preferredLocationsCustom",
+      "section": "section-basics",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "preferredLocationsCustom",
+      "extensionRegistry": false,
+      "extensionAliases": [],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "preferredWorkMode",
+      "uiId": "f-preferredWorkMode",
+      "section": "section-basics",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "preferredWorkMode",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "work mode",
+        "preferred work mode",
+        "workplace type",
+        "work arrangement",
+        "remote or onsite",
+        "remote hybrid onsite",
+        "preferred work type"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "preferredLocations",
+      "uiId": "f-preferredLocations",
+      "section": "section-basics",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "preferredLocations",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "preferred location",
+        "preferred locations",
+        "preferred work location",
+        "preferred work locations",
+        "preferred job location",
+        "preferred job locations",
+        "desired location",
+        "desired locations",
+        "work location preference",
+        "location preference",
+        "preferred city",
+        "preferred cities"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "alternativeEmail",
+      "uiId": "f-alternativeEmail",
+      "section": "section-basics",
+      "uiType": "email",
+      "htmlConstraints": [
+        "type=\"email\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "alternativeEmail",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "alternative email",
+        "alt email",
+        "alternate email",
+        "secondary email",
+        "alt_email"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "maritalStatus",
+      "uiId": "f-maritalStatus",
+      "section": "section-basics",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "maritalStatus",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "marital status",
+        "marital",
+        "marriage status",
+        "single/married",
+        "marital_status"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "edu10_school",
+      "uiId": "f-edu10_school",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu10_school",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "10th school",
+        "10th board school",
+        "ssc school",
+        "matriculation school",
+        "school name (10",
+        "class x school",
+        "class 10 school",
+        "secondary school name",
+        "high school name",
+        "10th standard school",
+        "standard 10 school"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "edu10_board",
+      "uiId": "f-edu10_board",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu10_board",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "10th board",
+        "ssc board",
+        "matriculation board",
+        "class x board",
+        "class 10 board",
+        "secondary board",
+        "secondary school board",
+        "10th standard board"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "edu10_year",
+      "uiId": "f-edu10_year",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu10_year",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "10th passing year",
+        "10th year",
+        "ssc passing year",
+        "matric_year",
+        "matric year",
+        "matriculation passing year",
+        "class x passing year",
+        "class 10 passing year",
+        "year of passing (10",
+        "year of completion (10",
+        "secondary passing year",
+        "year of passing 10th"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "edu10_cgpa",
+      "uiId": "f-edu10_cgpa",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu10_cgpa",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "10th cgpa",
+        "10th percentage",
+        "10th marks",
+        "ssc cgpa",
+        "ssc percentage",
+        "ssc marks",
+        "matriculation marks",
+        "class x marks",
+        "class x cgpa",
+        "class 10 cgpa",
+        "class 10 percentage",
+        "10th grade"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "edu12_school",
+      "uiId": "f-edu12_school",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu12_school",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "12th school",
+        "12th board school",
+        "hsc school",
+        "intermediate school",
+        "school name (12",
+        "class xii school",
+        "class 12 school",
+        "higher secondary school name",
+        "senior secondary school name",
+        "intermediate college",
+        "junior college",
+        "puc college",
+        "diploma college",
+        "diploma institute",
+        "pre-university college"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "edu12_board",
+      "uiId": "f-edu12_board",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu12_board",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "12th board",
+        "hsc board",
+        "intermediate board",
+        "class xii board",
+        "class 12 board",
+        "higher secondary board",
+        "senior secondary board",
+        "intermediate board name",
+        "puc board",
+        "state board intermediate"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "edu12_year",
+      "uiId": "f-edu12_year",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu12_year",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "12th passing year",
+        "12th year",
+        "hsc passing year",
+        "intermediate passing year",
+        "class xii passing year",
+        "class 12 passing year",
+        "year of passing (12",
+        "year of completion (12",
+        "higher secondary passing year",
+        "diploma completion year"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "edu12_cgpa",
+      "uiId": "f-edu12_cgpa",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "edu12_cgpa",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "12th cgpa",
+        "12th percentage",
+        "12th marks",
+        "hsc cgpa",
+        "hsc percentage",
+        "hsc marks",
+        "intermediate marks",
+        "intermediate cgpa",
+        "class xii marks",
+        "class xii cgpa",
+        "class 12 cgpa",
+        "class 12 percentage",
+        "diploma percentage",
+        "diploma marks"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduGrad_college",
+      "uiId": "f-eduGrad_college",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduGrad_college",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "graduation college",
+        "graduation university",
+        "undergraduate college",
+        "undergraduate university",
+        "degree college",
+        "bachelor college",
+        "bachelor university",
+        "college name",
+        "university name",
+        "institute of graduation",
+        "ug college",
+        "ug university"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduGrad_degree",
+      "uiId": "f-eduGrad_degree",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduGrad_degree",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "graduation degree",
+        "undergraduate degree",
+        "bachelor degree",
+        "degree name",
+        "bachelors degree",
+        "ug degree",
+        "first degree",
+        "b.tech",
+        "b.e",
+        "b.sc",
+        "bca"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduGrad_stream",
+      "uiId": "f-eduGrad_stream",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduGrad_stream",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "graduation stream",
+        "graduation branch",
+        "graduation discipline",
+        "graduation major",
+        "undergraduate major",
+        "undergraduate stream",
+        "undergraduate branch",
+        "degree major",
+        "degree stream",
+        "degree branch",
+        "branch/discipline",
+        "specialization",
+        "field of study"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduGrad_year",
+      "uiId": "f-eduGrad_year",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduGrad_year",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "graduation passing year",
+        "graduation year",
+        "undergraduate passing year",
+        "undergraduate year",
+        "degree passing year",
+        "degree year",
+        "year of passing",
+        "passing year",
+        "completion year",
+        "graduation date",
+        "ug passing year"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduGrad_cgpa",
+      "uiId": "f-eduGrad_cgpa",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduGrad_cgpa",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "graduation cgpa",
+        "graduation percentage",
+        "graduation marks",
+        "undergraduate cgpa",
+        "undergraduate percentage",
+        "degree cgpa",
+        "degree percentage",
+        "gpa",
+        "cgpa",
+        "aggregate marks",
+        "percentage of marks",
+        "undergraduate gpa",
+        "ug percentage"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduGrad_pursuing",
+      "uiId": "f-eduGrad_pursuing",
+      "section": "section-academic",
+      "uiType": "checkbox",
+      "htmlConstraints": [
+        "type=\"checkbox\""
+      ],
+      "serverSchemaType": "boolean",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduGrad_pursuing",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "graduation pursuing",
+        "currently studying",
+        "current student"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPG_college",
+      "uiId": "f-eduPG_college",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPG_college",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "pg college",
+        "pg university",
+        "post graduate college",
+        "post graduate university",
+        "post-graduate college",
+        "postgraduate university",
+        "master college",
+        "masters university"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPG_degree",
+      "uiId": "f-eduPG_degree",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPG_degree",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "pg degree",
+        "post graduate degree",
+        "post-graduate degree",
+        "postgraduate degree",
+        "master degree",
+        "master's degree",
+        "m.tech",
+        "m.s",
+        "mba"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPG_stream",
+      "uiId": "f-eduPG_stream",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPG_stream",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "pg stream",
+        "pg branch",
+        "pg discipline",
+        "pg major",
+        "post graduate major",
+        "post graduate stream",
+        "post graduate branch",
+        "masters specialization"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPG_year",
+      "uiId": "f-eduPG_year",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPG_year",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "pg passing year",
+        "pg year",
+        "post graduate passing year",
+        "post graduate year",
+        "masters passing year"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPG_cgpa",
+      "uiId": "f-eduPG_cgpa",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPG_cgpa",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "pg cgpa",
+        "pg percentage",
+        "pg marks",
+        "post graduate cgpa",
+        "post graduate percentage",
+        "masters cgpa"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPG_pursuing",
+      "uiId": "f-eduPG_pursuing",
+      "section": "section-academic",
+      "uiType": "checkbox",
+      "htmlConstraints": [
+        "type=\"checkbox\""
+      ],
+      "serverSchemaType": "boolean",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPG_pursuing",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "pg pursuing"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduMasters_college",
+      "uiId": "f-eduMasters_college",
+      "section": "section-academic",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduMasters_college",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "masters college",
+        "masters university",
+        "master college",
+        "master university"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduMasters_degree",
+      "uiId": "f-eduMasters_degree",
+      "section": "section-academic",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduMasters_degree",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "masters degree",
+        "master degree",
+        "master of"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduMasters_stream",
+      "uiId": "f-eduMasters_stream",
+      "section": "section-academic",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduMasters_stream",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "masters stream",
+        "masters branch",
+        "masters discipline",
+        "masters major"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduMasters_year",
+      "uiId": "f-eduMasters_year",
+      "section": "section-academic",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduMasters_year",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "masters passing year",
+        "masters year",
+        "master passing year"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduMasters_cgpa",
+      "uiId": "f-eduMasters_cgpa",
+      "section": "section-academic",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduMasters_cgpa",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "masters cgpa",
+        "masters percentage",
+        "masters marks",
+        "master cgpa"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduMasters_pursuing",
+      "uiId": "f-eduMasters_pursuing",
+      "section": "section-academic",
+      "uiType": "checkbox",
+      "htmlConstraints": [
+        "type=\"checkbox\""
+      ],
+      "serverSchemaType": "boolean",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduMasters_pursuing",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "masters pursuing"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPhD_college",
+      "uiId": "f-eduPhD_college",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPhD_college",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phd college",
+        "phd university",
+        "doctorate college",
+        "doctorate university"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPhD_degree",
+      "uiId": "f-eduPhD_degree",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPhD_degree",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phd degree",
+        "doctorate degree"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPhD_stream",
+      "uiId": "f-eduPhD_stream",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPhD_stream",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phd stream",
+        "phd branch",
+        "phd discipline",
+        "phd major",
+        "doctorate major"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPhD_year",
+      "uiId": "f-eduPhD_year",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPhD_year",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phd passing year",
+        "phd year",
+        "doctorate passing year"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPhD_cgpa",
+      "uiId": "f-eduPhD_cgpa",
+      "section": "section-academic",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPhD_cgpa",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phd cgpa",
+        "phd percentage",
+        "phd marks",
+        "doctorate cgpa"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "eduPhD_pursuing",
+      "uiId": "f-eduPhD_pursuing",
+      "section": "section-academic",
+      "uiType": "checkbox",
+      "htmlConstraints": [
+        "type=\"checkbox\""
+      ],
+      "serverSchemaType": "boolean",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "eduPhD_pursuing",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "phd pursuing"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "skills",
+      "uiId": "f-skills",
+      "section": "section-skills",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": [
+        "string",
+        "array"
+      ],
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "skills",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "skills",
+        "skillset",
+        "key skills",
+        "technical skills",
+        "core skills",
+        "competencies"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "employmentStatus",
+      "uiId": "f-employmentStatus",
+      "section": "section-experience",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "employmentStatus",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "employment status",
+        "employment",
+        "job status",
+        "current status",
+        "current employment status",
+        "work status"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "currentCompany",
+      "uiId": "f-currentCompany",
+      "section": "section-experience",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "currentCompany",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "current company",
+        "current employer",
+        "organization",
+        "company",
+        "present employer",
+        "employer name",
+        "firm",
+        "org",
+        "current organization"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "currentSalary",
+      "uiId": "f-currentSalary",
+      "section": "section-experience",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "currentSalary",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "current salary",
+        "current package",
+        "current ctc",
+        "current annual ctc",
+        "current ctc in lpa",
+        "current salary in lpa",
+        "current salary (lpa)",
+        "cctc",
+        "present salary",
+        "present ctc",
+        "present annual ctc",
+        "current compensation",
+        "last drawn salary",
+        "last drawn ctc",
+        "existing ctc",
+        "current fixed salary"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "expectedSalary",
+      "uiId": "f-expectedSalary",
+      "section": "section-experience",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "expectedSalary",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "expected salary",
+        "expected package",
+        "salary expectation",
+        "salary expectations",
+        "expected ctc",
+        "expected annual ctc",
+        "expected ctc in lpa",
+        "expected salary in lpa",
+        "expected salary (lpa)",
+        "expected package (lpa)",
+        "ectc",
+        "desired salary",
+        "desired ctc",
+        "expected remuneration",
+        "expected compensation",
+        "desired compensation",
+        "asking salary",
+        "target ctc",
+        "expected fixed salary"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "noticePeriod",
+      "uiId": "f-noticePeriod",
+      "section": "section-experience",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "integer",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "noticePeriod",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "notice period",
+        "notice",
+        "days to join",
+        "joining time",
+        "availability to join",
+        "notice days",
+        "notice period in days",
+        "availability"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "totalExperience",
+      "uiId": "f-totalExperience",
+      "section": "section-experience",
+      "uiType": "number",
+      "htmlConstraints": [
+        "type=\"number\""
+      ],
+      "serverSchemaType": "integer",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "totalExperience",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "total experience",
+        "years of experience",
+        "work experience",
+        "experience in years",
+        "experience (years)",
+        "total work experience",
+        "relevant experience",
+        "total years of experience"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "servingNoticePeriod",
+      "uiId": "f-servingNoticePeriod",
+      "section": "section-experience",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "servingNoticePeriod",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "serving notice",
+        "serving notice period",
+        "currently serving notice",
+        "on notice period",
+        "are you serving notice period"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "lastWorkingDay",
+      "uiId": "f-lastWorkingDay",
+      "section": "section-experience",
+      "uiType": "date",
+      "htmlConstraints": [
+        "type=\"date\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "lastWorkingDay",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "last working day",
+        "lwd",
+        "last working date",
+        "end of notice period"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "targetRoles",
+      "uiId": "f-targetRoles",
+      "section": "section-experience",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "targetRoles",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "target roles",
+        "preferred roles",
+        "desired roles"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "headline",
+      "uiId": "f-headline",
+      "section": "section-experience",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "headline",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "headline",
+        "professional headline",
+        "title",
+        "job title",
+        "profile title"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "summary",
+      "uiId": "f-summary",
+      "section": "section-experience",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "summary",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "summary",
+        "about",
+        "about me",
+        "bio",
+        "description",
+        "profile summary",
+        "personal summary",
+        "executive summary",
+        "career objective",
+        "objective"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "linkedin",
+      "uiId": "f-linkedin",
+      "section": "section-experience",
+      "uiType": "url",
+      "htmlConstraints": [
+        "type=\"url\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "linkedin",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "linkedin",
+        "linked in",
+        "linkedin profile",
+        "linkedin url",
+        "linkedin link"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "github",
+      "uiId": "f-github",
+      "section": "section-experience",
+      "uiType": "url",
+      "htmlConstraints": [
+        "type=\"url\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "github",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "github",
+        "git hub",
+        "github url",
+        "github profile",
+        "github link"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "portfolio",
+      "uiId": "f-portfolio",
+      "section": "section-experience",
+      "uiType": "url",
+      "htmlConstraints": [
+        "type=\"url\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "portfolio",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "portfolio",
+        "website",
+        "site",
+        "personal website",
+        "portfolio url",
+        "portfolio link",
+        "web site"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "twitter",
+      "uiId": "f-twitter",
+      "section": "section-experience",
+      "uiType": "url",
+      "htmlConstraints": [
+        "type=\"url\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "twitter",
+      "extensionRegistry": false,
+      "extensionAliases": [],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "leetcode",
+      "uiId": "f-leetcode",
+      "section": "section-experience",
+      "uiType": "url",
+      "htmlConstraints": [
+        "type=\"url\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "leetcode",
+      "extensionRegistry": true,
+      "extensionAliases": [],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "otherProfileUrl",
+      "uiId": "f-otherProfileUrl",
+      "section": "section-experience",
+      "uiType": "url",
+      "htmlConstraints": [
+        "type=\"url\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "otherProfileUrl",
+      "extensionRegistry": false,
+      "extensionAliases": [],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "experience",
+      "uiId": "f-experience",
+      "section": "section-experience",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": [
+        "string",
+        "array"
+      ],
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "experience",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "experience",
+        "work experience",
+        "employment",
+        "professional experience",
+        "past experience"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "legacy notes, read-only in this editor"
+    },
+    {
+      "field": "resumeDraft",
+      "uiId": "f-resumeDraft",
+      "section": "section-experience",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "resumeDraft",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "resume",
+        "cv",
+        "curriculum vitae",
+        "upload resume",
+        "attach resume",
+        "upload cv"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "coverLetterDraft",
+      "uiId": "f-coverLetterDraft",
+      "section": "section-experience",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "coverLetterDraft",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "cover letter",
+        "letter",
+        "letter of intent",
+        "cover_letter"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "otherDocuments",
+      "uiId": "f-otherDocuments",
+      "section": "section-experience",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "otherDocuments",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "other documents",
+        "supporting documents",
+        "additional documents",
+        "certificates"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "q_why_hire",
+      "uiId": "f-q_why_hire",
+      "section": "section-vault",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "q_why_hire",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "why should we hire you",
+        "why hire",
+        "why are you a good fit",
+        "why fit for this role",
+        "what makes you a good fit",
+        "why you are the best candidate",
+        "why should you be considered",
+        "why do you think you are suitable"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "q_why_company",
+      "uiId": "f-q_why_company",
+      "section": "section-vault",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "q_why_company",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "why do you want to work here",
+        "why our company",
+        "why join us",
+        "why this company",
+        "what interests you about this role",
+        "why do you want to join",
+        "why work at",
+        "motivation to join"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "q_achievement",
+      "uiId": "f-q_achievement",
+      "section": "section-vault",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "q_achievement",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "greatest achievement",
+        "proudest project",
+        "key accomplishment",
+        "significant project",
+        "major achievement",
+        "most proud of",
+        "key project"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "q_challenge",
+      "uiId": "f-q_challenge",
+      "section": "section-vault",
+      "uiType": "textarea",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "q_challenge",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "challenge you overcame",
+        "difficult technical challenge",
+        "conflict you resolved",
+        "handled a setback",
+        "problem you solved",
+        "overcame an obstacle",
+        "complex situation"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "workAuthStatus",
+      "uiId": "f-workAuthStatus",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "workAuthStatus",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "work authorization",
+        "authorized to work",
+        "legally authorized to work",
+        "work eligibility",
+        "are you legally authorized",
+        "right to work"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "requireSponsorship",
+      "uiId": "f-requireSponsorship",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "requireSponsorship",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "require sponsorship",
+        "visa sponsorship",
+        "future sponsorship",
+        "require visa sponsorship",
+        "sponsorship now or in the future",
+        "will you require sponsorship",
+        "immigration sponsorship"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "willingToRelocate",
+      "uiId": "f-willingToRelocate",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": [
+        "string",
+        "boolean"
+      ],
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "willingToRelocate",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "willing to relocate",
+        "relocation",
+        "open to relocation",
+        "relocate",
+        "are you willing to relocate"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "noticePeriodDays",
+      "uiId": "f-noticePeriodDays",
+      "section": "section-screening",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "noticePeriodDays",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "notice period in days",
+        "days of notice",
+        "notice period",
+        "joining time",
+        "availability to join",
+        "how many days notice"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "currentFixedSalary",
+      "uiId": "f-currentFixedSalary",
+      "section": "section-screening",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "currentFixedSalary",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "current fixed salary",
+        "current base salary",
+        "current fixed",
+        "current fixed ctc",
+        "base salary"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "currentSalaryCurrency",
+      "uiId": "f-currentSalaryCurrency",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "currentSalaryCurrency",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "current salary currency",
+        "currency"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "expectedFixedSalary",
+      "uiId": "f-expectedFixedSalary",
+      "section": "section-screening",
+      "uiType": "text",
+      "htmlConstraints": [
+        "type=\"text\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "expectedFixedSalary",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "expected fixed salary",
+        "expected base salary",
+        "expected fixed",
+        "expected fixed ctc"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "expectedSalaryCurrency",
+      "uiId": "f-expectedSalaryCurrency",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "expectedSalaryCurrency",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "expected salary currency",
+        "target currency"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "salaryNegotiable",
+      "uiId": "f-salaryNegotiable",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "salaryNegotiable",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "salary negotiable",
+        "compensation flexible",
+        "negotiable",
+        "salary expectation flexible"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "shiftPreference",
+      "uiId": "f-shiftPreference",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "shiftPreference",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "shift preference",
+        "preferred shift",
+        "comfortable with night shift",
+        "work shift"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "genderIdentity",
+      "uiId": "f-genderIdentity",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "genderIdentity",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "gender identity",
+        "gender",
+        "self-identify gender",
+        "what is your gender"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "disabilityStatus",
+      "uiId": "f-disabilityStatus",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "disabilityStatus",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "disability status",
+        "disability",
+        "voluntary self-identification of disability",
+        "do you have a disability"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "veteranStatus",
+      "uiId": "f-veteranStatus",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "veteranStatus",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "veteran status",
+        "veteran",
+        "military status",
+        "protected veteran status",
+        "are you a veteran"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "legallyAuthorized",
+      "uiId": "f-legallyAuthorized",
+      "section": "section-screening",
+      "uiType": "select",
+      "htmlConstraints": [],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "legallyAuthorized",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "legally authorized",
+        "authorized to work in",
+        "eligible to work in"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "handicapped",
+      "uiId": "f-handicapped",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "handicapped",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "handicapped",
+        "physically handicapped",
+        "disability",
+        "disabled",
+        "special ability",
+        "pwd",
+        "person with disability"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "healthIssues",
+      "uiId": "f-healthIssues",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "healthIssues",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "health issues",
+        "medical history",
+        "health status",
+        "medical conditions",
+        "major illness"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "visaType",
+      "uiId": "f-visaType",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "visaType",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "visa type",
+        "current visa",
+        "citizenship status",
+        "visa status",
+        "immigration status",
+        "work permit"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "willingToTravel",
+      "uiId": "f-willingToTravel",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "willingToTravel",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "willing to travel",
+        "travel percentage",
+        "travel willingness",
+        "open to travel",
+        "ability to travel"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "earliestStartDate",
+      "uiId": "f-earliestStartDate",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "earliestStartDate",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "earliest start date",
+        "available start date",
+        "start date",
+        "availability date",
+        "when can you start"
+      ],
+      "resumeSourceReference": false,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "raceEthnicity",
+      "uiId": "f-raceEthnicity",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "raceEthnicity",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "race",
+        "ethnicity",
+        "race/ethnicity",
+        "hispanic or latino",
+        "ethnic background"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "previouslyEmployedHere",
+      "uiId": "f-previouslyEmployedHere",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "previouslyEmployedHere",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "previously employed",
+        "worked here before",
+        "former employee",
+        "ever worked for",
+        "previous employment at"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "hasRelativesHere",
+      "uiId": "f-hasRelativesHere",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "hasRelativesHere",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "relatives employed",
+        "relatives working",
+        "family member at company",
+        "any relatives working here"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    },
+    {
+      "field": "securityClearance",
+      "uiId": "f-securityClearance",
+      "section": "section-screening",
+      "uiType": "hidden",
+      "htmlConstraints": [
+        "type=\"hidden\""
+      ],
+      "serverSchemaType": "string",
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "securityClearance",
+      "extensionRegistry": true,
+      "extensionAliases": [
+        "security clearance",
+        "clearance level",
+        "active clearance",
+        "government clearance"
+      ],
+      "resumeSourceReference": true,
+      "privacy": "restricted or sensitive",
+      "status": "retained"
+    },
+    {
+      "field": "passcode",
+      "uiId": "f-passcode",
+      "section": "section-security",
+      "uiType": "password",
+      "htmlConstraints": [
+        "type=\"password\""
+      ],
+      "serverSchemaType": null,
+      "storage": "active persona in local profile cache and authenticated userdata JSON profile",
+      "apiProperty": "passcode",
+      "extensionRegistry": false,
+      "extensionAliases": [],
+      "resumeSourceReference": true,
+      "privacy": "personal profile",
+      "status": "retained"
+    }
+  ],
+  "canonicalRecords": {
+    "experienceList": {
+      "type": "array",
+      "fields": {
+        "id": "stable ID",
+        "role": "string",
+        "organization": "string",
+        "employmentType": "string",
+        "location": "string",
+        "startDate": "string",
+        "endDate": "string",
+        "current": "boolean",
+        "technologies": "string[]",
+        "bullets": "string[]",
+        "selected": "optional boolean"
+      }
+    },
+    "projectsList": {
+      "type": "array",
+      "fields": {
+        "id": "stable ID",
+        "name": "string",
+        "duration": "string",
+        "teamType": "string",
+        "liveUrl": "http(s) URL",
+        "githubUrl": "http(s) URL",
+        "technologies": "string[]",
+        "bullets": "string[]",
+        "selected": "optional boolean"
+      }
+    }
+  },
+  "sync": {
+    "authoritative": "GET /api/profile for authenticated user; PostgreSQL userdata.profile or configured local JSON fallback",
+    "write": "POST /api/profile with expectedVersion; 409 on mismatch; server revision increments",
+    "websiteDraft": "browser-local pending state kept on conflict, no automatic upload during reads",
+    "extension": "existing allowlisted runtime messages and authenticated API; persona ID and revision included",
+    "transport": "existing optional encrypted profile envelope retained; encrypted contents are validated after decryption on the client, not by the server",
+    "legacyClients": "optional expectedVersion for compatibility; older clients do not receive the same client-staleness guarantees",
+    "draftIsolation": "Resume Studio draft changes stay in draft store unless explicit Save to Profile",
+    "routing": "Explicit flat value first. On the existing current employer route, an explicitly current and unambiguous employment record can supply organization. Unverified repeated portal rows are skipped.",
+    "legacyMigration": "no production migration; retain original experience/projects notes; normalized list is authoritative when version is 1"
+  }
+}

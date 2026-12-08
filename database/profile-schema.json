@@ -347,6 +347,10 @@
         "array"
       ]
     },
+    "careerRecordsVersion": {
+      "type": "integer",
+      "enum": [1]
+    },
     "experienceList": {
       "type": "array"
     },

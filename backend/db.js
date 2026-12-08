@@ -635,6 +635,7 @@ if (DATABASE_URL) {
 // Each file path gets its own Promise chain. Concurrent writes to the same
 // file are serialised; concurrent writes to different files run in parallel.
 const _writeQueues = new Map();
+const _profileWriteQueues = new Map();
 
 function safeWriteFile(filePath, data, { requirePersistence = false } = {}) {
   const json = JSON.stringify(data, null, 2);
@@ -1290,26 +1291,41 @@ module.exports = {
     return data.profile;
   },
 
-  async saveProfile(userId, profileData) {
+  async saveProfile(userId, profileData, expectedVersion) {
     if (usePg) {
-      await pool.query(
+      const encoded = JSON.stringify(profileData);
+      const result = expectedVersion === undefined ? await pool.query(
         "INSERT INTO userdata (user_id, profile) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET profile = $2",
-        [userId, JSON.stringify(profileData)]
+        [userId, encoded]
+      ) : expectedVersion === 0 ? await pool.query(
+        "INSERT INTO userdata (user_id, profile) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET profile = $2 WHERE COALESCE(userdata.profile::jsonb->>'version', '0') = '0'",
+        [userId, encoded]
+      ) : await pool.query(
+        "UPDATE userdata SET profile = $2 WHERE user_id = $1 AND profile::jsonb->>'version' = $3",
+        [userId, encoded, String(expectedVersion)]
       );
+      if (!result.rowCount) return false;
       await pool.query("UPDATE users SET last_sync = $1 WHERE id = $2", [Date.now(), userId]);
-      return;
+      return true;
     }
 
-    const data = loadUserData(userId);
-    data.profile = profileData;
-    await saveUserData(userId, data, { requirePersistence: true });
-
-    const registry = loadRegistry();
-    const user = registry.find(u => u.id === userId);
-    if (user) {
-      user.lastSync = Date.now();
-      saveRegistry(registry);
-    }
+    const previous = _profileWriteQueues.get(userId) || Promise.resolve();
+    const queued = previous.catch(() => {}).then(async () => {
+      const data = loadUserData(userId);
+      if (expectedVersion !== undefined && Number(data.profile?.version || 0) !== expectedVersion) return false;
+      data.profile = profileData;
+      await saveUserData(userId, data, { requirePersistence: true });
+      const registry = loadRegistry();
+      const user = registry.find(u => u.id === userId);
+      if (user) {
+        user.lastSync = Date.now();
+        saveRegistry(registry);
+      }
+      return true;
+    });
+    _profileWriteQueues.set(userId, queued);
+    try { return await queued; }
+    finally { if (_profileWriteQueues.get(userId) === queued) _profileWriteQueues.delete(userId); }
   },
 
   // Applications Tracker

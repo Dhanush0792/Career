@@ -11,13 +11,14 @@
 <link rel="stylesheet" href="workspace-design.css?v=3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
-<script src="shared-shell.js?v=4"></script>
+<script src="shared-shell.js?v=8"></script>
 <script src="workspace-analytics.js?v=1"></script>
 <script src="assets/js/parsing/skill-taxonomy.js"></script>
 <script src="assets/js/parsing/layout-normalizer.js"></script>
 <script src="assets/js/parsing/section-classifier.js"></script>
 <script src="assets/js/parsing/resume-parser.js"></script>
-<script src="assets/js/parsing/profile-mapper.js"></script>
+<script src="assets/js/parsing/profile-mapper.js?v=2"></script>
+<script src="assets/js/career-records.js?v=1"></script>
 <style>
 :root {
   --profile-bg: #F6F9FC;
@@ -274,6 +275,13 @@ body {
 .skill-pill { display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; background:#F6F9FC; border:1px solid #E3E8EE; color:#33465C; font-size:12.5px; font-weight:500; cursor:pointer; transition:all .15s ease; }
 .skill-pill:hover { background:#EDEBFF; border-color:#C7D2FE; color:#635BFF; }
 .profile-save-bar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:#FFFFFF; border:1px solid #E3E8EE; border-radius:16px; padding:14px 20px; margin-top:16px; box-shadow:0 0 0 1px rgba(227,232,238,0.4), 0 10px 24px -18px rgba(50,50,93,0.22); }
+  #career-record-editor { display: grid; gap: 18px; }
+  .career-record-card { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 10px 0; padding: 12px; border: 1px solid #CBD8E5; border-radius: 8px; min-width: 0; }
+  .career-record-card label { display: grid; gap: 5px; color: #0A2540; }
+  .career-record-card :is(textarea, input:not([type=checkbox])) { width: 100%; min-width: 0; }
+  .career-record-card .career-record-wide { grid-column: 1 / -1; }
+  #career-record-status { color: #AD252D; }
+  @media(max-width: 660px) { .career-record-card { grid-template-columns: minmax(0,1fr); } }
 </style>
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
 </head>
@@ -956,8 +964,15 @@ body {
         </div>
 
         <div class="form-group full" style="margin-top: 12px;">
-          <label for="f-experience">Work Experience / Academic Projects</label>
-          <textarea id="f-experience" style="min-height: 180px;" placeholder="Job Title @ Company (Start - End)&#10;- Key achievement or technical responsibility with metrics..."></textarea>
+          <div id="career-record-editor"></div>
+          <p id="career-record-status" role="alert" tabindex="-1"></p>
+          <button type="button" class="btn btn-outline" id="profile-conflict-review" hidden>Review sync conflict</button>
+          <details id="career-legacy" hidden>
+            <summary>Legacy notes for review</summary>
+            <p>These notes are preserved. Review them and add confirmed employment or projects using the fields above.</p>
+            <label for="f-experience">Original employment and project notes</label>
+            <textarea id="f-experience" rows="5" readonly></textarea>
+          </details>
         </div>
 
         <!-- Master Resume Document Tile (Stored cleanly) -->
@@ -1643,11 +1658,124 @@ function updatePersonaDropdown() {
   });
 }
 
+let careerRecordsEdited = false;
+const careerEditors = new Map();
+
+function collectCareerRows(key) {
+  const fields = JXA_CareerRecords.definitions[key].fields;
+  const list = careerEditors.get(key);
+  return Array.from(list?.children || [], card => {
+    const record = { id: card.dataset.recordId };
+    if (card.dataset.selected === "false") record.selected = false;
+    for (const [field, , , , kind] of fields) {
+      const input = card.querySelector(`[data-record-field="${field}"]`);
+      const value = input.value.trim();
+      record[field] = kind === "boolean" ? input.checked :
+        kind === "lines" || kind === "list" ? value.split(kind === "lines" ? /\r?\n/ : /[,;\n]/).map(item => item.trim()).filter(Boolean) : value;
+    }
+    return record;
+  }).filter(record => fields.some(([field, , , , kind]) => kind !== "boolean" && Boolean(record[field]?.length)));
+}
+
+function populateCareerRows(profile) {
+  const editor = document.getElementById("career-record-editor");
+  editor.replaceChildren();
+  careerEditors.clear();
+  careerRecordsEdited = false;
+  for (const [key, definition] of Object.entries(JXA_CareerRecords.definitions)) {
+    const group = document.createElement("section");
+    const heading = document.createElement("h3");
+    heading.textContent = definition.title;
+    const list = document.createElement("div");
+    careerEditors.set(key, list);
+    const empty = document.createElement("p");
+    empty.textContent = key === "experienceList" ? "Add a job, internship, freelance engagement, or training role if applicable." : "Add academic, independent, or professional projects you can describe.";
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "btn btn-outline";
+    add.textContent = `Add ${definition.singular}`;
+    const note = document.createElement("p");
+    note.setAttribute("role", "status");
+    const tenure = document.createElement("p");
+    function updateTenure() {
+      if (key !== "experienceList") return;
+      const result = JXA_CareerRecords.experienceSummary(collectCareerRows(key));
+      const breakdown = Object.entries(result.byType).map(([type, count]) => `${type}: ${count} months`).join(" · ");
+      tenure.textContent = `Dated records cover ${result.months} non-overlapping months.${breakdown ? " " + breakdown + "." : ""}${result.undated ? ` ${result.undated} records need clearer dates.` : ""}`;
+    }
+    function syncEmpty() {
+      empty.hidden = list.childElementCount > 0;
+      add.disabled = list.childElementCount >= JXA_CareerRecords.MAX_RECORDS;
+      updateTenure();
+    }
+    function show(record) {
+      const card = document.createElement("fieldset");
+      card.className = "career-record-card";
+      card.dataset.recordId = record.id;
+      if (record.selected === false) card.dataset.selected = "false";
+      const legend = document.createElement("legend");
+      legend.textContent = record.role || record.organization || record.name || `New ${definition.singular}`;
+      card.append(legend);
+      for (const [key, title, max, , kind] of definition.fields) {
+        const label = document.createElement("label");
+        label.append(document.createTextNode(title));
+        const input = document.createElement(kind === "lines" ? "textarea" : "input");
+        input.dataset.recordField = key;
+        if (kind === "boolean") {
+          input.type = "checkbox";
+          input.checked = Boolean(record[key]);
+        } else {
+          if (kind === "url") input.type = "url";
+          if (kind === "lines") input.rows = 3;
+          input.maxLength = max;
+          input.value = Array.isArray(record[key]) ? record[key].join(kind === "lines" ? "\n" : ", ") : record[key] || "";
+        }
+        input.addEventListener("input", () => { careerRecordsEdited = true; updateTenure(); });
+        input.addEventListener("change", () => { careerRecordsEdited = true; updateTenure(); });
+        label.append(input);
+        if (kind === "lines") label.className = "career-record-wide";
+        card.append(label);
+      }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-outline";
+      remove.textContent = `Remove ${definition.singular}`;
+      remove.addEventListener("click", () => {
+        if (!window.confirm(`Remove this ${definition.singular} from the current persona?`)) return;
+        careerRecordsEdited = true;
+        card.remove();
+        syncEmpty();
+        add.focus();
+        triggerAutoSave();
+      });
+      card.append(remove);
+      list.append(card);
+      syncEmpty();
+      return card;
+    }
+    for (const record of JXA_CareerRecords.read(profile, key)) show(record);
+    add.addEventListener("click", () => {
+      if (add.disabled) return;
+      show({ id: "record_" + crypto.randomUUID() }).querySelector("input")?.focus();
+      note.textContent = "Enter the details you know. This record will be checked when you save.";
+    });
+    group.append(heading, empty, list, add, note);
+    if (key === "experienceList") group.append(tenure);
+    editor.append(group);
+    syncEmpty();
+  }
+  const notes = ["experience", "projects"].map(key => JXA_CareerRecords.legacyNotes(profile, key)).filter(Boolean).join("\n\n");
+  document.getElementById("f-experience").value = notes;
+  document.getElementById("career-legacy").hidden = !notes.trim();
+}
+
 function extractCurrentFormProfile() {
-  const profile = {};
+  const existing = allPersonas[currentPersonaId] || {};
+  const profile = { ...existing };
+  delete profile.encryptedBlob;
   FIELDS.forEach(f => {
     const el = document.getElementById('f-' + f);
-    if (el) profile[f] = el.value.trim();
+    if (el && f !== 'experience') profile[f] = el.value.trim();
   });
   profile.eduGrad_pursuing = document.getElementById('f-eduGrad_pursuing')?.checked || false;
   profile.eduPG_pursuing = document.getElementById('f-eduPG_pursuing')?.checked || false;
@@ -1677,6 +1805,11 @@ function extractCurrentFormProfile() {
       profile[k] = existingPersona[k];
     }
   });
+
+  if (careerRecordsEdited || existingPersona.careerRecordsVersion === 1) {
+    profile.careerRecordsVersion = 1;
+    for (const key of Object.keys(JXA_CareerRecords.definitions)) profile[key] = collectCareerRows(key);
+  }
 
   // Synchronize target roles
   const activeRoles = [];
@@ -1750,28 +1883,12 @@ function syncNoticePair(source) {
 
 function populateFormFields(p) {
   if (!p) return;
+  populateCareerRows(p);
   FIELDS.forEach(f => {
     const el = document.getElementById('f-' + f);
-    if (!el || p[f] === undefined) return;
-    if (f === 'experience') {
-      const expArr = Array.isArray(p.experience) ? p.experience : (typeof p.experience === 'string' && /\[object\s+Object\]/i.test(p.experience) && Array.isArray(p.experienceList) ? p.experienceList : null);
-      if (expArr) {
-        el.value = expArr.map(e => {
-          if (typeof e === 'string') return e;
-          if (!e || typeof e !== 'object') return '';
-          const head = `${e.role || e.position || e.title || ''} @ ${e.organization || e.company || ''}`.replace(/^\s*@\s*|\s*@\s*$/g, '').trim();
-          const dates = [e.startDate, e.endDate || (e.current ? 'Present' : '')].filter(Boolean).join(' - ');
-          const body = Array.isArray(e.bullets) ? e.bullets.join('\n') : (e.summary || e.description || '');
-          return [dates ? `${head} (${dates})` : head, body].filter(Boolean).join('\n');
-        }).filter(Boolean).join('\n\n');
-        return;
-      }
-      if (typeof p.experience === 'string' && /\[object\s+Object\]/i.test(p.experience)) {
-        el.value = '';
-        return;
-      }
-    }
-    el.value = p[f];
+    if (!el) return;
+    if (f === 'experience') return;
+    el.value = p[f] ?? '';
   });
 
   // Checkboxes
@@ -1879,10 +1996,7 @@ function toggleEmploymentFields() {
   } else {
     if (grpNotice) grpNotice.style.display = "none";
     if (grpExp) grpExp.style.display = "none";
-    const nEl = document.getElementById("f-noticePeriod");
-    const eEl = document.getElementById("f-totalExperience");
-    if (nEl) nEl.value = "0";
-    if (eEl) eEl.value = "0";
+    // Keep saved values when the controls are hidden. A career-stage change does not confirm them.
   }
 }
 
@@ -1897,6 +2011,7 @@ function triggerAutoSave() {
 
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(() => {
+    autoSaveTimer = null;
     try {
       const current = extractCurrentFormProfile();
       allPersonas[currentPersonaId] = current;
@@ -1909,21 +2024,12 @@ function triggerAutoSave() {
         activeProfileId: currentPersonaId,
         cachedAt: Date.now()
       }));
+      let previous = {};
+      try { previous = JSON.parse(localStorage.getItem('jxa_local_state') || '{}'); } catch (_) {}
       localStorage.setItem('jxa_local_state', JSON.stringify({
-        profile: current,
-        profiles: allPersonas,
-        activeProfileId: currentPersonaId,
-        version: 1,
-        updatedAt: Date.now(),
-        origin: 'local'
+        profile: current, profiles: allPersonas, activeProfileId: currentPersonaId,
+        version: previous.version || 0, origin: 'local', pending: true
       }));
-
-      // Proactively notify extension
-      try {
-        window.dispatchEvent(new CustomEvent("jobxapply:saveWebProfileToExtension", {
-          detail: { profile: current }
-        }));
-      } catch (e) {}
 
       if (saveDot) saveDot.style.background = 'var(--success)';
       if (saveText) saveText.textContent = 'All changes saved locally';
@@ -2000,6 +2106,13 @@ function deletePersona() {
 // ── Save & Cloud Sync Execution ─────────────────────────────────────────────
 async function saveCloudProfile() {
   const currentProfile = extractCurrentFormProfile();
+  const recordErrors = JXA_CareerRecords.validate(currentProfile);
+  if (recordErrors.length) {
+    document.getElementById("career-record-status").textContent = recordErrors[0];
+    document.getElementById("career-record-status").focus();
+    return;
+  }
+  document.getElementById("career-record-status").textContent = "";
   if (!currentProfile.fullName || !currentProfile.email) {
     showToast('Full Name and Email are required.', 'error');
     navigateProfileSection('personal');
@@ -2020,19 +2133,19 @@ async function saveCloudProfile() {
   if (saveDot) saveDot.style.background = '#635BFF';
   if (saveText) saveText.textContent = 'Saving & syncing with Supabase cloud...';
 
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = null;
   const res = await saveProfile(currentProfile);
-
-  // Keep the existing profile notification. Shared sync transfers sessions directly.
-  try {
-    window.dispatchEvent(new CustomEvent("jobxapply:saveWebProfileToExtension", {
-      detail: { profile: currentProfile }
-    }));
-  } catch (e) {}
 
   if (res.syncedToCloud) {
     if (saveDot) saveDot.style.background = 'var(--success)';
     if (saveText) saveText.textContent = '✓ Profile saved & synchronized to Supabase cloud';
     showToast('Profile saved & synchronized successfully to Supabase cloud!', 'success');
+  } else if (res.status === 409) {
+    if (saveDot) saveDot.style.background = '#AD252D';
+    if (saveText) saveText.textContent = 'Sync conflict. Your edits remain saved on this device.';
+    document.getElementById('profile-conflict-review').hidden = false;
+    showToast('Another session updated the profile. Your local edits were kept.', 'error');
   } else if (res.offline) {
     if (saveDot) saveDot.style.background = '#F5A623';
     if (saveText) saveText.textContent = 'Saved locally (offline mode)';
@@ -2046,9 +2159,36 @@ async function saveCloudProfile() {
   updateProfileCompleteness();
 }
 
+document.getElementById("profile-conflict-review").addEventListener("click", async () => {
+  if (!window.confirm("Download a private backup of your current persona drafts and load the latest cloud profile?")) return;
+  const token = getEffectiveAuthToken();
+  if (!token) { showToast("Sign in to review the current cloud profile.", "error"); return; }
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = null;
+  const draft = { ...allPersonas, [currentPersonaId]: extractCurrentFormProfile() };
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ profiles: draft, activeProfileId: currentPersonaId }, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "jobxapply-profile-conflict-backup.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const latest = await loadProfile({ preferServer: true });
+  if (!latest || latest.pending || latest.origin === "local" || latest.profile?.encryptedBlob) {
+    showToast("The latest profile could not be loaded. Local edits are still available.", "error");
+    return;
+  }
+  allPersonas = latest.profiles || { default: latest.profile };
+  currentPersonaId = latest.activeProfileId || "default";
+  populateFormFields(allPersonas[currentPersonaId] || {});
+  updatePersonaDropdown();
+  updateProfileCompleteness();
+  document.getElementById("profile-conflict-review").hidden = true;
+  document.getElementById("bottom-save-status").textContent = "Loaded the latest cloud profile. Your earlier edits are in the backup.";
+});
+
 // ── Deterministic Resume Parser (100% Pure Logic / Regex) ───────────────────
 if (window.pdfjsLib) {
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs-3.11.174/pdf.worker.min.js', location.href).href;
 }
 
 const topDropzone = document.getElementById('top-dropzone');
@@ -2206,11 +2346,11 @@ function parseResume(text, fileName = '', extractedLinks = []) {
 function updateProfileCompleteness() {
   const p = extractCurrentFormProfile();
   
-  const hasBasics = Boolean(p.fullName && p.email && p.phone && p.city);
-  const hasAcademics = Boolean(p.eduGrad_college || p.edu12_school || p.edu10_school);
+  const hasBasics = Boolean(p.fullName && (p.email || p.phone));
+  const hasAcademics = Boolean(p.eduGrad_college || p.edu12_school || p.edu10_school || p.educationEntries?.length || p.education?.length);
   const hasCerts = Boolean(currentCertifications && currentCertifications.length > 0);
   const hasSkills = Boolean(currentSkills && currentSkills.length > 0);
-  const hasExperience = Boolean(p.summary || p.experience);
+  const hasExperience = Boolean(p.summary || JXA_CareerRecords.read(p, 'experienceList').length || JXA_CareerRecords.read(p, 'projectsList').length);
   const hasVault = Boolean(p.q_why_hire || p.q_why_company || (currentCustomSnippets && currentCustomSnippets.length > 0));
   const hasScreening = Boolean(p.workAuthStatus && p.noticePeriodDays);
   const hasSecurity = true;
@@ -2326,6 +2466,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (e) {}
   }
 
+  populateCareerRows(loadedProfile || {});
   if (loadedProfile && Object.keys(loadedProfile).length > 0) {
     updatePersonaDropdown();
     populateFormFields(loadedProfile);
@@ -2336,11 +2477,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const serverState = await loadProfile();
     if (serverState) {
+      if (serverState.syncStatus === 'conflict') document.getElementById('profile-conflict-review').hidden = false;
       const localHasData = loadedProfile && Object.values(loadedProfile).filter(v => v && String(v).trim().length > 0).length > 2;
       const sProf = serverState.profile || (serverState.profiles && serverState.profiles[serverState.activeProfileId]);
       const serverHasData = sProf && Object.values(sProf).filter(v => v && String(v).trim().length > 0).length > 2;
 
-      if (!localHasData && serverHasData) {
+      if (!serverState.pending && (serverHasData || !localHasData) && !autoSaveTimer) {
         if (serverState.profiles && Object.keys(serverState.profiles).length) {
           allPersonas = serverState.profiles;
           currentPersonaId = serverState.activeProfileId || Object.keys(allPersonas)[0];

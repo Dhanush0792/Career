@@ -112,3 +112,15 @@
 - Reproduced the historical 100/100 sparse draft with a synthetic fixture. Replaced binary readiness with versioned scoring for selected content, practical evidence, role alignment, career stage, contact integrity and actual PDF checks.
 - Added contextual optional questions, reviewable summary and improvement actions, adaptive section order for new drafts, and revision-specific PDF validation. Deliberately cleared draft fields remain blank.
 - PASS — 144 fixtures, 12/12 paired rankings, Resume API 48/48, role intelligence, ATS assessment, extension 104/104 and delayed-export Chrome with revision checks. Inspected 12 sample resumes across all six templates. See [V2 report](../JOBXAPPLY_ADAPTIVE_RESUME_INTELLIGENCE_AND_SCORING_V2_REPORT.md). No commit, push or deployment.
+
+## 2026-12-08 — Adaptive Resume Layout V3
+
+- Share measured PDF text wrapping, spacing and flow across adaptive layout selection and export. Keep automatic body text at 10 pt or larger. Preserve explicit settings, education metadata, project dates and clickable destinations.
+- Same-input before and after PDF measurements were 70.0% and 84.8% vertical text span. Revised source reconstruction retains two projects, all ten bullets and five original link targets.
+- PASS — 48 synthetic template/scenario combinations on 56 PDF pages, Chrome layout and export, Resume API 48/48, readiness, ATS and extension 104/104. See [V3 report](../JOBXAPPLY_ADAPTIVE_RESUME_LAYOUT_V3_REPORT.md). Local only.
+
+## 2026-12-08 — Career Profile intelligence and interactive resume improvements
+
+- Added structured career records, legacy note retention, overlap-safe dated experience, version-bound profile writes, cloud conflict recovery, persona-aware extension cache handling and targeted neutral employer routing.
+- Added editable summary review, safe batch formatting and undo, targeted evidence navigation, PDF fragment review and ATS diagnostic actions. Profile records can be included individually in the selected draft.
+- PASS — Chrome synthetic Career Profile conflict and save flow, Resume Studio replacement and undo, ATS format parity, Profile API and Resume Builder 50/50, backend 54/54, legal 31/31, extension 104/104. PostgreSQL and installed-extension sync remain unverified. See [V3 report](../JOBXAPPLY_CAREER_PROFILE_INTELLIGENCE_AND_SMART_RESUME_IMPROVEMENTS_V3_REPORT.md). Local changes only.

@@ -634,7 +634,7 @@ renderNav(document.getElementById('main-nav'), 'dashboard.html');
   document.addEventListener('jobxapply:subscription', e => renderPlanUsage(e.detail));
   document.addEventListener('jobxapply:tracker', () => renderDashboardAnalytics());
   document.addEventListener('jobxapply:profile', e => {
-    const p = e.detail?.profile || e.detail;
+    const p = getCachedProfileState()?.profile;
     if (p) { lastProfile = p; setGreeting(p); renderReadiness(p, 'ready'); }
   });
   document.addEventListener('visibilitychange', () => {

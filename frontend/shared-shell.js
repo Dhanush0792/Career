@@ -899,7 +899,7 @@ if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
  * Load profile from sync server; falls back to localStorage.
  * Returns the normalized state object: { profile, version, updatedAt, origin }
  */
-async function loadProfile() {
+async function loadProfile({ preferServer = false } = {}) {
   const token = getEffectiveAuthToken();
   const passcode = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_passcode')) || "";
   const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
@@ -946,33 +946,12 @@ async function loadProfile() {
         state.activeProfileId = activeId;
       }
       
-      // Cache locally for offline fallback - NEVER overwrite existing rich local profile with an empty or less complete server response
-      const existingLocalRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('jxa_local_profile') : null;
-      let existingLocal = null;
-      try { existingLocal = existingLocalRaw ? JSON.parse(existingLocalRaw) : null; } catch(e) {}
-
-      const countMeaningfulFields = (obj) => {
-        if (!obj || typeof obj !== 'object') return 0;
-        return Object.keys(obj).filter(k => k !== 'email' && k !== 'id' && k !== 'profileName' && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim().length > 0).length;
-      };
-
-      const localFieldsCount = countMeaningfulFields(existingLocal);
-      const serverFieldsCount = countMeaningfulFields(state.profile);
-
-      if (localFieldsCount > serverFieldsCount) {
-        console.log(`[SYNC] Preserving rich local profile (${localFieldsCount} fields) over server profile (${serverFieldsCount} fields). Syncing UP to cloud.`);
-        const mergedProfile = { ...state.profile, ...existingLocal };
-        state.profile = mergedProfile;
-        if (!profiles[activeId]) profiles[activeId] = mergedProfile;
-        profiles[activeId] = mergedProfile;
-        state.profiles = profiles;
-        safeSetItem('jxa_local_profile', JSON.stringify(mergedProfile));
-        safeSetItem('jxa_local_profiles', JSON.stringify(profiles));
-        setTimeout(() => saveProfile(mergedProfile).catch(() => {}), 1200);
-      } else {
-        safeSetItem('jxa_local_profile', JSON.stringify(state.profile || {}));
-        safeSetItem('jxa_local_profiles', JSON.stringify(profiles));
-      }
+      // An unacknowledged local draft is never uploaded or replaced during a read.
+      let localDraft = null;
+      try { localDraft = JSON.parse(localStorage.getItem('jxa_local_state') || 'null'); } catch (_) {}
+      if (localDraft?.pending && (!preferServer || state.profile?.encryptedBlob)) return { ...localDraft, syncStatus: localDraft.version === state.version ? 'pending' : 'conflict' };
+      safeSetItem('jxa_local_profile', JSON.stringify(state.profile || {}));
+      safeSetItem('jxa_local_profiles', JSON.stringify(profiles));
       safeSetItem('jxa_active_profile_id', activeId);
       safeSetItem('jxa_local_state', JSON.stringify(state));
       safeSetItem('jxa_profile_cache', JSON.stringify(state.profile || {}));
@@ -981,7 +960,7 @@ async function loadProfile() {
       try {
         if (typeof window !== 'undefined' && state.profile && (state.profile.fullName || state.profile.email)) {
           sendToJobXApplyExtension("jobxapply:saveWebProfileToExtension", {
-            profile: state.profile
+            profile: state.profile, activeProfileId: state.activeProfileId, version: state.version
           });
         }
       } catch (e) {}
@@ -1123,7 +1102,11 @@ async function saveProfile(profileData) {
   safeSetItem('jxa_profile_cache', JSON.stringify(cleanProfile));
 
   const localState = typeof localStorage !== 'undefined' ? localStorage.getItem('jxa_local_state') : null;
-  const knownVersion = localState ? (JSON.parse(localState).version || 0) : 0;
+  let knownVersion = 0;
+  try { knownVersion = localState ? Number(JSON.parse(localState).version || 0) : 0; } catch (_) {}
+  const localDraft = { profile: cleanProfile, profiles: localProfiles, activeProfileId: activeId, version: knownVersion, origin: 'local', pending: true };
+  const submittedLocal = JSON.stringify(localDraft);
+  safeSetItem('jxa_local_state', submittedLocal);
   
   const passcode = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_passcode')) || "";
   const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
@@ -1147,7 +1130,8 @@ async function saveProfile(profileData) {
     profiles: encryptedProfiles, 
     activeProfileId: activeId,
     passcodeHash: passcodeHash,
-    version: knownVersion, 
+    version: knownVersion,
+    expectedVersion: knownVersion,
     origin: 'frontend' 
   };
   
@@ -1167,22 +1151,30 @@ async function saveProfile(profileData) {
     });
     const result = await res.json();
     if (res.ok && result.ok) {
-      safeSetItem('jxa_local_profile', JSON.stringify(cleanProfile));
-      safeSetItem('jxa_local_profiles', JSON.stringify(localProfiles));
-      safeSetItem('jxa_active_profile_id', activeId);
-      
       const serverState = result.state || {};
       const decryptedServerState = {
         ...serverState,
         profiles: localProfiles,
         profile: cleanProfile
       };
-      safeSetItem('jxa_local_state', JSON.stringify(decryptedServerState));
+      const currentLocal = localStorage.getItem('jxa_local_state');
+      let newer = null;
+      if (currentLocal && currentLocal !== submittedLocal) {
+        try { const parsed = JSON.parse(currentLocal); if (parsed.pending) newer = parsed; } catch (_) {}
+      }
+      if (newer) {
+        safeSetItem('jxa_local_state', JSON.stringify(newer));
+      } else {
+        safeSetItem('jxa_local_profile', JSON.stringify(cleanProfile));
+        safeSetItem('jxa_local_profiles', JSON.stringify(localProfiles));
+        safeSetItem('jxa_active_profile_id', activeId);
+        safeSetItem('jxa_local_state', JSON.stringify(decryptedServerState));
+      }
 
       // Notify extension: auth & profile are available via externally_connectable channel
       try {
         if (typeof window !== 'undefined') {
-          sendToJobXApplyExtension("jobxapply:saveWebProfileToExtension", { profile: cleanProfile });
+          sendToJobXApplyExtension("jobxapply:saveWebProfileToExtension", { profile: cleanProfile, activeProfileId: activeId, version: serverState.version });
           sendToJobXApplyExtension("jobxapply:saveAuth", {
             token: token || "",
             email: localStorage.getItem('jxa_user_email') || cleanProfile.email || ""
@@ -1193,26 +1185,7 @@ async function saveProfile(profileData) {
         }
       } catch (e) {}
       
-      return { ok: true, syncedToCloud: true, localOnly: false, state: decryptedServerState };
-    }
-    if (res.status === 409 && result.current) {
-      let serverProfiles = result.current.profiles || {};
-      let serverActiveId = result.current.activeProfileId || "default";
-      if (passcode) {
-        serverProfiles = await decryptAllProfiles(serverProfiles, passcode);
-      }
-      const serverProfile = serverProfiles[serverActiveId] || {};
-      
-      safeSetItem('jxa_local_profile', JSON.stringify(serverProfile));
-      safeSetItem('jxa_local_profiles', JSON.stringify(serverProfiles));
-      safeSetItem('jxa_active_profile_id', serverActiveId);
-      
-      const decryptedCurrent = {
-        ...result.current,
-        profiles: serverProfiles,
-        profile: serverProfile
-      };
-      safeSetItem('jxa_local_state', JSON.stringify(decryptedCurrent));
+      return { ok: true, syncedToCloud: !newer, localOnly: Boolean(newer), state: newer || decryptedServerState };
     }
     return { 
       ok: false, 
@@ -1223,11 +1196,7 @@ async function saveProfile(profileData) {
       state: { profile: cleanProfile, profiles: localProfiles, activeProfileId: activeId } 
     };
   } catch (e) {
-    safeSetItem('jxa_local_profile', JSON.stringify(cleanProfile));
-    safeSetItem('jxa_local_profiles', JSON.stringify(localProfiles));
-    const offlineState = { profile: cleanProfile, profiles: localProfiles, activeProfileId: activeId, version: 0, updatedAt: Date.now(), origin: 'local' };
-    safeSetItem('jxa_local_state', JSON.stringify(offlineState));
-    return { ok: true, syncedToCloud: false, offline: true, localOnly: true, state: offlineState };
+    return { ok: true, syncedToCloud: false, offline: true, localOnly: true, state: localDraft };
   }
 }
 
@@ -1269,6 +1238,7 @@ async function setActiveProfile(activeProfileId) {
     activeProfileId: activeProfileId,
     passcodeHash: passcodeHash,
     version: knownVersion,
+    expectedVersion: knownVersion,
     origin: 'frontend'
   };
   
@@ -1437,6 +1407,8 @@ async function connectSSE() {
     source.addEventListener('profile', async (ev) => {
       try {
         const state = JSON.parse(ev.data);
+        const local = JSON.parse(localStorage.getItem('jxa_local_state') || '{}');
+        if (local.pending || Number(local.version || 0) > Number(state.version || 0)) return;
         if (state.profile && state.profile.encryptedBlob && passcode) {
           try {
             const decryptedProfile = await decryptProfileData(state.profile, passcode);
@@ -1445,9 +1417,17 @@ async function connectSSE() {
             console.error("Failed to decrypt SSE profile update:", e);
           }
         }
+        const activeId = state.activeProfileId || 'default';
+        if (state.profiles && passcode) state.profiles = await decryptAllProfiles(state.profiles, passcode);
+        if (state.profiles?.[activeId]) state.profile = state.profiles[activeId];
+        if (state.profile?.encryptedBlob) return;
+        const after = JSON.parse(localStorage.getItem('jxa_local_state') || '{}');
+        if (after.pending || Number(after.version || 0) > Number(state.version || 0)) return;
+        localStorage.setItem('jxa_active_profile_id', activeId);
+        if (state.profiles) localStorage.setItem('jxa_local_profiles', JSON.stringify(state.profiles));
         localStorage.setItem('jxa_local_profile', JSON.stringify(state.profile || {}));
         localStorage.setItem('jxa_local_state', JSON.stringify(state));
-        document.dispatchEvent(new CustomEvent('jobxapply:profile', { detail: state }));
+        document.dispatchEvent(new CustomEvent('jobxapply:profile', { detail: { version: state.version, activeProfileId: state.activeProfileId } }));
       } catch (_) {}
     });
     source.addEventListener('tracker', async (ev) => {

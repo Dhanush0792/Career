@@ -731,7 +731,7 @@ init();
 
 // Listen for live profile updates via SSE
 document.addEventListener('jobxapply:profile', (e) => {
-  currentProfile = e.detail?.profile || currentProfile;
+  currentProfile = getCachedProfileState()?.profile || currentProfile;
   renderProfileSnap(currentProfile);
   if (activePortal) renderFieldMap(activePortal);
   addLog('[SSE] Profile updated via live sync.', 'success');
