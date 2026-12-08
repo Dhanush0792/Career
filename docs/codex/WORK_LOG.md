@@ -136,3 +136,9 @@
 - Corrected Greenhouse name collisions and nested label parsing. Added scoped dropdown selection, structured education routing, progressive typing, explicit document handling and field-level feedback.
 - Connected existing extension surfaces to a tab-bound workflow and added editable cover-letter PDF and text actions. Preserved existing authorization and manual submission paths.
 - Extension regression verifier passed 104/104. Edge 158 passed the controlled Greenhouse-origin fixture in 1,875 ms. Live portal behavior, full synchronized workflow and entitlement behavior remain unverified. See the [workflow report](../JOBXAPPLY_INTELLIGENT_AUTOFILL_AND_UNIFIED_APPLICATION_WORKFLOW_REPORT.md).
+
+## 2026-12-08 - Career Profile resume coverage and reusable answers
+
+- Coverage now recognizes the master resume metadata already saved in Career Profile and links the incomplete check to its upload control. The profile refreshes coverage when the document is added or removed.
+- Added optional job source, interview availability, work schedule and travel answers to the existing persona-specific answer vault and server normalizer. Employer-specific answers remain for manual review.
+- Four focused coverage assertions and the Career Profile intelligence suite passed.

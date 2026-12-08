@@ -12,7 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
 <script src="shared-shell.js?v=8"></script>
-<script src="workspace-analytics.js?v=1"></script>
+<script src="workspace-analytics.js?v=2"></script>
 <script src="assets/js/parsing/skill-taxonomy.js"></script>
 <script src="assets/js/parsing/layout-normalizer.js"></script>
 <script src="assets/js/parsing/section-classifier.js"></script>
@@ -985,11 +985,11 @@ body {
               <div class="doc-icon">&#128196;</div>
               <div>
                 <div class="doc-meta-title" id="master-resume-filename">Default Master Resume</div>
-                <div class="doc-meta-status" id="doc-status-masterResume">Used for 1-click uploads on career portals</div>
+                <div class="doc-meta-status" id="doc-status-masterResume">Store the original file here. Import Resume extracts details for your profile.</div>
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-masterResume').click()">Choose File</button>
+              <button type="button" class="btn btn-secondary" id="master-resume-upload-btn" onclick="document.getElementById('file-masterResume').click()">Upload master resume</button>
             </div>
             <input type="file" id="file-masterResume" accept=".pdf,.docx" style="display:none;" onchange="handleDocUpload(this.files[0], 'masterResume_doc', 'doc-status-masterResume'); handleResumeFile(this.files[0]);">
           </div>
@@ -1040,7 +1040,7 @@ body {
         </div>
 
         <p style="font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 20px;">
-          Store authentic, pre-written responses for common application prompts. The JobXApply browser extension will automatically match and autofill these fields on Workday, Greenhouse, Lever, Naukri, and other portals.
+          Save answers to reuse when you apply. Review them against each employer’s question before submitting.
         </p>
 
         <div class="form-group full" style="margin-bottom: 16px;">
@@ -1061,6 +1061,24 @@ body {
         <div class="form-group full" style="margin-bottom: 16px;">
           <label for="f-q_challenge">Describe a Difficult Technical Challenge and How You Solved It</label>
           <textarea id="f-q_challenge" style="min-height: 100px;" placeholder="Focus on debugging, root cause analysis, and measurable improvements..."></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label for="f-q_application_source">How did you hear about this job or company?</label>
+          <input type="text" id="f-q_application_source" maxlength="160" placeholder="e.g. LinkedIn or the company careers page">
+          <small>Save a common answer here and confirm the actual source for each application.</small>
+        </div>
+        <div class="form-group full">
+          <label for="f-q_interview_availability">When are you available for an interview?</label>
+          <input type="text" id="f-q_interview_availability" maxlength="240" placeholder="e.g. Weekdays after 3 p.m. IST">
+        </div>
+        <div class="form-group full">
+          <label for="f-q_work_schedule">Which working hours or shifts can you work?</label>
+          <input type="text" id="f-q_work_schedule" maxlength="240" placeholder="e.g. Standard business hours, Monday to Friday">
+        </div>
+        <div class="form-group full">
+          <label for="f-q_travel_availability">Are you willing to travel for work?</label>
+          <input type="text" id="f-q_travel_availability" maxlength="240" placeholder="e.g. Available for occasional domestic travel">
         </div>
 
         <!-- Custom Snippets -->
@@ -1510,9 +1528,15 @@ let uploadedDocs = {};
 
 function handleDocUpload(file, docKey, statusElId) {
   if (!file) return;
+  const uploadPersona = currentPersonaId;
   const statusEl = document.getElementById(statusElId);
+  if (docKey === 'masterResume_doc' && (!/\.(pdf|docx)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024)) {
+    showToast('Choose a nonempty PDF or DOCX of 10 MB or less.', 'error');
+    return;
+  }
   const reader = new FileReader();
   reader.onload = async (e) => {
+    if (currentPersonaId !== uploadPersona) return;
     const binaryData = e.target.result;
     const meta = {
       name: file.name,
@@ -1541,10 +1565,12 @@ function handleDocUpload(file, docKey, statusElId) {
       }
     }
 
+    if (currentPersonaId !== uploadPersona) return;
     if (statusEl) {
       statusEl.innerHTML = `<span style="color:var(--success); font-weight:700;">&#10003; ${escapeHtml(file.name)}</span> <span style="color:var(--dim); font-size:10px;">(${(file.size / 1024).toFixed(1)} KB)</span>`;
     }
     triggerAutoSave();
+    updateProfileCompleteness();
     showToast(`Uploaded ${file.name}`, 'success');
   };
   reader.readAsDataURL(file);
@@ -1560,6 +1586,7 @@ function removeDoc(docKey, statusElId, inputElId) {
   if (statusEl) statusEl.textContent = 'No document uploaded yet';
   if (inputEl) inputEl.value = '';
   triggerAutoSave();
+  updateProfileCompleteness();
 }
 
 function updateDocDisplay(docKey, statusElId) {
@@ -1628,6 +1655,7 @@ const FIELDS = [
   'servingNoticePeriod', 'lastWorkingDay', 'shiftPreference',
   'totalExperience', 'headline', 'skills', 'summary', 'linkedin', 'github', 'portfolio', 'twitter', 'leetcode', 'otherProfileUrl',
   'experience', 'resumeDraft', 'coverLetterDraft', 'otherDocuments', 'handicapped', 'healthIssues',
+  'q_application_source', 'q_interview_availability', 'q_work_schedule', 'q_travel_availability',
   'q_why_hire', 'q_why_company', 'q_achievement', 'q_challenge',
   'edu10_school', 'edu10_board', 'edu10_year', 'edu10_cgpa',
   'edu12_school', 'edu12_board', 'edu12_year', 'edu12_cgpa',
@@ -2351,7 +2379,7 @@ function updateProfileCompleteness() {
   const hasCerts = Boolean(currentCertifications && currentCertifications.length > 0);
   const hasSkills = Boolean(currentSkills && currentSkills.length > 0);
   const hasExperience = Boolean(p.summary || JXA_CareerRecords.read(p, 'experienceList').length || JXA_CareerRecords.read(p, 'projectsList').length);
-  const hasVault = Boolean(p.q_why_hire || p.q_why_company || (currentCustomSnippets && currentCustomSnippets.length > 0));
+  const hasVault = Boolean(p.q_why_hire || p.q_why_company || p.q_application_source || p.q_interview_availability || p.q_work_schedule || p.q_travel_availability || (currentCustomSnippets && currentCustomSnippets.length > 0));
   const hasScreening = Boolean(p.workAuthStatus && p.noticePeriodDays);
   const hasSecurity = true;
 

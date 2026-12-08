@@ -217,7 +217,8 @@
       (isFresher && hasText(profile.projectsSummary))
     );
 
-    const hasResume = Boolean(hasText(profile.resumeDraft) || hasText(profile.resumeFileName) || hasText(profile.resumeText));
+    const hasMasterResume = hasText(profile.uploadedDocs?.masterResume_doc?.name);
+    const hasResume = hasMasterResume || hasText(profile.resumeFileName) || hasText(profile.resumeDraft) || hasText(profile.resumeText);
 
     const hasPrefs = Boolean(
       hasText(profile.targetRole) ||
@@ -270,13 +271,13 @@
       },
       {
         id: 'documents',
-        label: 'Master resume uploaded',
+        label: hasResume && !hasMasterResume && !hasText(profile.resumeFileName) ? 'Resume content saved' : 'Master resume uploaded',
         missingText: 'Upload your master resume (PDF or DOCX)',
         done: hasResume,
         weight: 15,
         route: 'profile-setup.html',
         section: 'credentials',
-        field: 'import-resume-btn'
+        field: 'master-resume-upload-btn'
       },
       {
         id: 'preferences',
