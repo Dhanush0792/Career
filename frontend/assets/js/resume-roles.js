@@ -1,0 +1,62 @@
+(function (root, factory) {
+  const catalog = factory();
+  if (typeof module === "object" && module.exports) module.exports = catalog;
+  else root.JXA_ResumeRoles = catalog;
+})(globalThis, function () {
+  "use strict";
+  // Category packs define examples to review. They are never inserted as qualifications.
+  const packs = [
+    ["software", "Software Development", "Java, Git, REST API, Unit Testing", "Explain the feature you implemented and how you validated it.", "Software Development Engineer|Java Developer|Backend Developer|Frontend Developer|Full Stack Developer|Mobile Developer|iOS Developer|Android Developer|Software Test Engineer|QA Automation Engineer|Game Developer|Application Architect"],
+    ["data", "AI and Data Science", "SQL, Python, Data Visualization, Machine Learning", "Describe the dataset, analysis method and decision it supported.", "Data Analyst|Data Scientist|Machine Learning Engineer|Data Engineer|Analytics Engineer|Business Intelligence Analyst|AI Research Scientist|NLP Engineer|Computer Vision Engineer|ETL Developer|Biostatistician|Data Steward"],
+    ["it", "IT and Cloud Computing", "Linux, AWS, Networking, Troubleshooting", "Explain the system supported and how you verified service recovery.", "Technical Support Executive|IT Support Technician|Systems Administrator|Network Engineer|Cloud Engineer|DevOps Engineer|Site Reliability Engineer|Database Administrator|IT Service Manager|Cloud Architect|Platform Engineer|IT Asset Analyst"],
+    ["cybersecurity", "Cybersecurity", "Risk Assessment, SIEM, Incident Response, Security Auditing", "Describe a control, review or incident-handling activity you actually performed.", "Cybersecurity Analyst|Security Engineer|SOC Analyst|Incident Responder|Security Architect|Security Compliance Analyst|Security Auditor|Identity and Access Engineer|Threat Intelligence Analyst|Digital Forensics Analyst|Security Operations Manager|Application Security Engineer"],
+    ["electronics", "Electronics and Embedded Systems", "Embedded C, PCB Design, Microcontrollers, Circuit Testing", "Describe the circuit or subsystem and how you tested its behavior.", "Electronics Engineer|Embedded Systems Engineer|Firmware Engineer|PCB Design Engineer|Hardware Validation Engineer|VLSI Design Engineer|FPGA Engineer|RF Engineer|Signal Processing Engineer|Electronics Technician|Semiconductor Test Engineer|Instrumentation Engineer"],
+    ["electrical", "Electrical Engineering", "Power Systems, Electrical Safety, Circuit Design, PLC Programming", "Identify the equipment, safety procedure and measured outcome.", "Electrical Engineer|Power Systems Engineer|Electrical Design Engineer|Protection Engineer|Substation Engineer|Electrical Maintenance Technician|Electrical Site Engineer|Renewable Energy Engineer|Controls Engineer|Electrical Estimator|Electrical Inspector|Motor Control Technician"],
+    ["mechanical", "Mechanical Engineering", "AutoCAD, SolidWorks, GD&T, Manufacturing", "Name the component or process and explain the design or maintenance decision.", "Mechanical Engineer|Mechanical Design Engineer|Manufacturing Engineer|Maintenance Engineer|HVAC Engineer|Tool Design Engineer|Industrial Engineer|Process Engineer|Automotive Engineer|Materials Engineer|Reliability Engineer|Mechanical Technician"],
+    ["civil", "Civil Engineering", "AutoCAD, Quantity Surveying, Site Supervision, Cost Estimation", "Describe the site, drawing or quantity you managed and how it was checked.", "Civil Engineer|Structural Engineer|Site Engineer|Geotechnical Engineer|Quantity Surveyor|Transportation Engineer|Water Resources Engineer|Construction Manager|Building Inspector|Urban Planner|Civil Drafter|Survey Technician"],
+    ["support", "Customer Service and BPO", "Customer Service, CRM, Ticketing Systems, Conflict Resolution", "Describe the type of inquiry, your response and its verified resolution.", "Customer Care Executive|Customer Service Representative|Contact Centre Agent|Customer Success Manager|Escalation Specialist|Technical Help Desk Agent|BPO Quality Analyst|Call Centre Supervisor|Customer Onboarding Specialist|Client Service Coordinator|Complaint Resolution Officer|Customer Retention Specialist"],
+    ["sales", "Sales and Business Development", "CRM, Lead Generation, Negotiation, Account Management", "Describe the customer segment and the sales stage you owned.", "Sales Executive|Business Development Executive|Account Executive|Sales Development Representative|Account Manager|Sales Operations Analyst|Territory Sales Manager|Channel Sales Manager|Pre-Sales Consultant|Inside Sales Representative|Sales Enablement Specialist|Partnerships Manager"],
+    ["marketing", "Digital Marketing", "Search Engine Optimization, Google Analytics, Content Marketing, Campaign Management", "Describe the audience, campaign and how its impact was measured.", "Digital Marketing Executive|SEO Specialist|Paid Search Specialist|Social Media Manager|Email Marketing Specialist|Growth Marketer|Content Strategist|Marketing Analyst|Brand Manager|Campaign Manager|Marketing Automation Specialist|Media Buyer"],
+    ["finance", "Finance", "Financial Modeling, Microsoft Excel, Budgeting, Forecasting", "Describe the financial question, data reviewed and decision supported.", "Financial Analyst|FP&A Analyst|Investment Analyst|Treasury Analyst|Portfolio Analyst|Equity Research Analyst|Corporate Finance Associate|Valuation Analyst|Financial Controller|Finance Manager|Pricing Analyst|Financial Planning Associate"],
+    ["accounting", "Accounting and Auditing", "Financial Accounting, Bank Reconciliation, Auditing, GST Filing", "Describe the accounts or controls reviewed and the checks you completed.", "Accountant|Accounts Payable Specialist|Accounts Receivable Specialist|Bookkeeper|Internal Auditor|External Auditor|Tax Associate|Payroll Accountant|Cost Accountant|Revenue Accountant|Audit Associate|Forensic Accountant"],
+    ["banking", "Banking and Insurance", "Credit Analysis, Risk Assessment, Compliance, Customer Service", "Describe the product or case and the documented review you performed.", "Banking Associate|Bank Teller|Credit Analyst|Loan Officer|Mortgage Processor|Relationship Banker|KYC Analyst|Bank Operations Officer|Insurance Underwriter|Claims Adjuster|Actuarial Analyst|Insurance Broker"],
+    ["hr", "Human Resources", "Recruiting, Employee Relations, HRIS, Onboarding", "Describe the employee lifecycle process you supported and your scope.", "HR Executive|Recruiter|Talent Acquisition Specialist|HR Business Partner|Compensation Analyst|Benefits Coordinator|Learning and Development Specialist|HRIS Analyst|Employee Relations Specialist|People Operations Coordinator|Workforce Planner|Campus Recruiter"],
+    ["administration", "Administration", "Microsoft Office, Scheduling, Documentation, Records Management", "Describe the records, scheduling or communications you coordinated.", "Administrative Assistant|Executive Assistant|Office Manager|Receptionist|Records Clerk|Document Controller|Office Coordinator|Data Entry Operator|Facilities Coordinator|Legal Secretary|Personal Assistant|Office Administrator"],
+    ["operations", "Operations", "Process Improvement, Reporting, Quality Assurance, Project Management", "Describe the workflow, bottleneck and confirmed process change.", "Operations Executive|Operations Analyst|Operations Manager|Business Analyst|Project Coordinator|Project Manager|Program Manager|Quality Assurance Executive|Business Process Analyst|Service Delivery Manager|Production Planner|Compliance Coordinator"],
+    ["logistics", "Supply Chain and Logistics", "Inventory Management, Procurement, Warehouse Operations, Demand Planning", "Describe the inventory, supplier or shipment and how you tracked it.", "Supply Chain Analyst|Logistics Coordinator|Procurement Specialist|Buyer|Inventory Analyst|Warehouse Supervisor|Demand Planner|Supply Planner|Freight Forwarder|Transport Planner|Import Export Coordinator|Distribution Manager"],
+    ["healthcare", "Healthcare", "Patient Care, Clinical Documentation, Infection Control, Scheduling", "Describe the care or administrative task with privacy-safe details.", "Registered Nurse|Medical Assistant|Physiotherapist|Occupational Therapist|Pharmacist|Medical Laboratory Technician|Radiographer|Clinical Research Coordinator|Medical Coder|Healthcare Administrator|Dietitian|Dental Assistant"],
+    ["education", "Education", "Lesson Planning, Assessment, Classroom Management, Curriculum Development", "Describe the learning objective, teaching approach and verified outcome.", "Teacher|Primary School Teacher|Secondary School Teacher|Teaching Assistant|Special Education Teacher|Lecturer|Tutor|Instructional Designer|Academic Coordinator|School Counselor|Curriculum Developer|Education Administrator"],
+    ["design", "Design", "Figma, Typography, Prototyping, User Research", "Describe the design problem, artifact and feedback you incorporated.", "Graphic Designer|Visual Designer|UX Designer|UI Designer|Product Designer|Design Researcher|Motion Designer|Illustrator|Industrial Designer|Interior Designer|Packaging Designer|Brand Designer"],
+    ["media", "Media and Content", "Editing, Research, Storytelling, Content Production", "Name the format, audience and production responsibilities you held.", "Content Writer|Copywriter|Technical Writer|Editor|Journalist|Producer|Video Editor|Photographer|Audio Engineer|Social Media Producer|Proofreader|Public Relations Specialist"],
+    ["hospitality", "Hospitality", "Guest Service, Reservations, Food Safety, Scheduling", "Describe the guest service or venue operation you handled.", "Hotel Front Desk Agent|Guest Relations Executive|Concierge|Reservation Agent|Housekeeping Supervisor|Hotel Manager|Restaurant Manager|Banquet Coordinator|Catering Coordinator|Chef|Pastry Chef|Travel Consultant"],
+    ["retail", "Retail", "Point of Sale, Merchandising, Inventory Management, Customer Service", "Describe the customer interaction, merchandise or stock responsibilities.", "Retail Associate|Cashier|Store Manager|Visual Merchandiser|Retail Buyer|Stock Associate|Department Supervisor|E-commerce Merchandiser|Retail Operations Analyst|Loss Prevention Associate|Sales Floor Supervisor|Trade Marketing Coordinator"],
+    ["general", "General and Entry-Level", "Communication, Microsoft Excel, Documentation, Time Management", "Use a verified assignment, volunteer activity or project to show your contribution.", "Graduate Trainee|Management Trainee|Apprentice Technician|Research Assistant|Program Assistant|Field Enumerator|Library Assistant|Community Outreach Worker|Volunteer Coordinator|Field Service Assistant|Museum Assistant|Survey Interviewer"]
+  ];
+  const aliases = {
+    "Software Development Engineer": ["SDE", "Software Developer", "Software Engineer"],
+    "Java Developer": ["Java Engineer", "Java Programmer"],
+    "Customer Care Executive": ["BPO", "Customer Support Executive"],
+    "Contact Centre Agent": ["BPO", "Call Center Agent"],
+    "BPO Quality Analyst": ["BPO", "QA"],
+    "Software Test Engineer": ["QA", "QA Engineer"],
+    "QA Automation Engineer": ["QA", "Test Automation Engineer"],
+    "SEO Specialist": ["SEO", "Search Engine Optimization Specialist"],
+    "HR Executive": ["HR", "Human Resources Executive"],
+    "HR Business Partner": ["HR", "HRBP"],
+    "Electronics Engineer": ["ECE", "Electronics and Communication Engineer"],
+    "Embedded Systems Engineer": ["ECE", "Embedded Engineer"],
+    "Technical Support Executive": ["Tech Support", "Technical Support Specialist"],
+    "Data Analyst": ["DA", "Data Analytics Associate"],
+    "Accountant": ["Accounts Executive"],
+    "Banking Associate": ["Banking Executive"],
+    "Graduate Trainee": ["Graduate Engineer Trainee", "GET"]
+  };
+  const overrides = { "Java Developer": ["Java", "Spring Boot", "Hibernate", "REST API"], "SEO Specialist": ["SEO", "Google Analytics", "Keyword Research", "Technical SEO"], "Accountant": ["Financial Accounting", "Microsoft Excel", "Bank Reconciliation", "Tally"] };
+  const categories = packs.map(([id, title]) => ({ id, title }));
+  const roles = packs.flatMap(([categoryId, category, skills, prompt, titles]) => titles.split("|").map(title => ({
+    id: categoryId + "." + title.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
+    title, categoryId, category, aliases: aliases[title] || [], contentPackId: categoryId,
+    skills: overrides[title] || skills.split(", "), prompt
+  })));
+  return { version: 1, categories, roles };
+});

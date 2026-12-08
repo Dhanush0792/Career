@@ -780,7 +780,7 @@ function normalizeProfileToResume(rawProfile = {}, draftOverrides = {}, config =
   const baseNormalized = {
     schemaVersion: 1,
     contact: { fullName, email, phone, location, links },
-    professional: { headline, summary, targetRole, careerLevel: "" },
+    professional: { headline, summary, targetRole, careerLevel: "", experienceCategory: cleanStr(overrides.experienceCategory, 32) },
     education,
     experience,
     projects,

@@ -1179,6 +1179,29 @@ body.jxa-workspace .accordion-section {
 </style>
 <link rel="stylesheet" href="workspace-studios.css">
 <style media="screen">
+  .role-picker { position: relative; min-width: 0; }
+  .role-picker input { width: 100%; }
+  .role-picker-options { position: absolute; z-index: 6; top: 100%; left: 0; right: 0; max-height: 230px; overflow-y: auto; background: #fff; color: #0A2540; border: 1px solid #9AAAC0; border-radius: 8px; }
+  .role-picker-options[hidden] { display: none; }
+  .role-picker-options [role=option] { padding: 8px 10px; cursor: pointer; overflow-wrap: anywhere; }
+  .role-picker-options [aria-selected=true], .role-picker-options [role=option]:hover { background: #EDEBFF; }
+  .role-picker-options small { display: block; color: #33465C; }
+  .role-picker:has(.role-picker-options:not([hidden])) { z-index: 6; }
+  .intake-card:has(.role-picker-options:not([hidden])) { position: relative; z-index: 7; }
+  .resume-studio #resume-builder-app .accordion-section:has(.role-picker-options:not([hidden])) { overflow: visible; position: relative; z-index: 7; }
+  .resume-readiness, .role-guidance { color: #0A2540; font: 400 13px/1.45 Geist, system-ui, sans-serif; }
+  .resume-readiness { background: #fff; border: 1px solid #E3E8EE; border-radius: 8px; padding: 6px 9px; max-width: 100%; margin-inline-start: auto; overflow-wrap: anywhere; }
+  .resume-readiness summary, .role-guidance summary { cursor: pointer; font-weight: 600; }
+  #readiness-meter { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin-top: 4px; max-width: 130px; }
+  #readiness-meter i { height: 4px; background: #DCE3EC; border-radius: 2px; }
+  #readiness-meter .filled { background: var(--readiness-tone, #0E7A38); }
+  #readiness-content { max-height: 210px; overflow: auto; padding-top: 6px; }
+  #readiness-content:empty { display: none; }
+  .role-guidance { padding: 9px; border: 1px solid #E3E8EE; border-radius: 8px; }
+  .role-guidance summary { margin-bottom: 5px; }
+  .role-guidance p, #readiness-content p { margin: 6px 0; }
+  .resume-intelligence-action { color: #4036C6; background: #fff; border: 1px solid #C9D3E0; border-radius: 6px; padding: 5px 8px; font: inherit; cursor: pointer; }
+
   body.resume-studio #resume-intake-screen {
     width: 100%; max-width: 960px; flex-direction: column; gap: 14px;
   }
@@ -1335,21 +1358,8 @@ body.jxa-workspace .accordion-section {
 
             <div class="intake-field">
               <label for="intake-role">Target Role <span class="hint">Tech &amp; Non-Tech</span></label>
-              <input type="text" id="intake-role" list="jxa-role-suggestions" placeholder="e.g. Software Developer, Business Analyst, HR, Accountant" value="">
-              <datalist id="jxa-role-suggestions">
-                <option value="Software Developer"></option>
-                <option value="AI/ML Engineer"></option>
-                <option value="Data Analyst"></option>
-                <option value="Electronics Engineer"></option>
-                <option value="Business Analyst"></option>
-                <option value="Operations Executive"></option>
-                <option value="Human Resources Professional"></option>
-                <option value="Sales Executive"></option>
-                <option value="Accountant"></option>
-                <option value="Customer Support Professional"></option>
-                <option value="Marketing Professional"></option>
-                <option value="Administrative Assistant"></option>
-              </datalist>
+              <input type="text" id="intake-role" placeholder="e.g. Software Developer, Business Analyst, HR, Accountant" value="">
+
             </div>
 
             <select id="intake-template" hidden aria-label="Selected template"><option value="auto">Auto</option></select>
@@ -1494,7 +1504,7 @@ function switchResumeTopTab(mode) {
                 </div>
                 <div class="fg">
                   <label for="res-title">Target Role</label>
-                  <input type="text" id="res-title" list="jxa-role-suggestions" placeholder="e.g. Software Developer, Business Analyst">
+                  <input type="text" id="res-title" placeholder="e.g. Software Developer, Business Analyst">
                 </div>
                 <div class="fg">
                   <label for="res-email">Email *</label>
@@ -1526,6 +1536,12 @@ function switchResumeTopTab(mode) {
                     <button type="button" onclick="resetSectionToProfile('summary')" style="background:none;border:none;color:#635BFF;font-size:10px;cursor:pointer;text-decoration:underline;">Reset to Profile</button>
                   </label>
                   <textarea id="res-summary" rows="3" placeholder="Concise summary grounded in your verified profile..."></textarea>
+                  <details class="role-guidance">
+                    <summary>Role guidance and summary suggestions</summary>
+                    <label for="res-experience-category">Experience category</label>
+                    <select id="res-experience-category"></select>
+                    <div id="role-guidance-content"></div>
+                  </details>
                 </div>
               </div>
             </div>
@@ -1765,6 +1781,10 @@ function switchResumeTopTab(mode) {
                   </div>
                 </div>
               </div>
+              <details id="resume-readiness" class="resume-readiness">
+                <summary><span id="readiness-label">ATS readiness · Not assessed</span><span id="readiness-meter" aria-hidden="true"></span></summary>
+                <div id="readiness-content"></div>
+              </details>
             </div>
             <div class="preview-container" tabindex="0" role="region" aria-label="Scrollable resume preview">
               <div id="live-preview-sheet" class="preview-sheet" style="padding:0;background:#ffffff;width:210mm;min-height:297mm;">
@@ -1781,6 +1801,10 @@ function switchResumeTopTab(mode) {
   <script src="shared-shell.js?v=4"></script>
   <script src="assets/js/resume-engine.js?v=5"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
+  <script src="assets/js/parsing/skill-taxonomy.js"></script>
+  <script src="assets/js/resume-roles.js"></script>
+  <script src="assets/js/resume-intelligence.js"></script>
+  <script src="assets/js/resume-intelligence-ui.js" defer></script>
   <script>
     if (typeof requireAuth === "function") {
       requireAuth();
@@ -2545,6 +2569,8 @@ function switchResumeTopTab(mode) {
         templateId: document.getElementById("res-template-id")?.value || "F01",
         careerLevel: document.getElementById("res-experience-level")?.value || "",
         targetRole: document.getElementById("res-title")?.value.trim() || "",
+        experienceCategory: document.getElementById("res-experience-category")?.value || "",
+        roleId: window.JXA_ResumeIntelligence.resolve(document.getElementById("res-title")?.value)?.id || null,
         fullName: document.getElementById("res-name")?.value.trim() || "",
         headline: document.getElementById("res-headline")?.value.trim() || "",
         email: document.getElementById("res-email")?.value.trim() || "",
@@ -2576,6 +2602,7 @@ function switchResumeTopTab(mode) {
       document.getElementById("res-name").value = norm.contact.fullName || "";
       document.getElementById("res-headline").value = norm.professional.headline || "";
       document.getElementById("res-title").value = norm.professional.targetRole || "";
+      document.getElementById("res-experience-category").value = norm.professional.experienceCategory || "";
       document.getElementById("res-email").value = norm.contact.email || "";
       document.getElementById("res-phone").value = norm.contact.phone || "";
       document.getElementById("res-location").value = norm.contact.location || "";
@@ -2626,6 +2653,7 @@ function switchResumeTopTab(mode) {
         targetRole: draft.targetRole
       });
       currentNormalized = norm;
+      document.dispatchEvent(new CustomEvent("jxa:resume-model", { detail: norm }));
 
       const myRev = ++previewRevisionCounter;
       const tplObj = Engine.routeTemplate({ explicitTemplateId: tplId });

@@ -87,3 +87,8 @@
 - Simplified setup to career level, optional target role and three templates for the selected level. Used compact previews on wide screens and short template names with plan labels on mobile. Put selection status and the Create resume action in the picker.
 - Creating from the picker now adds a new saved draft. Opening the current draft remains a separate action. Corrected the saved tab to hide the actual editor and checked returning to the picker.
 - PASS — Chrome at 1039, 1366, 1440, 1920 and 390 px, career-level filtering, Pro template selection, new draft creation without overwriting the previous draft, and saved tab navigation. Resume Builder suite 48/48.
+
+## 2026-12-07 — Role guidance and readiness
+
+- Added 300 roles, 25 category packs, evidence-based summary alternatives and an explicit bullet editor. Added a local readiness indicator to the existing preview. Existing scoring, templates, export and extension entry points remain available.
+- PASS — targeted intelligence suite, Resume/API 48/48, extension 104/104 and synthetic Chrome workflow. See [implementation report](../JOBXAPPLY_ROLE_BASED_RESUME_INTELLIGENCE_AND_ATS_READINESS_REPORT.md) for actual coverage, artifacts and open acceptance. Local changes only per the task brief.
