@@ -159,3 +159,9 @@
 
 - Added J01–J10 to the shared renderer and existing selection screens. Preserved the six legacy IDs and existing export gates. Generated production PDF thumbnails and local comparison artifacts from the supplied references.
 - Resume Builder 60/60, layout 128 fixtures and extension 104/104 passed. Edge verified gallery selection and switching. Full Unicode PDF embedding, compiled LaTeX parity and a hosted extension end-to-end pass remain open.
+
+## 2026-12-08 - Greenhouse application preparation follow-up
+
+- Added a bounded read-only Greenhouse posting lookup when application pages omit the description. Added visible manual job title, company and description entry, one-click targeted resume preview and an expanded unresolved-field list.
+- Added Location (City), safe autocomplete option handling and education month/year routing from an unambiguous record. Employer-specific screening and optional demographic answers remain manual.
+- Edge 158 filled eight expected fields in a controlled Greenhouse-shaped form and reported a missing graduation month without inventing one. The posting fallback and failure paths passed a mocked test, and all 104 extension regression checks passed. Hosted account permissions and the exact employer form remain unverified.

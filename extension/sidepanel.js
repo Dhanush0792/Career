@@ -1,4 +1,4 @@
-import { WEBSITE, autofillPage, fillOutcome, getActiveTab, hasProfile, inspectPage, looksLikeJobDescription, pageStatus, portalLabel } from "./workspace-page.js";
+import { WEBSITE, autofillPage, fillOutcome, getActiveTab, hasProfile, inspectPage, pageStatus, portalLabel } from "./workspace-page.js";
 import { prepareTargetedResume, downloadTargetedResume, previewTargetedResume, attachTargetedResume, attachExistingResume } from "./targeted-resume-client.js";
 import { buildCoverLetterPdf } from "./resume-pdf-builder.js";
 import { uint8ToBase64 } from "./shared.js";
@@ -249,6 +249,7 @@ function renderActions() {
   byId("spConnectLink").hidden = profileReady;
   byId("dashFillBtn").disabled = filling || !page?.form || !profileReady;
   byId("spMatchResumeBtn").disabled = matching || !descriptionReady || !profileReady;
+  byId("spBuildTailoredBtn").disabled = preparing;
   byId("spApplyManualJdBtn").disabled = matching;
   byId("spResTabDownloadBtn").disabled = preparing || !descriptionReady;
   byId("spPreviewPdfBtn").disabled = preparing || !descriptionReady;
@@ -280,6 +281,9 @@ function renderPage() {
   link.hidden = !jobUrl;
   if (jobUrl) link.href = jobUrl;
   else link.removeAttribute("href");
+  byId("spPrepareStatus").textContent = !page.description
+    ? "Job description unavailable on this page. Open the listing or enter its details below."
+    : !page.title || !page.company ? "Add the job title and company to generate a cover letter." : "";
   byId("spDocumentContext").textContent = page.description
     ? [page.title, page.company].filter(Boolean).join(" · ") || "Using the current job description"
     : "Open a listing or paste its description in Apply.";
@@ -303,6 +307,9 @@ async function refreshPage() {
     byId("spCopilotReviewCard").hidden = true;
     byId("spCopilotMatchCard").hidden = true;
     byId("spManualJdInput").value = "";
+    byId("spManualRole").value = "";
+    byId("spManualCompany").value = "";
+    byId("spManualJobDetails").open = false;
     byId("spCoverLetterOutput").value = "";
     byId("spAttachStatusBadge").textContent = "";
     byId("spExistingPdf").value = "";
@@ -314,6 +321,8 @@ async function refreshPage() {
   if (previous?.manual) {
     next.manual = true;
     next.description = previous.description;
+    next.title = previous.title;
+    next.company = previous.company;
   }
   page = previous && Object.entries(next).every(([key, value]) => key === "rule" || value === previous[key]) ? previous : next;
   renderPage();
@@ -408,8 +417,9 @@ function renderApplicationOutcome(result, attachment = "") {
   if (flags.length) {
     const disclosure = document.createElement("details");
     disclosure.className = "inline-disclosure";
+    disclosure.open = true;
     const title = document.createElement("summary");
-    title.textContent = "Fields to review";
+    title.textContent = `${flags.length} fields to review`;
     const list = document.createElement("ul");
     for (const item of flags) {
       const row = document.createElement("li");
@@ -693,15 +703,27 @@ action("dashFillBtn", () => executeAutofill());
 action("spMatchResumeBtn", runMatch);
 action("spApplyManualJdBtn", async () => {
   const description = byId("spManualJdInput").value.trim();
-  if (!looksLikeJobDescription(description)) throw new Error("Paste a job description with responsibilities and requirements.");
+  if (description.length < 45) throw new Error("Paste at least 45 characters from the job listing, including its responsibilities or requirements.");
   if (!page) await refreshPage();
-  page = { ...page, description, manual: true };
+  page = {
+    ...page, description, manual: true,
+    title: byId("spManualRole").value.trim() || page.title,
+    company: byId("spManualCompany").value.trim() || page.company
+  };
   byId("spCopilotMatchCard").hidden = true;
   renderPage();
-  if (hasProfile(activeProfile)) await runMatch();
-  else showToast("Description saved for this tab. Connect a profile to check your match.");
+  showToast("Job details saved for this tab.");
 });
-action("spBuildTailoredBtn", () => openView("resumesView", true));
+action("spBuildTailoredBtn", async () => {
+  if (!page?.description) {
+    byId("spManualJobDetails").open = true;
+    byId("spManualJdInput").focus();
+    return;
+  }
+  if (preparing) return;
+  openView("resumesView", true);
+  await prepareResume("preview");
+});
 action("spResTabDownloadBtn", () => prepareResume("download"));
 action("spPreviewPdfBtn", () => prepareResume("preview"));
 action("spResTabAttachBtn", () => prepareResume("attach"));

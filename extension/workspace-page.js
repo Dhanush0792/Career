@@ -18,6 +18,38 @@ export function looksLikeJobDescription(text = "") {
     /\b(job description|about the role|responsibilities|we are hiring|you will|duties|what you.ll do)\b/i.test(text);
 }
 
+function jobPostingText(markup) {
+  const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", ndash: "–", mdash: "—" };
+  const decode = input => input.replace(/&(#(?:x[0-9a-f]+|\d+)|[a-z]+);/gi, (token, value) => {
+    if (value[0] !== "#") return entities[value.toLowerCase()] ?? token;
+    const code = /^#x/i.test(value) ? parseInt(value.slice(2), 16) : Number(value.slice(1));
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : token;
+  });
+  return decode(decode(String(markup || "").slice(0, 200000))
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<\/?(?:p|div|li|h[1-6]|br|ul|ol)\b[^>]*>/gi, "\n")
+    .replace(/<[^>]*>/g, "")).trim().slice(0, 16000);
+}
+
+export async function fetchGreenhousePosting(url) {
+  const page = new URL(url);
+  if (!/^https:$/.test(page.protocol) || !/^(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io$/.test(page.hostname)) return null;
+  const match = page.pathname.match(/^\/([a-z0-9_-]+)\/jobs\/(\d+)(?:\/application)?\/?$/i);
+  if (!match) return null;
+  const api = page.hostname.includes(".eu.") ? "boards-api.eu.greenhouse.io" : "boards-api.greenhouse.io";
+  const response = await fetch(`https://${api}/v1/boards/${match[1]}/jobs/${match[2]}`, {
+    credentials: "omit", redirect: "error", signal: AbortSignal.timeout(4500)
+  });
+  if (!response.ok) return null;
+  const posting = await response.json();
+  if (String(posting.id) !== match[2]) return null;
+  return {
+    description: jobPostingText(posting.content), title: typeof posting.title === "string" ? posting.title.trim() : "",
+    company: typeof posting.company_name === "string" ? posting.company_name.trim() : "",
+    location: typeof posting.location?.name === "string" ? posting.location.name.trim() : ""
+  };
+}
+
 export async function inspectPage(tab = null) {
   tab ||= await getActiveTab();
   const url = tab?.url || "";
@@ -27,14 +59,17 @@ export async function inspectPage(tab = null) {
 
   const query = type => chrome.tabs.sendMessage(tab.id, { type }, { frameId: 0 }).catch(() => null);
   const [jd, form] = await Promise.all([query("jobxapply:extractJD"), query("jobxapply:getFieldStats")]);
-  const job = jd?.ok && jd.url === url && (jd.hasStructuredJsonLd || looksLikeJobDescription(jd.description));
+  const onPage = jd?.ok && jd.url === url &&
+    (looksLikeJobDescription(jd.description) || (jd.hasStructuredJsonLd && jd.description?.trim().length >= 45));
+  const posting = !onPage && rule.portal === "Greenhouse" ? await fetchGreenhousePosting(url).catch(() => null) : null;
+  const job = onPage ? jd : (posting?.description?.length >= 45 ? posting : null);
   return {
     ...result,
     connected: Boolean(form?.ok),
-    title: job ? jd.title : "",
-    company: job ? jd.company : "",
-    location: job ? jd.location : "",
-    description: job ? jd.description : "",
+    title: job?.title || "",
+    company: job?.company || "",
+    location: job?.location || "",
+    description: job?.description || "",
     form: Boolean(form?.applicationLikely)
   };
 }

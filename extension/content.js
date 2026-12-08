@@ -1750,11 +1750,15 @@ function applicationField(el, entries, portalMap) {
   if (/\bmiddle name\b|\bmiddlename\b/.test(hinted)) return "middlename";
   const common = [
     ["preferredlocations", /\b(?:preferred|desired) (?:job |work )?(?:city|location)s?\b/],
-    ["city", /^(?:city|current city|current location|location|town)(?: \(.*\))?$/],
+    ["city", /^(?:city|current city|current location|location|location city|city location|town)$/],
     ["school", /^(?:school|college|university|institution|school name|institution name|college university|school university)$/],
     ["specialization", /^(?:specialization|specialisation|major|discipline|field of study)$/],
     ["degree", /^(?:degree|degree level|qualification|highest qualification)$/],
-    ["graduationyear", /^(?:graduation year|graduation date|expected graduation year|year of graduation)$/],
+    ["graduationyear", /^(?:graduation year|expected graduation year|year of graduation)$/],
+    ["educationstartmonth", /^(?:start date month|start month)$/],
+    ["educationstartyear", /^(?:start date year|start year)$/],
+    ["educationendmonth", /^(?:end date month|end month|graduation month)$/],
+    ["educationendyear", /^(?:end date year|end year)$/],
     ["currentcompany", /^(?:current employer|current company|current organization|org)$/],
     ["previouscompany", /^(?:previous employer|previous company)$/],
     ["expectedsalary", /\b(?:expected|desired|target) (?:salary|compensation|ctc)\b/],
@@ -1762,6 +1766,7 @@ function applicationField(el, entries, portalMap) {
   ];
   const matched = common.find(([, pattern]) => signals.some(signal => pattern.test(signal)));
   if (matched) return matched[0];
+  if (el.type === "email" && !signals.some(signal => /(?:alternate|alternative|secondary|confirm|repeat|referee|reference)/.test(signal))) return "email";
   const exact = entries.filter(key => (FIELD_ALIASES[key] || []).some(alias => signals.includes(applicationKey(alias))));
   if (exact.length === 1) return exact[0];
   if (exact.length > 1) return "";
@@ -1810,6 +1815,17 @@ function candidateApplicationControls() {
   return qualified.length === 1 ? qualified[0] : [];
 }
 
+function educationDatePart(value, part) {
+  const text = String(value || "").trim();
+  const year = text.match(/\b(?:19|20)\d{2}\b/)?.[0];
+  if (part === "year") return year || "";
+  const monthNumber = /^\d{4}[-/](0?[1-9]|1[0-2])(?:[-/]\d{1,2})?$/.exec(text)?.[1] ||
+    /^(0?[1-9]|1[0-2])[-/]\d{4}$/.exec(text)?.[1];
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  if (monthNumber) return months[Number(monthNumber) - 1];
+  return months.find(month => new RegExp(`^(${month}|${month.slice(0, 3)})\\s+(?:19|20)\\d{2}$`, "i").test(text)) || "";
+}
+
 function matchingApplicationOption(options, value) {
   const exact = applicationKey(value);
   if (!exact) return null;
@@ -1819,6 +1835,9 @@ function matchingApplicationOption(options, value) {
     ["b tech","btech","bachelor of technology"], ["b e","be","bachelor of engineering"],
     ["computer science and engineering","cse"]
   ];
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const month = months.find(name => applicationKey(name) === exact);
+  if (month) equivalents.push([applicationKey(month), applicationKey(month.slice(0, 3))]);
   const group = equivalents.find(items => items.includes(exact)) || [exact];
   const normalized = options.filter(option => option && !option.disabled && option.getAttribute("aria-disabled") !== "true" &&
     (!option.matches("option") || Boolean(option.value.trim())));
@@ -1872,6 +1891,15 @@ async function selectApplicationCombobox(el, value, field, report, stillCurrent)
       const options = Array.from(list()?.querySelectorAll("[role=option]") || []).filter(option => option.getClientRects().length);
       const match = matchingApplicationOption(options, query);
       if (match) return match;
+      if (field === "city") {
+        const cityMatches = options.filter(option => {
+          const text = (option.textContent || "").trim();
+          return text.includes(",") && Boolean(matchingApplicationOption([{
+            label: text.split(",")[0], matches: () => false, getAttribute: () => null
+          }], query));
+        });
+        if (cityMatches.length === 1) return cityMatches[0];
+      }
       await new Promise(resolve => setTimeout(resolve, 45));
     }
     return null;
@@ -1897,7 +1925,10 @@ async function selectApplicationCombobox(el, value, field, report, stillCurrent)
   match.click();
   await applicationFrame();
   if (!stillCurrent()) return "stopped";
-  const retained = (Boolean(selectedLabel) && applicationKey(el.value) === selectedLabel) ||
+  const selectedDisplay = el.closest('[class*="select" i]')?.parentElement
+    ?.querySelector('[class*="single-value" i], [class*="singleValue"]');
+  const retained = (Boolean(selectedLabel) && (applicationKey(el.value) === selectedLabel ||
+      applicationKey(selectedDisplay?.textContent) === selectedLabel)) ||
     match.getAttribute("aria-selected") === "true" ||
     Array.from(list()?.querySelectorAll("[role=option][aria-selected=true]") || []).some(option => applicationKey(option.textContent) === applicationKey(match.textContent));
   if (other && retained) {
@@ -1937,6 +1968,12 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const seen = new Set();
     const radioGroups = new Set();
     const fieldGroup = el => el.closest("[data-education-entry], fieldset");
+    const educationFields = ["school", "degree", "specialization", "graduationyear",
+      "educationstartmonth", "educationstartyear", "educationendmonth", "educationendyear"];
+    const academic = Array.isArray(education) ? education.filter(row => row?.institution || row?.college || row?.school) : [];
+    const graduateInstitution = applicationKey(rawProfile.eduGrad_college);
+    const graduateRecords = graduateInstitution ? academic.filter(row =>
+      applicationKey(row.institution || row.college || row.school) === graduateInstitution) : [];
     for (let pass = 0; pass < 2 && stillCurrent(); pass++) {
       const current = controls();
       const educationGroups = [...new Set(current.filter(el => ["school","degree","specialization","graduationyear"].includes(applicationField(el, entries, maps))).map(fieldGroup).filter(Boolean))];
@@ -1954,20 +1991,34 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
         }
         let status;
         let value = payload[field];
-        if (["school","degree","specialization","graduationyear"].includes(field)) {
+        if (educationFields.includes(field)) {
+          const isDatePart = field.startsWith("education");
+          const group = fieldGroup(el);
+          const explicitEducation = group && educationGroups.includes(group);
+          const greenhouseEducation = /(?:^|\.)greenhouse\.io$/.test(location.hostname) &&
+            applicationLabel(el).some(label => /education/i.test(label));
+          if (isDatePart && !explicitEducation && !greenhouseEducation) {
+            results.push({ field: label, status: "manual-review" });
+            progress(label, "manual-review");
+            continue;
+          }
           const index = educationGroups.length > 1 ? educationGroups.indexOf(fieldGroup(el)) : 0;
-          const record = Array.isArray(education) && index >= 0 &&
-            (educationGroups.length > 1 || education.length === 1) ? education[index] : null;
+          const record = index < 0 ? null : educationGroups.length > 1 ? academic[index] :
+            academic.length === 1 ? academic[0] : graduateRecords.length === 1 ? graduateRecords[0] : null;
           const legacy = !Array.isArray(education) || education.length === 0;
           value = ({
-            school: record?.institution || record?.school || (legacy ? rawProfile.eduGrad_college : ""),
+            school: record?.institution || record?.college || record?.school || (legacy ? rawProfile.eduGrad_college : ""),
             degree: record?.degree || record?.qualification || (legacy ? rawProfile.eduGrad_degree : ""),
             specialization: record?.stream || record?.specialization || (legacy ? rawProfile.eduGrad_stream : ""),
-            graduationyear: record?.graduationYear || record?.endDate || (legacy ? rawProfile.eduGrad_year : "")
+            graduationyear: educationDatePart(record?.graduationYear || record?.endDate || (legacy ? rawProfile.eduGrad_year : ""), "year"),
+            educationstartmonth: educationDatePart(record?.startDate, "month"),
+            educationstartyear: educationDatePart(record?.startDate, "year"),
+            educationendmonth: educationDatePart(record?.endDate, "month"),
+            educationendyear: educationDatePart(record?.endDate || record?.graduationYear || (legacy ? rawProfile.eduGrad_year : ""), "year")
           })[field];
         }
         const category = identifyQuestionCategory(label);
-        const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|veteran/i.test(label);
+        const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|veteran|hispanic|latino|previously (?:applied|interviewed)|over (?:the age of )?18/i.test(label);
         if (el.type === "file") status = el.files?.length ? "already-completed" : "document-required";
         else if (el.matches("textarea") && /cover[\s_-]*letter/i.test(label)) status = el.value.trim() ? "already-completed" : "document-required";
         else if (el.value.trim() && isOtherSchoolLabel(applicationKey(label))) status = "already-completed";
@@ -1975,7 +2026,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
         else if (!field) status = "ambiguous-mapping";
         else if (!el.matches("select,[type=radio],[type=checkbox]") && el.value.trim()) status = "already-completed";
         else if (!["string","number","boolean"].includes(typeof value) || String(value).trim() === "") status = "missing-profile-information";
-        else if (el.matches("input[role=combobox]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
+        else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
         else if (el.matches("select")) {
           const match = matchingApplicationOption(Array.from(el.options), value);
           const prior = Array.from(el.selectedOptions).some(option => option.value && !option.disabled && (option.defaultSelected || option.index > 0) && !/^(?:choose|select|please select)/i.test(option.label));

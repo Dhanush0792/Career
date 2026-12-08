@@ -24,11 +24,15 @@ async function main() {
         <label>First Name <input id="first_name"></label>
         <label>Last Name <input id="last_name"></label>
         <label>Email <input type="email" value="existing@example.test"></label>
-        <label>City <input role="combobox" aria-controls="cities"></label><div id="cities" role="listbox"></div>
+        <label>Location (City) <input role="combobox" aria-controls="cities"></label><div id="cities" role="listbox"></div>
         <fieldset><legend>Education</legend>
           <label>School <input role="combobox" aria-controls="schools"></label><div id="schools" role="listbox"></div>
           <label id="custom" hidden>Other school <input></label>
           <label>Degree <select><option value="">Select</option><option>Bachelor of Science</option></select></label>
+          <label>Start date month <select id="start_month"><option value="">Select</option><option>Aug</option></select></label>
+          <label>Start date year <input id="start_year" type="number"></label>
+          <label>End date month <select id="end_month"><option value="">Select</option><option>June</option></select></label>
+          <label>End date year <input id="end_year" type="number"></label>
         </fieldset>
         <label>Resume <input id="resume" type="file" accept=".pdf"></label>
         <label>Cover letter <input id="cover_letter" type="file" accept=".pdf"></label>
@@ -45,7 +49,7 @@ async function main() {
           input.addEventListener("input", () => {
             const list = document.getElementById(input.getAttribute("aria-controls"));
             list.replaceChildren();
-            const label = list.id === "cities" && input.value === "Bengaluru" ? "Bangalore"
+            const label = list.id === "cities" && input.value === "Bengaluru" ? "Bangalore, Karnataka, India"
               : list.id === "schools" && input.value === "Other" ? "Other" : "";
             if (!label) return;
             const option = document.createElement("div");
@@ -74,17 +78,20 @@ async function main() {
     }, { url, message });
     const profile = {
       fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru",
-      educationEntries: [{ institution: "Example Institute", degree: "Bachelor of Science" }]
+      eduGrad_college: "Example Institute",
+      educationEntries: [{ institution: "Example Institute", degree: "Bachelor of Science", startDate: "2021-08", endDate: "2025" },
+        { institution: "Example High School", degree: "Secondary school" }]
     };
     const start = performance.now();
     const result = await send({ type: "jobxapply:applyAutofill", profile });
     const elapsedMs = Math.round(performance.now() - start);
     assert.equal(result.ok, true);
-    assert.equal(result.filledCount, 5);
+    assert.equal(result.filledCount, 8);
     for (const [selector, value] of [
       ["#first_name", "Alex"], ["#last_name", "Morgan"], ["[type=email]", "existing@example.test"],
-      ["[aria-controls=cities]", "Bangalore"], ["#custom input", "Example Institute"],
-      ["select", "Bachelor of Science"], ["#sponsor", ""]
+      ["[aria-controls=cities]", "Bangalore, Karnataka, India"], ["#custom input", "Example Institute"],
+      ["label:has-text('Degree') select", "Bachelor of Science"], ["#start_month", "Aug"],
+      ["#start_year", "2021"], ["#end_month", ""], ["#end_year", "2025"], ["#sponsor", ""]
     ]) assert.equal(await page.locator(selector).inputValue(), value, selector);
     assert.ok(await page.evaluate(() => typed.some(value => value.length > 0 && value.length < 4)));
     assert.equal((await send({ type: "jobxapply:applyAutofill", profile })).filledCount, 0);
