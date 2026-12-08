@@ -111,6 +111,7 @@
     if (!supported) return { schemaVersion: 1, assessmentType: "resume_readiness", status: "unavailable", score: null, breakdown: [], recommendations: [] };
     const bullets = records.flatMap(x => x.bullets || []);
     const unique = new Set(bullets.map(key));
+    const hasContribution = bullets.some(text => String(text).trim().split(/\s+/).length >= 5);
     const early = ["student", "fresher", "early_career"].includes(level);
     evaluation("Structure and formatting", 25, [
       [Boolean(model.templateId), "Choose a supported template.", "res-template-id", "Supported template selected."],
@@ -119,12 +120,13 @@
     ]);
     evaluation("Content quality", 25, [
       [Boolean(summary?.trim()), "Add a short professional summary.", "res-summary", "Professional summary is visible."],
+      [hasContribution, "Describe what you did in a project, internship, job or other verified activity.", experience.length ? "resume-add-experience" : "resume-add-project", "At least one record describes a contribution."],
       ...(records.length ? [[records.every(x => x.bullets?.some(Boolean)), "Complete descriptions for visible experience and projects.", "experience-list", "Experience and project records have descriptions."]] : []),
       ...(bullets.length ? [[unique.size === bullets.length, "Remove repeated bullets.", "experience-list", "Description bullets are distinct."]] : [])
     ]);
     evaluation("Target-role relevance", 25, role ? [
       [skills.matching.length > 0, "If applicable, add a verified skill from the role guidance.", "res-skills", "At least one suggested role skill is already evidenced."],
-      [skills.matching.length >= Math.min(2, new Set(role.skills.map(canonicalSkill)).size), "Review which additional role skills you can demonstrate.", "res-skills", "Multiple role skills are evidenced."]
+      [skills.matching.length >= new Set(role.skills.map(canonicalSkill)).size, "Review which additional role skills you can demonstrate.", "res-skills", "The role guidance skills are evidenced."]
     ] : []);
     evaluation("Relevant profile completeness", 15, [
       [skills.matching.length + skills.transferable.length > 0, "List skills you can demonstrate.", "res-skills", "Skills are visible."],
@@ -137,7 +139,7 @@
     ]);
     const max = areas.reduce((n, area) => n + area.weight, 0);
     return {
-      schemaVersion: 1, assessmentType: "resume_readiness", status: "assessed",
+      schemaVersion: 1, scoringVersion: 2, assessmentType: "resume_readiness", status: "assessed",
       score: Math.round(100 * areas.reduce((n, area) => n + area.points, 0) / max),
       roleId: role?.id || null, experienceLevel: level, coverage: role ? "role and document" : "document only",
       breakdown: areas, strengths: readers.filter(x => x.ok).map(x => x.strength),

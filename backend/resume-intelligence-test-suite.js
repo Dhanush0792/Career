@@ -36,6 +36,19 @@ for (const level of Object.keys(intelligence.levels)) {
   const result = intelligence.assess(normalized, role, level);
   assert(result.score > 0 && result.score <= 100);
 }
+const sparseProfile = {
+  fullName: "Synthetic Candidate", email: "fixture@example.org",
+  summary: "Java developer with a foundation in software development.",
+  skills: role.skills.join(", "),
+  education: [{ degree: "BSc", institution: "Example College" }]
+};
+const sparse = intelligence.assess(engine.normalizeProfileToResume(sparseProfile), role, "fresher");
+assert(sparse.score > 0 && sparse.score < 100);
+assert(sparse.recommendations.some(x => x.field === "resume-add-project" && x.text.includes("Describe what you did")));
+const withProject = intelligence.assess(engine.normalizeProfileToResume({
+  ...sparseProfile, projects: [{ name: "Records Portal", bullets: ["Built a search form for local records."] }]
+}), role, "fresher");
+assert(withProject.score > sparse.score);
 const noProfile = engine.normalizeProfileToResume({}, { targetRole: role.title });
 assert.equal(intelligence.assess(noProfile, role, "fresher").score, null);
 assert.deepEqual(intelligence.summaries(noProfile, role, "fresher"), []);

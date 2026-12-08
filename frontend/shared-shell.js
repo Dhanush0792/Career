@@ -1635,7 +1635,7 @@ function renderNav(container, activePage) {
   if (WORKSPACE_PAGES.has(activePage) || (token && AUTH_SUPPORT_PAGES.has(activePage))) {
     ensureWorkspaceDesignLoaded();
     document.body.classList.add('jxa-workspace');
-    if (localStorage.getItem('jxa_sidebar_collapsed') === '1') {
+    if (document.body.dataset.sidebarDefault === 'collapsed' || localStorage.getItem('jxa_sidebar_collapsed') === '1') {
       document.body.classList.add('jxa-sidebar-collapsed');
     }
     if (!token) {
@@ -1824,7 +1824,9 @@ function renderNav(container, activePage) {
     if (collapseBtn) {
       collapseBtn.addEventListener('click', () => {
         const collapsed = document.body.classList.toggle('jxa-sidebar-collapsed');
-        localStorage.setItem('jxa_sidebar_collapsed', collapsed ? '1' : '0');
+        if (document.body.dataset.sidebarDefault !== 'collapsed') {
+          localStorage.setItem('jxa_sidebar_collapsed', collapsed ? '1' : '0');
+        }
       });
     }
     const mobileBtn = document.getElementById('jxa-ws-mobile-btn');

@@ -26,6 +26,19 @@
     options.setAttribute("aria-label", "Target role suggestions");
     options.hidden = true;
     wrapper.append(input, options);
+    const toggle = element("button", "▾");
+    toggle.type = "button";
+    toggle.className = "role-picker-toggle";
+    toggle.setAttribute("aria-label", "Show target role choices");
+    toggle.setAttribute("aria-controls", options.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("pointerdown", event => event.preventDefault());
+    toggle.addEventListener("click", () => {
+      if (!options.hidden && document.activeElement === input) return close();
+      input.focus();
+      render();
+    });
+    wrapper.insertBefore(toggle, options);
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-controls", options.id);
@@ -35,6 +48,7 @@
     function close() {
       options.hidden = true;
       input.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-expanded", "false");
       input.removeAttribute("aria-activedescendant");
       active = -1;
     }
@@ -65,6 +79,7 @@
       input.removeAttribute("aria-activedescendant");
       options.hidden = !choices.length;
       input.setAttribute("aria-expanded", String(!options.hidden));
+      toggle.setAttribute("aria-expanded", String(!options.hidden));
     }
     input.addEventListener("focus", render);
     input.addEventListener("input", render);

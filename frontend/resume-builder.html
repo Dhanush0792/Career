@@ -1180,7 +1180,15 @@ body.jxa-workspace .accordion-section {
 <link rel="stylesheet" href="workspace-studios.css">
 <style media="screen">
   .role-picker { position: relative; min-width: 0; }
-  .role-picker input { width: 100%; }
+  .role-picker input { width: 100%; padding-inline-end: 46px !important; }
+  .role-picker-toggle { position: absolute; inset: 3px 3px 3px auto; width: 38px; border: 0; border-inline-start: 1px solid #E3E8EE; border-radius: 5px; background: #F6F9FC; color: #0A2540; font-size: 16px; cursor: pointer; }
+  .studio-section-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+  .studio-section-menu select { min-height: 36px; max-width: 100%; }
+  .resume-studio .accordion-header { min-height: 44px; }
+  .resume-studio .accordion-section { scroll-margin-top: 80px; }
+  #resume-export-status { font-size: 13px; color: #33465C; }
+  #resume-export-status:empty { display: none; }
+  #resume-export-status[data-error="true"] { color: #AD252D; }
   .role-picker-options { position: absolute; z-index: 6; top: 100%; left: 0; right: 0; max-height: 230px; overflow-y: auto; background: #fff; color: #0A2540; border: 1px solid #9AAAC0; border-radius: 8px; }
   .role-picker-options[hidden] { display: none; }
   .role-picker-options [role=option] { padding: 8px 10px; cursor: pointer; overflow-wrap: anywhere; }
@@ -1218,8 +1226,13 @@ body.jxa-workspace .accordion-section {
   .resume-studio .studio-template-card { min-width: 0; display: grid; justify-items: start; gap: 5px; }
   .resume-studio .studio-template-card[hidden] { display: none; }
   .resume-studio .studio-template-card strong { margin-top: 2px; overflow-wrap: anywhere; }
-  .resume-studio .studio-template-thumb { width: 96px; height: 128px; }
-  .resume-studio .studio-template-thumb > div { transform: scale(.12); }
+  .resume-studio .studio-template-thumb { width: 88px; height: 108px; display: grid; align-content: start; gap: 6px; padding: 10px; background: #fff; }
+  .studio-template-thumb b, .studio-template-thumb i { display: block; background: #B7C4D2; height: 2px; }
+  .studio-template-thumb b { height: 4px; width: 65%; background: #526B82; margin: 0 auto 4px; }
+  .studio-template-thumb i { background: repeating-linear-gradient(to bottom, #C8D1DC 0 1px, transparent 1px 4px); height: 12px; border-top: 1px solid #8092A6; }
+  .studio-template-card[data-template-id$="02"] .studio-template-thumb :is(b,i) { margin-inline: 0; border-top: 0; }
+  .studio-template-card[data-template-id$="03"] .studio-template-thumb i { border-color: #6759BB; }
+  .studio-template-card[data-career-variant="experienced"] .studio-template-thumb i:nth-child(2) { height: 23px; }
   .resume-studio .studio-intake-actions {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #E3E8EE;
@@ -1232,8 +1245,7 @@ body.jxa-workspace .accordion-section {
   .resume-studio .studio-intake-actions .editor-utility { border: 1px solid #C9D3E0; color: #0A2540; background: #fff; cursor: pointer; }
   .resume-studio #resume-intake-screen .studio-intake-actions .intake-btn-primary { background: #5249F0 !important; }
   @media (max-height: 700px) {
-    .resume-studio .studio-template-thumb { width: 72px; height: 70px; }
-    .resume-studio .studio-template-thumb > div { transform: scale(.09); }
+    .resume-studio .studio-template-thumb { width: 70px; height: 78px; gap: 4px; padding: 8px; }
     body.resume-studio #resume-intake-screen > :is(.intake-card, .studio-template-panel) { padding-block: 12px; }
   }
   @media (max-width: 600px) {
@@ -1307,7 +1319,7 @@ body.jxa-workspace .accordion-section {
   }
 </style>
 </head>
-<body class="jxa-workspace resume-studio">
+<body class="jxa-workspace resume-studio" data-sidebar-default="collapsed">
   <nav class="nav" id="main-nav"></nav>
   <div id="app-container">
     <!-- Main Content -->
@@ -1370,8 +1382,8 @@ body.jxa-workspace .accordion-section {
           <div class="ch"><h2 id="resume-templates-title">Choose a template</h2></div>
           <div class="studio-intake-actions">
             <span id="intake-tpl-resolved-hint" role="status"></span>
-            <button type="button" class="editor-utility" onclick="showEditorWorkspace()">Open current draft</button>
-            <button type="button" class="intake-btn-primary" onclick="triggerResumeGeneration()">Create resume</button>
+            <button type="button" class="editor-utility" data-intake-start disabled onclick="showEditorWorkspace()">Open current draft</button>
+            <button type="button" class="intake-btn-primary" data-intake-start disabled onclick="triggerResumeGeneration()">Create resume</button>
           </div>
           <div class="studio-template-gallery" id="resume-template-gallery"></div>
         </section>
@@ -1461,11 +1473,25 @@ function switchResumeTopTab(mode) {
           <div id="completeness-assistant-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:#F4F2FF;border:1px solid #DDD6FE;color:#33465C;font-size:11.5px;line-height:1.45;"></div>
 
           <div id="mode-fields-pane">
+            <div class="studio-section-menu">
+              <label for="resume-section-menu">Edit a section</label>
+              <select id="resume-section-menu" onchange="jumpToResumeSection(this)">
+                <option value="">Choose a section</option>
+                <option value="acc-basics">Contact and summary</option>
+                <option value="acc-skills">Skills</option>
+                <option value="acc-experience">Experience and internships</option>
+                <option value="acc-education">Education</option>
+                <option value="acc-projects">Projects</option>
+                <option value="acc-certs">Certifications</option>
+                <option value="acc-additional">Languages and additional information</option>
+                <option value="acc-layout-settings">Page layout</option>
+              </select>
+            </div>
 
           <!-- 01 Basics & Template -->
           <div class="accordion-section open" id="acc-basics">
             <button type="button" class="accordion-header" aria-expanded="true" aria-controls="acc-basics-body" onclick="toggleAccordion('acc-basics')">
-              <span class="accordion-title">Basics, Template &amp; Contact</span>
+              <span class="accordion-title">Contact, summary and template</span>
               <span class="accordion-chevron" aria-hidden="true">[ - ]</span>
             </button>
             <div class="accordion-body" id="acc-basics-body">
@@ -1550,7 +1576,7 @@ function switchResumeTopTab(mode) {
           <!-- 02 Skills -->
           <div class="accordion-section" id="acc-skills">
             <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-skills-body" onclick="toggleAccordion('acc-skills')">
-              <span class="accordion-title">Skills (Categorized)</span>
+              <span class="accordion-title">Skills</span>
               <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
             </button>
             <div class="accordion-body" id="acc-skills-body">
@@ -1573,7 +1599,7 @@ function switchResumeTopTab(mode) {
             <div class="accordion-body" id="acc-experience-body">
               <div id="experience-list"></div>
               <div style="display:flex;gap:8px;">
-                <button type="button" class="acc-add-btn" onclick="addExperienceRow()">+ Add Experience</button>
+                <button type="button" id="resume-add-experience" class="acc-add-btn" onclick="addExperienceRow()">+ Add Experience</button>
                 <button type="button" class="acc-add-btn" onclick="resetSectionToProfile('experience')" style="opacity:0.8;">Reset to Profile</button>
               </div>
             </div>
@@ -1582,7 +1608,7 @@ function switchResumeTopTab(mode) {
           <!-- 04 Education -->
           <div class="accordion-section" id="acc-education">
             <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-education-body" onclick="toggleAccordion('acc-education')">
-              <span class="accordion-title">Education (UG, PG, Class 12, Class 10)</span>
+              <span class="accordion-title">Education</span>
               <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
             </button>
             <div class="accordion-body" id="acc-education-body">
@@ -1603,7 +1629,7 @@ function switchResumeTopTab(mode) {
             <div class="accordion-body" id="acc-projects-body">
               <div id="projects-list"></div>
               <div style="display:flex;gap:8px;">
-                <button type="button" class="acc-add-btn" onclick="addProjectRow()">+ Add Project</button>
+                <button type="button" id="resume-add-project" class="acc-add-btn" onclick="addProjectRow()">+ Add Project</button>
                 <button type="button" class="acc-add-btn" onclick="resetSectionToProfile('projects')" style="opacity:0.8;">Reset to Profile</button>
               </div>
             </div>
@@ -1627,7 +1653,7 @@ function switchResumeTopTab(mode) {
           <!-- 07 Languages, Additional & Section Visibility -->
           <div class="accordion-section" id="acc-additional">
             <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-additional-body" onclick="toggleAccordion('acc-additional')">
-              <span class="accordion-title">Languages, Additional &amp; Sections</span>
+              <span class="accordion-title">Languages and additional information</span>
               <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
             </button>
             <div class="accordion-body" id="acc-additional-body">
@@ -1654,7 +1680,7 @@ function switchResumeTopTab(mode) {
 
           <!-- Custom Sections -->
           <div id="custom-sections-container"></div>
-          <div style="display:flex;gap:8px;align-items:center;margin:8px 0 12px;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px dashed #DDD6FE;">
+          <div style="display:flex;gap:8px;align-items:center;margin:8px 0 12px;padding:8px 10px;border-radius:8px;background:#F6F9FC;border:1px solid #D9E3EF;flex-wrap:wrap;">
             <select id="custom-section-preset" aria-label="Custom Section Type" style="flex:1;background:#FFFFFF;color:#0A2540;border:1px solid #E3E8EE;border-radius:5px;padding:5px 8px;font-size:11.5px;">
               <option value="Achievements">Achievements</option>
               <option value="Awards">Awards</option>
@@ -1677,7 +1703,7 @@ function switchResumeTopTab(mode) {
           <!-- Collapsible Adaptive Layout Settings -->
           <div class="accordion-section" id="acc-layout-settings">
             <button type="button" class="accordion-header" aria-expanded="false" aria-controls="acc-layout-settings-body" onclick="toggleAccordion('acc-layout-settings')">
-              <span class="accordion-title">Adaptive Layout &amp; Typography</span>
+              <span class="accordion-title">Page layout and typography</span>
               <span class="accordion-chevron" aria-hidden="true">[ + ]</span>
             </button>
             <div class="accordion-body" id="acc-layout-settings-body">
@@ -1768,7 +1794,7 @@ function switchResumeTopTab(mode) {
                 <div style="position:relative; display:flex; align-items:center; gap:6px;">
                   <button type="button" id="btn-export-pdf" class="btn btn-primary" onclick="exportPDF()" style="padding: 4px 12px; font-size: 11px; font-family: var(--mono); font-weight: 700; height: 28px; display: inline-flex; align-items: center; gap: 6px;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>EXPORT PDF</span>
+                    <span>Export PDF</span>
                   </button>
                   <button type="button" onclick="toggleMenuDropdown(event)" style="background:#F8FAFC; border: 1px solid var(--border-color); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; padding: 2px 9px; border-radius: 6px; height: 28px; display: inline-flex; align-items: center; justify-content: center;" title="More Export Formats">
                     &#8942;
@@ -1781,6 +1807,7 @@ function switchResumeTopTab(mode) {
                   </div>
                 </div>
               </div>
+              <div id="resume-export-status" role="status"></div>
               <details id="resume-readiness" class="resume-readiness">
                 <summary><span id="readiness-label">ATS readiness · Not assessed</span><span id="readiness-meter" aria-hidden="true"></span></summary>
                 <div id="readiness-content"></div>
@@ -1798,13 +1825,13 @@ function switchResumeTopTab(mode) {
   </div>
 
 
-  <script src="shared-shell.js?v=4"></script>
+  <script src="shared-shell.js?v=6"></script>
   <script src="assets/js/resume-engine.js?v=5"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
   <script src="assets/js/parsing/skill-taxonomy.js"></script>
   <script src="assets/js/resume-roles.js"></script>
-  <script src="assets/js/resume-intelligence.js"></script>
-  <script src="assets/js/resume-intelligence-ui.js" defer></script>
+  <script src="assets/js/resume-intelligence.js?v=2"></script>
+  <script src="assets/js/resume-intelligence-ui.js?v=2" defer></script>
   <script>
     if (typeof requireAuth === "function") {
       requireAuth();
@@ -2814,6 +2841,15 @@ function switchResumeTopTab(mode) {
       if (hint && template) hint.textContent = `Selected: ${template.name.replace(/ \(.*\)$/, "")} · ${FREE_RESUME_TPLS.has(template.id) ? "Free" : "Pro"}`;
     }
 
+    function jumpToResumeSection(select) {
+      const section = document.getElementById(select.value);
+      if (!section) return;
+      if (!section.classList.contains("open")) toggleAccordion(section.id);
+      section.querySelector(".accordion-header").focus({ preventScroll: true });
+      section.scrollIntoView({ block: "start" });
+      select.value = "";
+    }
+
     function renderIntakeTemplateGallery() {
       const sel = document.getElementById("intake-template");
       if (!sel || !Engine || !Engine.TEMPLATE_REGISTRY) {
@@ -2836,17 +2872,18 @@ function switchResumeTopTab(mode) {
       gallery.replaceChildren();
       for (const template of Object.values(Engine.TEMPLATE_REGISTRY)) {
         const isFree = FREE_RESUME_TPLS.has(template.id);
-        const model = Engine.normalizeProfileToResume(activeUserProfile, {}, { templateId: template.id });
+        const variantLabel = template.careerVariant === "experienced" ? "Experienced" : "Fresher";
         const card = document.createElement("button");
         card.type = "button";
         card.className = "studio-template-card";
         card.dataset.templateId = template.id;
         card.dataset.careerVariant = template.careerVariant;
         card.innerHTML = `
-          <div class="studio-template-thumb" aria-hidden="true" inert><div>${Engine.renderResumeHtml(model, template.id)}</div></div>
+          <div class="studio-template-thumb" aria-hidden="true"><b></b><i></i><i></i><i></i></div>
           <strong>${Engine.escHtml(template.name.replace(/ \(.*\)$/, ""))}</strong>
-          <small class="studio-template-tier${isFree ? " free" : ""}">${isFree ? "Free" : "Pro"}</small>`;
+          <small class="studio-template-tier${isFree ? " free" : ""}">${variantLabel} · ${isFree ? "Free" : "Pro"}</small>`;
         card.addEventListener("click", () => {
+          document.getElementById("intake-experience").value = template.careerVariant;
           sel.value = template.id;
           onIntakeTemplateChange();
         });
@@ -2857,9 +2894,7 @@ function switchResumeTopTab(mode) {
 
     function updateIntakeTemplateSelection() {
       const selected = resolveIntakeTemplateId();
-      const variant = document.getElementById("intake-experience").value;
       for (const card of document.querySelectorAll("#resume-template-gallery button")) {
-        card.hidden = card.dataset.careerVariant !== variant;
         card.setAttribute("aria-pressed", String(card.dataset.templateId === selected));
       }
     }
@@ -2889,7 +2924,7 @@ function switchResumeTopTab(mode) {
     function showIntakeScreen() {
       document.getElementById("resume-intake-screen").style.display = "flex";
       document.getElementById("resume-builder-app").style.display = "none";
-      renderIntakeTemplateGallery();
+      updateIntakeTemplateSelection();
     }
 
     function showEditorWorkspace() {
@@ -2961,7 +2996,13 @@ function switchResumeTopTab(mode) {
 
     async function exportPDF() {
       const btn = document.getElementById("btn-export-pdf");
-      if (btn) btn.disabled = true;
+      if (btn.disabled) return;
+      const label = btn.querySelector("span");
+      const status = document.getElementById("resume-export-status");
+      btn.disabled = true;
+      label.textContent = "Preparing PDF…";
+      status.textContent = "Generating your PDF. The download will start automatically.";
+      delete status.dataset.error;
       try {
         const draft = collectEditorDraft();
         delete draft.customLatexSource;
@@ -2972,6 +3013,7 @@ function switchResumeTopTab(mode) {
         }
         const res = await fetch(`${apiBase}/resume/generate`, {
           method: "POST",
+          signal: AbortSignal.timeout(45000),
           headers: {
             "Content-Type": "application/json",
             ...(token ? { "Authorization": `Bearer ${token}` } : {})
@@ -2988,6 +3030,8 @@ function switchResumeTopTab(mode) {
         if (!res.ok) {
           const errJson = await res.json().catch(() => ({}));
           if (res.status === 403 && errJson.code === "QUOTA_EXCEEDED" && window.JobXApplyPaywall) {
+            status.textContent = errJson.error || "Monthly PDF export limit reached.";
+            status.dataset.error = "true";
             window.JobXApplyPaywall.show({ featureKey: "resume_export", title: "Monthly Resume Export Limit Reached", message: errJson.error });
             return;
           }
@@ -3006,11 +3050,15 @@ function switchResumeTopTab(mode) {
         a.remove();
         URL.revokeObjectURL(url);
         saveResumeDraft(false);
-        if (typeof showToast === "function") showToast("Vector A4 PDF downloaded!", "success");
+        status.textContent = "PDF download started.";
       } catch (err) {
-        alert(err.message || "Could not export PDF.");
+        status.textContent = err.name === "TimeoutError"
+          ? "PDF generation timed out. Check your downloads before trying again."
+          : (err.message || "Could not export PDF.");
+        status.dataset.error = "true";
       } finally {
-        if (btn) btn.disabled = false;
+        btn.disabled = false;
+        label.textContent = "Export PDF";
       }
     }
 
@@ -3060,6 +3108,18 @@ function switchResumeTopTab(mode) {
         editorCol.addEventListener("input", markUnsavedAndUpdate);
         editorCol.addEventListener("change", markUnsavedAndUpdate);
       }
+
+      const intake = document.getElementById("resume-intake-screen");
+      const intakeCareer = document.getElementById("intake-experience");
+      const intakeTemplate = document.getElementById("intake-template");
+      renderIntakeTemplateGallery();
+      let choseCareerOrTemplate = false;
+      intake.addEventListener("change", event => {
+        if (event.target === intakeCareer || event.target === intakeTemplate) choseCareerOrTemplate = true;
+      });
+      intake.addEventListener("click", event => {
+        if (event.target.closest(".studio-template-card")) choseCareerOrTemplate = true;
+      });
 
       try {
         const state = await window.CareerBridgeSync.loadProfile();
@@ -3115,7 +3175,7 @@ function switchResumeTopTab(mode) {
       lastSnapshotJson = JSON.stringify(collectEditorDraft());
 
       const rec = initialNorm.professional.careerClassification;
-      if (requestedTpl) {
+      if (requestedTpl && !choseCareerOrTemplate) {
         const tplMeta = Engine.TEMPLATE_REGISTRY[requestedTpl];
         document.getElementById("intake-experience").value = tplMeta.careerVariant === "experienced" ? "experienced" : "fresher";
         if (rec) document.getElementById("intake-level-rec").textContent = `Recommended: ${rec.recommendedLevel}`;
@@ -3123,11 +3183,12 @@ function switchResumeTopTab(mode) {
         document.getElementById("res-template-id").value = tplMeta.id;
         updateIntakeTemplateHint();
       } else if (rec) {
-        document.getElementById("intake-experience").value = rec.recommendedLevel;
+        if (!choseCareerOrTemplate) intakeCareer.value = rec.recommendedLevel;
         document.getElementById("intake-level-rec").textContent = `Recommended: ${rec.recommendedLevel}`;
         onIntakeCareerChange();
       }
-      renderIntakeTemplateGallery();
+      updateIntakeTemplateSelection();
+      document.querySelectorAll("[data-intake-start]").forEach(button => { button.disabled = false; });
 
       const mode = urlParams.get("mode");
       if (mode === "import" && importedProfile) {

@@ -92,3 +92,11 @@
 
 - Added 300 roles, 25 category packs, evidence-based summary alternatives and an explicit bullet editor. Added a local readiness indicator to the existing preview. Existing scoring, templates, export and extension entry points remain available.
 - PASS — targeted intelligence suite, Resume/API 48/48, extension 104/104 and synthetic Chrome workflow. See [implementation report](../JOBXAPPLY_ROLE_BASED_RESUME_INTELLIGENCE_AND_ATS_READINESS_REPORT.md) for actual coverage, artifacts and open acceptance. Local changes only per the task brief.
+
+## 2026-12-08 — Resume Studio responsiveness and readiness
+
+- Render all six template choices before profile sync. Use lightweight thumbnails in setup and the rendered resume in the editor. Keep the selected template and career level intact during sync.
+- Add a visible role dropdown control and a section picker in the editor. Start Resume Studio with the desktop sidebar collapsed and allow manual expansion.
+- Show PDF progress and errors in the preview toolbar, suppress overlapping exports, and time out stalled generation. Preserve the existing server PDF endpoint and export entitlements.
+- Require a documented contribution for full content points and distinguish role relevance from overall readiness.
+- PASS — Resume API suite 48/48, extension verifier 104/104, intelligence regression and Chrome with delayed profile sync and delayed PDF response. Chrome also covered keyboard role selection, editor navigation, draft persistence, and four viewport sizes. Axe still reports contrast and accessible-name issues. Live signed-in profile and export remain unverified.
