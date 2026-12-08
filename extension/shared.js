@@ -1,3 +1,4 @@
+import "./portal-support.js";
 export const PRODUCTION_APP_ORIGIN = "https://jobxapply.netlify.app";
 
 export function isDevManifest() {
@@ -173,64 +174,59 @@ export const FIELD_ALIASES = {
 
 export const PORTAL_RULES = [
   {
-    match: /naukri\.com/i,
+    match: /(?:^|\.)naukri\.com$/i,
     tier: "Tier 1 - Dedicated field-map",
     portal: "Naukri",
     notes: "Multi-step wizard, tag inputs, and bucketed salary fields."
   },
   {
-    match: /linkedin\.com/i,
+    match: /(?:^|\.)linkedin\.com$/i,
     tier: "Tier 1 - Dedicated field-map",
     portal: "LinkedIn",
     notes: "Easy Apply and profile forms need separate step handling."
   },
   {
-    match: /wellfound\.com|angel\.co/i,
+    match: /(?:^|\.)(?:wellfound\.com|angel\.co)$/i,
     tier: "Tier 1 - Dedicated field-map",
     portal: "Wellfound",
     notes: "Rich-text bio sections, selector overrides."
   },
   {
-    match: /indeed\.com/i,
+    match: /(?:^|\.)indeed\.com$/i,
     tier: "Tier 1 - Dedicated field-map",
     portal: "Indeed",
     notes: "Form-level check overrides and redirection triggers."
   },
   {
-    match: /myworkdayjobs\.com/i,
+    match: /(?:^|\.)myworkdayjobs\.com$/i,
     tier: "Tier 2 - ATS-pattern map",
     portal: "Workday",
     notes: "Persistent wizard with strict validation and combobox widgets."
   },
   {
-    match: /boards\.greenhouse\.io|job-boards\.greenhouse\.io/i,
+    match: /^(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io$/i,
     tier: "Tier 2 - ATS-pattern map",
     portal: "Greenhouse",
     notes: "Clean semantic HTML, strong core field mapping."
   },
   {
-    match: /jobs\.lever\.co/i,
+    match: /^jobs(?:\.eu)?\.lever\.co$/i,
     tier: "Tier 2 - ATS-pattern map",
     portal: "Lever",
     notes: "Single-page form with some auto-parsed fields that must be verified."
-  },
-  {
-    match: /icims\.com/i,
-    tier: "Tier 2 - ATS-pattern map",
-    portal: "iCIMS",
-    notes: "Strict formatting and rigid multi-page validation."
-  },
-  {
-    match: /smartrecruiters\.com/i,
-    tier: "Tier 2 - ATS-pattern map",
-    portal: "SmartRecruiters",
-    notes: "Modern single-page form with conversational screening questions."
   }
 ];
 
 export function getPortalRule(url) {
-  const target = String(url || "");
-  return PORTAL_RULES.find((rule) => rule.match.test(target)) || {
+  const detected = globalThis.JXAPortalSupport.detect(url);
+  if (detected) return {
+    portal: detected.name,
+    tier: detected.name === "Ashby" ? "Tier 2 - ATS-pattern map" : "Tier 3 - Form-based",
+    notes: detected.note
+  };
+  let host = "";
+  try { host = new URL(url).hostname; } catch (_) {}
+  return PORTAL_RULES.find((rule) => rule.match.test(host)) || {
     tier: "Tier 3 - Default heuristic engine",
     portal: "Unknown",
     notes: "Fallback confidence-scoring engine with manual review flags."

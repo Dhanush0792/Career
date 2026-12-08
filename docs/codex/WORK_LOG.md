@@ -148,3 +148,9 @@
 - Autofill Lab renders bundled maps immediately, refreshes remote maps independently, and shows profile loading feedback before computing coverage.
 - Admin access verification uses a visible skeleton and an error/retry state. Overview requests run concurrently and reuse the initial verification response for statistics. The user detail dialog clears stale controls, aborts outdated requests and exposes a retry on failure.
 - Edge fixtures verified the access skeleton, statistics rendering while health was pending, one stats request on cold entry, profile fetch failure and successful retry, and Lab selection before profile sync. The public backend health endpoint returned HTTP 200 in 0.37 seconds. The private Render crash logs were unavailable, so the exit cause remains unverified.
+
+## 2026-12-08 - Portal catalog and form coverage
+
+- Added hosted portal detection for Workable, Recruitee, Teamtailor, Personio, Breezy HR, Jobvite, Oracle Recruiting and SAP SuccessFactors. Fixed shared Ashby recognition and aligned iCIMS, SmartRecruiters, BambooHR, Rippling and Taleo with the catalog. Lab labels form-based support separately from mapped support.
+- Autofill now scopes writes to a single qualifying candidate form and recognizes standard contact autocomplete attributes. It avoids unrelated newsletter, sign-in and search forms, and skips multiple plausible candidate forms.
+- Edge fixtures verified Greenhouse, a Workable-shaped application, a custom career site, portal URL recognition, and the homepage and Lab catalog. The existing verifier passed 104 checks. Rebuilt the three allowlisted extension ZIPs at version 0.1.1. Hosted employer forms and marketplace releases were outside the test.

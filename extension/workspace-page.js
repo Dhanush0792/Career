@@ -35,7 +35,7 @@ export async function inspectPage(tab = null) {
     company: job ? jd.company : "",
     location: job ? jd.location : "",
     description: job ? jd.description : "",
-    form: Boolean(form?.applicationLikely || (job && form?.count))
+    form: Boolean(form?.applicationLikely)
   };
 }
 

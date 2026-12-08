@@ -103,6 +103,45 @@ async function main() {
     assert.equal((await send({ type: "jobxapply:insertCoverLetter", text: "Replacement" })).ok, false);
     assert.equal(await page.evaluate(() => submissions), 0);
     await screenshot("autofill-fixture-after.png");
+    const { getPortalRule } = await import("../extension/shared.js");
+    for (const [address, portal] of [
+      ["https://jobs.ashbyhq.com/example/job/application", "Ashby"],
+      ["https://apply.workable.com/example/j/TEST/apply/", "Workable"],
+      ["https://example.recruitee.com/o/engineer/c/new", "Recruitee"],
+      ["https://example.na.teamtailor.com/jobs/42/applications/new", "Teamtailor"],
+      ["https://example.jobs.personio.de/job/42", "Personio"],
+      ["https://example.breezy.hr/p/42/apply", "Breezy HR"],
+      ["https://jobs.jobvite.com/example/job/42/apply", "Jobvite"],
+      ["https://example.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/42", "Oracle Recruiting"],
+      ["https://career5.successfactors.eu/career?company=example", "SAP SuccessFactors"],
+      ["https://company.bamboohr.com/careers/42", "BambooHR"],
+      ["https://ats.rippling.com/example/jobs/42", "Rippling"],
+      ["https://example.taleo.net/careersection/1/jobdetail.ftl", "Taleo"],
+      ["https://apply.workable.com.example.test/jobs/42", "Unknown"],
+      ["https://example.test/jobs/42?next=https://apply.workable.com", "Unknown"],
+      ["https://example.oraclecloud.com/console", "Unknown"]
+    ]) assert.equal(getPortalRule(address).portal, portal, address);
+    for (const address of ["https://apply.workable.com/example/j/TEST/apply/", "https://careers.example.test/opening/42"]) {
+      await context.route(address, route => route.fulfill({ contentType: "text/html", body: `
+        <title>Candidate application</title>
+        <form id="newsletter"><label>Name <input></label><label>Email <input type="email"></label></form>
+        <section role="form" aria-label="Candidate application">
+          <label>First name <input autocomplete="given-name"></label>
+          <label>Last name <input autocomplete="family-name"></label>
+          <label>Email <input autocomplete="email"></label>
+          <label>City <input autocomplete="address-level2"></label>
+        </section>
+      ` }));
+      await page.goto(address);
+      const answer = await worker.evaluate(async ({ address, profile }) => {
+        const tab = (await chrome.tabs.query({})).find(item => item.url === address);
+        return chrome.tabs.sendMessage(tab.id, { type: "jobxapply:applyAutofill", expectedUrl: address, profile });
+      }, { address, profile: { ...profile, email: "candidate@example.test" } });
+      assert.equal(answer.filledCount, 4, address);
+      assert.equal(await page.locator("[autocomplete=given-name]").inputValue(), "Alex");
+      assert.equal(await page.locator("[autocomplete=address-level2]").inputValue(), "Bengaluru");
+      assert.equal(await page.locator("#newsletter input[type=email]").inputValue(), "");
+    }
     console.log(JSON.stringify({ browser: await worker.evaluate(() => navigator.userAgent), elapsedMs, result }, null, 2));
   } finally {
     await context.close();

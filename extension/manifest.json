@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JobXApply Autofill",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JobXApply profile sync, portal coverage, and safe autofill helpers.",
   "action": {
     "default_popup": "popup.html",
@@ -43,6 +43,7 @@
       ],
       "js": [
         "jd-extractor.js",
+        "portal-support.js",
         "content.js"
       ],
       "run_at": "document_idle"

@@ -15,6 +15,7 @@ const ALLOWLIST_FILES = [
   "manifest.json",
   "background.js",
   "content.js",
+  "portal-support.js",
   "jd-extractor.js",
   "shared.js",
   "popup.html",

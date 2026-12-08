@@ -239,6 +239,7 @@ footer{background:var(--l);padding:80px 0 50px;font-size:14px;margin-top:80px;po
 .hub .hc{padding:36px 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type": "FAQPage","mainEntity":[{"@type":"Question","name":"Is JobXApply free to start?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unlimited job application autofill and tracking are free forever."}}]}</script>
+<script src="portal-support.js?v=1"></script>
 </head>
 <body>
 <div class="ban">Free tools are live: ATS checker, resume builder, cover letters and more.<a href="ats-checker.html">Explore</a></div>
@@ -270,7 +271,7 @@ footer{background:var(--l);padding:80px 0 50px;font-size:14px;margin-top:80px;po
 </div>
 </section>
 
-<section class="logos"><div class="c"><p>Works with the portals you apply on</p><div class="mq"><div class="mt" id="mt"></div></div></div></section>
+<section class="logos"><div class="c"><p>Recognized job boards and recruiting platforms</p><div class="mq"><div class="mt" id="mt"></div></div></div></section>
 
 <section class="sec" style="padding-top:40px"><div class="c">
 <h2 class="h2">Flexible tools for every job search.</h2>
@@ -351,7 +352,7 @@ function closeP(){tm=setTimeout(function(){mega.classList.remove("o");btns.forEa
 btns.forEach(function(b){b.addEventListener("mouseenter",function(){openP(b)});b.addEventListener("focus",function(){openP(b)});b.addEventListener("click",function(){openP(b)})});
 hd.addEventListener("mouseleave",closeP);bg.addEventListener("mouseenter",function(){clearTimeout(tm)});addEventListener("keydown",function(e){if(e.key=="Escape"){clearTimeout(tm);mega.classList.remove("o")}});
 /* marquee */
-var PN=["LinkedIn","Naukri","Workday","Greenhouse","Lever","iCIMS","SmartRecruiters","Indeed","Glassdoor","Ashby","Rippling","BambooHR","Taleo","Monster","Wellfound"],mh=PN.map(function(p){return "<span>"+p+"</span>"}).join("");$("#mt").innerHTML=mh+mh;
+var PN=["LinkedIn","Naukri","Workday","Greenhouse","Lever","iCIMS","SmartRecruiters","Indeed","Glassdoor","Ashby","Rippling","BambooHR","Taleo","Monster","Wellfound"];PN=[...new Set(PN.concat(JXAPortalSupport.portals.map(portal=>portal.name)))];var mh=PN.map(function(p){return "<span>"+p+"</span>"}).join("");$("#mt").innerHTML=mh+mh;
 /* reveal states */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in2");io.unobserve(e.target)}})},{threshold:.45});[].forEach.call(document.querySelectorAll("[data-io]"),function(n){io.observe(n)});
 /* accordion */

@@ -248,7 +248,8 @@ function getActivePortalMap() {
   if (rule && ATS_PORTAL_MAPS[rule.portal]) {
     return { ...ATS_PORTAL_MAPS[rule.portal] };
   }
-  return {};
+  const portal = globalThis.JXAPortalSupport.detect(currentUrl);
+  return portal ? globalThis.JXAPortalSupport.fields(portal.name) : {};
 }
 
 let extensionEnabled = true;
@@ -288,7 +289,7 @@ function isJobPage() {
   }
   
   // Whitelisted Tier 1 & 2 portals
-  if (KNOWN_PORTALS.some(p => host.includes(p))) {
+  if (globalThis.JXAPortalSupport.detect(location.href) || KNOWN_PORTALS.some(p => host.includes(p))) {
     return true;
   }
 
@@ -1136,19 +1137,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message?.type === "jobxapply:getFieldStats") {
     try {
-      const inputs = Array.from(document.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']), textarea, select"));
-      const visible = inputs.filter(el => {
-        const style = window.getComputedStyle(el);
-        return el.getClientRects().length && !el.matches(":disabled, [readonly], [type=password], [type=search]") &&
-          style.display !== "none" && style.visibility !== "hidden";
-      });
-      const labels = visible.map(el => [el.name, el.id, el.autocomplete, getElementLabelText(el)].join(" "));
-      const identity = labels.filter(label => /(?:first|last|full|given|family)[\s_-]*name|e.?mail|phone/i.test(label)).length;
-      const resume = labels.some(label => /resume|curriculum\s*vitae|\bcv\b/i.test(label));
-      const application = visible.some(el => /\b(?:apply|application|candidate|applicant)\b/i.test(
-        [el.form?.id, el.form?.getAttribute("aria-label"), el.form?.getAttribute("action")].join(" ")
-      ));
-      sendResponse({ ok: true, count: visible.length, applicationLikely: resume || identity >= 3 || (application && visible.length > 0) });
+      const controls = candidateApplicationControls();
+      sendResponse({ ok: true, count: controls.length, applicationLikely: controls.length > 0 });
     } catch (err) {
       sendResponse({ ok: true, count: 0 });
     }
@@ -1743,9 +1733,17 @@ function applicationKey(value) {
 
 function applicationField(el, entries, portalMap) {
   const signals = applicationLabel(el).map(label => applicationKey(label).replace(/ (?:required|optional)$/, ""));
-  const personal = { "given-name": "firstname", "family-name": "lastname", "additional-name": "middlename", name: "fullname" };
+  const personal = {
+    "given-name": "firstname", "family-name": "lastname", "additional-name": "middlename",
+    name: "fullname", email: "email", tel: "phone", "address-level2": "city", "address-level1": "state",
+    "country-name": "country", "postal-code": "pincode"
+  };
   const semantic = personal[el.autocomplete?.split(/\s+/).at(-1)];
   if (semantic) return semantic;
+  if (signals.includes("vorname")) return "firstname";
+  if (signals.includes("nachname")) return "lastname";
+  if (signals.includes("telefonnummer")) return "phone";
+  if (signals.includes("wohnort")) return "city";
   const hinted = signals.join(" ");
   if (/\b(?:first|given|legal first|preferred first) name\b|\bfirstname\b/.test(hinted)) return "firstname";
   if (/\b(?:last|family) name\b|\b(?:lastname|surname)\b/.test(hinted)) return "lastname";
@@ -1779,6 +1777,37 @@ function applicationField(el, entries, portalMap) {
 function visibleApplicationControl(el) {
   return el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" &&
     !el.matches(":disabled, [readonly], [aria-disabled='true'], [type=hidden], [type=submit], [type=button], [type=reset], [type=image]");
+}
+
+function candidateApplicationControls() {
+  const candidates = Array.from(document.querySelectorAll("input, textarea, select"))
+    .filter(el => visibleApplicationControl(el) && (el.type === "file" || !isSensitiveOrBlockedInput(el)));
+  const scopes = new Map();
+  for (const el of candidates) {
+    const scope = el.form || el.closest('[role="form"]');
+    if (!scope) continue;
+    if (!scopes.has(scope)) scopes.set(scope, []);
+    scopes.get(scope).push(el);
+  }
+  const jobContext = /\/(?:jobs?|careers?|apply|application|vacanc(?:y|ies)|positions?)(?:[/-]|$)/i.test(location.pathname) ||
+    Boolean(globalThis.JXAPortalSupport.detect(location.href));
+  const qualified = [];
+  for (const [scope, controls] of scopes) {
+    const keys = new Set(controls.filter(el => el.type !== "file")
+      .map(el => applicationField(el, Object.keys(FIELD_ALIASES), {})));
+    const scopeLabel = applicationKey([scope.id, scope.getAttribute("aria-label"), scope.getAttribute("name")].join(" "));
+    if (/\b(?:newsletter|subscribe|mailing list|contact us|sign in|log in|login|job alert|search)\b/.test(scopeLabel)) continue;
+    const applicationScope = /\b(?:job application|employment application|candidate|applicant|application form|application|apply)\b/.test(scopeLabel);
+    const resume = controls.some(el => el.type === "file" &&
+      applicationLabel(el).some(label => /\b(?:resume|résumé|cv|curriculum vitae)\b/i.test(applicationKey(label))));
+    const name = keys.has("fullname") || (keys.has("firstname") && keys.has("lastname"));
+    if ((resume && (name || keys.has("email"))) ||
+        ((jobContext || applicationScope) && ((name && keys.has("email")) || (applicationScope && name && keys.has("phone"))))) {
+      qualified.push(controls);
+    }
+  }
+  // Multiple candidate forms are ambiguous, such as an application plus a talent-pool signup.
+  return qualified.length === 1 ? qualified[0] : [];
 }
 
 function matchingApplicationOption(options, value) {
@@ -1904,8 +1933,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const education = rawProfile.educationEntries?.length ? rawProfile.educationEntries : rawProfile.education;
     const entries = [...new Set([...Object.keys(payload), ...Object.keys(FIELD_ALIASES)])];
     const maps = { ...getActivePortalMap(), ...customPortalMap };
-    const controls = () => Array.from(document.querySelectorAll("input, textarea, select"))
-      .filter(el => visibleApplicationControl(el) && el.closest("form") && (el.type === "file" || !isSensitiveOrBlockedInput(el)));
+    const controls = candidateApplicationControls;
     const seen = new Set();
     const radioGroups = new Set();
     const fieldGroup = el => el.closest("[data-education-entry], fieldset");
@@ -1963,7 +1991,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
             status = el.value === match.value && el.isConnected ? "filled" : "validation-failed";
           }
         } else if (el.type === "radio") {
-          const radios = Array.from(el.form.querySelectorAll("input[type=radio]")).filter(item => item.name === el.name && visibleApplicationControl(item));
+          const radios = Array.from((el.form || el.closest('[role="form"]')).querySelectorAll("input[type=radio]")).filter(item => item.name === el.name && visibleApplicationControl(item));
           const option = matchingApplicationOption(radios.map(input => ({ input, value: input.value, label: Array.from(input.labels || [], l=>l.textContent).join(" "), getAttribute: () => null, matches: () => false })), value);
           if (radios.some(input => input.checked)) status = "already-completed";
           else if (!option) status = "no-matching-option";

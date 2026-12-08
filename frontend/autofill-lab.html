@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="workspace-design.css?v=3">
 <script src="shared-shell.js?v=3"></script>
+<script src="portal-support.js?v=1"></script>
 <style>
   body.jxa-workspace {
     background: #F6F9FC;
@@ -589,7 +590,22 @@ const PROFILE_DISPLAY_FIELDS = [
 
 let currentProfile = {};
 let profileLoaded = false;
-let currentMaps = BUILT_IN_PORTAL_MAPS;
+const catalogMaps = Object.fromEntries(JXAPortalSupport.portals.map(portal => [
+  portal.name.toLowerCase(), {
+    tier: portal.name === 'Ashby' ? 'Mapped' : 'Form-based',
+    label: portal.name, notes: portal.note, fields: JXAPortalSupport.fields(portal.name)
+  }
+]));
+function combineLabMaps(remote = {}) {
+  const maps = { ...catalogMaps };
+  for (const [name, map] of Object.entries({ ...BUILT_IN_PORTAL_MAPS, ...remote })) {
+    const key = name.toLowerCase();
+    if (!map || typeof map !== 'object') continue;
+    maps[key] = { ...maps[key], ...map, fields: map.fields || (map.tier ? maps[key]?.fields : map) };
+  }
+  return maps;
+}
+let currentMaps = combineLabMaps();
 let activePortal = null;
 
 // Load profile + portal maps
@@ -619,7 +635,7 @@ async function refreshLabMaps() {
     if (res.ok) {
       const data = await res.json();
       if (data?.maps && typeof data.maps === 'object') {
-        currentMaps = { ...BUILT_IN_PORTAL_MAPS, ...data.maps };
+        currentMaps = combineLabMaps(data.maps);
         renderPortalList();
         if (activePortal) renderFieldMap(activePortal);
         addLog('[MAPS] Portal maps loaded from server. ' + Object.keys(currentMaps).length + ' portals.', 'info');
@@ -663,7 +679,7 @@ function renderPortalList() {
     button.className = 'portal-item';
     button.setAttribute('aria-pressed', 'false');
     const name = document.createElement('span');
-    name.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+    name.textContent = currentMaps[key].label || key.charAt(0).toUpperCase() + key.slice(1);
     const tier = document.createElement('span');
     tier.className = 'portal-tier';
     tier.textContent = currentMaps[key].tier || 'Generic';
@@ -713,7 +729,7 @@ function renderFieldMap(portalKey) {
   const circumference = 2 * Math.PI * 30;
   const offset = circumference - (pct / 100) * circumference;
   const ringClass = pct >= 70 ? 'good' : (pct < 40 ? 'warn' : '');
-  const portalName = portalKey.charAt(0).toUpperCase() + portalKey.slice(1);
+  const portalName = map.label || portalKey.charAt(0).toUpperCase() + portalKey.slice(1);
 
   document.getElementById('coverage-label').textContent = profileLoaded ? `${pct}% covered` : "Coverage pending";
   const heroPill = document.getElementById('hero-coverage-pill');
@@ -731,7 +747,8 @@ function renderFieldMap(portalKey) {
         <div class="coverage-ring-center">${profileLoaded ? pct + "%" : "—"}</div>
       </div>
       <div class="coverage-meta">
-        <div class="coverage-meta__title">${escapeLabText(portalName)} Field Coverage</div>
+        <div class="coverage-meta__title">${escapeLabText(portalName)} Profile Coverage</div>
+        ${map.notes ? `<div class="coverage-meta__sub">${escapeLabText(map.notes)}</div>` : ""}
         <div class="coverage-meta__sub">${profileLoaded ? `${filledCount} of ${keys.length} mapped fields have profile data` : "Waiting for profile data"}</div>
         <div class="coverage-bar"><div class="coverage-fill ${pct >= 70 ? 'good' : ''}" style="width:${pct}%"></div></div>
       </div>
