@@ -79,7 +79,7 @@ export async function attachExistingResume(file, job) {
   });
 }
 
-export async function attachTargetedResume(pdf) {
+export async function attachTargetedResume(pdf, documentKind = "resume") {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id !== pdf.tabId || tab.url !== pdf.url || !pdf.isCurrent()) {
     throw new Error("The active job changed. Attach on the original job page.");
@@ -88,6 +88,7 @@ export async function attachTargetedResume(pdf) {
     type: "jobxapply:injectResumeFile",
     fileData: pdf.fileData,
     fileName: pdf.fileName,
+    documentKind,
     expectedUrl: pdf.url
   }, { frameId: 0 });
   if (!answer?.ok) throw new Error(answer?.error || "Use Download PDF and attach the file manually.");

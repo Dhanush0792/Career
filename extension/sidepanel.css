@@ -74,10 +74,17 @@ label { font-weight: 550; }
 .brand img { border-radius: 7px; }
 .brand-accent { color: var(--primary-hover); }
 
-.popup { width: min(368px, 100vw); }
-.popup-main { padding: 14px 16px; }
-.popup .quick-actions { gap: 8px; }
-.popup h1 { font-size: 23px; overflow-wrap: anywhere; }
+/* A toolbar popup has a content-sized viewport. Do not size it from vw. */
+.popup-document { width: 380px; overflow-x: hidden; }
+.popup { width: 100%; max-height: 580px; overflow-x: hidden; overflow-y: auto; font-size: 13px; }
+.popup-main { padding: 16px; }
+.popup .stack { gap: 12px; }
+.popup h1 { font-size: 22px; overflow-wrap: anywhere; text-wrap: balance; }
+.popup .job-context p { font-size: 13px; }
+.popup :is(.button, input, select) { min-height: 42px; }
+.popup .account-row > div { min-width: 0; }
+.popup :is(#profileName, #profileEmail) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.popup #profileEmail:focus { white-space: normal; overflow-wrap: anywhere; }
 .connect-hero { padding: 9px 0 12px; }
 .connect-hero .context-label { color: var(--primary-hover); margin-bottom: 7px; }
 .connect-hero p { margin-top: 6px; }

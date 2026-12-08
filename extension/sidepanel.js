@@ -1,5 +1,7 @@
 import { WEBSITE, autofillPage, fillOutcome, getActiveTab, hasProfile, inspectPage, looksLikeJobDescription, pageStatus, portalLabel } from "./workspace-page.js";
 import { prepareTargetedResume, downloadTargetedResume, previewTargetedResume, attachTargetedResume, attachExistingResume } from "./targeted-resume-client.js";
+import { buildCoverLetterPdf } from "./resume-pdf-builder.js";
+import { uint8ToBase64 } from "./shared.js";
 import JDMatcher from "./jd-matcher.js";
 import CoverLetterEngine from "./cover-letter-engine.js";
 
@@ -254,7 +256,9 @@ function renderActions() {
   byId("spAttachExistingBtn").disabled = preparing || !page?.form || !byId("spExistingPdf").files.length;
   byId("spAttachAndFillBtn").disabled = preparing || !descriptionReady || !page?.form || !profileReady || filling;
   byId("spResTabGenCoverBtn").disabled = drafting || !descriptionReady || !page?.title || !page?.company || !profileReady;
-  byId("spResTabCopyCoverBtn").disabled = !byId("spCoverLetterOutput").value.trim();
+  const hasCover = Boolean(byId("spCoverLetterOutput").value.trim());
+  for (const id of ["spResTabCopyCoverBtn", "spPreviewCoverBtn", "spDownloadCoverBtn"]) byId(id).disabled = !hasCover;
+  for (const id of ["spAttachCoverBtn", "spInsertCoverBtn"]) byId(id).disabled = !hasCover || !page?.tabId;
   byId("spTrackJobBannerBtn").disabled = tracking || (!page?.title && !page?.description && !page?.form);
   byId("dashLogAppBtn").disabled = byId("spTrackJobBannerBtn").disabled;
   byId("spMarkSubmittedBtn").disabled = tracking || !page?.company || !page?.title;
@@ -290,6 +294,8 @@ async function refreshPage() {
   const previous = samePage ? page : null;
   if (!samePage) {
     page = null;
+    byId("spStopAutofillBtn").hidden = true;
+    byId("spAutofillProgress").hidden = true;
     byId("spCopilotTitle").textContent = "Checking your page…";
     byId("spCopilotMeta").textContent = "";
     byId("spPortalTier").textContent = "Checking…";
@@ -311,6 +317,8 @@ async function refreshPage() {
   }
   page = previous && Object.entries(next).every(([key, value]) => key === "rule" || value === previous[key]) ? previous : next;
   renderPage();
+  const outcome = await chrome.runtime.sendMessage({ type: "jobxapply:getApplicationState", tabId: page.tabId, expectedUrl: page.url }).catch(() => null);
+  if (request === requestId && outcome) showApplicationState(outcome);
 }
 
 async function syncProfile() {
@@ -372,44 +380,55 @@ async function executeAutofill(attachment = "") {
   try {
     const result = await autofillPage(job, activeProfile, message => { progress.textContent = message; });
     if (page !== job) return;
-    const count = result?.filledCount || result?.filled || 0;
-    const detail = byId("spReviewDetails");
-    detail.replaceChildren();
-    const summary = document.createElement("p");
-    summary.textContent = fillOutcome(result);
-    detail.append(summary);
-    const labels = { "filled-review": "Review this answer", "empty-flagged": "Needs your answer", suggested: "Needs your confirmation", skipped: "Skipped" };
-    const flags = (result.results || []).filter(item => Object.hasOwn(labels, item.status));
-    if (flags.length) {
-      const disclosure = document.createElement("details");
-      disclosure.className = "inline-disclosure";
-      const title = document.createElement("summary");
-      title.textContent = "Fields to review";
-      const list = document.createElement("ul");
-      for (const item of flags) {
-        const row = document.createElement("li");
-        const field = String(item.field || "Field").replace(/([a-z])([A-Z])/g, "$1 $2");
-        row.textContent = `${field} · ${labels[item.status]}`;
-        list.append(row);
-      }
-      disclosure.append(title, list);
-      detail.append(disclosure);
-    }
-    if (attachment) {
-      const note = document.createElement("p");
-      note.textContent = attachment;
-      detail.append(note);
-    }
-    byId("spReviewStatus").textContent = count ? `${count} filled` : "No fields filled";
-    byId("spCopilotReviewCard").hidden = false;
-    window.requestAnimationFrame(() => byId("spCopilotReviewCard").scrollIntoView({ block: "nearest" }));
-    showToast(summary.textContent);
+    renderApplicationOutcome(result, attachment);
   } finally {
     filling = false;
     progress.hidden = true;
     byId("dashFillBtn").removeAttribute("aria-busy");
     renderActions();
   }
+}
+
+function renderApplicationOutcome(result, attachment = "") {
+  const count = result?.filledCount || result?.filled || 0;
+  const detail = byId("spReviewDetails");
+  detail.replaceChildren();
+  const summary = document.createElement("p");
+  summary.textContent = fillOutcome(result);
+  detail.append(summary);
+  const labels = {
+    "manual-review": "Confirm this field on the application",
+    "missing-profile-information": "Add the value in Career Profile or enter it on this application",
+    "ambiguous-mapping": "Review manually because the field purpose is unclear",
+    "no-matching-option": "Choose a valid option on the application",
+    "validation-failed": "The application did not retain or validate the value",
+    "document-required": "Use Resumes to select a document, or attach it manually"
+  };
+  const flags = (result?.results || []).filter(item => Object.hasOwn(labels, item.status));
+  if (flags.length) {
+    const disclosure = document.createElement("details");
+    disclosure.className = "inline-disclosure";
+    const title = document.createElement("summary");
+    title.textContent = "Fields to review";
+    const list = document.createElement("ul");
+    for (const item of flags) {
+      const row = document.createElement("li");
+      const field = String(item.field || "Field").replace(/([a-z])([A-Z])/g, "$1 $2");
+      row.textContent = `${field} · ${labels[item.status]}`;
+      list.append(row);
+    }
+    disclosure.append(title, list);
+    detail.append(disclosure);
+  }
+  if (attachment) {
+    const note = document.createElement("p");
+    note.textContent = attachment;
+    detail.append(note);
+  }
+  byId("spReviewStatus").textContent = count ? `${count} filled` : "No fields filled";
+  byId("spCopilotReviewCard").hidden = false;
+  window.requestAnimationFrame(() => byId("spCopilotReviewCard").scrollIntoView({ block: "nearest" }));
+
 }
 
 async function usageOperation(metric, handler) {
@@ -710,6 +729,37 @@ action("spResTabCopyCoverBtn", async () => {
   await navigator.clipboard.writeText(byId("spCoverLetterOutput").value);
   showToast("Cover letter copied.");
 });
+function currentCoverPdf() {
+  const job = page;
+  const persona = activeProfile;
+  return {
+    fileName: "Cover_Letter.pdf",
+    fileData: uint8ToBase64(buildCoverLetterPdf(byId("spCoverLetterOutput").value)),
+    tabId: job?.tabId,
+    url: job?.url,
+    isCurrent: () => page === job && activeProfile === persona
+  };
+}
+
+action("spPreviewCoverBtn", () => previewTargetedResume(currentCoverPdf()));
+action("spDownloadCoverBtn", () => downloadTargetedResume(currentCoverPdf()));
+action("spAttachCoverBtn", async () => {
+  await attachTargetedResume(currentCoverPdf(), "cover-letter");
+  showToast("Cover letter selected. Check the portal upload status.");
+});
+action("spInsertCoverBtn", async () => {
+  const job = page;
+  const persona = activeProfile;
+  const tab = await getActiveTab();
+  if (page !== job || activeProfile !== persona || tab?.id !== job?.tabId || tab?.url !== job?.url) {
+    throw new Error("The active job or persona changed.");
+  }
+  const result = await chrome.tabs.sendMessage(job.tabId, {
+    type: "jobxapply:insertCoverLetter", expectedUrl: job.url, text: byId("spCoverLetterOutput").value
+  }, { frameId: 0 });
+  if (!result?.ok) throw new Error(result?.error || "Copy the letter for manual entry.");
+  showToast("Cover letter inserted. Review it on the application page.");
+});
 action("spTrackJobBannerBtn", () => trackCurrentJob());
 action("dashLogAppBtn", () => trackCurrentJob());
 action("spMarkSubmittedBtn", () => trackCurrentJob(true));
@@ -740,7 +790,26 @@ chrome.tabs.onActivated.addListener(() => refreshPage().catch(() => {}));
 chrome.tabs.onUpdated.addListener((id, update, tab) => {
   if (tab.active && (update.url || update.status === "complete")) refreshPage().catch(() => {});
 });
+action("spStopAutofillBtn", async () => {
+  if (page?.tabId) await chrome.runtime.sendMessage({
+    type: "jobxapply:stopApplication", tabId: page.tabId, expectedUrl: page.url
+  });
+});
+function showApplicationState(state) {
+  byId("spStopAutofillBtn").hidden = !state.stage || state.stage === "Stopping autofill";
+  const progress = byId("spAutofillProgress");
+  progress.hidden = !state.stage;
+  progress.textContent = state.stage || "";
+  if (state.outcome) {
+    renderApplicationOutcome(state.outcome);
+    loadTrackerData().catch(() => {});
+  }
+}
+
 chrome.runtime.onMessage.addListener(message => {
+  if (message?.type === "jobxapply:applicationState" && message.tabId === page?.tabId && message.url === page?.url) {
+    showApplicationState(message);
+  }
   if (message?.type === "jobxapply:profileUpdated") {
     loadStoredProfiles().catch(() => {});
     refreshPlan().catch(() => {});

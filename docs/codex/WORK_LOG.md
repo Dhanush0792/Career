@@ -124,3 +124,15 @@
 - Added structured career records, legacy note retention, overlap-safe dated experience, version-bound profile writes, cloud conflict recovery, persona-aware extension cache handling and targeted neutral employer routing.
 - Added editable summary review, safe batch formatting and undo, targeted evidence navigation, PDF fragment review and ATS diagnostic actions. Profile records can be included individually in the selected draft.
 - PASS — Chrome synthetic Career Profile conflict and save flow, Resume Studio replacement and undo, ATS format parity, Profile API and Resume Builder 50/50, backend 54/54, legal 31/31, extension 104/104. PostgreSQL and installed-extension sync remain unverified. See [V3 report](../JOBXAPPLY_CAREER_PROFILE_INTELLIGENCE_AND_SMART_RESUME_IMPROVEMENTS_V3_REPORT.md). Local changes only.
+
+## 2026-12-08 — Extension popup sizing
+
+- Reproduced toolbar popup widths of 142 px disconnected and 157 px connected in Edge. The prior viewport-relative cap let the content-sized popup collapse to its intrinsic minimum.
+- Fixed popup width at 380 px with a content-driven height and a 580 px scrolling cap. Account labels truncate in the compact row and the email expands on keyboard focus. The side panel retains independent responsive sizing.
+- PASS — Edge toolbar popup measured 380×387 disconnected, 380×528 with pairing expanded, 380×463 connected, and 380×580 with sync controls or longer fixture states. No horizontal overflow. Side panel verified at widths of 295, 430 and 580 px. Extension verifier 104/104. Built a separate local test ZIP.
+
+## 2026-12-08 - Extension application preparation
+
+- Corrected Greenhouse name collisions and nested label parsing. Added scoped dropdown selection, structured education routing, progressive typing, explicit document handling and field-level feedback.
+- Connected existing extension surfaces to a tab-bound workflow and added editable cover-letter PDF and text actions. Preserved existing authorization and manual submission paths.
+- Extension regression verifier passed 104/104. Edge 158 passed the controlled Greenhouse-origin fixture in 1,875 ms. Live portal behavior, full synchronized workflow and entitlement behavior remain unverified. See the [workflow report](../JOBXAPPLY_INTELLIGENT_AUTOFILL_AND_UNIFIED_APPLICATION_WORKFLOW_REPORT.md).

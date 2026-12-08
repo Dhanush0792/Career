@@ -42,6 +42,7 @@
         <a id="spConnectLink" href="https://jobxapply.netlify.app/extension-setup.html" target="_blank" rel="noopener" hidden>Connect your profile ↗</a>
       </section>
       <div class="operation" id="spAutofillProgress" role="status" hidden></div>
+      <button type="button" class="button" id="spStopAutofillBtn" hidden>Stop autofill</button>
 
       <section class="sp-card workflow" aria-labelledby="prepareTitle">
         <h2 id="prepareTitle">Prepare your application</h2>
@@ -123,6 +124,10 @@
         <div class="sp-grid-2">
           <button type="button" class="button" id="spResTabGenCoverBtn" disabled>Generate draft</button>
           <button type="button" class="button" id="spResTabCopyCoverBtn">Copy letter</button>
+          <button type="button" class="button" id="spPreviewCoverBtn">Preview PDF</button>
+          <button type="button" class="button" id="spDownloadCoverBtn">Download PDF</button>
+          <button type="button" class="button" id="spAttachCoverBtn">Attach PDF to form</button>
+          <button type="button" class="button" id="spInsertCoverBtn">Insert text into form</button>
         </div>
         <div class="field"><label for="spCoverLetterOutput">Editable draft</label><textarea id="spCoverLetterOutput" rows="6" placeholder="Your draft will appear here"></textarea></div>
         <a href="https://jobxapply.netlify.app/cover-letter.html" target="_blank" rel="noopener">Open Cover Letter Studio ↗</a>

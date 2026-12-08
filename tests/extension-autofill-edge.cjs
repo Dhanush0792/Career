@@ -1,0 +1,112 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+async function main() {
+  const extension = path.resolve("extension");
+  const profileDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "jxa-edge-"));
+  const context = await chromium.launchPersistentContext(profileDirectory, {
+    channel: "msedge", headless: false,
+    args: ["--disable-extensions-except=" + extension, "--load-extension=" + extension]
+  });
+  try {
+    const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker", { timeout: 10000 });
+    const url = "https://job-boards.greenhouse.io/example/jobs/100";
+    const page = await context.newPage();
+    await context.route(url, route => route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><meta charset="utf-8"><title>Application fixture</title>
+      <style>body{font:16px system-ui;margin:32px}label{display:block;margin:10px 0}[hidden]{display:none!important}fieldset{width:430px}</style>
+      <h1>Fictional application fixture</h1>
+      <form id="application">
+        <label>First Name <input id="first_name"></label>
+        <label>Last Name <input id="last_name"></label>
+        <label>Email <input type="email" value="existing@example.test"></label>
+        <label>City <input role="combobox" aria-controls="cities"></label><div id="cities" role="listbox"></div>
+        <fieldset><legend>Education</legend>
+          <label>School <input role="combobox" aria-controls="schools"></label><div id="schools" role="listbox"></div>
+          <label id="custom" hidden>Other school <input></label>
+          <label>Degree <select><option value="">Select</option><option>Bachelor of Science</option></select></label>
+        </fieldset>
+        <label>Resume <input id="resume" type="file" accept=".pdf"></label>
+        <label>Cover letter <input id="cover_letter" type="file" accept=".pdf"></label>
+        <label>Cover letter <textarea id="letter"></textarea></label>
+        <label>Will you need sponsorship? <input id="sponsor"></label>
+        <button>Submit</button>
+      </form>
+      <script>
+        window.submissions = 0;
+        window.typed = [];
+        document.querySelector("form").onsubmit = event => { event.preventDefault(); window.submissions++; };
+        document.querySelector("#first_name").addEventListener("input", event => typed.push(event.target.value));
+        for (const input of document.querySelectorAll('[role=combobox]')) {
+          input.addEventListener("input", () => {
+            const list = document.getElementById(input.getAttribute("aria-controls"));
+            list.replaceChildren();
+            const label = list.id === "cities" && input.value === "Bengaluru" ? "Bangalore"
+              : list.id === "schools" && input.value === "Other" ? "Other" : "";
+            if (!label) return;
+            const option = document.createElement("div");
+            option.role = "option";
+            option.textContent = label;
+            option.onclick = () => {
+              input.value = label;
+              list.replaceChildren();
+              if (label === "Other") document.querySelector("#custom").hidden = false;
+            };
+            list.append(option);
+          });
+        }
+      </script>`
+    }));
+    await page.goto(url);
+    const screenshot = async name => {
+      if (process.env.JXA_ARTIFACTS) await page.screenshot({
+        path: path.join(process.env.JXA_ARTIFACTS, name), fullPage: true
+      });
+    };
+    await screenshot("autofill-fixture-before.png");
+    const send = message => worker.evaluate(async ({ url, message }) => {
+      const tab = (await chrome.tabs.query({})).find(candidate => candidate.url === url);
+      return chrome.tabs.sendMessage(tab.id, { expectedUrl: url, ...message }, { frameId: 0 });
+    }, { url, message });
+    const profile = {
+      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru",
+      educationEntries: [{ institution: "Example Institute", degree: "Bachelor of Science" }]
+    };
+    const start = performance.now();
+    const result = await send({ type: "jobxapply:applyAutofill", profile });
+    const elapsedMs = Math.round(performance.now() - start);
+    assert.equal(result.ok, true);
+    assert.equal(result.filledCount, 5);
+    for (const [selector, value] of [
+      ["#first_name", "Alex"], ["#last_name", "Morgan"], ["[type=email]", "existing@example.test"],
+      ["[aria-controls=cities]", "Bangalore"], ["#custom input", "Example Institute"],
+      ["select", "Bachelor of Science"], ["#sponsor", ""]
+    ]) assert.equal(await page.locator(selector).inputValue(), value, selector);
+    assert.ok(await page.evaluate(() => typed.some(value => value.length > 0 && value.length < 4)));
+    assert.equal((await send({ type: "jobxapply:applyAutofill", profile })).filledCount, 0);
+
+    const { buildCoverLetterPdf } = await import("../extension/resume-pdf-builder.js");
+    const bytes = buildCoverLetterPdf("Dear hiring team,\n\nThis is a fictional cover letter.");
+    assert.equal(Buffer.from(bytes).subarray(0, 8).toString(), "%PDF-1.4");
+    const fileData = Buffer.from(bytes).toString("base64");
+    const attach = fileName => send({ type: "jobxapply:injectResumeFile", documentKind: "cover-letter", fileData, fileName });
+    assert.equal((await attach("Test_Cover.pdf")).ok, true);
+    assert.equal(await page.locator("#resume").evaluate(el => el.files.length), 0);
+    assert.equal(await page.locator("#cover_letter").evaluate(el => el.files[0].name), "Test_Cover.pdf");
+    assert.equal((await attach("Replace.pdf")).ok, false);
+    assert.equal((await send({ type: "jobxapply:insertCoverLetter", text: "Fictional draft" })).ok, true);
+    assert.equal(await page.locator("#letter").inputValue(), "Fictional draft");
+    assert.equal((await send({ type: "jobxapply:insertCoverLetter", text: "Replacement" })).ok, false);
+    assert.equal(await page.evaluate(() => submissions), 0);
+    await screenshot("autofill-fixture-after.png");
+    console.log(JSON.stringify({ browser: await worker.evaluate(() => navigator.userAgent), elapsedMs, result }, null, 2));
+  } finally {
+    await context.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -449,6 +449,10 @@ export function buildResumePdf(profile = {}, options = {}) {
     `7 0 obj\n<< /Title (${docTitle}) /Author (${docAuthor}) /Creator (JobXApply Resume Builder) /CreationDate (D:${creationDate}) >>\nendobj\n`
   );
 
+  return serializePdfObjects(objects, 7);
+}
+
+function serializePdfObjects(objects, infoId) {
   // Calculate Byte Offsets for Cross-Reference Table (xref)
   const header = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; // Standard binary comment indicating 8-bit binary stream
   let currentOffset = header.length;
@@ -467,7 +471,7 @@ export function buildResumePdf(profile = {}, options = {}) {
   }
 
   // Trailer
-  const trailer = `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${currentOffset}\n%%EOF\n`;
+  const trailer = `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R${infoId ? ` /Info ${infoId} 0 R` : ""} >>\nstartxref\n${currentOffset}\n%%EOF\n`;
 
   const fullPdfString = header + objects.join("") + xref + trailer;
 
@@ -478,6 +482,43 @@ export function buildResumePdf(profile = {}, options = {}) {
   }
 
   return buffer;
+}
+
+export function buildCoverLetterPdf(input) {
+  const text = String(input || "").trim()
+    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/\u00a0/g, " ");
+  if (!text || text.length > 16000) throw new Error("Enter a cover letter of up to 16,000 characters.");
+  if (/[^\x20-\x7e\r\n\t]/.test(text)) throw new Error("The PDF font cannot represent some characters. Copy or insert the letter as text instead.");
+  const lines = text.split(/\r?\n/).flatMap(line => {
+    if (!line.trim()) return [""];
+    // Split exceptional unbroken tokens before wrapping.
+    const tokens = line.trim().split(/\s+/).flatMap(token => {
+      const pieces = [];
+      let part = "";
+      for (const char of token) {
+        if (getTextWidth(part + char, 11) > 480) { pieces.push(part); part = ""; }
+        part += char;
+      }
+      pieces.push(part);
+      return pieces;
+    });
+    return wrapText(tokens.join(" "), 11, 480);
+  });
+  const chunks = [];
+  for (let i = 0; i < lines.length; i += 46) chunks.push(lines.slice(i, i + 46));
+  const objects = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    `2 0 obj\n<< /Type /Pages /Kids [${chunks.map((_,index) => `${4 + index * 2} 0 R`).join(" ")}] /Count ${chunks.length} >>\nendobj\n`,
+    "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n"
+  ];
+  chunks.forEach((page, index) => {
+    const id = 4 + index * 2;
+    const stream = page.map((line, row) => `BT /F1 11 Tf 1 0 0 1 57 ${778 - row * 15} Tm (${escapePdfString(line)}) Tj ET\n`).join("");
+    objects.push(`${id} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents ${id + 1} 0 R /Resources << /Font << /F1 3 0 R >> >> >>\nendobj\n`);
+    objects.push(`${id + 1} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`);
+  });
+  return serializePdfObjects(objects);
 }
 
 /**

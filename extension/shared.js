@@ -271,7 +271,9 @@ export const PORTAL_MAPS = {
     country: "input[id*='country' i], input[name*='country' i]"
   },
   Greenhouse: {
-    fullName: "#first_name, #last_name, #name, input[name*='name' i], input[name*='first_name' i]",
+    fullName: "#name, #full_name",
+    firstName: "#first_name",
+    lastName: "#last_name",
     email: "#email, input[name*='email' i], input[type='email']",
     phone: "#phone, input[name*='phone' i], input[type='tel']",
     resume: "#resume_file, input[type='file']",

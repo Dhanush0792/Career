@@ -34,7 +34,9 @@
       "country": "input[id*='country'], input[name*='country']"
     },
     "Greenhouse": {
-      "fullName": "#first_name, #last_name, #name, input[name*='name'], input[name*='first_name']",
+      "fullName": "#name, #full_name",
+    "firstName": "#first_name",
+    "lastName": "#last_name",
       "email": "#email, input[name*='email']",
       "phone": "#phone, input[name*='phone']",
       "resume": "#resume_file, input[type='file']",

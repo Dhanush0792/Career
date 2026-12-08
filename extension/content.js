@@ -198,7 +198,9 @@ const ATS_PORTAL_MAPS = {
     country: "input[id*='country' i], input[name*='country' i]"
   },
   Greenhouse: {
-    fullName: "#first_name, #last_name, #name, input[name*='name' i], input[name*='first_name' i]",
+    fullName: "#name, #full_name",
+    firstName: "#first_name",
+    lastName: "#last_name",
     email: "#email, input[name*='email' i], input[type='email']",
     phone: "#phone, input[name*='phone' i], input[type='tel']",
     resume: "#resume_file, input[type='file']",
@@ -932,7 +934,7 @@ function buildAutofillPayload(profile, requestedFields) {
   let splitFirstName = profileLower["firstname"] || profile["firstName"] || "";
   let splitLastName = profileLower["lastname"] || profile["lastName"] || "";
   const rawFullName = String(profileLower["fullname"] || profile["fullName"] || profileLower["name"] || "").trim();
-  if ((!splitFirstName || !splitLastName) && rawFullName) {
+  if (!splitFirstName && !splitLastName && rawFullName.split(/\s+/).length === 2) {
     const nameParts = rawFullName.split(/\s+/);
     if (!splitFirstName && nameParts.length > 0) splitFirstName = nameParts[0];
     if (!splitLastName && nameParts.length > 1) splitLastName = nameParts.slice(1).join(" ");
@@ -1121,7 +1123,17 @@ function handleSubmit(e) {
 }
 document.addEventListener("submit", handleSubmit, true);
 
+const cancelledApplicationRuns = new Set();
+function reportApplicationProgress(message, update) {
+  if (!message.workflowId) return;
+  chrome.runtime.sendMessage({ type: "jobxapply:applicationProgress", workflowId: message.workflowId, update }).catch(() => {});
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "jobxapply:cancelApplication") {
+    if (message.workflowId) cancelledApplicationRuns.add(message.workflowId);
+    return false;
+  }
   if (message?.type === "jobxapply:getFieldStats") {
     try {
       const inputs = Array.from(document.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']), textarea, select"));
@@ -1154,9 +1166,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       
       chrome.storage.local.get("portalMaps", (store) => {
         const portalMaps = store.portalMaps || {};
-        const outcome = performAutofill(rawProfile, portalMaps[baseDomain] || {}, message.fields, message.fillDocuments !== false);
-        showToastNotification(`JobXApply filled ${outcome.filledCount} field${outcome.filledCount === 1 ? '' : 's'}!`);
-        sendResponse(outcome);
+        performAutofill(rawProfile, portalMaps[baseDomain] || {}, message.fields, false, {
+          expectedUrl: message.expectedUrl, workflowId: message.workflowId, onProgress: update => reportApplicationProgress(message, update)
+        }).then(sendResponse, () => sendResponse({ ok: false, error: "Autofill could not complete." }));
       });
     } catch (e) {
       sendResponse({ ok: false, error: e.message });
@@ -1268,15 +1280,35 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     return true;
   }
+  if (message?.type === "jobxapply:insertCoverLetter") {
+    const text = typeof message.text === "string" ? message.text.trim() : "";
+    const fields = Array.from(document.querySelectorAll("textarea")).filter(input =>
+      visibleApplicationControl(input) && !input.disabled && !input.readOnly &&
+      applicationLabel(input).some(label => /cover[\s_-]*letter/i.test(label)));
+    const field = fields.length === 1 ? fields[0] : null;
+    if (message.expectedUrl !== location.href || !text || text.length > 16000 || !field || field.value.trim() ||
+        (field.maxLength >= 0 && text.length > field.maxLength)) {
+      sendResponse({ ok: false, error: "A single empty cover letter field could not accept this draft. Copy the letter for manual entry." });
+      return false;
+    }
+    nativeApplicationInput(field, text);
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    applicationFrame().then(() => sendResponse(field.isConnected && field.value === text
+      ? { ok: true }
+      : { ok: false, error: "The portal did not retain the cover letter text." }));
+    return true;
+  }
   if (message?.type === "jobxapply:injectResumeFile") {
     try {
       const { fileData, fileName, expectedUrl } = message;
+      const cover = message.documentKind === "cover-letter";
+      const documentLabel = cover ? "cover letter" : "resume";
       if (expectedUrl !== location.href) {
         sendResponse({ ok: false, error: "The active job page changed. Reopen the job before attaching." });
         return true;
       }
       if (typeof fileData !== "string" || fileData.length > Math.ceil(10 * 1024 * 1024 * 4 / 3) + 4) {
-        sendResponse({ ok: false, error: "The resume file is missing or too large." });
+        sendResponse({ ok: false, error: `The ${documentLabel} file is missing or too large.` });
         return true;
       }
       const binaryStr = atob(fileData);
@@ -1289,7 +1321,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       for (let i = 0; i < len; i++) {
         bytes[i] = binaryStr.charCodeAt(i);
       }
-      const safeName = fileName || "Resume.pdf";
+      const safeName = fileName || (cover ? "Cover_Letter.pdf" : "Resume.pdf");
       const file = new File([bytes], safeName, {
         type: "application/pdf",
         lastModified: Date.now()
@@ -1306,13 +1338,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           .map(id => document.getElementById(id)?.textContent || "").join(" ");
         const labels = Array.from(input.labels || [], label => label.textContent).join(" ");
         const context = [input.id, input.name, input.getAttribute("aria-label"), labelledBy, labels].join(" ");
-        return /resume|curriculum\s*vitae|\bcv\b/i.test(context) &&
-          !/cover.?letter|portfolio|photo|headshot/i.test(context) &&
+        const resumeField = /resume|curriculum\s*vitae|\bcv\b/i.test(context);
+        const coverField = /cover[\s_-]*letter/i.test(context);
+        return (cover ? coverField && !resumeField : resumeField && !coverField) &&
+          !/portfolio|photo|headshot/i.test(context) &&
           (!input.accept || input.accept.split(",").some(type => /^(?:application\/pdf|\.pdf|\*\/\*)$/i.test(type.trim())));
       });
       const targetInput = candidates.length === 1 ? candidates[0] : null;
       if (!targetInput || targetInput.files?.length) {
-        sendResponse({ ok: false, error: targetInput ? "A file is already selected. Download the resume for manual replacement." : "A unique PDF resume field could not be verified. Download and attach it manually." });
+        sendResponse({ ok: false, error: targetInput ? "A file is already selected. Download the PDF for manual replacement." : `A unique PDF ${documentLabel} field could not be verified. Download and attach it manually.` });
         return true;
       }
 
@@ -1340,7 +1374,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false, error: "The portal did not retain the file selection. Attach it manually." });
         return true;
       }
-      showToastNotification("Resume selected. Check the portal upload status.");
+      showToastNotification("File selected. Check the portal upload status.");
       sendResponse({ ok: true, status: "file_selected", fileName: safeName, inputId: targetInput.id || targetInput.name || "" });
     } catch (e) {
       sendResponse({ ok: false, error: e.message });
@@ -1377,8 +1411,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       chrome.storage.local.get("portalMaps", (store) => {
         const portalMaps = store.portalMaps || {};
         const customMap = { ...(portalMaps[baseDomain] || {}), ...(message.portalMap || {}) };
-        const outcome = performAutofill(rawProfile, customMap, message.fields, message.fillDocuments !== false);
-        sendResponse(outcome);
+        performAutofill(rawProfile, customMap, message.fields, false, {
+          expectedUrl: message.expectedUrl, workflowId: message.workflowId, onProgress: update => reportApplicationProgress(message, update)
+        }).then(sendResponse, () => sendResponse({ ok: false, error: "Autofill could not complete." }));
       });
     } catch (e) {
       sendResponse({ ok: false, error: e.message });
@@ -1692,294 +1727,273 @@ window.addEventListener("message", (e) => {
 // removed per F-01/F-11; use externally_connectable background.js handler instead.
 
 // Floating Quick-Fill Action Pill
-function performAutofill(rawProfile, customPortalMap, requestedFields, fillDocuments = true) {
-  if (!rawProfile) return { ok: false, filledCount: 0, reason: 'Profile is empty' };
-  
-  const hasData = Object.values(rawProfile).some(v => v && String(v).trim().length > 0);
-  if (!hasData) {
-    return { ok: false, filledCount: 0, reason: 'Profile is empty — set up your profile first' };
-  }
+function applicationLabel(el) {
+  const referenced = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map(id => document.getElementById(id)?.textContent);
+  return [el.getAttribute("aria-label"), ...referenced, ...Array.from(el.labels || [], node => {
+    const label = node.cloneNode(true);
+    label.querySelectorAll("input, select, textarea, button, [aria-hidden=true]").forEach(control => control.remove());
+    return label.textContent;
+  }),
+    el.placeholder, el.name, el.id].filter(Boolean);
+}
 
-  const payload = buildAutofillPayload(rawProfile, requestedFields || Object.keys(rawProfile));
-  const currentEmployment = currentEmployerFromRecords(rawProfile);
-  const activeATSMap = getActivePortalMap();
-  const portalMap = { ...activeATSMap, ...(customPortalMap || {}) };
-  const normalizedPortalMap = {};
-  for (const [k, v] of Object.entries(portalMap)) {
-    normalizedPortalMap[k.toLowerCase()] = v;
-    normalizedPortalMap[k] = v;
-  }
+function applicationKey(value) {
+  return normalize(value).normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
 
+function applicationField(el, entries, portalMap) {
+  const signals = applicationLabel(el).map(label => applicationKey(label).replace(/ (?:required|optional)$/, ""));
+  const personal = { "given-name": "firstname", "family-name": "lastname", "additional-name": "middlename", name: "fullname" };
+  const semantic = personal[el.autocomplete?.split(/\s+/).at(-1)];
+  if (semantic) return semantic;
+  const hinted = signals.join(" ");
+  if (/\b(?:first|given|legal first|preferred first) name\b|\bfirstname\b/.test(hinted)) return "firstname";
+  if (/\b(?:last|family) name\b|\b(?:lastname|surname)\b/.test(hinted)) return "lastname";
+  if (/\bmiddle name\b|\bmiddlename\b/.test(hinted)) return "middlename";
+  const common = [
+    ["preferredlocations", /\b(?:preferred|desired) (?:job |work )?(?:city|location)s?\b/],
+    ["city", /^(?:city|current city|current location|location|town)(?: \(.*\))?$/],
+    ["school", /^(?:school|college|university|institution|school name|institution name|college university|school university)$/],
+    ["specialization", /^(?:specialization|specialisation|major|discipline|field of study)$/],
+    ["degree", /^(?:degree|degree level|qualification|highest qualification)$/],
+    ["graduationyear", /^(?:graduation year|graduation date|expected graduation year|year of graduation)$/],
+    ["currentcompany", /^(?:current employer|current company|current organization|org)$/],
+    ["previouscompany", /^(?:previous employer|previous company)$/],
+    ["expectedsalary", /\b(?:expected|desired|target) (?:salary|compensation|ctc)\b/],
+    ["currentsalary", /\b(?:current|existing|last drawn) (?:salary|compensation|ctc)\b/]
+  ];
+  const matched = common.find(([, pattern]) => signals.some(signal => pattern.test(signal)));
+  if (matched) return matched[0];
+  const exact = entries.filter(key => (FIELD_ALIASES[key] || []).some(alias => signals.includes(applicationKey(alias))));
+  if (exact.length === 1) return exact[0];
+  if (exact.length > 1) return "";
+  const configured = Object.entries(portalMap).flatMap(([key, selector]) => {
+    if (typeof selector !== "string") return [];
+    try { return el.matches(selector) ? [key.toLowerCase()] : []; } catch (_) { return []; }
+  }).filter(key => !["fullname","resume","city","currentcompany","company"].includes(key) || signals.some(signal =>
+    (FIELD_ALIASES[key] || []).map(applicationKey).includes(signal)));
+  const choices = [...new Set(configured)];
+  return choices.length === 1 ? choices[0] : "";
+}
+
+function visibleApplicationControl(el) {
+  return el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" &&
+    !el.matches(":disabled, [readonly], [aria-disabled='true'], [type=hidden], [type=submit], [type=button], [type=reset], [type=image]");
+}
+
+function matchingApplicationOption(options, value) {
+  const exact = applicationKey(value);
+  if (!exact) return null;
+  const equivalents = [
+    ["bengaluru","bangalore"], ["mumbai","bombay"], ["kolkata","calcutta"], ["chennai","madras"],
+    ["united states","united states of america","usa","us"], ["united kingdom","uk"],
+    ["b tech","btech","bachelor of technology"], ["b e","be","bachelor of engineering"],
+    ["computer science and engineering","cse"]
+  ];
+  const group = equivalents.find(items => items.includes(exact)) || [exact];
+  const normalized = options.filter(option => option && !option.disabled && option.getAttribute("aria-disabled") !== "true" &&
+    (!option.matches("option") || Boolean(option.value.trim())));
+  const matches = normalized.filter(option => [option.label, option.textContent, option.value].some(item => group.includes(applicationKey(item))));
+  return matches.length === 1 ? matches[0] : null;
+}
+
+const applicationFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+
+function nativeApplicationInput(el, value) {
+  const parent = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(parent, "value").set.call(el, value);
+  el.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, inputType: "insertText" }));
+}
+
+async function typeApplicationValue(el, value, stillCurrent) {
+  const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    /^(?:text|search|email|tel|url|textarea)$/.test(el.type || "");
+  if (!stillCurrent()) return false;
+  const bounds = el.getBoundingClientRect();
+  if (bounds.top < 0 || bounds.bottom > innerHeight) el.scrollIntoView({ block: "nearest" });
+  el.focus({ preventScroll: true });
+  if (animate && value.length > 3) {
+    const chars = [...value];
+    const stride = Math.max(1, Math.ceil(chars.length / 9));
+    for (let length = stride; length < chars.length; length += stride) {
+      if (!stillCurrent() || !el.isConnected || document.activeElement !== el) return false;
+      nativeApplicationInput(el, chars.slice(0, length).join(""));
+      await applicationFrame();
+    }
+  }
+  if (!stillCurrent() || !el.isConnected) return false;
+  nativeApplicationInput(el, value);
+  return el.value === value;
+}
+
+function isOtherSchoolLabel(label) {
+  return /^(?:other (?:school|university|institution|college)(?: name)?|specify (?:your )?(?:school|university|institution|college))$/.test(label);
+}
+
+async function selectApplicationCombobox(el, value, field, report, stillCurrent) {
+  const list = () => [el.getAttribute("aria-controls"), el.getAttribute("aria-owns")]
+    .filter(Boolean).flatMap(ids => ids.split(/\s+/)).map(id => document.getElementById(id))
+    .find(box => box?.getAttribute("role") === "listbox" && box.getClientRects().length);
+  const search = async query => {
+    el.focus({ preventScroll: true });
+    if (el.getAttribute("aria-expanded") !== "true") el.click();
+    await typeApplicationValue(el, query, stillCurrent);
+    const until = performance.now() + 1100;
+    while (stillCurrent() && performance.now() < until) {
+      const options = Array.from(list()?.querySelectorAll("[role=option]") || []).filter(option => option.getClientRects().length);
+      const match = matchingApplicationOption(options, query);
+      if (match) return match;
+      await new Promise(resolve => setTimeout(resolve, 45));
+    }
+    return null;
+  };
+  const original = el.value;
+  report("searching");
+  let match = await search(value);
+  let other = false;
+  if (!match && field === "school" && stillCurrent()) {
+    match = await search("Other");
+    other = Boolean(match);
+  }
+  if (!match || !stillCurrent()) {
+    if (stillCurrent() && el.isConnected) {
+      nativeApplicationInput(el, original);
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      el.blur();
+    }
+    return "no-matching-option";
+  }
+  report("selecting");
+  const selectedLabel = applicationKey(match.textContent);
+  match.click();
+  await applicationFrame();
+  if (!stillCurrent()) return "stopped";
+  const retained = (Boolean(selectedLabel) && applicationKey(el.value) === selectedLabel) ||
+    match.getAttribute("aria-selected") === "true" ||
+    Array.from(list()?.querySelectorAll("[role=option][aria-selected=true]") || []).some(option => applicationKey(option.textContent) === applicationKey(match.textContent));
+  if (other && retained) {
+    // A dedicated custom-entry control is mandatory. Never fill a generic “Other” field.
+    const scope = el.form || el.closest("fieldset");
+    const custom = Array.from(scope?.querySelectorAll("input, textarea") || []).filter(input => input !== el && visibleApplicationControl(input) &&
+      !isSensitiveOrBlockedInput(input) && applicationLabel(input).map(applicationKey).some(isOtherSchoolLabel));
+    if (custom.length !== 1 || custom[0].value) return "manual-review";
+    report("typing");
+    const typed = await typeApplicationValue(custom[0], value, stillCurrent);
+    if (typed) custom[0].dispatchEvent(new Event("change", { bubbles: true }));
+    return typed ? "filled" : "validation-failed";
+  }
+  return retained ? "filled" : "manual-review";
+}
+
+let applicationFillRunning = false;
+
+async function performAutofill(rawProfile, customPortalMap, requestedFields, _fillDocuments = false, options = {}) {
+  if (applicationFillRunning) return { ok: false, filledCount: 0, error: "Autofill is already running on this page." };
+  const expectedUrl = options.expectedUrl || location.href;
+  const stillCurrent = () => location.href === expectedUrl && !cancelledApplicationRuns.has(options.workflowId);
   const results = [];
-  let filledCount = 0;
-  const claimedElements = new Set();
-
-  // Phase 1: Direct ATS Portal Mapping (Lever, Greenhouse, Workday, etc.)
-  const directMappings = [
-    { field: 'fullname', value: rawProfile.fullName || (rawProfile.firstName && rawProfile.lastName ? `${rawProfile.firstName} ${rawProfile.lastName}` : '') },
-    { field: 'firstname', value: rawProfile.firstName || '' },
-    { field: 'lastname', value: rawProfile.lastName || '' },
-    { field: 'email', value: rawProfile.email || '' },
-    { field: 'phone', value: rawProfile.phone || '' },
-    { field: 'currentcompany', value: rawProfile.currentCompany || currentEmployment || rawProfile.company || '' },
-    { field: 'city', value: rawProfile.city || rawProfile.currentLocation || rawProfile.location || '' },
-    { field: 'linkedin', value: rawProfile.linkedin || '' },
-    { field: 'github', value: rawProfile.github || '' },
-    { field: 'portfolio', value: rawProfile.portfolio || rawProfile.website || '' }
-  ];
-
-  for (const mapping of directMappings) {
-    if (!mapping.value) continue;
-    const selector = normalizedPortalMap[mapping.field] || normalizedPortalMap[mapping.field.toLowerCase()];
-    if (selector) {
-      try {
-        const matchedEls = Array.from(document.querySelectorAll(selector));
-        const el = matchedEls.find(e => !claimedElements.has(e));
-        if (el) {
-          claimedElements.add(el);
-          setValue(el, mapping.value);
-          try {
-            const origOutline = el.style.outline;
-            el.style.outline = '2px solid #2FDDC4';
-            el.style.boxShadow = '0 0 10px rgba(47, 221, 196, 0.4)';
-            setTimeout(() => {
-              el.style.outline = origOutline;
-              el.style.boxShadow = '';
-            }, 2500);
-          } catch (err) {}
-          filledCount++;
-          results.push({ field: mapping.field, status: 'filled', via: 'direct-ats-map' });
+  const progress = (field, status) => {
+    if (options.onProgress) options.onProgress({ field, status, completed: results.length });
+  };
+  applicationFillRunning = true;
+  try {
+    const { payload } = buildAutofillPayload(rawProfile, requestedFields);
+    const previousJobs = (rawProfile.experienceList || []).filter(row => row?.endDate && !row.current && !/present|current/i.test(row.endDate));
+    payload.currentcompany ||= currentEmployerFromRecords(rawProfile);
+    if (previousJobs.length === 1) payload.previouscompany = previousJobs[0].organization;
+    const education = rawProfile.educationEntries?.length ? rawProfile.educationEntries : rawProfile.education;
+    const entries = [...new Set([...Object.keys(payload), ...Object.keys(FIELD_ALIASES)])];
+    const maps = { ...getActivePortalMap(), ...customPortalMap };
+    const controls = () => Array.from(document.querySelectorAll("input, textarea, select"))
+      .filter(el => visibleApplicationControl(el) && el.closest("form") && (el.type === "file" || !isSensitiveOrBlockedInput(el)));
+    const seen = new Set();
+    const radioGroups = new Set();
+    const fieldGroup = el => el.closest("[data-education-entry], fieldset");
+    for (let pass = 0; pass < 2 && stillCurrent(); pass++) {
+      const current = controls();
+      const educationGroups = [...new Set(current.filter(el => ["school","degree","specialization","graduationyear"].includes(applicationField(el, entries, maps))).map(fieldGroup).filter(Boolean))];
+      const order = { country: 0, state: 1, city: 2, school: 3, degree: 4, specialization: 5 };
+      current.sort((a, b) => (order[applicationField(a, entries, maps)] ?? 6) - (order[applicationField(b, entries, maps)] ?? 6));
+      for (const el of current) {
+        if (!stillCurrent()) break;
+        if (seen.has(el) || !visibleApplicationControl(el)) continue;
+        seen.add(el);
+        const field = applicationField(el, entries, maps);
+        const label = applicationLabel(el)[0]?.trim().slice(0, 100) || "Application field";
+        if (el.type === "radio" && el.name) {
+          if (radioGroups.has(el.name)) continue;
+          radioGroups.add(el.name);
         }
-      } catch (err) {}
-    }
-  }
-
-  // Phase 2: Priority Ordered Heuristics for all other fields
-  const PRIORITY_ORDER = [
-    'fullname', 'firstname', 'lastname',
-    'email', 'phone', 'phonecode',
-    'currentcompany', 'company', 'headline', 'targetrole',
-    'city', 'state', 'country', 'zip', 'pincode', 'address',
-    'preferredlocations', 'preferredworkmode',
-    'linkedin', 'github', 'portfolio',
-    'totalexperience', 'experience', 'noticeperiod', 'noticeperioddays',
-    'servingnoticeperiod', 'lastworkingday',
-    'currentsalary', 'currentfixedsalary', 'expectedsalary', 'expectedfixedsalary', 'salarynegotiable',
-    'resume', 'resumedraft'
-  ];
-
-  const entries = Object.entries(payload.payload || {}).sort(([a], [b]) => {
-    const idxA = PRIORITY_ORDER.indexOf(a.toLowerCase());
-    const idxB = PRIORITY_ORDER.indexOf(b.toLowerCase());
-    const rankA = idxA === -1 ? 999 : idxA;
-    const rankB = idxB === -1 ? 999 : idxB;
-    return rankA - rankB;
-  });
-
-  for (const [field, value] of entries) {
-    if (!value) continue;
-    const normF = field.toLowerCase();
-    
-    // Check if selector exists in portalMap
-    const mapSelector = normalizedPortalMap[field] || normalizedPortalMap[normF];
-    let el = null;
-    if (mapSelector) {
-      try {
-        const matchedEls = Array.from(document.querySelectorAll(mapSelector));
-        el = matchedEls.find(e => !claimedElements.has(e)) || null;
-      } catch (e) {}
-    }
-    if (!el) {
-      el = findBestElementForKey(field, claimedElements) || findBestElementForKey(normF, claimedElements) || null;
-    }
-
-    if (el && !claimedElements.has(el)) {
-      claimedElements.add(el);
-      const labelText = getElementLabelText(el);
-      const category = identifyQuestionCategory(labelText);
-
-      if (category === 'knockout') {
-        showKnockoutSuggestion(el, value);
-        results.push({ field, status: 'suggested', via: 'knockout-rule' });
-      } else if (category === 'compensation') {
-        const compContext = `${labelText} ${el.name || ''} ${el.id || ''} ${el.placeholder || ''}`.toLowerCase();
-        const isCurrentComp = /\b(current|present|existing|last\s*drawn|cctc|previous)\b/i.test(compContext) &&
-          !/\b(expected|desired|target|asking|ectc)\b/i.test(compContext);
-        const rawCompVal = isCurrentComp
-          ? (rawProfile.currentFixedSalary || rawProfile.currentSalary || '')
-          : (rawProfile.expectedFixedSalary || rawProfile.expectedSalary || '');
-        const formattedCompVal = formatCompensationForField(rawCompVal, compContext);
-        if (formattedCompVal !== '') {
-          setValue(el, formattedCompVal);
-          filledCount++;
-          results.push({ field, status: 'filled', via: isCurrentComp ? 'compensation-current-rule' : 'compensation-expected-rule' });
-        } else {
-          el.style.border = '1px solid #eb5757';
-          results.push({ field, status: 'empty-flagged', via: 'compensation-rule' });
+        let status;
+        let value = payload[field];
+        if (["school","degree","specialization","graduationyear"].includes(field)) {
+          const index = educationGroups.length > 1 ? educationGroups.indexOf(fieldGroup(el)) : 0;
+          const record = Array.isArray(education) && index >= 0 &&
+            (educationGroups.length > 1 || education.length === 1) ? education[index] : null;
+          const legacy = !Array.isArray(education) || education.length === 0;
+          value = ({
+            school: record?.institution || record?.school || (legacy ? rawProfile.eduGrad_college : ""),
+            degree: record?.degree || record?.qualification || (legacy ? rawProfile.eduGrad_degree : ""),
+            specialization: record?.stream || record?.specialization || (legacy ? rawProfile.eduGrad_stream : ""),
+            graduationyear: record?.graduationYear || record?.endDate || (legacy ? rawProfile.eduGrad_year : "")
+          })[field];
         }
-      } else if (category === 'logistics') {
-        const empStatus = rawProfile.employmentStatus || rawProfile.preferences?.employmentStatus || 'employed';
-        let logisticsVal = value;
-        if (empStatus === 'student') {
-          logisticsVal = 'Immediate / Date-based (Graduation)';
-        } else if (empStatus === 'unemployed') {
-          logisticsVal = 'Immediate';
-        } else {
-          const noticeVal = rawProfile.noticePeriod || rawProfile.preferences?.noticePeriod || '';
-          if (noticeVal) logisticsVal = noticeVal;
-        }
-        setValue(el, logisticsVal);
-        el.style.backgroundColor = '#ffffe0';
-        el.style.border = '1px solid #ffeb3b';
-        filledCount++;
-        results.push({ field, status: 'filled-review', via: 'logistics-rule' });
-      } else if (category === 'eeo') {
-        results.push({ field, status: 'skipped', via: 'eeo-rule' });
-      } else if (category === 'essay') {
-        let chosenAnswer = value;
-        if (!chosenAnswer && Array.isArray(rawProfile.customSnippets)) {
-          const normLabel = normalize(labelText);
-          for (const snip of rawProfile.customSnippets) {
-            const aliases = (snip.aliases || '').split(',').map(a => normalize(a)).filter(Boolean);
-            if (aliases.some(a => normLabel.includes(a) || a.includes(normLabel))) {
-              chosenAnswer = snip.body;
-              break;
-            }
+        const category = identifyQuestionCategory(label);
+        const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|veteran/i.test(label);
+        if (el.type === "file") status = el.files?.length ? "already-completed" : "document-required";
+        else if (el.matches("textarea") && /cover[\s_-]*letter/i.test(label)) status = el.value.trim() ? "already-completed" : "document-required";
+        else if (el.value.trim() && isOtherSchoolLabel(applicationKey(label))) status = "already-completed";
+        else if (blocked) status = "manual-review";
+        else if (!field) status = "ambiguous-mapping";
+        else if (!el.matches("select,[type=radio],[type=checkbox]") && el.value.trim()) status = "already-completed";
+        else if (!["string","number","boolean"].includes(typeof value) || String(value).trim() === "") status = "missing-profile-information";
+        else if (el.matches("input[role=combobox]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
+        else if (el.matches("select")) {
+          const match = matchingApplicationOption(Array.from(el.options), value);
+          const prior = Array.from(el.selectedOptions).some(option => option.value && !option.disabled && (option.defaultSelected || option.index > 0) && !/^(?:choose|select|please select)/i.test(option.label));
+          if (!match) status = "no-matching-option";
+          else if (el.value === match.value) status = "already-completed";
+          else if (el.multiple || prior) status = "manual-review";
+          else {
+            progress(label,"selecting");
+            el.value = match.value;
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+            await applicationFrame();
+            status = el.value === match.value && el.isConnected ? "filled" : "validation-failed";
           }
+        } else if (el.type === "radio") {
+          const radios = Array.from(el.form.querySelectorAll("input[type=radio]")).filter(item => item.name === el.name && visibleApplicationControl(item));
+          const option = matchingApplicationOption(radios.map(input => ({ input, value: input.value, label: Array.from(input.labels || [], l=>l.textContent).join(" "), getAttribute: () => null, matches: () => false })), value);
+          if (radios.some(input => input.checked)) status = "already-completed";
+          else if (!option) status = "no-matching-option";
+          else { progress(label,"selecting"); option.input.click(); status = option.input.checked ? "filled" : "validation-failed"; }
+        } else if (el.type === "checkbox" || el.matches("[role=searchbox], [aria-autocomplete]:not([aria-autocomplete=none])")) status = "manual-review";
+        else {
+          progress(label,"typing");
+          const typed = await typeApplicationValue(el, String(value), stillCurrent);
+          if (typed) {
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+            el.blur();
+            await applicationFrame();
+          }
+          status = typed && el.isConnected && el.value === String(value) && el.validity?.valid !== false ? "filled" : "validation-failed";
         }
-        if (!chosenAnswer) {
-          chosenAnswer = `As a professional with experience in ${rawProfile.skills ? String(rawProfile.skills).split(',').slice(0, 3).join(', ') : 'technology and problem solving'}, I am highly interested in this role. My background aligns directly with your core requirements, and I am excited about the opportunity to contribute to your team.`;
+        if (status === "filled") {
+          const outline = el.style.outline;
+          el.style.outline = "2px solid #2FDDC4";
+          setTimeout(() => { if (el.style.outline === "rgb(47, 221, 196) solid 2px" || el.style.outline === "2px solid rgb(47, 221, 196)") el.style.outline = outline; }, 650);
         }
-        setValue(el, chosenAnswer);
-        el.style.outline = '2px solid #2fddc4';
-        filledCount++;
-        results.push({ field, status: 'filled', via: 'vault-essay-rule' });
-      } else {
-        setValue(el, value);
-        try {
-          const origOutline = el.style.outline;
-          el.style.outline = '2px solid #2FDDC4';
-          el.style.boxShadow = '0 0 10px rgba(47, 221, 196, 0.4)';
-          setTimeout(() => {
-            el.style.outline = origOutline;
-            el.style.boxShadow = '';
-          }, 2500);
-        } catch (err) {}
-        filledCount++;
-        results.push({ field, status: 'filled', via: 'heuristic' });
+        results.push({ field: label, status });
+        progress(label, status);
       }
-    } else {
-      results.push({ field, status: 'not-found' });
     }
+    const filledCount = results.filter(item => item.status === "filled").length;
+    return { ok: stillCurrent(), filled: filledCount, filledCount, results };
+  } finally {
+    applicationFillRunning = false;
+    cancelledApplicationRuns.delete(options.workflowId);
   }
-
-  // Phase 3: Automatic Document & Marksheet File Input Uploads
-  try {
-    const fileInputs = Array.from(document.querySelectorAll('input[type="file"]:not([disabled])'));
-    if (fillDocuments && fileInputs.length > 0) {
-      // Find candidate documents from profile (supporting both web profile-setup keys and extension keys)
-      const docs = rawProfile.uploadedDocs || rawProfile.documents || {};
-      const resumeCandidate = docs.masterResume_doc || docs.masterResume || docs.resume || rawProfile.resumeDraft || rawProfile.resume || null;
-      const coverCandidate = docs.coverLetter_doc || docs.coverLetter || rawProfile.coverLetterDraft || null;
-      const marksheet10Candidate = docs.edu10_doc || docs.marksheet10 || docs.edu10_marksheet || null;
-      const marksheet12Candidate = docs.edu12_doc || docs.marksheet12 || docs.edu12_marksheet || null;
-      const degreeCandidate = docs.eduGrad_doc || docs.degreeCertificate || docs.eduGrad_certificate || docs.eduPG_doc || docs.eduPhD_doc || null;
-
-      for (const fi of fileInputs) {
-        if (claimedElements.has(fi) || fi.files?.length) continue;
-        const fiId = fi.id || '';
-        const fiName = fi.name || '';
-        const fiAria = fi.getAttribute('aria-label') || '';
-        const fiLabels = fi.labels ? Array.from(fi.labels).map(l => l.innerText).join(' ') : '';
-        const fiContainer = fi.closest('label, div, section')?.innerText || '';
-        const fiContext = `${fiId} ${fiName} ${fiAria} ${fiLabels} ${fiContainer}`.toLowerCase();
-
-        let targetDoc = null;
-        let defaultFileName = 'Document.pdf';
-
-        if (/resume|cv|curriculum|vitae/i.test(fiContext)) {
-          targetDoc = resumeCandidate;
-          defaultFileName = `${rawProfile.fullName ? rawProfile.fullName.replace(/\s+/g, '_') : 'Candidate'}_Resume.pdf`;
-        } else if (/cover\s*letter/i.test(fiContext)) {
-          targetDoc = coverCandidate;
-          defaultFileName = `${rawProfile.fullName ? rawProfile.fullName.replace(/\s+/g, '_') : 'Candidate'}_Cover_Letter.pdf`;
-        } else if (/10th|ssc|matric/i.test(fiContext)) {
-          targetDoc = marksheet10Candidate;
-          defaultFileName = `${rawProfile.fullName ? rawProfile.fullName.replace(/\s+/g, '_') : 'Candidate'}_10th_Marksheet.pdf`;
-        } else if (/12th|hsc|intermediate|puc/i.test(fiContext)) {
-          targetDoc = marksheet12Candidate;
-          defaultFileName = `${rawProfile.fullName ? rawProfile.fullName.replace(/\s+/g, '_') : 'Candidate'}_12th_Marksheet.pdf`;
-        } else if (/degree|graduation|marksheet|transcript|certificate/i.test(fiContext)) {
-          targetDoc = degreeCandidate || marksheet12Candidate || marksheet10Candidate;
-          defaultFileName = `${rawProfile.fullName ? rawProfile.fullName.replace(/\s+/g, '_') : 'Candidate'}_Degree_Certificate.pdf`;
-        }
-
-        // Unwrap { name, data, type } document objects saved by profile-setup.html
-        let docDataStr = null;
-        let docMime = 'application/pdf';
-        if (targetDoc && typeof targetDoc === 'object') {
-          docDataStr = targetDoc.data || targetDoc.base64 || targetDoc.url || null;
-          if (targetDoc.name) defaultFileName = targetDoc.name;
-          if (targetDoc.type) docMime = targetDoc.type;
-        } else if (typeof targetDoc === 'string') {
-          docDataStr = targetDoc;
-        }
-
-        // If target doc exists as base64 or data URL
-        if (docDataStr) {
-          try {
-            let fileObj = null;
-            if (docDataStr.startsWith('data:')) {
-              const parts = docDataStr.split(',');
-              const mime = parts[0].match(/:(.*?);/)?.[1] || docMime;
-              const binary = atob(parts[1]);
-              const bytes = new Uint8Array(binary.length);
-              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-              fileObj = new File([bytes], defaultFileName, { type: mime });
-            } else if (docDataStr.length > 100) {
-              const binary = atob(docDataStr);
-              const bytes = new Uint8Array(binary.length);
-              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-              fileObj = new File([bytes], defaultFileName, { type: docMime });
-            }
-
-            if (fileObj && typeof DataTransfer !== 'undefined') {
-              const dt = new DataTransfer();
-              dt.items.add(fileObj);
-              fi.files = dt.files;
-              fi.dispatchEvent(new Event('input', { bubbles: true }));
-              fi.dispatchEvent(new Event('change', { bubbles: true }));
-              fi.style.transition = 'box-shadow 0.3s ease';
-              fi.style.boxShadow = '0 0 0 2px #2fddc4';
-              setTimeout(() => { fi.style.boxShadow = ''; }, 1800);
-              claimedElements.add(fi);
-              filledCount++;
-              results.push({ field: defaultFileName, status: 'uploaded', via: 'datatransfer-file-injection' });
-            }
-          } catch (docErr) {}
-        }
-      }
-    }
-  } catch (fileErr) {}
-
-  try {
-    if (filledCount > 0) {
-      let animToast = document.getElementById('jxa-live-fill-toast');
-      if (!animToast) {
-        animToast = document.createElement('div');
-        animToast.id = 'jxa-live-fill-toast';
-        animToast.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0d1226;color:#2fddc4;border:1px solid rgba(47,221,196,0.5);padding:10px 16px;border-radius:10px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.45);transition:opacity 0.3s ease;';
-        document.body.appendChild(animToast);
-      }
-      animToast.style.opacity = '1';
-      animToast.textContent = `JobXApply: Checking & filling... (${filledCount} fields completed)`;
-      setTimeout(() => {
-        if (animToast) animToast.style.opacity = '0';
-      }, 2800);
-    }
-  } catch (_) {}
-
-  return { ok: true, filled: filledCount, filledCount, payload, results };
 }
 
 function injectFloatingQuickFill() {
@@ -2059,54 +2073,18 @@ function injectFloatingQuickFill() {
     pill.remove();
   });
 
-  pill.addEventListener("click", () => {
-    const textSpan = pill.querySelector("#jxa-pill-text");
-    const fillBtn = pill.querySelector("#jxa-pill-btn");
+  pill.addEventListener("click", async () => {
+    const status = pill.querySelector("#jxa-pill-text");
     pill.style.pointerEvents = "none";
-    if (textSpan) textSpan.textContent = "Autofilling...";
-    if (fillBtn) fillBtn.style.opacity = "0.5";
-
-    chrome.runtime.sendMessage({ type: "jobxapply:getProfile" }, (res) => {
-      if (chrome.runtime.lastError || !res?.profile) {
-        if (textSpan) textSpan.textContent = "No profile synced";
-        setTimeout(() => { if (pill) pill.remove(); }, 2000);
-        return;
-      }
-      
-      const host = window.location.hostname.toLowerCase();
-      const baseDomain = getBaseDomain(host);
-      chrome.runtime.sendMessage({ type: "jobxapply:authorizeAutofill", portal: baseDomain, portalHost: host }, (authRes) => {
-        if (chrome.runtime.lastError || !authRes?.ok) {
-          if (textSpan) textSpan.textContent = authRes?.upgradeRequired ? "Limit reached — Upgrade" : (authRes?.error || "Quota unavailable");
-          pill.style.pointerEvents = "auto";
-          if (authRes?.upgradeRequired && authRes?.upgradeUrl) {
-            chrome.runtime.sendMessage({ type: "jobxapply:openUpgrade", url: authRes.upgradeUrl });
-          }
-          setTimeout(() => { if (pill) pill.remove(); }, 3000);
-          return;
-        }
-        chrome.storage.local.get("portalMaps", (store) => {
-          const portalMaps = store.portalMaps || {};
-          const rawProfile = res.profile.payload ? res.profile.payload : res.profile;
-          const outcome = performAutofill(rawProfile, portalMaps[baseDomain] || {});
-          if (outcome.filledCount > 0) {
-            chrome.runtime.sendMessage({ type: "jobxapply:completeAutofill", operationId: authRes.operationId });
-          } else {
-            chrome.runtime.sendMessage({ type: "jobxapply:releaseAutofill", operationId: authRes.operationId });
-          }
-
-          if (textSpan) textSpan.textContent = `Filled ${outcome.filledCount} field${outcome.filledCount === 1 ? '' : 's'}!`;
-          pill.style.borderColor = "#2fddc4";
-          setTimeout(() => {
-            if (pill) {
-              pill.style.opacity = "0";
-              pill.style.transform = "translateY(10px)";
-              setTimeout(() => pill.remove(), 400);
-            }
-          }, 2500);
-        });
-      });
-    });
+    if (status) status.textContent = "Preparing application…";
+    try {
+      const reply = await chrome.runtime.sendMessage({ type: "jobxapply:prepareApplication", expectedUrl: location.href, openPanel: true });
+      if (status) status.textContent = reply?.ok ? `${reply.filledCount} filled · review the form` : reply?.error || "Autofill unavailable";
+    } catch (_) {
+      if (status) status.textContent = "Autofill unavailable";
+    } finally {
+      pill.style.pointerEvents = "auto";
+    }
   });
 
   document.body.appendChild(pill);

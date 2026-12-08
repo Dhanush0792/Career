@@ -45,6 +45,10 @@ async function renderProfile() {
   const name = profile.fullName || [profile.firstName, profile.lastName].filter(Boolean).join(" ");
   byId("profileName").textContent = name || (hasProfile(profile) ? "Career profile" : "Profile needed");
   byId("profileEmail").textContent = profile.email || local.jobxapplyEmail || (hasProfile(profile) ? "Saved on this browser" : "Sync your Career Profile to autofill.");
+  for (const id of ["profileName", "profileEmail"]) {
+    const item = byId(id);
+    item.title = item.textContent;
+  }
   byId("profileAvatar").textContent = name?.[0]?.toUpperCase() || "P";
   const selector = byId("personaSelect");
   selector.replaceChildren(...Object.entries(profiles).map(([key, value]) =>
@@ -138,13 +142,6 @@ async function loginWithCode() {
   setStatus("status", "Extension connected.", "success");
 }
 
-function setAutofillStage(message, percent) {
-  byId("popupAutofillProgress").hidden = !message;
-  byId("popupAutofillStageText").textContent = message;
-  byId("popupAutofillPct").textContent = `${percent}%`;
-  byId("popupAutofillBar").style.width = `${percent}%`;
-}
-
 async function fill() {
   if (filling) return;
   filling = true;
@@ -152,13 +149,17 @@ async function fill() {
   byId("apply").setAttribute("aria-busy", "true");
   setStatus("status", "");
   try {
-    const result = await autofillPage(page, profile, setAutofillStage);
+    const run = autofillPage(page, profile, message => setStatus("status", message));
+    const opened = workspaceWindowId != null && chrome.sidePanel?.open
+      ? chrome.sidePanel.open({ windowId: workspaceWindowId }).then(() => true, () => false) : Promise.resolve(false);
+    const result = await run;
+    if (!await opened && result?.ok) byId("openWorkspaceBtn").focus();
     setStatus("status", fillOutcome(result), result?.filledCount || result?.filled ? "success" : "warn");
   } finally {
     filling = false;
     byId("apply").removeAttribute("aria-busy");
     updateFillButton();
-    setAutofillStage("", 0);
+
   }
 }
 
@@ -221,6 +222,11 @@ byId("personaSelect").addEventListener("change", async event => {
 });
 chrome.runtime.onMessage.addListener(message => {
   if (message?.type === "jobxapply:profileUpdated") renderProfile().catch(() => {});
+});
+chrome.runtime.onMessage.addListener(message => {
+  if (message?.type === "jobxapply:applicationState" && message.tabId === page?.tabId && message.url === page?.url && message.stage) {
+    setStatus("status", message.stage);
+  }
 });
 getActiveTab().then(tab => { workspaceWindowId = tab?.windowId; }).catch(() => {});
 Promise.all([renderProfile(), refreshPage()]).catch(() => setStatus("loginStatus", "Could not read the extension state. Reopen the popup.", "error"));

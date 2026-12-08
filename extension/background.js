@@ -489,6 +489,92 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
   return false;
 });
 
+const applicationWorkflows = new Map();
+
+function notifyApplication(workflow, update) {
+  workflow.update = update;
+  chrome.runtime.sendMessage({
+    type: "jobxapply:applicationState", tabId: workflow.tabId, url: workflow.url, ...update
+  }).catch(() => {});
+}
+
+async function prepareApplication(tab, expectedUrl, panel) {
+  if (!tab?.id || !/^https?:/i.test(tab.url || "") || tab.url !== expectedUrl) throw new Error("The active application changed.");
+  if (applicationWorkflows.get(tab.id)?.running) throw new Error("Autofill is already running on this tab.");
+  const workflow = { id: crypto.randomUUID(), tabId: tab.id, url: tab.url, running: true };
+  applicationWorkflows.set(tab.id, workflow);
+  notifyApplication(workflow, { stage: "Detecting application fields" });
+  let operation, result;
+  try {
+    const [job, state] = await Promise.all([
+      inspectPage(tab),
+      chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapplyMaps", "jobxapplyCustomMaps"])
+    ]);
+    if (!job.form) throw new Error("Open a detected application form first.");
+    const profiles = state.jobxapplyProfiles || {};
+    const persona = state.jobxapplyActiveProfileId || Object.keys(profiles)[0] || "default";
+    const profile = profiles[persona] || (!Object.keys(profiles).length ? state.jobxapplyProfile : null);
+    if (!profile || !Object.keys(profile).length) throw new Error("Sync your Career Profile before filling.");
+    notifyApplication(workflow, { stage: "Authorizing autofill" });
+    operation = await authorizeAutofillRequest({ portal: job.rule.portal, portalHost: new URL(tab.url).hostname });
+    if (!operation.ok) throw new Error(operation.error || "Autofill authorization is unavailable.");
+    const current = await chrome.tabs.get(tab.id);
+    if (current.url !== workflow.url || workflow.cancelled) throw new Error("The application or active persona changed.");
+    const host = new URL(tab.url).hostname.replace(/^www\./, "");
+    const parts = host.split(".");
+    const domain = parts.length > 2 && ["co","com","net","org","gov","edu"].includes(parts.at(-2)) ? parts.slice(-3).join(".") : parts.slice(-2).join(".");
+    const portalMap = { ...(state.jobxapplyMaps?.maps?.[job.rule.portal] || state.jobxapplyMaps?.[job.rule.portal] || PORTAL_MAPS[job.rule.portal]),
+      ...state.jobxapplyCustomMaps?.[domain] };
+    notifyApplication(workflow, { stage: "Reviewing application fields" });
+    result = await chrome.tabs.sendMessage(tab.id, {
+      type: "jobxapply:applyAutofill", profile, portalMap, expectedUrl: tab.url, workflowId: workflow.id, fillDocuments: false
+    }, { frameId: 0 });
+
+    if (workflow.cancelled) throw new Error("Autofill stopped. Review the application before continuing.");
+    if (job.title && job.company && result?.ok) {
+      const { jobxapplyApplications: apps = [] } = await chrome.storage.local.get("jobxapplyApplications");
+      if (workflow.cancelled) throw new Error("The active persona changed before the tracker update.");
+      const url = new URL(job.url);
+      url.hash = "";
+      const previous = apps.find(app => app.url === url.href);
+      if (!previous) {
+        const app = { id: "app_" + crypto.randomUUID(), company: job.company, role: job.title,
+          portal: portalLabel(job.rule) || host, url: url.href, location: job.location,
+          status: "preparing", appliedAt: Date.now(), snapshot: { persona, filledFields: result.filledCount } };
+        await chrome.storage.local.set({ jobxapplyApplications: [app, ...apps] });
+        void syncTrackerAppToBackend(app);
+      }
+    }
+    const sidebarOpened = await panel;
+    if (workflow.cancelled) throw new Error("Autofill stopped. Review the application before continuing.");
+    const outcome = { ...result, sidebarOpened };
+    notifyApplication(workflow, { stage: "", outcome });
+    return outcome;
+  } catch (error) {
+    const outcome = { ok: false, error: error.message };
+    notifyApplication(workflow, { stage: "", outcome });
+    return outcome;
+  } finally {
+    workflow.running = false;
+    if (operation?.ok) void settleAutofillRequest(result?.filledCount ? "complete" : "release", operation.operationId);
+    if (applicationWorkflows.size > 30) {
+      const old = [...applicationWorkflows.values()].find(item => !item.running && item !== workflow);
+      if (old) applicationWorkflows.delete(old.tabId);
+    }
+  }
+}
+
+chrome.tabs.onRemoved.addListener(id => applicationWorkflows.delete(id));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !["jobxapplyToken", "jobxapplyEmail", "jobxapplyActiveProfileId"].some(key => changes[key])) return;
+  for (const workflow of applicationWorkflows.values()) {
+    if (!workflow.running) continue;
+    workflow.cancelled = true;
+    chrome.tabs.sendMessage(workflow.tabId, { type: "jobxapply:cancelApplication", workflowId: workflow.id }, { frameId: 0 }).catch(() => {});
+  }
+  for (const item of applicationWorkflows.values()) if (!item.running) applicationWorkflows.delete(item.tabId);
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Security: reject messages from any context other than our own extension
   if (!sender || sender.id !== chrome.runtime.id) {
@@ -498,6 +584,43 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (EXTENSION_PAGE_ONLY_TYPES.has(message?.type) && !isExtensionPageSender(sender)) {
     console.warn("[JobXApply] Rejected privileged message from content script:", message?.type, sender?.url);
     sendResponse({ ok: false, error: "Forbidden from content script" });
+    return false;
+  }
+  if (message?.type === "jobxapply:prepareApplication") {
+    const isPage = isExtensionPageSender(sender);
+    if (!isPage && (!sender.tab?.id || sender.frameId !== 0 || sender.url !== message.expectedUrl)) return false;
+    const panel = message.openPanel && sender.tab?.windowId != null && chrome.sidePanel?.open
+      ? chrome.sidePanel.open({ windowId: sender.tab.windowId }).then(() => true, () => false) : Promise.resolve(false);
+    const tab = isPage ? chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => tabs[0]) : Promise.resolve(sender.tab);
+    tab.then(item => {
+      if (isPage && message.tabId !== item?.id) throw new Error("The active tab changed.");
+      return prepareApplication(item, message.expectedUrl, panel);
+    }).then(sendResponse, error => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
+  if (message?.type === "jobxapply:applicationProgress") {
+    const workflow = applicationWorkflows.get(sender.tab?.id);
+    if (sender.frameId === 0 && workflow?.running && !workflow.cancelled && workflow.id === message.workflowId && sender.url === workflow.url) {
+      const { field, status, completed } = message.update || {};
+      if (typeof field === "string" && typeof status === "string") notifyApplication(workflow, {
+        stage: `${status} · ${field.slice(0, 100)}`, completed: Number(completed) || 0
+      });
+    }
+    return false;
+  }
+  if (message?.type === "jobxapply:stopApplication" && isExtensionPageSender(sender)) {
+    const workflow = applicationWorkflows.get(message.tabId);
+    if (workflow?.running && workflow.url === message.expectedUrl) {
+      workflow.cancelled = true;
+      notifyApplication(workflow, { stage: "Stopping autofill" });
+      chrome.tabs.sendMessage(workflow.tabId, { type: "jobxapply:cancelApplication", workflowId: workflow.id }, { frameId: 0 }).catch(() => {});
+    }
+    sendResponse({ ok: true });
+    return false;
+  }
+  if (message?.type === "jobxapply:getApplicationState" && isExtensionPageSender(sender)) {
+    const workflow = applicationWorkflows.get(message.tabId);
+    sendResponse(workflow?.url === message.expectedUrl && !workflow.cancelled ? workflow.update : null);
     return false;
   }
   if (message?.type === "jobxapply:getPortalRule") {
@@ -1096,30 +1219,7 @@ if (chrome.contextMenus && chrome.contextMenus.onClicked) {
   chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     if (!tab || !tab.id) return;
     if (info.menuItemId === "jxa_autofill") {
-      chrome.storage.local.get(["jobxapplyProfile", "jobxapplyProfiles", "jobxapplyActiveProfileId"], async (res) => {
-        const profiles = res.jobxapplyProfiles || {};
-        const activeId = res.jobxapplyActiveProfileId || Object.keys(profiles)[0] || "default";
-        const profile = profiles[activeId] || res.jobxapplyProfile || {};
-        const rule = getPortalRule(tab.url || "");
-        let portalHost = "";
-        try { portalHost = tab.url ? new URL(tab.url).hostname : ""; } catch (e) {}
-
-        const authRes = await authorizeAutofillRequest({ portal: rule.portal, portalHost });
-        if (!authRes.ok) {
-          if ((authRes.code === "AUTH_REQUIRED" || authRes.upgradeRequired) && authRes.upgradeUrl) {
-            chrome.tabs.create({ url: authRes.upgradeUrl });
-          }
-          return;
-        }
-
-        chrome.tabs.sendMessage(tab.id, { type: "jobxapply:autofill", payload: profile, fillDocuments: false, expectedUrl: tab.url }, { frameId: 0 }, (outcome) => {
-          if (chrome.runtime.lastError || !outcome || !(outcome.filledCount > 0)) {
-            settleAutofillRequest("release", authRes.operationId);
-            return;
-          }
-          settleAutofillRequest("complete", authRes.operationId);
-        });
-      });
+      try { await prepareApplication(tab, tab.url, Promise.resolve(false)); } catch (_) {}
     } else if (info.menuItemId === "jxa_track") {
       try {
         const job = await inspectPage(tab);
