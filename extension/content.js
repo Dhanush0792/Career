@@ -248,7 +248,7 @@ function getActivePortalMap() {
   if (rule && ATS_PORTAL_MAPS[rule.portal]) {
     return { ...ATS_PORTAL_MAPS[rule.portal] };
   }
-  const portal = globalThis.JXAPortalSupport.detect(currentUrl);
+  const portal = globalThis.JXAPortalSupport?.detect(currentUrl);
   return portal ? globalThis.JXAPortalSupport.fields(portal.name) : {};
 }
 
@@ -289,7 +289,7 @@ function isJobPage() {
   }
   
   // Whitelisted Tier 1 & 2 portals
-  if (globalThis.JXAPortalSupport.detect(location.href) || KNOWN_PORTALS.some(p => host.includes(p))) {
+  if (globalThis.JXAPortalSupport?.detect(location.href) || KNOWN_PORTALS.some(p => host.includes(p))) {
     return true;
   }
 
@@ -1795,7 +1795,7 @@ function candidateApplicationControls() {
     scopes.get(scope).push(el);
   }
   const jobContext = /\/(?:jobs?|careers?|apply|application|vacanc(?:y|ies)|positions?)(?:[/-]|$)/i.test(location.pathname) ||
-    Boolean(globalThis.JXAPortalSupport.detect(location.href));
+    Boolean(globalThis.JXAPortalSupport?.detect(location.href));
   const qualified = [];
   for (const [scope, controls] of scopes) {
     const keys = new Set(controls.filter(el => el.type !== "file")

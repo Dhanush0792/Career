@@ -45,6 +45,7 @@
       ],
       "js": [
         "jd-extractor.js",
+        "portal-support.js",
         "content.js"
       ],
       "run_at": "document_idle"

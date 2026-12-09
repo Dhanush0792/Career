@@ -165,3 +165,7 @@
 - Added a bounded read-only Greenhouse posting lookup when application pages omit the description. Added visible manual job title, company and description entry, one-click targeted resume preview and an expanded unresolved-field list.
 - Added Location (City), safe autocomplete option handling and education month/year routing from an unambiguous record. Employer-specific screening and optional demographic answers remain manual.
 - Edge 158 filled eight expected fields in a controlled Greenhouse-shaped form and reported a missing graduation month without inventing one. The posting fallback and failure paths passed a mocked test, and all 104 extension regression checks passed. Hosted account permissions and the exact employer form remain unverified.
+
+## 2026-12-09 - Edge install-time script dependency
+
+- Confirmed the reported TypeError in Edge on the extension setup page. Install-time injection ran content.js alone, omitting the portal catalog. It now uses the manifest's ordered scripts, and the content script falls back safely. Verified the setup-page check and manifest order. Extension regression suite passed 104/104. Rebuilt v0.1.4.

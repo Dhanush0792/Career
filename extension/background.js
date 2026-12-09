@@ -165,15 +165,18 @@ chrome.runtime.onInstalled.addListener(() => {
     }
   });
 
-  // Inject content.js into all existing open tabs
+  // Reuse the manifest's dependency order for tabs already open at install time.
+  const contentFiles = chrome.runtime.getManifest().content_scripts
+    ?.find(entry => entry.js?.includes("content.js"))?.js;
+  if (!contentFiles) return;
   chrome.tabs.query({}, (tabs) => {
     for (const tab of tabs) {
       if (!tab.url || tab.url.startsWith("chrome://") || tab.url.startsWith("edge://") || tab.url.startsWith("about:") || tab.url.startsWith("chrome-extension://")) {
         continue;
       }
       chrome.scripting.executeScript({
-        target: { tabId: tab.id, allFrames: true },
-        files: ["content.js"]
+        target: { tabId: tab.id },
+        files: contentFiles
       }).catch(err => {
         console.warn(`Could not inject content script into tab ${tab.id} (${tab.url}):`, err);
       });
