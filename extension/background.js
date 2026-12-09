@@ -460,6 +460,25 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
     });
     return true;
   }
+  if (message.type === "jobxapply:saveDefaultResume") {
+    (async () => {
+      const { jobxapplyToken, jobxapplyEmail, jobxapplyActiveProfileId = "default", jobxapplyDefaultResumes } =
+        await chrome.storage.local.get(["jobxapplyToken", "jobxapplyEmail", "jobxapplyActiveProfileId", "jobxapplyDefaultResumes"]);
+      if (!jobxapplyToken || !jobxapplyEmail || jobxapplyEmail.toLowerCase() !== String(message.email || "").toLowerCase() ||
+          jobxapplyActiveProfileId !== message.persona) throw new Error("Sync the same account and persona in JobXApply first.");
+      const { fileData } = message;
+      if (typeof fileData !== "string" || fileData.length > 2097152 || !/^[A-Za-z0-9+/]+={0,2}$/.test(fileData) ||
+          !atob(fileData.slice(0, 12)).startsWith("%PDF-")) throw new Error("The default resume is not a supported PDF.");
+      const owner = jobxapplyEmail.toLowerCase();
+      const byPersona = jobxapplyDefaultResumes?.owner === owner ? { ...jobxapplyDefaultResumes.byPersona } : {};
+      byPersona[jobxapplyActiveProfileId] = {
+        fileData, fileName: String(message.fileName || "Resume.pdf").slice(0, 160)
+      };
+      await chrome.storage.local.set({ jobxapplyDefaultResumes: { owner, byPersona } });
+      return { ok: true };
+    })().then(sendResponse, error => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
   if (message.type === "jobxapply:saveWebProfileToExtension") {
     const incoming = message.profile;
     if (!incoming || typeof incoming !== "object") {

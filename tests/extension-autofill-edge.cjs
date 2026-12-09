@@ -37,6 +37,8 @@ async function main() {
         <label>Resume <input id="resume" type="file" accept=".pdf"></label>
         <label>Cover letter <input id="cover_letter" type="file" accept=".pdf"></label>
         <label>Cover letter <textarea id="letter"></textarea></label>
+        <label>Current CTC <input id="ctc"></label>
+        <label>What are your annual salary expectations in INR? <input id="expected"></label>
         <label>Notice period <input id="notice" type="number"></label>
         <label>Will you need sponsorship? <input id="sponsor"></label>
         <button>Submit</button>
@@ -78,7 +80,7 @@ async function main() {
       return chrome.tabs.sendMessage(tab.id, { expectedUrl: url, ...message }, { frameId: 0 });
     }, { url, message });
     const profile = {
-      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru", noticePeriodDays: "30 days",
+      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru", noticePeriodDays: "30 days", currentFixedSalary: "450,000", expectedFixedSalary: "4", expectedSalaryCurrency: "INR",
       eduGrad_college: "Example Institute",
       educationEntries: [{ institution: "Example Institute", degree: "Bachelor of Science", startDate: "2021-08", endDate: "2025" },
         { institution: "Example High School", degree: "Secondary school" }]
@@ -87,7 +89,9 @@ async function main() {
     const result = await send({ type: "jobxapply:applyAutofill", profile });
     const elapsedMs = Math.round(performance.now() - start);
     assert.equal(result.ok, true);
-    assert.equal(result.filledCount, 9);
+    assert.equal(result.filledCount, 10);
+    assert.equal(await page.locator("#ctc").inputValue(), "450000");
+    assert.equal(await page.locator("#expected").inputValue(), "");
     assert.equal(await page.locator("#notice").inputValue(), "30");
     assert.deepEqual(result.results.slice(0, 4).map(item => item.field), ["First Name", "Last Name", "Email", "Location (City)"]);
     for (const [selector, value] of [
@@ -118,8 +122,11 @@ async function main() {
       document.querySelector("[aria-controls=cities]").value = "";
     }));
     const changed = await send({ type: "jobxapply:applyAutofill", profile });
-    assert.equal(changed.filledCount, 8);
+    assert.equal(changed.filledCount, 9);
     assert.equal(changed.results.find(item => item.field === "Location (City)").status, "portal-reset");
+    const explicit = await send({ type: "jobxapply:applyAutofill", profile: { ...profile, expectedFixedSalary: "4 LPA" } });
+    assert.equal(explicit.ok, true);
+    assert.equal(await page.locator("#expected").inputValue(), "400000");
     const { getPortalRule } = await import("../extension/shared.js");
     for (const [address, portal] of [
       ["https://jobs.ashbyhq.com/example/job/application", "Ashby"],

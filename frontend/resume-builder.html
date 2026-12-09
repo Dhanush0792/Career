@@ -1822,6 +1822,7 @@ function switchResumeTopTab(mode) {
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span>Export PDF</span>
                   </button>
+                  <button type="button" class="btn btn-secondary" onclick="exportPDF(true)">Save as extension default</button>
                   <button type="button" onclick="toggleMenuDropdown(event)" style="background:#F8FAFC; border: 1px solid var(--border-color); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; padding: 2px 9px; border-radius: 6px; height: 28px; display: inline-flex; align-items: center; justify-content: center;" title="More Export Formats">
                     &#8942;
                   </button>
@@ -3138,14 +3139,16 @@ function switchResumeTopTab(mode) {
       }
     }
 
-    async function exportPDF() {
+    async function exportPDF(saveAsDefault = false) {
       const btn = document.getElementById("btn-export-pdf");
       if (btn.disabled) return;
       const label = btn.querySelector("span");
       const status = document.getElementById("resume-export-status");
       btn.disabled = true;
       label.textContent = "Preparing PDF…";
-      status.textContent = "Generating your PDF. The download will start automatically.";
+      const persona = localStorage.getItem("jxa_active_profile_id") || "default";
+      const email = localStorage.getItem("jxa_user_email") || "";
+      status.textContent = saveAsDefault ? "Generating your default PDF…" : "Generating your PDF. The download will start automatically.";
       delete status.dataset.error;
       try {
         updatePreview();
@@ -3188,6 +3191,24 @@ function switchResumeTopTab(mode) {
         const disp = res.headers.get("Content-Disposition") || "";
         const m = disp.match(/filename="([^"]+)"/);
         const filename = m ? m[1] : "Resume.pdf";
+        if (saveAsDefault) {
+          if (blob.size > 1572864) throw new Error("The PDF is too large to save to the extension. Download it and choose the file in Resumes.");
+          const fileData = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          if (revision !== previewRevisionCounter || persona !== (localStorage.getItem("jxa_active_profile_id") || "default") ||
+              email !== (localStorage.getItem("jxa_user_email") || "")) {
+            throw new Error("The draft or account changed. Review the resume again before saving.");
+          }
+          const answer = await new Promise(resolve => sendToJobXApplyExtension("jobxapply:saveDefaultResume",
+            { email, persona, fileData, fileName: filename }, resolve));
+          if (!answer?.ok) throw new Error(answer?.error || "Connect the updated JobXApply extension to save the default resume.");
+          status.textContent = "Default resume saved to the connected extension on this device.";
+          return;
+        }
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -3296,7 +3317,14 @@ function switchResumeTopTab(mode) {
 
       const store = window.JobXApplyResumeStudio.loadAllDrafts(getActiveUserId());
       const storedActive = store.drafts.find(entry => entry.id === store.activeDraftId);
-      const saved = storedActive?.draft || savedDraft?.draft || {};
+      const defaultRequest = urlParams.get("mode") === "default";
+      const defaultDraftId = "draft_profile_default_" + (localStorage.getItem("jxa_active_profile_id") || "default");
+      const existingDefault = defaultRequest && store.drafts.find(entry => entry.id === defaultDraftId);
+      const saved = defaultRequest ? existingDefault?.draft || {} : storedActive?.draft || savedDraft?.draft || {};
+      if (existingDefault) {
+        store.activeDraftId = existingDefault.id;
+        window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store);
+      }
       const importRequest = urlParams.get("mode") === "import";
       let importedProfile;
       if (importRequest) {
@@ -3313,9 +3341,9 @@ function switchResumeTopTab(mode) {
         ? Engine.normalizeProfileToResume(importedProfile, {})
         : Engine.normalizeProfileToResume(draftUsesProfile ? activeUserProfile : {}, saved, { templateId: requestedTpl || saved.templateId });
       applyNormalizedToEditor(initialNorm);
-      if (importedProfile) {
-        const id = "draft_" + (crypto.randomUUID?.() || Date.now());
-        store.drafts.push({ id, title: "Imported resume", updatedAt: Date.now(), draft: collectEditorDraft() });
+      if (importedProfile || (defaultRequest && !existingDefault)) {
+        const id = defaultRequest ? defaultDraftId : "draft_" + (crypto.randomUUID?.() || Date.now());
+        store.drafts.push({ id, title: defaultRequest ? "Default resume" : "Imported resume", updatedAt: Date.now(), draft: collectEditorDraft() });
         store.activeDraftId = id;
         if (!window.JobXApplyResumeStudio.saveAllDrafts(getActiveUserId(), store)) setSyncBadge("error", "Import Draft Save Failed");
       }
@@ -3342,7 +3370,7 @@ function switchResumeTopTab(mode) {
       if (mode === "import" && importedProfile) {
         history.replaceState(null, "", "?mode=edit");
       }
-      if (mode === "edit" || importedProfile) {
+      if (mode === "edit" || defaultRequest || importedProfile) {
         showEditorWorkspace();
       } else {
         showIntakeScreen();

@@ -84,7 +84,7 @@ export function pageStatus(page) {
 export function fillOutcome(result) {
   const filled = result?.filledCount || result?.filled || 0;
   if (!filled) return result?.error || "No matching fields were filled. Review the form or update your profile.";
-  const review = result.results?.filter(item => ["manual-review", "missing-profile-information", "ambiguous-mapping", "no-matching-option", "validation-failed", "portal-reset", "document-required"].includes(item.status)).length || 0;
+  const review = result.results?.filter(item => ["manual-review", "missing-profile-information", "ambiguous-mapping", "no-matching-option", "validation-failed", "salary-review", "portal-reset", "document-required"].includes(item.status)).length || 0;
   return `${filled} ${filled === 1 ? "field" : "fields"} filled and retained.${review ? ` ${review} flagged for review.` : ""} Review the form before submitting.`;
 }
 

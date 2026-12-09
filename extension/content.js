@@ -1774,7 +1774,7 @@ function applicationField(el, entries, portalMap) {
     ["educationendyear", /^(?:end date year|end year)$/],
     ["currentcompany", /^(?:current employer|current company|current organization|org)$/],
     ["previouscompany", /^(?:previous employer|previous company)$/],
-    ["expectedsalary", /\b(?:expected|desired|target) (?:salary|compensation|ctc)\b/],
+    ["expectedsalary", /\b(?:(?:expected|desired|target) (?:salary|compensation|ctc)|(?:salary|compensation|ctc) expectations?)\b/],
     ["currentsalary", /\b(?:current|existing|last drawn) (?:salary|compensation|ctc)\b/]
   ];
   const matched = common.find(([, pattern]) => signals.some(signal => pattern.test(signal)));
@@ -2046,6 +2046,20 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       }
       let status;
       let value = payload[field];
+      let needsSalaryReview = false;
+      if (field === "expectedsalary" || field === "currentsalary") {
+        const expected = field === "expectedsalary";
+        const raw = String(expected ? rawProfile.expectedFixedSalary || rawProfile.expectedSalary || "" :
+          rawProfile.currentFixedSalary || rawProfile.currentSalary || "").trim();
+        const currency = String(expected ? rawProfile.expectedSalaryCurrency || "" : rawProfile.currentSalaryCurrency || "").toUpperCase();
+        const explicitINR = /\b(?:inr|rupees?|lpa|lakhs?)\b|₹/i.test(label);
+        const ambiguousSmallINR = /^\d{1,3}(?:\.\d+)?$/.test(raw) && Number(raw) > 0 && (explicitINR || currency === "INR" || /\bctc\b/i.test(label));
+        const explicitOtherCurrency = label.match(/\b(?:USD|GBP|EUR|CAD|AUD)\b/i)?.[0]?.toUpperCase();
+        const amount = formatCompensationForField(raw, label);
+        value = !ambiguousSmallINR && (!explicitOtherCurrency || explicitOtherCurrency === currency) && (!explicitINR || currency === "INR" || /\b(?:lpa|lakhs?|inr)\b|₹/i.test(raw)) &&
+          /^\d+(?:\.\d+)?$/.test(amount) ? amount : "";
+        needsSalaryReview = Boolean(raw && !value);
+      }
       if (field === "noticeperiod" && el.type === "number") {
         value = /^([0-9]+)(?:\s*days?)?$/i.exec(String(value).trim())?.[1] ||
           (/^(?:immediate|immediately)$/i.test(String(value).trim()) ? "0" : "");
@@ -2084,6 +2098,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       else if (blocked) status = "manual-review";
       else if (!field) status = "ambiguous-mapping";
       else if (!el.matches("select,[type=radio],[type=checkbox]") && el.value.trim()) status = "already-completed";
+      else if (needsSalaryReview) status = "salary-review";
       else if (!["string","number","boolean"].includes(typeof value) || String(value).trim() === "") status = "missing-profile-information";
       else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
       else if (el.matches("select")) {

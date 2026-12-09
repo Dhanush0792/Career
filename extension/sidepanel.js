@@ -250,12 +250,13 @@ function renderActions() {
   byId("dashFillBtn").disabled = filling || !page?.form || !profileReady;
   byId("spMatchResumeBtn").disabled = matching || !descriptionReady || !profileReady;
   byId("spBuildTailoredBtn").disabled = preparing;
+  byId("spBuildTailoredBtn").textContent = descriptionReady ? "Generate resume" : "Use default resume";
   byId("spApplyManualJdBtn").disabled = matching;
-  byId("spResTabDownloadBtn").disabled = preparing || !descriptionReady;
-  byId("spPreviewPdfBtn").disabled = preparing || !descriptionReady;
-  byId("spResTabAttachBtn").disabled = preparing || !descriptionReady || !page?.form;
+  byId("spResTabDownloadBtn").disabled = preparing || !page?.tabId;
+  byId("spPreviewPdfBtn").disabled = preparing || !page?.tabId;
+  byId("spResTabAttachBtn").disabled = preparing || !page?.form;
   byId("spAttachExistingBtn").disabled = preparing || !page?.form || !byId("spExistingPdf").files.length;
-  byId("spAttachAndFillBtn").disabled = preparing || !descriptionReady || !page?.form || !profileReady || filling;
+  byId("spAttachAndFillBtn").disabled = preparing || !page?.form || !profileReady || filling;
   byId("spResTabGenCoverBtn").disabled = drafting || !descriptionReady || !page?.title || !page?.company || !profileReady;
   const hasCover = Boolean(byId("spCoverLetterOutput").value.trim());
   for (const id of ["spResTabCopyCoverBtn", "spPreviewCoverBtn", "spDownloadCoverBtn"]) byId(id).disabled = !hasCover;
@@ -417,6 +418,7 @@ function renderApplicationOutcome(result, attachment = "") {
     "ambiguous-mapping": "Review manually because the field purpose is unclear",
     "no-matching-option": "Choose a valid option on the application",
     "validation-failed": "The application did not retain or validate the value",
+    "salary-review": "Confirm the currency and full annual amount in Career Profile or enter it manually.",
     "portal-reset": "The portal changed or cleared this value. Select it again on the form.",
     "document-required": "Use Resumes to select a document, or attach it manually"
   };
@@ -503,7 +505,7 @@ async function prepareResume(mode) {
   const job = page;
   const profile = activeProfile;
   const template = byId("spCopilotTemplate").value;
-  if (!job?.description) return;
+  if (!job?.tabId) return;
   const status = byId("spAttachStatusBadge");
   const control = byId({ download: "spResTabDownloadBtn", preview: "spPreviewPdfBtn", attach: "spResTabAttachBtn", both: "spAttachAndFillBtn" }[mode]);
   preparing = true;
@@ -512,15 +514,20 @@ async function prepareResume(mode) {
   status.textContent = "Preparing your PDF…";
   try {
     const isCurrent = () => job === page && profile === activeProfile && template === byId("spCopilotTemplate").value;
-    const fit = JDMatcher.matchKnownSkills(job.description, profile);
-    const defaultResume = fit.matched.length === 0 && fit.missing.length >= 3;
+    const fit = job.description ? JDMatcher.matchKnownSkills(job.description, profile) : null;
+    const defaultResume = !fit || (fit.matched.length === 0 && fit.missing.length >= 3);
     let pdf;
     if (defaultResume) {
-      const master = profile.uploadedDocs?.masterResume_doc;
+      const { jobxapplyDefaultResumes, jobxapplyEmail } = await chrome.storage.local.get(["jobxapplyDefaultResumes", "jobxapplyEmail"]);
+      const stored = jobxapplyEmail && jobxapplyDefaultResumes?.owner === jobxapplyEmail.toLowerCase()
+        ? jobxapplyDefaultResumes.byPersona?.[activeProfileId] : null;
+      if (!isCurrent()) throw new Error("The job or persona changed.");
+      const master = stored ? { name: stored.fileName, data: `data:application/pdf;base64,${stored.fileData}` } :
+        profile.uploadedDocs?.masterResume_doc;
       const data = /^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/i.exec(master?.data || "")?.[1];
       if (!data || data.length > 14_000_000 || !atob(data.slice(0, 12)).startsWith("%PDF-")) {
         byId("spExistingPdf").closest("details").open = true;
-        status.textContent = "No matching skills detected. Choose your regular resume under Use an existing resume.";
+        status.textContent = "No default PDF saved. Create one in Resume Studio or choose an existing PDF below.";
         return;
       }
       pdf = { fileData: data, fileName: master.name || "Resume.pdf", tabId: job.tabId, url: job.url, isCurrent };
@@ -747,11 +754,6 @@ action("spUseExistingResumeBtn", () => {
   picker.focus();
 });
 action("spBuildTailoredBtn", async () => {
-  if (!page?.description) {
-    byId("spManualJobDetails").open = true;
-    byId("spManualJdInput").focus();
-    return;
-  }
   if (preparing) return;
   openView("resumesView", true);
   await prepareResume("preview");

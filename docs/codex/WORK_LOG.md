@@ -183,3 +183,9 @@
 - Added a direct existing-resume route, a combined attachment action for a selected PDF and reviewed cover letter, and optional photo storage through Career Profile. Photo binary stays in the browser document vault.
 - City and notice-period corrections can be reviewed and saved per answer to the active extension persona. Changes to account or persona invalidate captured suggestions.
 - Edge verified the updated controlled fixture with nine retained values including numeric notice period. All 104 extension regressions passed. Live portal Add widgets, the combined attachment UI and the consent dialog remain to be verified end to end.
+
+## 2026-12-09 - Default resume and compensation
+
+- Career Profile can open a separate persona-specific default resume draft. After review the owner can save the PDF to the connected extension on this device. Apply can preview and Resumes can attach that approved file without a description.
+- Annual salary expectation labels map to expected compensation. Verified in a controlled Edge form that 450,000 is entered as 450000, a bare 4 is left for review, and explicit 4 LPA becomes 400000 in an INR input.
+- Verified the website default draft and explicit PDF handoff in Edge with mocked transport. The hosted website-to-extension flow and employer attachment remain unverified. Extension regressions passed 104/104. Rebuilt v0.1.7.
