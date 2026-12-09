@@ -194,3 +194,9 @@
 
 - Reviewing corrections rechecks the current controls and removes answered items from the unresolved list independently of the reusable answer consent step. Radio choices use the group label where available.
 - The floating bar has a dedicated pointer drag handle with keyboard arrows as an alternative. Verified in the Edge fixture that reviewing a manually selected month clears it from unresolved results without a learning suggestion, and that the handle moves the bar. All 104 extension regression checks passed. Rebuilt v0.1.8.
+
+## 2026-12-09 - Single Career Profile and simplified extension
+
+- Hid profile switching and management from the normal website and extension UI while retaining saved records and sync. The popup presents one primary preparation action and groups secondary actions under More options.
+- Consolidated resume and cover letter preparation into Apply with one document approval action. Kept Tracker, Profile and Settings accessible and added a status for locally tracked jobs.
+- The controlled Edge fixture checked that the existing PDF picker opens in Apply, the separate Resumes tab is absent, and attach remains disabled before selecting a document. Rebuilt v0.1.9.

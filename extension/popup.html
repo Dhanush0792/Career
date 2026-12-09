@@ -37,8 +37,7 @@
         <p id="portalTier" role="status">Looking for a job or application form.</p>
       </article>
       <div class="stack quick-actions">
-        <button class="button primary" id="apply" disabled>Quick Autofill</button>
-        <button class="button" id="openWorkspaceBtn">Open application workspace <span aria-hidden="true">↗</span></button>
+        <button class="button primary" id="apply" disabled>Prepare application</button>
         <div class="operation" id="popupAutofillProgress" hidden>
           <span id="popupAutofillStageText"></span><span id="popupAutofillPct" aria-hidden="true"></span>
           <div class="meter" aria-hidden="true"><div id="popupAutofillBar"></div></div>
@@ -51,11 +50,12 @@
         <div class="tag" id="popupPlanSub">Autofill</div>
       </div>
       <div id="personaGroup" class="field" style="display:none">
-        <label for="personaSelect">Active persona</label><select id="personaSelect"></select>
+        <label for="personaSelect">Saved profile</label><select id="personaSelect"></select>
       </div>
       <details class="disclosure">
-        <summary>Profile and sync</summary>
+        <summary>More options</summary>
         <div class="stack">
+        <button class="button" id="openWorkspaceBtn">Open application workspace <span aria-hidden="true">↗</span></button>
           <a class="button" href="https://jobxapply.netlify.app/profile-setup.html" target="_blank" rel="noopener">Open Career Profile ↗</a>
           <button class="button" id="syncCloud">Sync profile</button>
           <button class="button" id="syncWebTabBtn">Send profile to JobXApply tab</button>

@@ -177,6 +177,15 @@ async function main() {
       assert.equal(await page.locator("[autocomplete=address-level2]").inputValue(), "Bengaluru");
       assert.equal(await page.locator("#newsletter input[type=email]").inputValue(), "");
     }
+    const sidebar = await context.newPage();
+    const extensionId = new URL(worker.url()).host;
+    await sidebar.goto(`chrome-extension://${extensionId}/sidepanel.html`);
+    await sidebar.getByRole("button", { name: "Prepare application" }).waitFor();
+    assert.equal(await sidebar.getByRole("tab", { name: "Resumes" }).count(), 0);
+    await sidebar.getByRole("button", { name: "Use an existing resume" }).click();
+    assert.ok(await sidebar.locator("#spExistingPdf").isVisible());
+    assert.ok(await sidebar.locator("#spAttachReviewedBtn").isDisabled());
+    assert.equal(await sidebar.locator("#spExistingPdf").evaluate(el => el.closest('[role="tabpanel"]').id), "dashboardView");
     console.log(JSON.stringify({ browser: await worker.evaluate(() => navigator.userAgent), elapsedMs, result }, null, 2));
   } finally {
     await context.close();

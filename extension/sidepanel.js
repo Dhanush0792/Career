@@ -15,6 +15,7 @@ let page;
 let requestId = 0;
 let filling = false;
 let preparing = false;
+let reviewedResume;
 let matching = false;
 let drafting = false;
 let tracking = false;
@@ -260,8 +261,13 @@ function renderActions() {
   byId("spResTabGenCoverBtn").disabled = drafting || !descriptionReady || !page?.title || !page?.company || !profileReady;
   const hasCover = Boolean(byId("spCoverLetterOutput").value.trim());
   for (const id of ["spResTabCopyCoverBtn", "spPreviewCoverBtn", "spDownloadCoverBtn"]) byId(id).disabled = !hasCover;
-  byId("spAttachReviewedBtn").disabled = preparing || !hasCover || !page?.form || !byId("spExistingPdf").files.length;
+  const readyResume = byId("spExistingPdf").files.length || reviewedResume?.isCurrent();
+  byId("spAttachReviewedBtn").disabled = preparing || !page?.form || (!hasCover && !readyResume);
   for (const id of ["spAttachCoverBtn", "spInsertCoverBtn"]) byId(id).disabled = !hasCover || !page?.tabId;
+  const url = page?.url?.split("#")[0];
+  const tracked = Boolean(url && applications.some(item => item.url?.split("#")[0] === url));
+  byId("spTrackerSaveStatus").textContent = tracked ? "Saved to Tracker" : "";
+  byId("spTrackJobBannerBtn").hidden = tracked;
   byId("spTrackJobBannerBtn").disabled = tracking || (!page?.title && !page?.description && !page?.form);
   byId("dashLogAppBtn").disabled = byId("spTrackJobBannerBtn").disabled;
   byId("spMarkSubmittedBtn").disabled = tracking || !page?.company || !page?.title;
@@ -299,6 +305,8 @@ async function refreshPage() {
   const samePage = page?.tabId === tab?.id && page?.url === tab?.url;
   const previous = samePage ? page : null;
   if (!samePage) {
+    reviewedResume = undefined;
+    byId("spDocumentOptions").open = false;
     page = null;
     byId("spStopAutofillBtn").hidden = true;
     byId("spAutofillProgress").hidden = true;
@@ -481,7 +489,7 @@ async function runMatch() {
   renderActions();
   try {
     await usageOperation("ats_match", () => {
-      if (job !== page || profile !== activeProfile) throw new Error("The job or persona changed. Check the match again.");
+      if (job !== page || profile !== activeProfile) throw new Error("The job or Career Profile changed. Check the match again.");
       const summary = byId("spMatchSkillsSummary");
       summary.replaceChildren();
       for (const [label, values] of [["Matched skills", result.matched], ["Missing or unconfirmed", result.missing]]) {
@@ -523,7 +531,7 @@ async function prepareResume(mode) {
       const { jobxapplyDefaultResumes, jobxapplyEmail } = await chrome.storage.local.get(["jobxapplyDefaultResumes", "jobxapplyEmail"]);
       const stored = jobxapplyEmail && jobxapplyDefaultResumes?.owner === jobxapplyEmail.toLowerCase()
         ? jobxapplyDefaultResumes.byPersona?.[activeProfileId] : null;
-      if (!isCurrent()) throw new Error("The job or persona changed.");
+      if (!isCurrent()) throw new Error("The job or Career Profile changed.");
       const master = stored ? { name: stored.fileName, data: `data:application/pdf;base64,${stored.fileData}` } :
         profile.uploadedDocs?.masterResume_doc;
       const data = /^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/i.exec(master?.data || "")?.[1];
@@ -537,6 +545,7 @@ async function prepareResume(mode) {
       pdf = await prepareTargetedResume(job, template, isCurrent);
     }
     const documentName = defaultResume ? "Default resume" : "Targeted resume";
+    if (mode === "preview" || mode === "download") reviewedResume = pdf;
     if (mode === "download") {
       downloadTargetedResume(pdf);
       status.textContent = `${documentName} download started.`;
@@ -575,7 +584,7 @@ async function generateCoverLetter() {
   renderActions();
   try {
     await usageOperation("cover_letter_tailored_export", () => {
-      if (job !== page || profile !== activeProfile) throw new Error("The job or persona changed. Generate a new draft.");
+      if (job !== page || profile !== activeProfile) throw new Error("The job or Career Profile changed. Generate a new draft.");
       const skills = Array.isArray(profile.skills) ? profile.skills : String(profile.skills || "").split(/[,;\n]/);
       const matched = new Set(JDMatcher.matchKnownSkills(job.description, profile).matched.map(skill => skill.toLowerCase()));
       const letter = CoverLetterEngine.generateCoverLetter(profile, {
@@ -641,6 +650,7 @@ async function loadTrackerData() {
   const { jobxapplyApplications = [] } = await chrome.storage.local.get("jobxapplyApplications");
   applications = jobxapplyApplications;
   renderTrackerList();
+  renderActions();
 }
 
 async function saveTrackerRecord(details, confirmSubmission = false) {
@@ -750,14 +760,14 @@ action("spApplyManualJdBtn", async () => {
   showToast("Job details saved for this tab.");
 });
 action("spUseExistingResumeBtn", () => {
-  openView("resumesView", true);
+  byId("spDocumentOptions").open = true;
   const picker = byId("spExistingPdf");
   picker.closest("details").open = true;
   picker.focus();
 });
 action("spBuildTailoredBtn", async () => {
   if (preparing) return;
-  openView("resumesView", true);
+  byId("spDocumentOptions").open = true;
   await prepareResume("preview");
 });
 action("spResTabDownloadBtn", () => prepareResume("download"));
@@ -810,23 +820,29 @@ action("spAttachReviewedBtn", async () => {
   const job = page;
   const persona = activeProfile;
   const chosen = byId("spExistingPdf").files[0];
-  const cover = currentCoverPdf();
-  const status = byId("spExistingPdfStatus");
+  const resume = reviewedResume?.isCurrent() ? reviewedResume : null;
+  const cover = byId("spCoverLetterOutput").value.trim() ? currentCoverPdf() : null;
+  const status = byId("spAttachStatusBadge");
   const outcomes = [];
   preparing = true;
   renderActions();
   try {
-    try {
-      await attachExistingResume(chosen, { ...job, isCurrent: () => page === job && activeProfile === persona });
-      outcomes.push("Resume selected");
-    } catch (error) {
-      outcomes.push(`Resume: ${error.message}`);
+    if (chosen || resume) {
+      try {
+        if (chosen) await attachExistingResume(chosen, { ...job, isCurrent: () => page === job && activeProfile === persona });
+        else await attachTargetedResume(resume);
+        outcomes.push("Resume selected");
+      } catch (error) {
+        outcomes.push(`Resume: ${error.message}`);
+      }
     }
-    try {
-      await attachTargetedResume(cover, "cover-letter");
-      outcomes.push("Cover letter selected");
-    } catch (error) {
-      outcomes.push(`Cover letter: ${error.message}`);
+    if (cover) {
+      try {
+        await attachTargetedResume(cover, "cover-letter");
+        outcomes.push("Cover letter selected");
+      } catch (error) {
+        outcomes.push(`Cover letter: ${error.message}`);
+      }
     }
     if (page === job) status.textContent = outcomes.join(" · ");
     showToast(outcomes.join(" · "));
@@ -840,7 +856,7 @@ action("spInsertCoverBtn", async () => {
   const persona = activeProfile;
   const tab = await getActiveTab();
   if (page !== job || activeProfile !== persona || tab?.id !== job?.tabId || tab?.url !== job?.url) {
-    throw new Error("The active job or persona changed.");
+    throw new Error("The active job or Career Profile changed.");
   }
   const result = await chrome.tabs.sendMessage(job.tabId, {
     type: "jobxapply:insertCoverLetter", expectedUrl: job.url, text: byId("spCoverLetterOutput").value
@@ -866,7 +882,7 @@ action("spReviewCorrectionsBtn", async () => {
   for (const answer of Array.isArray(answers) ? answers : []) {
     if (!Object.hasOwn(names, answer.key) || typeof answer.value !== "string" || !answer.value.trim() ||
         answer.value.length > 120 || page !== job || activeProfileId !== personaId) continue;
-    if (confirm(`Question: ${answer.label}\nAnswer: ${answer.value}\n\nSave as ${names[answer.key]} in the selected extension persona?`)) {
+    if (confirm(`Question: ${answer.label}\nAnswer: ${answer.value}\n\nSave as ${names[answer.key]} in the Career Profile on this device?`)) {
       accepted[answer.key] = answer.value;
     }
   }
@@ -884,7 +900,7 @@ action("spReviewCorrectionsBtn", async () => {
   profiles[personaId] = profile;
   await chrome.storage.local.set({ jobxapplyProfiles: profiles, jobxapplyProfile: profile });
   await loadStoredProfiles();
-  showToast("Saved to the selected extension persona.");
+  showToast("Saved to Career Profile on this device.");
 });
 action("spTrackJobBannerBtn", () => trackCurrentJob());
 action("dashLogAppBtn", () => trackCurrentJob());
@@ -940,6 +956,9 @@ chrome.runtime.onMessage.addListener(message => {
     loadStoredProfiles().catch(() => {});
     refreshPlan().catch(() => {});
   }
+});
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.jobxapplyApplications) loadTrackerData().catch(() => {});
 });
 Promise.all([refreshPage(), loadStoredProfiles(), loadTrackerData(), refreshPlan()])
   .catch(() => showToast("Could not load the workspace. Refresh and try again."));

@@ -17,7 +17,6 @@
   <nav aria-label="Workspace navigation">
     <div class="sp-nav" role="tablist" aria-label="Workspace views">
       <button type="button" id="tab-dashboardView" class="sp-nav-tab active" role="tab" aria-selected="true" aria-controls="dashboardView" tabindex="0" data-view="dashboardView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Apply</span></button>
-      <button type="button" id="tab-resumesView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="resumesView" tabindex="-1" data-view="resumesView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Resumes</span></button>
       <button type="button" id="tab-trackerView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="trackerView" tabindex="-1" data-view="trackerView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Tracker</span></button>
       <button type="button" id="tab-profileView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="profileView" tabindex="-1" data-view="profileView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
       <button type="button" id="tab-settingsView" class="sp-nav-tab" role="tab" aria-selected="false" aria-controls="settingsView" tabindex="-1" data-view="settingsView"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
@@ -37,15 +36,15 @@
       </article>
 
       <section class="action-card" aria-labelledby="autofillTitle">
-        <div><h2 id="autofillTitle">Quick Autofill</h2><p id="spAutofillHint">Checking whether the page has application fields.</p></div>
-        <button type="button" class="button primary" id="dashFillBtn" disabled>Fill application</button>
+        <div><h2 id="autofillTitle">Autofill</h2><p id="spAutofillHint">Checking whether the page has application fields.</p></div>
+        <button type="button" class="button primary" id="dashFillBtn" disabled>Prepare application</button>
         <a id="spConnectLink" href="https://jobxapply.netlify.app/extension-setup.html" target="_blank" rel="noopener" hidden>Connect your profile ↗</a>
       </section>
       <div class="operation" id="spAutofillProgress" role="status" hidden></div>
       <button type="button" class="button" id="spStopAutofillBtn" hidden>Stop autofill</button>
 
       <section class="sp-card workflow" aria-labelledby="prepareTitle">
-        <h2 id="prepareTitle">Prepare your application</h2>
+        <h2 id="prepareTitle">Job match and documents</h2>
         <div class="workflow-row">
           <span class="tile tile-match" aria-hidden="true">◎</span>
           <div><h3>Match estimate</h3><p>Compare job requirements with your profile.</p></div>
@@ -62,7 +61,7 @@
         </section>
         <div class="workflow-row">
           <span class="tile tile-resume" aria-hidden="true">▤</span>
-          <div><h3>Resume and cover letter</h3><p>Prepare documents for this job.</p></div>
+          <div><h3>Resume and cover letter</h3><p>Review files before attaching.</p></div>
           <button type="button" class="button compact" id="spBuildTailoredBtn">Generate resume</button>
         </div>
         <p id="spPrepareStatus" class="status" role="status"></p>
@@ -86,16 +85,15 @@
         <div id="spReviewDetails" class="stack"></div>
         <button type="button" class="button compact" id="spReviewCorrectionsBtn">Review corrected answers</button>
         <div class="sp-grid-2">
-          <button type="button" class="button" id="dashLogAppBtn">Save job</button>
+          <button type="button" class="button" id="dashLogAppBtn" hidden>Save job</button>
           <button type="button" class="button" id="spMarkSubmittedBtn">Confirm submission</button>
         </div>
       </section>
-      <details class="disclosure"><summary>Saved answers</summary><div id="dashSnippetList" class="list"></div></details>
-      <div class="utility-links"><button type="button" class="link-button" id="spTrackJobBannerBtn" disabled>Save this job to Tracker</button></div>
-    </section>
-
-    <section class="sp-view" id="resumesView" role="tabpanel" aria-labelledby="tab-resumesView" tabindex="0" hidden>
-      <div class="page-heading"><h1>Resumes</h1><a class="button compact" href="https://jobxapply.netlify.app/resume-builder.html" target="_blank" rel="noopener">Resume Studio ↗</a></div>
+      <details class="disclosure" id="spDocumentOptions">
+        <summary>Document options</summary>
+        <div class="stack">
+          <button type="button" class="button primary" id="spAttachReviewedBtn" disabled>Attach approved documents</button>
+      <div class="page-heading"><h2>Documents</h2><a class="button compact" href="https://jobxapply.netlify.app/resume-builder.html" target="_blank" rel="noopener">Resume Studio ↗</a></div>
       <div class="sp-card document-card" id="spCopilotPrepCard">
         <div class="card-heading"><span class="tile tile-resume" aria-hidden="true">▤</span><div><h2>Targeted resume</h2><p id="spDocumentContext">Open a listing or paste its description in Apply.</p></div></div>
         <div class="field">
@@ -114,7 +112,7 @@
                       <option value="J10">J10 — Modern Minimal</option>
                     </optgroup>
                     <optgroup label="Legacy templates">
-                      <option value="F01">Classic Professional · Early career</option>
+                      <option value="F01" selected>Classic Professional · Early career</option>
             <option value="E01">Classic Professional · Experienced</option>
             <option value="F02">Modern Minimal · Early career (Pro)</option>
             <option value="E02">Modern Minimal · Experienced (Pro)</option>
@@ -148,12 +146,16 @@
           <button type="button" class="button" id="spPreviewCoverBtn">Preview PDF</button>
           <button type="button" class="button" id="spDownloadCoverBtn">Download PDF</button>
           <button type="button" class="button" id="spAttachCoverBtn">Attach PDF to form</button>
-          <button type="button" class="button" id="spAttachReviewedBtn" disabled>Attach selected resume and cover letter</button>
+
           <button type="button" class="button" id="spInsertCoverBtn">Insert text into form</button>
         </div>
         <div class="field"><label for="spCoverLetterOutput">Editable draft</label><textarea id="spCoverLetterOutput" rows="6" placeholder="Your draft will appear here"></textarea></div>
         <a href="https://jobxapply.netlify.app/cover-letter.html" target="_blank" rel="noopener">Open Cover Letter Studio ↗</a>
       </div>
+        </div>
+      </details>
+      <details class="disclosure"><summary>Saved answers</summary><div id="dashSnippetList" class="list"></div></details>
+      <div class="utility-links"><span id="spTrackerSaveStatus" role="status"></span><button type="button" class="link-button" id="spTrackJobBannerBtn" disabled>Save job</button></div>
     </section>
 
     <section class="sp-view" id="trackerView" role="tabpanel" aria-labelledby="tab-trackerView" tabindex="0" hidden>
@@ -202,8 +204,8 @@
     <section class="sp-view" id="profileView" role="tabpanel" aria-labelledby="tab-profileView" tabindex="0" hidden>
       <div class="page-heading"><h1>Profile</h1><a class="button compact" href="https://jobxapply.netlify.app/profile-setup.html" target="_blank" rel="noopener">Career Profile ↗</a></div>
       <div class="sp-card">
-        <div class="card-heading"><h2>Active persona</h2><button class="button compact" type="button" id="spSyncBtn">Sync profile</button></div>
-        <label class="sr-only" for="spPersonaSelect">Active persona</label><select id="spPersonaSelect"></select>
+        <div class="card-heading"><h2>Career Profile</h2><button class="button compact" type="button" id="spSyncBtn">Sync profile</button></div>
+        <select id="spPersonaSelect" aria-label="Saved profile" hidden></select>
         <span class="muted" id="dashReadinessPercent"></span>
         <div class="meter" aria-hidden="true"><div id="dashReadinessBar"></div></div>
       </div>
@@ -367,9 +369,7 @@
         </div>
         <a href="https://jobxapply.netlify.app/extension-setup.html" target="_blank" rel="noopener">Connect this extension ↗</a>
       </div>
-      <div class="sp-card">
-        <div class="card-heading"><div><h2>Personas</h2><p>Manage the profiles available to autofill.</p></div><button type="button" class="button compact" id="setNewPersonaBtn">Add persona</button></div>
-      </div>
+      <button type="button" id="setNewPersonaBtn" hidden>Add profile</button>
       <details class="disclosure">
         <summary>Vault and sync key</summary>
         <div class="stack">

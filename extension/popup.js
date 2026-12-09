@@ -54,7 +54,7 @@ async function renderProfile() {
   selector.replaceChildren(...Object.entries(profiles).map(([key, value]) =>
     new Option(value?.profileName || value?.targetRole || value?.fullName || "Career profile", key, false, key === active)
   ));
-  byId("personaGroup").style.display = selector.options.length > 1 ? "grid" : "none";
+  byId("personaGroup").style.display = "none";
   updateFillButton();
   if (local.jobxapplyToken) {
     const res = await chrome.runtime.sendMessage({ type: "jobxapply:getEntitlement" }).catch(() => null);
@@ -153,7 +153,11 @@ async function fill() {
     const opened = workspaceWindowId != null && chrome.sidePanel?.open
       ? chrome.sidePanel.open({ windowId: workspaceWindowId }).then(() => true, () => false) : Promise.resolve(false);
     const result = await run;
-    if (!await opened && result?.ok) byId("openWorkspaceBtn").focus();
+    if (!await opened && result?.ok) {
+      const workspace = byId("openWorkspaceBtn");
+      workspace.closest("details").open = true;
+      workspace.focus();
+    }
     setStatus("status", fillOutcome(result), result?.filledCount || result?.filled ? "success" : "warn");
   } finally {
     filling = false;

@@ -298,7 +298,7 @@ body {
     </div>
     <div class="jxa-hd-actions">
       <span class="section-status-badge" id="readiness-badge">Loading profile</span>
-      <select id="persona-selector" aria-label="Select profile persona" onchange="switchActivePersona(this.value)" class="jxa-select" style="width:auto;min-width:165px;height:36px;padding:6px 12px;border-radius:999px;">
+      <select id="persona-selector" hidden aria-label="Saved profile" onchange="switchActivePersona(this.value)" class="jxa-select" style="width:auto;min-width:165px;height:36px;padding:6px 12px;border-radius:999px;">
         <option value="default">Primary Profile</option>
       </select>
       <a class="jxa-btn-pill jxa-btn-secondary" href="resume-builder.html?mode=default&amp;template=F01">Create default resume</a>
@@ -346,7 +346,7 @@ body {
     <button type="button" class="pv2-nav-btn" data-route="credentials" onclick="navigateProfileSection('credentials')">Certifications</button>
     <button type="button" class="pv2-nav-btn" data-route="documents" onclick="navigateProfileSection('documents')">Documents &amp; Q&amp;A</button>
     <button type="button" class="pv2-nav-btn" data-route="authorization" onclick="navigateProfileSection('authorization')">Preferences &amp; Auth</button>
-    <button type="button" class="pv2-nav-btn" data-route="account" onclick="navigateProfileSection('account')">Personas</button>
+    <button type="button" class="pv2-nav-btn" data-route="account" onclick="navigateProfileSection('account')">Sync &amp; security</button>
   </nav>
     <div class="profile-v2-main">
 <form id="profile-form" onsubmit="event.preventDefault();">
@@ -1250,19 +1250,19 @@ body {
       <!-- SECTION 08: PERSONAS & SYNC KEY -->
       <section class="profile-section-card" id="section-security">
         <div class="section-header-row">
-          <h2 class="section-title">Profile Personas &amp; Sync</h2>
+          <h2 class="section-title">Sync &amp; security</h2>
           <span class="section-status-badge complete" id="badge-security">Synced</span>
         </div>
         <p style="font-size: 13px; color: #33465C; margin-bottom: 16px;">
-          Create separate profile personas (e.g. Backend, Full Stack, Data Science) for tailored autofill. Optional zero-knowledge sync encryption can also be managed in <a href="settings.html">Settings &rarr; Sync &amp; Encryption</a>.
+          Manage how your Career Profile syncs with JobXApply. Optional zero-knowledge sync encryption is also available in <a href="settings.html">Settings &rarr; Sync &amp; Encryption</a>.
         </p>
         <div class="form-row">
           <div class="form-group">
             <label for="f-passcode">Personal Sync Passcode (Optional)</label>
             <input type="password" id="f-passcode" placeholder="Leave blank for automatic account sync">
           </div>
-          <div class="form-group">
-            <label>Persona Management</label>
+          <div class="form-group" hidden>
+            <label>Saved profiles</label>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="btn btn-secondary" onclick="createPersona()" style="font-size: 10px;">+ New Persona</button>
               <button type="button" class="btn btn-secondary" onclick="duplicatePersona()" style="font-size: 10px;">Duplicate</button>
