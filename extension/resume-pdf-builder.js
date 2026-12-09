@@ -487,7 +487,8 @@ function serializePdfObjects(objects, infoId) {
 export function buildCoverLetterPdf(input) {
   const text = String(input || "").trim()
     .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
-    .replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/\u00a0/g, " ");
+    .replace(/[\u2013\u2014]/g, "-").replace(/[\u00b7\u2022]/g, "|")
+    .replace(/\u2026/g, "...").replace(/\u00a0/g, " ");
   if (!text || text.length > 16000) throw new Error("Enter a cover letter of up to 16,000 characters.");
   if (/[^\x20-\x7e\r\n\t]/.test(text)) throw new Error("The PDF font cannot represent some characters. Copy or insert the letter as text instead.");
   const lines = text.split(/\r?\n/).flatMap(line => {

@@ -1878,6 +1878,17 @@ function isOtherSchoolLabel(label) {
   return /^(?:other (?:school|university|institution|college)(?: name)?|specify (?:your )?(?:school|university|institution|college))$/.test(label);
 }
 
+function applicationSelectedDisplay(el) {
+  return el.closest('[class*="select" i]')?.parentElement?.querySelector('[class*="single-value" i], [class*="singleValue"]');
+}
+
+function applicationControlValue(el) {
+  if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls]")) {
+    return applicationSelectedDisplay(el)?.textContent?.trim() || el.value;
+  }
+  return el.value;
+}
+
 async function selectApplicationCombobox(el, value, field, report, stillCurrent) {
   const list = () => [el.getAttribute("aria-controls"), el.getAttribute("aria-owns")]
     .filter(Boolean).flatMap(ids => ids.split(/\s+/)).map(id => document.getElementById(id))
@@ -1925,8 +1936,7 @@ async function selectApplicationCombobox(el, value, field, report, stillCurrent)
   match.click();
   await applicationFrame();
   if (!stillCurrent()) return "stopped";
-  const selectedDisplay = el.closest('[class*="select" i]')?.parentElement
-    ?.querySelector('[class*="single-value" i], [class*="singleValue"]');
+  const selectedDisplay = applicationSelectedDisplay(el);
   const retained = (Boolean(selectedLabel) && (applicationKey(el.value) === selectedLabel ||
       applicationKey(selectedDisplay?.textContent) === selectedLabel)) ||
     match.getAttribute("aria-selected") === "true" ||
@@ -1965,7 +1975,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const entries = [...new Set([...Object.keys(payload), ...Object.keys(FIELD_ALIASES)])];
     const maps = { ...getActivePortalMap(), ...customPortalMap };
     const controls = candidateApplicationControls;
-    const seen = new Set();
+    const written = [];
     const radioGroups = new Set();
     const fieldGroup = el => el.closest("[data-education-entry], fieldset");
     const educationFields = ["school", "degree", "specialization", "graduationyear",
@@ -1974,101 +1984,106 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const graduateInstitution = applicationKey(rawProfile.eduGrad_college);
     const graduateRecords = graduateInstitution ? academic.filter(row =>
       applicationKey(row.institution || row.college || row.school) === graduateInstitution) : [];
-    for (let pass = 0; pass < 2 && stillCurrent(); pass++) {
-      const current = controls();
-      const educationGroups = [...new Set(current.filter(el => ["school","degree","specialization","graduationyear"].includes(applicationField(el, entries, maps))).map(fieldGroup).filter(Boolean))];
-      const order = { country: 0, state: 1, city: 2, school: 3, degree: 4, specialization: 5 };
-      current.sort((a, b) => (order[applicationField(a, entries, maps)] ?? 6) - (order[applicationField(b, entries, maps)] ?? 6));
-      for (const el of current) {
-        if (!stillCurrent()) break;
-        if (seen.has(el) || !visibleApplicationControl(el)) continue;
-        seen.add(el);
-        const field = applicationField(el, entries, maps);
-        const label = applicationLabel(el)[0]?.trim().slice(0, 100) || "Application field";
-        if (el.type === "radio" && el.name) {
-          if (radioGroups.has(el.name)) continue;
-          radioGroups.add(el.name);
+    const current = controls();
+    const educationGroups = [...new Set(current.filter(el => ["school","degree","specialization","graduationyear"].includes(applicationField(el, entries, maps))).map(fieldGroup).filter(Boolean))];
+    for (const el of current) {
+      if (!stillCurrent()) break;
+      if (!visibleApplicationControl(el)) continue;
+      const field = applicationField(el, entries, maps);
+      const label = applicationLabel(el)[0]?.trim().slice(0, 100) || "Application field";
+      if (el.type === "radio" && el.name) {
+        if (radioGroups.has(el.name)) continue;
+        radioGroups.add(el.name);
+      }
+      let status;
+      let value = payload[field];
+      if (educationFields.includes(field)) {
+        const isDatePart = field.startsWith("education");
+        const group = fieldGroup(el);
+        const explicitEducation = group && educationGroups.includes(group);
+        const greenhouseEducation = /(?:^|\.)greenhouse\.io$/.test(location.hostname) &&
+          applicationLabel(el).some(label => /education/i.test(label));
+        if (isDatePart && !explicitEducation && !greenhouseEducation) {
+          results.push({ field: label, status: "manual-review" });
+          progress(label, "manual-review");
+          continue;
         }
-        let status;
-        let value = payload[field];
-        if (educationFields.includes(field)) {
-          const isDatePart = field.startsWith("education");
-          const group = fieldGroup(el);
-          const explicitEducation = group && educationGroups.includes(group);
-          const greenhouseEducation = /(?:^|\.)greenhouse\.io$/.test(location.hostname) &&
-            applicationLabel(el).some(label => /education/i.test(label));
-          if (isDatePart && !explicitEducation && !greenhouseEducation) {
-            results.push({ field: label, status: "manual-review" });
-            progress(label, "manual-review");
-            continue;
-          }
-          const index = educationGroups.length > 1 ? educationGroups.indexOf(fieldGroup(el)) : 0;
-          const record = index < 0 ? null : educationGroups.length > 1 ? academic[index] :
-            academic.length === 1 ? academic[0] : graduateRecords.length === 1 ? graduateRecords[0] : null;
-          const legacy = !Array.isArray(education) || education.length === 0;
-          value = ({
-            school: record?.institution || record?.college || record?.school || (legacy ? rawProfile.eduGrad_college : ""),
-            degree: record?.degree || record?.qualification || (legacy ? rawProfile.eduGrad_degree : ""),
-            specialization: record?.stream || record?.specialization || (legacy ? rawProfile.eduGrad_stream : ""),
-            graduationyear: educationDatePart(record?.graduationYear || record?.endDate || (legacy ? rawProfile.eduGrad_year : ""), "year"),
-            educationstartmonth: educationDatePart(record?.startDate, "month"),
-            educationstartyear: educationDatePart(record?.startDate, "year"),
-            educationendmonth: educationDatePart(record?.endDate, "month"),
-            educationendyear: educationDatePart(record?.endDate || record?.graduationYear || (legacy ? rawProfile.eduGrad_year : ""), "year")
-          })[field];
-        }
-        const category = identifyQuestionCategory(label);
-        const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|veteran|hispanic|latino|previously (?:applied|interviewed)|over (?:the age of )?18/i.test(label);
-        if (el.type === "file") status = el.files?.length ? "already-completed" : "document-required";
-        else if (el.matches("textarea") && /cover[\s_-]*letter/i.test(label)) status = el.value.trim() ? "already-completed" : "document-required";
-        else if (el.value.trim() && isOtherSchoolLabel(applicationKey(label))) status = "already-completed";
-        else if (blocked) status = "manual-review";
-        else if (!field) status = "ambiguous-mapping";
-        else if (!el.matches("select,[type=radio],[type=checkbox]") && el.value.trim()) status = "already-completed";
-        else if (!["string","number","boolean"].includes(typeof value) || String(value).trim() === "") status = "missing-profile-information";
-        else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
-        else if (el.matches("select")) {
-          const match = matchingApplicationOption(Array.from(el.options), value);
-          const prior = Array.from(el.selectedOptions).some(option => option.value && !option.disabled && (option.defaultSelected || option.index > 0) && !/^(?:choose|select|please select)/i.test(option.label));
-          if (!match) status = "no-matching-option";
-          else if (el.value === match.value) status = "already-completed";
-          else if (el.multiple || prior) status = "manual-review";
-          else {
-            progress(label,"selecting");
-            el.value = match.value;
-            el.dispatchEvent(new Event("input", { bubbles: true }));
-            el.dispatchEvent(new Event("change", { bubbles: true }));
-            await applicationFrame();
-            status = el.value === match.value && el.isConnected ? "filled" : "validation-failed";
-          }
-        } else if (el.type === "radio") {
-          const radios = Array.from((el.form || el.closest('[role="form"]')).querySelectorAll("input[type=radio]")).filter(item => item.name === el.name && visibleApplicationControl(item));
-          const option = matchingApplicationOption(radios.map(input => ({ input, value: input.value, label: Array.from(input.labels || [], l=>l.textContent).join(" "), getAttribute: () => null, matches: () => false })), value);
-          if (radios.some(input => input.checked)) status = "already-completed";
-          else if (!option) status = "no-matching-option";
-          else { progress(label,"selecting"); option.input.click(); status = option.input.checked ? "filled" : "validation-failed"; }
-        } else if (el.type === "checkbox" || el.matches("[role=searchbox], [aria-autocomplete]:not([aria-autocomplete=none])")) status = "manual-review";
+        const index = educationGroups.length > 1 ? educationGroups.indexOf(fieldGroup(el)) : 0;
+        const record = index < 0 ? null : educationGroups.length > 1 ? academic[index] :
+          academic.length === 1 ? academic[0] : graduateRecords.length === 1 ? graduateRecords[0] : null;
+        const legacy = !Array.isArray(education) || education.length === 0;
+        value = ({
+          school: record?.institution || record?.college || record?.school || (legacy ? rawProfile.eduGrad_college : ""),
+          degree: record?.degree || record?.qualification || (legacy ? rawProfile.eduGrad_degree : ""),
+          specialization: record?.stream || record?.specialization || (legacy ? rawProfile.eduGrad_stream : ""),
+          graduationyear: educationDatePart(record?.graduationYear || record?.endDate || (legacy ? rawProfile.eduGrad_year : ""), "year"),
+          educationstartmonth: educationDatePart(record?.startDate, "month"),
+          educationstartyear: educationDatePart(record?.startDate, "year"),
+          educationendmonth: educationDatePart(record?.endDate, "month"),
+          educationendyear: educationDatePart(record?.endDate || record?.graduationYear || (legacy ? rawProfile.eduGrad_year : ""), "year")
+        })[field];
+      }
+      const category = identifyQuestionCategory(label);
+      const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|veteran|hispanic|latino|previously (?:applied|interviewed)|over (?:the age of )?18/i.test(label);
+      if (el.type === "file") status = el.files?.length ? "already-completed" : "document-required";
+      else if (el.matches("textarea") && /cover[\s_-]*letter/i.test(label)) status = el.value.trim() ? "already-completed" : "document-required";
+      else if (el.value.trim() && isOtherSchoolLabel(applicationKey(label))) status = "already-completed";
+      else if (blocked) status = "manual-review";
+      else if (!field) status = "ambiguous-mapping";
+      else if (!el.matches("select,[type=radio],[type=checkbox]") && el.value.trim()) status = "already-completed";
+      else if (!["string","number","boolean"].includes(typeof value) || String(value).trim() === "") status = "missing-profile-information";
+      else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
+      else if (el.matches("select")) {
+        const match = matchingApplicationOption(Array.from(el.options), value);
+        const prior = Array.from(el.selectedOptions).some(option => option.value && !option.disabled && (option.defaultSelected || option.index > 0) && !/^(?:choose|select|please select)/i.test(option.label));
+        if (!match) status = "no-matching-option";
+        else if (el.value === match.value) status = "already-completed";
+        else if (el.multiple || prior) status = "manual-review";
         else {
-          progress(label,"typing");
-          const typed = await typeApplicationValue(el, String(value), stillCurrent);
-          if (typed) {
-            el.dispatchEvent(new Event("change", { bubbles: true }));
-            el.blur();
-            await applicationFrame();
-          }
-          status = typed && el.isConnected && el.value === String(value) && el.validity?.valid !== false ? "filled" : "validation-failed";
+          progress(label,"selecting");
+          el.value = match.value;
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+          await applicationFrame();
+          status = el.value === match.value && el.isConnected ? "filled" : "validation-failed";
         }
-        if (status === "filled") {
-          const outline = el.style.outline;
-          el.style.outline = "2px solid #2FDDC4";
-          setTimeout(() => { if (el.style.outline === "rgb(47, 221, 196) solid 2px" || el.style.outline === "2px solid rgb(47, 221, 196)") el.style.outline = outline; }, 650);
+      } else if (el.type === "radio") {
+        const radios = Array.from((el.form || el.closest('[role="form"]')).querySelectorAll("input[type=radio]")).filter(item => item.name === el.name && visibleApplicationControl(item));
+        const option = matchingApplicationOption(radios.map(input => ({ input, value: input.value, label: Array.from(input.labels || [], l=>l.textContent).join(" "), getAttribute: () => null, matches: () => false })), value);
+        if (radios.some(input => input.checked)) status = "already-completed";
+        else if (!option) status = "no-matching-option";
+        else { progress(label,"selecting"); option.input.click(); status = option.input.checked ? "filled" : "validation-failed"; if (status === "filled") written.push({ control: option.input, expected: option.input.value, resultIndex: results.length }); }
+      } else if (el.type === "checkbox" || el.matches("[role=searchbox], [aria-autocomplete]:not([aria-autocomplete=none])")) status = "manual-review";
+      else {
+        progress(label,"typing");
+        const typed = await typeApplicationValue(el, String(value), stillCurrent);
+        if (typed) {
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+          el.blur();
+          await applicationFrame();
         }
-        results.push({ field: label, status });
-        progress(label, status);
+        status = typed && el.isConnected && el.value === String(value) && el.validity?.valid !== false ? "filled" : "validation-failed";
+      }
+      if (status === "filled") {
+        if (el.type !== "radio") written.push({ control: el, expected: applicationControlValue(el), resultIndex: results.length });
+        const outline = el.style.outline;
+        el.style.outline = "2px solid #2FDDC4";
+        setTimeout(() => { if (el.style.outline === "rgb(47, 221, 196) solid 2px" || el.style.outline === "2px solid rgb(47, 221, 196)") el.style.outline = outline; }, 650);
+      }
+      results.push({ field: label, status });
+      progress(label, status);
+    }
+    if (stillCurrent() && written.length) {
+      await new Promise(resolve => setTimeout(resolve, 180));
+      for (const { control, expected, resultIndex } of written) {
+        if (!control.isConnected || applicationControlValue(control) !== expected || control.validity?.valid === false ||
+            (control.type === "radio" && !control.checked)) {
+          results[resultIndex].status = "portal-reset";
+        }
       }
     }
     const filledCount = results.filter(item => item.status === "filled").length;
-    return { ok: stillCurrent(), filled: filledCount, filledCount, results };
+    return { ok: stillCurrent(), filled: filledCount, filledCount, verifiedWrites: written.length, results };
   } finally {
     applicationFillRunning = false;
     cancelledApplicationRuns.delete(options.workflowId);

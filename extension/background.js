@@ -501,6 +501,91 @@ function notifyApplication(workflow, update) {
   }).catch(() => {});
 }
 
+async function syncTrackerAppToBackend(appRecord, confirmSubmission = false, expectedToken) {
+  const result = await new Promise((r) => chrome.storage.local.get(["jobxapplyToken", "jobxapplyPasscode"], r));
+  if (expectedToken !== undefined && result.jobxapplyToken !== expectedToken) return { ok: false, error: "Account changed" };
+  let token = result.jobxapplyToken || "";
+  if (!token && result.jobxapplyPasscode) {
+    token = await generatePasscodeHash(result.jobxapplyPasscode);
+  }
+  if (!token) return { ok: false, error: "Not authenticated" };
+
+  const normalized = {
+    id: appRecord.id || ("app_" + Date.now().toString(36)),
+    company: appRecord.company,
+    role: appRecord.role,
+    portal: appRecord.portal || "Web Portal",
+    status: String(appRecord.status || "saved").toLowerCase(),
+    date: appRecord.date || appRecord.appliedDate || new Date().toISOString().split("T")[0],
+    dateApplied: appRecord.dateApplied || new Date().toLocaleDateString(),
+    appliedAt: appRecord.appliedAt || Date.now(),
+    url: appRecord.url || "",
+    notes: appRecord.notes || "",
+    salary: appRecord.salary || "",
+    location: appRecord.location || "",
+    snapshot: appRecord.snapshot || null
+  };
+
+  if (!normalized.company || !normalized.role) return { ok: false, error: "A company and job title are required" };
+  try {
+    const getRes = await fetch(`${SYNC_API}/tracker`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (!getRes.ok) return { ok: false, error: "Could not read the synced tracker" };
+    const data = await getRes.json();
+    const apps = Array.isArray(data.applications) ? data.applications : [];
+    const index = apps.findIndex(a =>
+      String(a.id) === String(normalized.id) ||
+      (normalized.url && a.url === normalized.url)
+    );
+    const editable = ["saved", "preparing", "documents generated", "autofilled"];
+    if (confirmSubmission && index >= 0) {
+      if (!editable.includes(String(apps[index].status).toLowerCase())) {
+        return { ok: false, error: "The synced tracker already has a later status" };
+      }
+      apps[index] = { ...apps[index], status: "submitted" };
+    } else if (index < 0) {
+      apps.unshift(normalized);
+    }
+    if (index < 0 || confirmSubmission) {
+      const postRes = await fetch(`${SYNC_API}/tracker`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ applications: apps })
+      });
+      if (!postRes.ok) {
+        const errData = await postRes.json().catch(() => ({}));
+        return { ok: false, error: errData.error || "Failed to sync to tracker" };
+      }
+    }
+    return { ok: true, app: normalized };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+async function savePreparationToTracker(job, workflow, persona, host, result, expectedToken) {
+  if (job.title && job.company && result?.ok) {
+    const state = await chrome.storage.local.get(["jobxapplyApplications", "jobxapplyToken", "jobxapplyActiveProfileId"]);
+    if (workflow.cancelled || !expectedToken || state.jobxapplyToken !== expectedToken ||
+        (state.jobxapplyActiveProfileId && state.jobxapplyActiveProfileId !== persona)) return;
+    const apps = state.jobxapplyApplications || [];
+    const url = new URL(job.url);
+    url.hash = "";
+    const previous = apps.find(app => app.url === url.href);
+    if (!previous) {
+      const app = { id: "app_" + crypto.randomUUID(), company: job.company, role: job.title,
+        portal: portalLabel(job.rule) || host, url: url.href, location: job.location,
+        status: "preparing", appliedAt: Date.now(), snapshot: { persona, filledFields: result.filledCount } };
+      await chrome.storage.local.set({ jobxapplyApplications: [app, ...apps] });
+      await syncTrackerAppToBackend(app, false, expectedToken);
+    }
+  }
+}
+
 async function prepareApplication(tab, expectedUrl, panel) {
   if (!tab?.id || !/^https?:/i.test(tab.url || "") || tab.url !== expectedUrl) throw new Error("The active application changed.");
   if (applicationWorkflows.get(tab.id)?.running) throw new Error("Autofill is already running on this tab.");
@@ -511,7 +596,7 @@ async function prepareApplication(tab, expectedUrl, panel) {
   try {
     const [job, state] = await Promise.all([
       inspectPage(tab),
-      chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapplyMaps", "jobxapplyCustomMaps"])
+      chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapplyMaps", "jobxapplyCustomMaps", "jobxapplyToken"])
     ]);
     if (!job.form) throw new Error("Open a detected application form first.");
     const profiles = state.jobxapplyProfiles || {};
@@ -534,24 +619,11 @@ async function prepareApplication(tab, expectedUrl, panel) {
     }, { frameId: 0 });
 
     if (workflow.cancelled) throw new Error("Autofill stopped. Review the application before continuing.");
-    if (job.title && job.company && result?.ok) {
-      const { jobxapplyApplications: apps = [] } = await chrome.storage.local.get("jobxapplyApplications");
-      if (workflow.cancelled) throw new Error("The active persona changed before the tracker update.");
-      const url = new URL(job.url);
-      url.hash = "";
-      const previous = apps.find(app => app.url === url.href);
-      if (!previous) {
-        const app = { id: "app_" + crypto.randomUUID(), company: job.company, role: job.title,
-          portal: portalLabel(job.rule) || host, url: url.href, location: job.location,
-          status: "preparing", appliedAt: Date.now(), snapshot: { persona, filledFields: result.filledCount } };
-        await chrome.storage.local.set({ jobxapplyApplications: [app, ...apps] });
-        void syncTrackerAppToBackend(app);
-      }
-    }
     const sidebarOpened = await panel;
     if (workflow.cancelled) throw new Error("Autofill stopped. Review the application before continuing.");
     const outcome = { ...result, sidebarOpened };
     notifyApplication(workflow, { stage: "", outcome });
+    void savePreparationToTracker(job, workflow, persona, host, result, state.jobxapplyToken).catch(() => {});
     return outcome;
   } catch (error) {
     const outcome = { ok: false, error: error.message };
@@ -820,70 +892,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true;
   }
-async function syncTrackerAppToBackend(appRecord, confirmSubmission = false) {
-  const result = await new Promise((r) => chrome.storage.local.get(["jobxapplyToken", "jobxapplyPasscode"], r));
-  let token = result.jobxapplyToken || "";
-  if (!token && result.jobxapplyPasscode) {
-    token = await generatePasscodeHash(result.jobxapplyPasscode);
-  }
-  if (!token) return { ok: false, error: "Not authenticated" };
-
-  const normalized = {
-    id: appRecord.id || ("app_" + Date.now().toString(36)),
-    company: appRecord.company,
-    role: appRecord.role,
-    portal: appRecord.portal || "Web Portal",
-    status: String(appRecord.status || "saved").toLowerCase(),
-    date: appRecord.date || appRecord.appliedDate || new Date().toISOString().split("T")[0],
-    dateApplied: appRecord.dateApplied || new Date().toLocaleDateString(),
-    appliedAt: appRecord.appliedAt || Date.now(),
-    url: appRecord.url || "",
-    notes: appRecord.notes || "",
-    salary: appRecord.salary || "",
-    location: appRecord.location || "",
-    snapshot: appRecord.snapshot || null
-  };
-
-  if (!normalized.company || !normalized.role) return { ok: false, error: "A company and job title are required" };
-  try {
-    const getRes = await fetch(`${SYNC_API}/tracker`, {
-      headers: { "Authorization": `Bearer ${token}` }
-    });
-    if (!getRes.ok) return { ok: false, error: "Could not read the synced tracker" };
-    const data = await getRes.json();
-    const apps = Array.isArray(data.applications) ? data.applications : [];
-    const index = apps.findIndex(a =>
-      String(a.id) === String(normalized.id) ||
-      (normalized.url && a.url === normalized.url)
-    );
-    const editable = ["saved", "preparing", "documents generated", "autofilled"];
-    if (confirmSubmission && index >= 0) {
-      if (!editable.includes(String(apps[index].status).toLowerCase())) {
-        return { ok: false, error: "The synced tracker already has a later status" };
-      }
-      apps[index] = { ...apps[index], status: "submitted" };
-    } else if (index < 0) {
-      apps.unshift(normalized);
-    }
-    if (index < 0 || confirmSubmission) {
-      const postRes = await fetch(`${SYNC_API}/tracker`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify({ applications: apps })
-      });
-      if (!postRes.ok) {
-        const errData = await postRes.json().catch(() => ({}));
-        return { ok: false, error: errData.error || "Failed to sync to tracker" };
-      }
-    }
-    return { ok: true, app: normalized };
-  } catch (e) {
-    return { ok: false, error: e.message };
-  }
-}
 
   if (message?.type === "jobxapply:syncTrackerApp") {
     const confirmSubmission = message.confirmSubmission === true &&

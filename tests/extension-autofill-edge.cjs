@@ -87,6 +87,7 @@ async function main() {
     const elapsedMs = Math.round(performance.now() - start);
     assert.equal(result.ok, true);
     assert.equal(result.filledCount, 8);
+    assert.deepEqual(result.results.slice(0, 4).map(item => item.field), ["First Name", "Last Name", "Email", "Location (City)"]);
     for (const [selector, value] of [
       ["#first_name", "Alex"], ["#last_name", "Morgan"], ["[type=email]", "existing@example.test"],
       ["[aria-controls=cities]", "Bangalore, Karnataka, India"], ["#custom input", "Example Institute"],
@@ -97,7 +98,7 @@ async function main() {
     assert.equal((await send({ type: "jobxapply:applyAutofill", profile })).filledCount, 0);
 
     const { buildCoverLetterPdf } = await import("../extension/resume-pdf-builder.js");
-    const bytes = buildCoverLetterPdf("Dear hiring team,\n\nThis is a fictional cover letter.");
+    const bytes = buildCoverLetterPdf("Alex Morgan · candidate@example.test\n\nThis is a fictional cover letter.");
     assert.equal(Buffer.from(bytes).subarray(0, 8).toString(), "%PDF-1.4");
     const fileData = Buffer.from(bytes).toString("base64");
     const attach = fileName => send({ type: "jobxapply:injectResumeFile", documentKind: "cover-letter", fileData, fileName });
@@ -110,6 +111,13 @@ async function main() {
     assert.equal((await send({ type: "jobxapply:insertCoverLetter", text: "Replacement" })).ok, false);
     assert.equal(await page.evaluate(() => submissions), 0);
     await screenshot("autofill-fixture-after.png");
+    await page.reload();
+    await page.locator("#end_year").evaluate(el => el.addEventListener("change", () => {
+      document.querySelector("[aria-controls=cities]").value = "";
+    }));
+    const changed = await send({ type: "jobxapply:applyAutofill", profile });
+    assert.equal(changed.filledCount, 7);
+    assert.equal(changed.results.find(item => item.field === "Location (City)").status, "portal-reset");
     const { getPortalRule } = await import("../extension/shared.js");
     for (const [address, portal] of [
       ["https://jobs.ashbyhq.com/example/job/application", "Ashby"],

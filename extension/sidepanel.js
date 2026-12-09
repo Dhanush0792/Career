@@ -405,12 +405,18 @@ function renderApplicationOutcome(result, attachment = "") {
   const summary = document.createElement("p");
   summary.textContent = fillOutcome(result);
   detail.append(summary);
+  if (result?.verifiedWrites > 0) {
+    const verification = document.createElement("p");
+    verification.textContent = `${count} of ${result.verifiedWrites} written fields retained their values at the final check.`;
+    detail.append(verification);
+  }
   const labels = {
     "manual-review": "Confirm this field on the application",
     "missing-profile-information": "Add the value in Career Profile or enter it on this application",
     "ambiguous-mapping": "Review manually because the field purpose is unclear",
     "no-matching-option": "Choose a valid option on the application",
     "validation-failed": "The application did not retain or validate the value",
+    "portal-reset": "The portal changed or cleared this value. Select it again on the form.",
     "document-required": "Use Resumes to select a document, or attach it manually"
   };
   const flags = (result?.results || []).filter(item => Object.hasOwn(labels, item.status));
@@ -504,13 +510,29 @@ async function prepareResume(mode) {
   renderActions();
   status.textContent = "Preparing your PDF…";
   try {
-    const pdf = await prepareTargetedResume(job, template, () => job === page && profile === activeProfile && template === byId("spCopilotTemplate").value);
+    const isCurrent = () => job === page && profile === activeProfile && template === byId("spCopilotTemplate").value;
+    const fit = JDMatcher.matchKnownSkills(job.description, profile);
+    const defaultResume = fit.matched.length === 0 && fit.missing.length >= 3;
+    let pdf;
+    if (defaultResume) {
+      const master = profile.uploadedDocs?.masterResume_doc;
+      const data = /^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/i.exec(master?.data || "")?.[1];
+      if (!data || data.length > 14_000_000 || !atob(data.slice(0, 12)).startsWith("%PDF-")) {
+        byId("spExistingPdf").closest("details").open = true;
+        status.textContent = "No matching skills detected. Choose your regular resume under Use an existing resume.";
+        return;
+      }
+      pdf = { fileData: data, fileName: master.name || "Resume.pdf", tabId: job.tabId, url: job.url, isCurrent };
+    } else {
+      pdf = await prepareTargetedResume(job, template, isCurrent);
+    }
+    const documentName = defaultResume ? "Default resume" : "Targeted resume";
     if (mode === "download") {
       downloadTargetedResume(pdf);
-      status.textContent = "PDF download started.";
+      status.textContent = `${documentName} download started.`;
     } else if (mode === "preview") {
       await previewTargetedResume(pdf);
-      status.textContent = "PDF preview opened in a new browser tab.";
+      status.textContent = `${documentName} preview opened in a new browser tab.`;
     } else {
       await attachTargetedResume(pdf);
       status.textContent = "File selected. Check upload status on the application page.";
@@ -520,6 +542,9 @@ async function prepareResume(mode) {
       }
     }
   } catch (error) {
+    if (/unknown template id/i.test(error.message)) {
+      error.message = "The hosted service does not offer this template yet. Choose a legacy template or use an existing resume.";
+    }
     if (page === job) status.textContent = error.message;
     throw error;
   } finally {

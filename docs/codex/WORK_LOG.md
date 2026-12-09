@@ -169,3 +169,10 @@
 ## 2026-12-09 - Edge install-time script dependency
 
 - Confirmed the reported TypeError in Edge on the extension setup page. Install-time injection ran content.js alone, omitting the portal catalog. It now uses the manifest's ordered scripts, and the content script falls back safely. Verified the setup-page check and manifest order. Extension regression suite passed 104/104. Rebuilt v0.1.4.
+
+## 2026-12-09 - Ordered autofill and final portal verification
+
+- Autofill follows page order, skips unknown inputs and checks written values before showing completion. The report flags values changed by the portal and shows the verified fill count. Edge 158 reproduced a city being cleared by a later field change and verified the resulting review status.
+- Moved Tracker sync to worker scope and outside the fill outcome. Added a default master PDF fallback when several recognizable job skills have no profile match, and addressed common generated cover-letter separators.
+- Next stages are hosted template negotiation, review and combined attachment of approved documents, and consent-based correction capture. Map confirmed reusable facts to the selected persona, scope employer-specific answers to that employer, exclude sensitive screening, and verify that declining leaves storage untouched.
+- Extension regressions passed 104/104. Rebuilt v0.1.5. Live employer behavior and the new default-resume path remain unverified end to end.
