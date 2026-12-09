@@ -1343,7 +1343,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const labelledBy = (input.getAttribute("aria-labelledby") || "").split(/\s+/)
           .map(id => document.getElementById(id)?.textContent || "").join(" ");
         const labels = Array.from(input.labels || [], label => label.textContent).join(" ");
-        const context = [input.id, input.name, input.getAttribute("aria-label"), labelledBy, labels].join(" ");
+        const group = input.closest('fieldset, [role="group"], [data-ui="form-field"], [data-testid="form-field"]');
+        const groupLabel = group?.querySelector("legend")?.textContent || group?.getAttribute("aria-label") || "";
+        const context = [input.id, input.name, input.getAttribute("aria-label"), labelledBy, labels, groupLabel].join(" ");
         const resumeField = /resume|curriculum\s*vitae|\bcv\b/i.test(context);
         const coverField = /cover[\s_-]*letter/i.test(context);
         return (cover ? coverField && !resumeField : resumeField && !coverField) &&
@@ -1779,6 +1781,8 @@ function applicationField(el, entries, portalMap) {
     ["specialization", /^(?:specialization|specialisation|major|discipline|field of study)$/],
     ["degree", /^(?:degree|degree level|qualification|highest qualification)$/],
     ["graduationyear", /^(?:graduation year|expected graduation year|year of graduation)$/],
+    ["educationstartdate", /^(?:start date)$/],
+    ["educationenddate", /^(?:end date)$/],
     ["educationstartmonth", /^(?:start date month|start month)$/],
     ["educationstartyear", /^(?:start date year|start year)$/],
     ["educationendmonth", /^(?:end date month|end month|graduation month)$/],
@@ -1848,6 +1852,18 @@ function educationDatePart(value, part) {
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   if (monthNumber) return months[Number(monthNumber) - 1];
   return months.find(month => new RegExp(`^(${month}|${month.slice(0, 3)})\\s+(?:19|20)\\d{2}$`, "i").test(text)) || "";
+}
+
+function formatEducationMonth(value, control) {
+  const text = String(value || "").trim();
+  const iso = /^(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?$/.exec(text);
+  const local = /^(0?[1-9]|1[0-2])\/(\d{4})$/.exec(text);
+  const year = iso?.[1] || local?.[2];
+  const month = iso?.[2] || local?.[1]?.padStart(2, "0");
+  if (!month || !year) return "";
+  if (control.type === "month") return `${year}-${month}`;
+  if (/mm\s*\/\s*yyyy/i.test(control.placeholder || control.getAttribute("aria-placeholder") || "")) return `${month}/${year}`;
+  return "";
 }
 
 function matchingApplicationOption(options, value) {
@@ -1989,8 +2005,8 @@ document.addEventListener("change", event => {
   const field = correctionRun.fields.get(event.target);
   if (!field || !event.target.isConnected || event.target.validity?.valid === false) return;
   const value = String(event.target.selectedOptions?.[0]?.label || applicationControlValue(event.target)).trim();
-  if (value && value.length <= 120) correctionRun.answers.set(field.key, { ...field, value });
-  else correctionRun.answers.delete(field.key);
+  if (value && value.length <= 120) correctionRun.answers.set(field.label, { ...field, value });
+  else correctionRun.answers.delete(field.label);
 }, true);
 
 async function performAutofill(rawProfile, customPortalMap, requestedFields, _fillDocuments = false, options = {}) {
@@ -2023,7 +2039,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const radioGroups = new Set();
     const fieldGroup = el => el.closest("[data-education-entry], fieldset");
     const educationFields = ["school", "degree", "specialization", "graduationyear",
-      "educationstartmonth", "educationstartyear", "educationendmonth", "educationendyear"];
+      "educationstartdate", "educationenddate", "educationstartmonth", "educationstartyear", "educationendmonth", "educationendyear"];
     const academic = Array.isArray(education) ? education.filter(row => row?.institution || row?.college || row?.school) : [];
     const graduateInstitution = applicationKey(rawProfile.eduGrad_college);
     const graduateRecords = graduateInstitution ? academic.filter(row =>
@@ -2064,6 +2080,9 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       }
       let status;
       let value = payload[field];
+      if (field === "address" && location.hostname === "apply.workable.com" && /^address(?: optional|required)?$/.test(applicationKey(label))) {
+        value = [rawProfile.city, rawProfile.state, rawProfile.country].filter(Boolean).map(String).join(", ");
+      }
       let needsSalaryReview = false;
       if (field === "expectedsalary" || field === "currentsalary") {
         const expected = field === "expectedsalary";
@@ -2102,6 +2121,8 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
           degree: record?.degree || record?.qualification || (legacy ? rawProfile.eduGrad_degree : ""),
           specialization: record?.stream || record?.specialization || (legacy ? rawProfile.eduGrad_stream : ""),
           graduationyear: educationDatePart(record?.graduationYear || record?.endDate || (legacy ? rawProfile.eduGrad_year : ""), "year"),
+          educationstartdate: formatEducationMonth(record?.startDate, el),
+          educationenddate: formatEducationMonth(record?.endDate, el),
           educationstartmonth: educationDatePart(record?.startDate, "month"),
           educationstartyear: educationDatePart(record?.startDate, "year"),
           educationendmonth: educationDatePart(record?.endDate, "month"),
@@ -2109,7 +2130,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
         })[field];
       }
       const category = identifyQuestionCategory(label);
-      const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|veteran|hispanic|latino|previously (?:applied|interviewed)|over (?:the age of )?18/i.test(label);
+      const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|gender|sex|veteran|hispanic|latino|previously (?:applied|interviewed)|over (?:the age of )?18/i.test(label);
       if (el.type === "file") status = el.files?.length ? "already-completed" : "document-required";
       else if (el.matches("textarea") && /cover[\s_-]*letter/i.test(label)) status = el.value.trim() ? "already-completed" : "document-required";
       else if (el.value.trim() && isOtherSchoolLabel(applicationKey(label))) status = "already-completed";
@@ -2142,7 +2163,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       } else if (el.type === "checkbox" || el.matches("[role=searchbox], [aria-autocomplete]:not([aria-autocomplete=none])")) status = "manual-review";
       else {
         progress(label,"typing");
-        const typed = await typeApplicationValue(el, String(value), stillCurrent, !["city", "state", "country", "preferredlocations"].includes(field));
+        const typed = await typeApplicationValue(el, String(value), stillCurrent, !["address", "city", "state", "country", "preferredlocations", "educationstartdate", "educationenddate"].includes(field));
         if (typed) {
           el.dispatchEvent(new Event("change", { bubbles: true }));
           el.blur();
@@ -2156,9 +2177,10 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
         el.style.outline = "2px solid #2FDDC4";
         setTimeout(() => { if (el.style.outline === "rgb(47, 221, 196) solid 2px" || el.style.outline === "2px solid rgb(47, 221, 196)") el.style.outline = outline; }, 650);
       }
-      if (["missing-profile-information", "no-matching-option", "validation-failed"].includes(status)) {
-        const key = { city: "city", noticeperiod: "noticePeriodDays" }[field];
-        if (key && !blocked) correctable.set(el, { key, label });
+      if (["missing-profile-information", "no-matching-option", "validation-failed", "ambiguous-mapping", "manual-review"].includes(status)) {
+        const reusable = /^(?:how did you hear about (?:us|this (?:job|role|position))|when are you available for an interview|which (?:working )?hours or shifts can you work|are you willing to travel for work)\??$/i.test(label);
+        const key = { city: "city", noticeperiod: "noticePeriodDays" }[field] || (reusable ? "savedAnswer" : "");
+        if (key && (!blocked || reusable)) correctable.set(el, { key, label });
       }
       results.push({ field: label, status });
       progress(label, status);

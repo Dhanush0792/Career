@@ -33,6 +33,7 @@ async function main() {
           <label>Start date year <input id="start_year" type="number"></label>
           <label>End date month <select id="end_month"><option value="">Select</option><option>June</option></select></label>
           <label>End date year <input id="end_year" type="number"></label>
+          <label>Start date <input id="start_combined" type="month"></label>
         </fieldset>
         <label>Resume <input id="resume" type="file" accept=".pdf"></label>
         <label>Cover letter <input id="cover_letter" type="file" accept=".pdf"></label>
@@ -89,7 +90,8 @@ async function main() {
     const result = await send({ type: "jobxapply:applyAutofill", profile });
     const elapsedMs = Math.round(performance.now() - start);
     assert.equal(result.ok, true);
-    assert.equal(result.filledCount, 10);
+    assert.equal(result.filledCount, 11);
+    assert.equal(await page.locator("#start_combined").inputValue(), "2021-08");
     assert.equal(await page.locator("#ctc").inputValue(), "450000");
     assert.equal(await page.locator("#expected").inputValue(), "");
     assert.equal(await page.locator("#notice").inputValue(), "30");
@@ -133,7 +135,7 @@ async function main() {
       document.querySelector("[aria-controls=cities]").value = "";
     }));
     const changed = await send({ type: "jobxapply:applyAutofill", profile });
-    assert.equal(changed.filledCount, 9);
+    assert.equal(changed.filledCount, 10);
     assert.equal(changed.results.find(item => item.field === "Location (City)").status, "portal-reset");
     const explicit = await send({ type: "jobxapply:applyAutofill", profile: { ...profile, expectedFixedSalary: "4 LPA" } });
     assert.equal(explicit.ok, true);
@@ -165,14 +167,17 @@ async function main() {
           <label>Last name <input autocomplete="family-name"></label>
           <label>Email <input autocomplete="email"></label>
           <label>City <input autocomplete="address-level2"></label>
+          <label>Address (Optional) <input id="address"></label>
         </section>
       ` }));
       await page.goto(address);
       const answer = await worker.evaluate(async ({ address, profile }) => {
         const tab = (await chrome.tabs.query({})).find(item => item.url === address);
         return chrome.tabs.sendMessage(tab.id, { type: "jobxapply:applyAutofill", expectedUrl: address, profile });
-      }, { address, profile: { ...profile, email: "candidate@example.test" } });
-      assert.equal(answer.filledCount, 4, address);
+      }, { address, profile: { ...profile, email: "candidate@example.test", country: "India" } });
+      const workable = address.includes("workable.com");
+      assert.equal(answer.filledCount, workable ? 5 : 4, address);
+      assert.equal(await page.locator("#address").inputValue(), workable ? "Bengaluru, India" : "");
       assert.equal(await page.locator("[autocomplete=given-name]").inputValue(), "Alex");
       assert.equal(await page.locator("[autocomplete=address-level2]").inputValue(), "Bengaluru");
       assert.equal(await page.locator("#newsletter input[type=email]").inputValue(), "");

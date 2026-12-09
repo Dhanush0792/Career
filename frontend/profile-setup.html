@@ -441,6 +441,17 @@ body {
             </select>
           </div>
         </div>
+          <div class="form-group">
+            <label for="f-genderIdentity">Gender (optional)</label>
+            <select id="f-genderIdentity">
+              <option value="">Leave blank</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Non-Binary">Non-Binary</option>
+              <option value="Decline to self-identify">Decline to self-identify</option>
+            </select>
+          </div>
+        <p>Voluntary demographic questions on applications are for you to answer.</p>
       </section>
 
       <!-- SECTION 02: ACADEMIC HISTORY WITH IN-SECTION UPLOADS -->
@@ -1152,6 +1163,8 @@ body {
               + Add Snippet
             </button>
           </div>
+          <button type="button" class="btn btn-secondary" onclick="importApprovedApplicationAnswers()">Import approved extension answers</button>
+          <p id="approved-answer-import-status" role="status"></p>
           <div id="custom-snippets-container" style="display: flex; flex-direction: column; gap: 12px;"></div>
         </div>
       </section>
@@ -1250,15 +1263,7 @@ body {
         </div>
 
         <div class="form-row">
-          <div class="form-group">
-            <label for="f-genderIdentity">Gender (EEOC Compliance)</label>
-            <select id="f-genderIdentity">
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Non-Binary">Non-Binary</option>
-              <option value="Decline to self-identify">Decline to self-identify</option>
-            </select>
-          </div>
+
           <div class="form-group">
             <label for="f-disabilityStatus">Disability Status</label>
             <select id="f-disabilityStatus">
@@ -1717,6 +1722,35 @@ function renderCustomSnippets() {
     `;
     container.appendChild(card);
   });
+}
+
+async function importApprovedApplicationAnswers() {
+  const status = document.getElementById("approved-answer-import-status");
+  const profileId = currentPersonaId;
+  const email = localStorage.getItem("jxa_user_email") || "";
+  if (!email || typeof sendToJobXApplyExtension !== "function") {
+    status.textContent = "Connect the extension with this JobXApply account.";
+    return;
+  }
+  const response = await new Promise(resolve => sendToJobXApplyExtension("jobxapply:readApprovedAnswers", { email, profileId }, resolve));
+  if (profileId !== currentPersonaId || email !== (localStorage.getItem("jxa_user_email") || "")) return;
+  if (!response?.ok) {
+    status.textContent = "Connect and sync the updated extension with this Career Profile.";
+    return;
+  }
+  const known = new Set(currentCustomSnippets.map(item => item.title?.trim().toLowerCase()));
+  let count = 0;
+  for (const item of Array.isArray(response.entries) ? response.entries : []) {
+    const title = String(item.title || "").trim().slice(0, 150);
+    const body = String(item.body || "").trim().slice(0, 120);
+    if (!title || !body || known.has(title.toLowerCase())) continue;
+    known.add(title.toLowerCase());
+    currentCustomSnippets.push({ id: item.id, title, aliases: String(item.aliases || "").slice(0, 150), body });
+    count++;
+  }
+  renderCustomSnippets();
+  if (count) triggerAutoSave();
+  status.textContent = count ? `${count} approved answers imported. Use Save & Sync to sync them.` : "No new approved answers to import.";
 }
 
 function addCustomSnippet() {

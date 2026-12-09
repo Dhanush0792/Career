@@ -66,6 +66,17 @@
         </div>
         <p id="spPrepareStatus" class="status" role="status"></p>
         <button type="button" class="button compact" id="spUseExistingResumeBtn">Use an existing resume</button>
+        <details class="inline-disclosure" id="spRoleResumeOptions">
+          <summary>Generate a resume for a role</summary>
+          <div class="stack">
+            <label for="spResumeRole">Role preset</label>
+            <select id="spResumeRole">
+              <option>Java Developer</option><option>Backend Developer</option><option>Software Engineer</option>
+              <option>Data Analyst</option><option>Operations Coordinator</option><option>Customer Support Specialist</option>
+            </select>
+            <button type="button" class="button" id="spGenerateRoleResumeBtn">Preview role-based resume</button>
+          </div>
+        </details>
         <details class="inline-disclosure" id="spManualJobDetails">
           <summary>Enter or edit job details</summary>
           <div class="stack">
@@ -84,6 +95,8 @@
         <div class="card-heading"><h2 id="reviewTitle">Review the application</h2><span class="tag" id="spReviewStatus"></span></div>
         <div id="spReviewDetails" class="stack"></div>
         <button type="button" class="button compact" id="spReviewCorrectionsBtn">Review corrected answers</button>
+        <div id="spCorrectionApproval" class="stack" aria-live="polite"></div>
+        <a href="https://jobxapply.netlify.app/profile-setup.html#answers" target="_blank" rel="noopener">Open Saved answers ↗</a>
         <div class="sp-grid-2">
           <button type="button" class="button" id="dashLogAppBtn" hidden>Save job</button>
           <button type="button" class="button" id="spMarkSubmittedBtn">Confirm submission</button>

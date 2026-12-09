@@ -206,3 +206,10 @@
 - Grouped existing fields under Personal details, Education & projects, Employment & skills, Credentials & links, Documents, Resumes, Job preferences, Saved answers and Sync & security. Preserved field and upload keys, structured record collection and legacy deep links.
 - Centralized application photos, academic files and ID documents. Added a browser-local photo preview, a separate diploma slot and custom target roles.
 - Edge fixtures verified section navigation, legacy master-resume deep link, local photo preview/removal and no horizontal page overflow at 390 px. Career Profile intelligence regression passed.
+
+## 2026-12-09 - Workable inputs, saved-answer approval and role-based resumes
+
+- Send complete addresses in one event, map the Workable Address prompt to saved city/region/country, and support known education month/year values in scoped date inputs. Allow PDF target discovery through an explicit labeled upload group. Keep demographic answers manual and make gender optional in Personal details.
+- Review corrected answers exposes Approve and save and Skip controls for recognized reusable corrections. Career Profile can import approved entries for the same connected account and active profile.
+- Added an explicit role preset PDF action on the application workspace using the existing manual export endpoint and confirmed Career Profile data. No job description or generated qualifications are needed.
+- Edge fixture passed for Workable-style address and education month fields. No-JD role client check, 104 extension checks and Career Profile intelligence passed. Hosted document upload, answer transfer and role-based generation still need real-account verification. Rebuilt v0.2.0.

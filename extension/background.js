@@ -460,6 +460,17 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
     });
     return true;
   }
+  if (message.type === "jobxapply:readApprovedAnswers") {
+    chrome.storage.local.get(["jobxapplyToken", "jobxapplyEmail", "jobxapplyActiveProfileId", "jobxapplyApprovedAnswers"], state => {
+      const owner = String(state.jobxapplyEmail || "").toLowerCase();
+      const profileId = state.jobxapplyActiveProfileId || "default";
+      const inbox = state.jobxapplyApprovedAnswers;
+      const allowed = state.jobxapplyToken && owner && owner === String(message.email || "").toLowerCase() && profileId === message.profileId;
+      if (!allowed) { sendResponse({ ok: false }); return; }
+      sendResponse({ ok: true, entries: inbox?.owner === owner ? inbox.entries.filter(row => row.profileId === profileId) : [] });
+    });
+    return true;
+  }
   if (message.type === "jobxapply:saveDefaultResume") {
     (async () => {
       const { jobxapplyToken, jobxapplyEmail, jobxapplyActiveProfileId = "default", jobxapplyDefaultResumes } =
@@ -753,13 +764,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       try {
         const { jobxapplyToken } = await chrome.storage.local.get(["jobxapplyToken"]);
         if (!jobxapplyToken) return sendResponse({ ok: false, error: "Sign in to JobXApply first." });
+        const role = typeof message.role === "string" ? message.role.trim().slice(0, 100) : "";
+        const payload = role
+          ? { format: "pdf", templateId: message.templateId, targetRole: role }
+          : { mode: "targeted", format: "pdf", templateId: message.templateId, jdText: message.jdText, operationId: message.operationId };
         const response = await fetch(`${SYNC_API}/resume/generate`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${jobxapplyToken}` },
-          body: JSON.stringify({
-            mode: "targeted", format: "pdf", templateId: message.templateId,
-            jdText: message.jdText, operationId: message.operationId
-          })
+          body: JSON.stringify(payload)
         });
         if (!response.ok) {
           const error = await response.json().catch(() => ({}));

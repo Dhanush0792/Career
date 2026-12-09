@@ -251,6 +251,7 @@ function renderActions() {
   byId("dashFillBtn").disabled = filling || !page?.form || !profileReady;
   byId("spMatchResumeBtn").disabled = matching || !descriptionReady || !profileReady;
   byId("spBuildTailoredBtn").disabled = preparing;
+  byId("spGenerateRoleResumeBtn").disabled = preparing || !page?.tabId || !profileReady;
   byId("spBuildTailoredBtn").textContent = descriptionReady ? "Generate resume" : "Use default resume";
   byId("spApplyManualJdBtn").disabled = matching;
   byId("spResTabDownloadBtn").disabled = preparing || !page?.tabId;
@@ -306,6 +307,7 @@ async function refreshPage() {
   const previous = samePage ? page : null;
   if (!samePage) {
     reviewedResume = undefined;
+    byId("spCorrectionApproval").replaceChildren();
     byId("spDocumentOptions").open = false;
     page = null;
     byId("spStopAutofillBtn").hidden = true;
@@ -510,7 +512,7 @@ async function runMatch() {
   }
 }
 
-async function prepareResume(mode) {
+async function prepareResume(mode, role = "") {
   if (preparing) return;
   const job = page;
   const profile = activeProfile;
@@ -525,7 +527,7 @@ async function prepareResume(mode) {
   try {
     const isCurrent = () => job === page && profile === activeProfile && template === byId("spCopilotTemplate").value;
     const fit = job.description ? JDMatcher.matchKnownSkills(job.description, profile) : null;
-    const defaultResume = !fit || (fit.matched.length === 0 && fit.missing.length >= 3);
+    const defaultResume = !role && (!fit || (fit.matched.length === 0 && fit.missing.length >= 3));
     let pdf;
     if (defaultResume) {
       const { jobxapplyDefaultResumes, jobxapplyEmail } = await chrome.storage.local.get(["jobxapplyDefaultResumes", "jobxapplyEmail"]);
@@ -542,9 +544,9 @@ async function prepareResume(mode) {
       }
       pdf = { fileData: data, fileName: master.name || "Resume.pdf", tabId: job.tabId, url: job.url, isCurrent };
     } else {
-      pdf = await prepareTargetedResume(job, template, isCurrent);
+      pdf = await prepareTargetedResume(job, role ? "F01" : template, isCurrent, role);
     }
-    const documentName = defaultResume ? "Default resume" : "Targeted resume";
+    const documentName = role ? `${role} resume` : defaultResume ? "Default resume" : "Targeted resume";
     if (mode === "preview" || mode === "download") reviewedResume = pdf;
     if (mode === "download") {
       downloadTargetedResume(pdf);
@@ -765,6 +767,10 @@ action("spUseExistingResumeBtn", () => {
   picker.closest("details").open = true;
   picker.focus();
 });
+action("spGenerateRoleResumeBtn", async () => {
+  byId("spDocumentOptions").open = true;
+  await prepareResume("preview", byId("spResumeRole").value);
+});
 action("spBuildTailoredBtn", async () => {
   if (preparing) return;
   byId("spDocumentOptions").open = true;
@@ -876,31 +882,57 @@ action("spReviewCorrectionsBtn", async () => {
   if (Array.isArray(reviewed?.results) && lastApplicationOutcome) {
     renderApplicationOutcome({ ...lastApplicationOutcome, results: reviewed.results });
   }
-  const answers = reviewed?.answers;
-  const names = { city: "Current city", noticePeriodDays: "Notice period" };
-  const accepted = {};
-  for (const answer of Array.isArray(answers) ? answers : []) {
+  const list = byId("spCorrectionApproval");
+  list.replaceChildren();
+  const names = { city: "Current city", noticePeriodDays: "Notice period", savedAnswer: "Saved answers" };
+  for (const answer of Array.isArray(reviewed?.answers) ? reviewed.answers : []) {
     if (!Object.hasOwn(names, answer.key) || typeof answer.value !== "string" || !answer.value.trim() ||
-        answer.value.length > 120 || page !== job || activeProfileId !== personaId) continue;
-    if (confirm(`Question: ${answer.label}\nAnswer: ${answer.value}\n\nSave as ${names[answer.key]} in the Career Profile on this device?`)) {
-      accepted[answer.key] = answer.value;
-    }
+        answer.value.length > 120) continue;
+    const card = document.createElement("div");
+    const text = document.createElement("p");
+    text.textContent = `${answer.label} · ${answer.value} → ${names[answer.key]}`;
+    const approve = document.createElement("button");
+    approve.type = "button";
+    approve.className = "button compact";
+    approve.textContent = "Approve and save";
+    approve.onclick = async () => {
+      approve.disabled = true;
+      try {
+        const state = await chrome.storage.local.get(["jobxapplyToken", "jobxapplyEmail", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapplyApprovedAnswers"]);
+        if (page !== job || activeProfileId !== personaId || !state.jobxapplyEmail ||
+            state.jobxapplyToken !== identity.jobxapplyToken || state.jobxapplyActiveProfileId !== identity.jobxapplyActiveProfileId) {
+          throw new Error("The active job or Career Profile changed.");
+        }
+        const owner = state.jobxapplyEmail.toLowerCase();
+        const inbox = state.jobxapplyApprovedAnswers?.owner === owner ? state.jobxapplyApprovedAnswers.entries : [];
+        const entry = { id: "approved_" + crypto.randomUUID(), title: answer.label, aliases: answer.label, body: answer.value, profileId: personaId };
+        const update = { jobxapplyApprovedAnswers: { owner, entries: [entry, ...inbox.filter(row =>
+          row.profileId !== personaId || row.title !== entry.title)].slice(0, 100) } };
+        if (answer.key !== "savedAnswer") {
+          const profiles = { ...state.jobxapplyProfiles };
+          const previous = profiles[personaId] || state.jobxapplyProfile;
+          if (!previous) throw new Error("No active Career Profile.");
+          const profile = { ...previous, [answer.key]: answer.value, updatedAt: Date.now() };
+          profiles[personaId] = profile;
+          Object.assign(update, { jobxapplyProfiles: profiles, jobxapplyProfile: profile });
+        }
+        await chrome.storage.local.set(update);
+        approve.textContent = "Approved";
+        showToast("Approved. You can import this answer in Career Profile → Saved answers.");
+      } catch (error) {
+        approve.disabled = false;
+        showToast(error.message);
+      }
+    };
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "button compact";
+    skip.textContent = "Skip";
+    skip.onclick = () => card.remove();
+    card.append(text, approve, skip);
+    list.append(card);
   }
-  if (!Object.keys(accepted).length) {
-    showToast("Review updated. Reusable answers are saved only when you approve them.");
-    return;
-  }
-  const state = await chrome.storage.local.get(["jobxapplyToken", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile"]);
-  if (page !== job || activeProfileId !== personaId || state.jobxapplyToken !== identity.jobxapplyToken ||
-      state.jobxapplyActiveProfileId !== identity.jobxapplyActiveProfileId) throw new Error("The account or persona changed.");
-  const profiles = { ...state.jobxapplyProfiles };
-  const previous = profiles[personaId] || state.jobxapplyProfile;
-  if (!previous) throw new Error("No active profile.");
-  const profile = { ...previous, ...accepted, updatedAt: Date.now() };
-  profiles[personaId] = profile;
-  await chrome.storage.local.set({ jobxapplyProfiles: profiles, jobxapplyProfile: profile });
-  await loadStoredProfiles();
-  showToast("Saved to Career Profile on this device.");
+  if (!list.children.length) list.textContent = "No reusable corrections found. Add other answers in Career Profile → Saved answers.";
 });
 action("spTrackJobBannerBtn", () => trackCurrentJob());
 action("dashLogAppBtn", () => trackCurrentJob());
