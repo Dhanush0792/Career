@@ -189,3 +189,8 @@
 - Career Profile can open a separate persona-specific default resume draft. After review the owner can save the PDF to the connected extension on this device. Apply can preview and Resumes can attach that approved file without a description.
 - Annual salary expectation labels map to expected compensation. Verified in a controlled Edge form that 450,000 is entered as 450000, a bare 4 is left for review, and explicit 4 LPA becomes 400000 in an INR input.
 - Verified the website default draft and explicit PDF handoff in Edge with mocked transport. The hosted website-to-extension flow and employer attachment remain unverified. Extension regressions passed 104/104. Rebuilt v0.1.7.
+
+## 2026-12-09 - Live review refresh and movable autofill bar
+
+- Reviewing corrections rechecks the current controls and removes answered items from the unresolved list independently of the reusable answer consent step. Radio choices use the group label where available.
+- The floating bar has a dedicated pointer drag handle with keyboard arrows as an alternative. Verified in the Edge fixture that reviewing a manually selected month clears it from unresolved results without a learning suggestion, and that the handle moves the bar. All 104 extension regression checks passed. Rebuilt v0.1.8.

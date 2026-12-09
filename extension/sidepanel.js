@@ -400,7 +400,9 @@ async function executeAutofill(attachment = "") {
   }
 }
 
+let lastApplicationOutcome;
 function renderApplicationOutcome(result, attachment = "") {
+  lastApplicationOutcome = result;
   const count = result?.filledCount || result?.filled || 0;
   const detail = byId("spReviewDetails");
   detail.replaceChildren();
@@ -851,9 +853,14 @@ action("spReviewCorrectionsBtn", async () => {
   const personaId = activeProfileId;
   const identity = await chrome.storage.local.get(["jobxapplyToken", "jobxapplyActiveProfileId"]);
   if (!identity.jobxapplyToken || !job?.form) return;
-  const answers = await chrome.tabs.sendMessage(job.tabId, {
+  const reviewed = await chrome.tabs.sendMessage(job.tabId, {
     type: "jobxapply:getCorrections", expectedUrl: job.url
   }, { frameId: 0 });
+  if (page !== job || activeProfileId !== personaId) return;
+  if (Array.isArray(reviewed?.results) && lastApplicationOutcome) {
+    renderApplicationOutcome({ ...lastApplicationOutcome, results: reviewed.results });
+  }
+  const answers = reviewed?.answers;
   const names = { city: "Current city", noticePeriodDays: "Notice period" };
   const accepted = {};
   for (const answer of Array.isArray(answers) ? answers : []) {
@@ -864,7 +871,7 @@ action("spReviewCorrectionsBtn", async () => {
     }
   }
   if (!Object.keys(accepted).length) {
-    showToast("No corrected answers saved.");
+    showToast("Review updated. Reusable answers are saved only when you approve them.");
     return;
   }
   const state = await chrome.storage.local.get(["jobxapplyToken", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile"]);

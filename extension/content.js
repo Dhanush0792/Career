@@ -1136,8 +1136,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
   if (message?.type === "jobxapply:getCorrections") {
-    sendResponse(message.expectedUrl === location.href && correctionRun?.url === location.href
-      ? [...correctionRun.answers.values()] : []);
+    const run = message.expectedUrl === location.href && correctionRun?.url === location.href ? correctionRun : null;
+    const updated = run?.results?.map((item, index) => {
+      const control = run.controls.get(index);
+      if (!control?.isConnected || ["filled", "already-completed"].includes(item.status)) return item;
+      const scope = control.form || control.closest('[role="form"]');
+      const answered = control.type === "radio" && control.name
+        ? Array.from(scope?.querySelectorAll("input[type=radio]") || []).some(radio => radio.name === control.name && radio.checked)
+        : control.type === "file" ? Boolean(control.files?.length)
+        : control.type === "checkbox" ? control.checked
+        : Boolean(applicationControlValue(control).trim()) && control.validity?.valid !== false;
+      return answered ? { ...item, status: "answered-manually" } : item;
+    });
+    sendResponse({ answers: run ? [...run.answers.values()] : [], results: updated });
     return false;
   }
   if (message?.type === "jobxapply:getFieldStats") {
@@ -1992,7 +2003,8 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
   };
   applicationFillRunning = true;
   const correctable = new Map();
-  correctionRun = { url: expectedUrl, fields: correctable, answers: new Map() };
+  const reviewControls = new Map();
+  correctionRun = { url: expectedUrl, fields: correctable, answers: new Map(), results, controls: reviewControls };
   try {
     const { payload } = buildAutofillPayload(rawProfile, requestedFields);
     const previousJobs = (rawProfile.experienceList || []).filter(row => row?.endDate && !row.current && !/present|current/i.test(row.endDate));
@@ -2039,7 +2051,13 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       if (!stillCurrent()) break;
       if (!visibleApplicationControl(el)) continue;
       const field = applicationField(el, entries, maps);
-      const label = applicationLabel(el)[0]?.trim().slice(0, 100) || "Application field";
+      let label = applicationLabel(el)[0]?.trim().slice(0, 150) || "Application field";
+      if (el.type === "radio" && /^(yes|no|true|false)$/i.test(label)) {
+        const group = el.closest('fieldset, [role="radiogroup"], [role="group"]');
+        label = group?.querySelector("legend")?.textContent?.trim().slice(0, 150) ||
+          group?.getAttribute("aria-label") || (el.name ? `Screening question (${el.name.slice(0, 60)})` : "Screening question");
+      }
+      reviewControls.set(results.length, el);
       if (el.type === "radio" && el.name) {
         if (radioGroups.has(el.name)) continue;
         radioGroups.add(el.name);
@@ -2210,6 +2228,7 @@ function injectFloatingQuickFill() {
   `;
 
   pill.innerHTML = `
+    <button type="button" id="jxa-pill-drag" aria-label="Move autofill bar with arrow keys or drag" title="Drag to move" style="background:transparent;border:0;color:inherit;cursor:grab;touch-action:none;font-size:16px;padding:0 3px;">⠿</button>
     <span style="display:flex;align-items:center;gap:7px;">
       <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fddc4;box-shadow:0 0 8px #2fddc4;"></span>
       <strong style="font-weight:800;letter-spacing:-0.01em;">Job<span style="color:#2fddc4;">X</span>Apply</strong>
@@ -2232,6 +2251,33 @@ function injectFloatingQuickFill() {
     pill.style.boxShadow = "0 12px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(91, 79, 232, 0.25)";
   });
 
+  const drag = pill.querySelector("#jxa-pill-drag");
+  let grab;
+  const move = (x, y) => {
+    pill.style.transitionProperty = "background, border-color, box-shadow";
+    pill.style.left = `${Math.max(0, Math.min(x, innerWidth - pill.offsetWidth))}px`;
+    pill.style.top = `${Math.max(0, Math.min(y, innerHeight - pill.offsetHeight))}px`;
+    pill.style.right = "auto";
+    pill.style.bottom = "auto";
+  };
+  drag.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    const bounds = pill.getBoundingClientRect();
+    grab = { id: event.pointerId, x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    drag.setPointerCapture(event.pointerId);
+  });
+  drag.addEventListener("pointermove", event => {
+    if (grab?.id === event.pointerId) move(event.clientX - grab.x, event.clientY - grab.y);
+  });
+  drag.addEventListener("lostpointercapture", () => { grab = null; });
+  drag.addEventListener("click", event => event.stopPropagation());
+  drag.addEventListener("keydown", event => {
+    const direction = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    const bounds = pill.getBoundingClientRect();
+    move(bounds.left + direction[0], bounds.top + direction[1]);
+  });
   const closeBtn = pill.querySelector("#jxa-pill-close");
   closeBtn.addEventListener("click", (e) => {
     e.stopPropagation();

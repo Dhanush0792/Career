@@ -102,6 +102,17 @@ async function main() {
     ]) assert.equal(await page.locator(selector).inputValue(), value, selector);
     assert.ok(await page.evaluate(() => typed.some(value => value.length > 0 && value.length < 4)));
     assert.equal((await send({ type: "jobxapply:applyAutofill", profile })).filledCount, 0);
+    await page.locator("#end_month").selectOption({ label: "June" });
+    const reviewed = await send({ type: "jobxapply:getCorrections" });
+    assert.equal(reviewed.results.find(item => item.field === "End date month").status, "answered-manually");
+    assert.equal(reviewed.answers.length, 0);
+    const drag = page.locator("#jxa-pill-drag");
+    await drag.waitFor();
+    const bar = page.locator("#jxa-floating-fill-pill");
+    const before = await bar.boundingBox();
+    await drag.press("ArrowLeft");
+    assert.ok((await bar.boundingBox()).x < before.x);
+
 
     const { buildCoverLetterPdf } = await import("../extension/resume-pdf-builder.js");
     const bytes = buildCoverLetterPdf("Alex Morgan · candidate@example.test\n\nThis is a fictional cover letter.");
