@@ -259,6 +259,7 @@ function renderActions() {
   byId("spResTabGenCoverBtn").disabled = drafting || !descriptionReady || !page?.title || !page?.company || !profileReady;
   const hasCover = Boolean(byId("spCoverLetterOutput").value.trim());
   for (const id of ["spResTabCopyCoverBtn", "spPreviewCoverBtn", "spDownloadCoverBtn"]) byId(id).disabled = !hasCover;
+  byId("spAttachReviewedBtn").disabled = preparing || !hasCover || !page?.form || !byId("spExistingPdf").files.length;
   for (const id of ["spAttachCoverBtn", "spInsertCoverBtn"]) byId(id).disabled = !hasCover || !page?.tabId;
   byId("spTrackJobBannerBtn").disabled = tracking || (!page?.title && !page?.description && !page?.form);
   byId("dashLogAppBtn").disabled = byId("spTrackJobBannerBtn").disabled;
@@ -739,6 +740,12 @@ action("spApplyManualJdBtn", async () => {
   renderPage();
   showToast("Job details saved for this tab.");
 });
+action("spUseExistingResumeBtn", () => {
+  openView("resumesView", true);
+  const picker = byId("spExistingPdf");
+  picker.closest("details").open = true;
+  picker.focus();
+});
 action("spBuildTailoredBtn", async () => {
   if (!page?.description) {
     byId("spManualJobDetails").open = true;
@@ -794,6 +801,36 @@ action("spAttachCoverBtn", async () => {
   await attachTargetedResume(currentCoverPdf(), "cover-letter");
   showToast("Cover letter selected. Check the portal upload status.");
 });
+action("spAttachReviewedBtn", async () => {
+  if (preparing || !page?.form) return;
+  const job = page;
+  const persona = activeProfile;
+  const chosen = byId("spExistingPdf").files[0];
+  const cover = currentCoverPdf();
+  const status = byId("spExistingPdfStatus");
+  const outcomes = [];
+  preparing = true;
+  renderActions();
+  try {
+    try {
+      await attachExistingResume(chosen, { ...job, isCurrent: () => page === job && activeProfile === persona });
+      outcomes.push("Resume selected");
+    } catch (error) {
+      outcomes.push(`Resume: ${error.message}`);
+    }
+    try {
+      await attachTargetedResume(cover, "cover-letter");
+      outcomes.push("Cover letter selected");
+    } catch (error) {
+      outcomes.push(`Cover letter: ${error.message}`);
+    }
+    if (page === job) status.textContent = outcomes.join(" · ");
+    showToast(outcomes.join(" · "));
+  } finally {
+    preparing = false;
+    renderActions();
+  }
+});
 action("spInsertCoverBtn", async () => {
   const job = page;
   const persona = activeProfile;
@@ -806,6 +843,39 @@ action("spInsertCoverBtn", async () => {
   }, { frameId: 0 });
   if (!result?.ok) throw new Error(result?.error || "Copy the letter for manual entry.");
   showToast("Cover letter inserted. Review it on the application page.");
+});
+action("spReviewCorrectionsBtn", async () => {
+  const job = page;
+  const personaId = activeProfileId;
+  const identity = await chrome.storage.local.get(["jobxapplyToken", "jobxapplyActiveProfileId"]);
+  if (!identity.jobxapplyToken || !job?.form) return;
+  const answers = await chrome.tabs.sendMessage(job.tabId, {
+    type: "jobxapply:getCorrections", expectedUrl: job.url
+  }, { frameId: 0 });
+  const names = { city: "Current city", noticePeriodDays: "Notice period" };
+  const accepted = {};
+  for (const answer of Array.isArray(answers) ? answers : []) {
+    if (!Object.hasOwn(names, answer.key) || typeof answer.value !== "string" || !answer.value.trim() ||
+        answer.value.length > 120 || page !== job || activeProfileId !== personaId) continue;
+    if (confirm(`Question: ${answer.label}\nAnswer: ${answer.value}\n\nSave as ${names[answer.key]} in the selected extension persona?`)) {
+      accepted[answer.key] = answer.value;
+    }
+  }
+  if (!Object.keys(accepted).length) {
+    showToast("No corrected answers saved.");
+    return;
+  }
+  const state = await chrome.storage.local.get(["jobxapplyToken", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile"]);
+  if (page !== job || activeProfileId !== personaId || state.jobxapplyToken !== identity.jobxapplyToken ||
+      state.jobxapplyActiveProfileId !== identity.jobxapplyActiveProfileId) throw new Error("The account or persona changed.");
+  const profiles = { ...state.jobxapplyProfiles };
+  const previous = profiles[personaId] || state.jobxapplyProfile;
+  if (!previous) throw new Error("No active profile.");
+  const profile = { ...previous, ...accepted, updatedAt: Date.now() };
+  profiles[personaId] = profile;
+  await chrome.storage.local.set({ jobxapplyProfiles: profiles, jobxapplyProfile: profile });
+  await loadStoredProfiles();
+  showToast("Saved to the selected extension persona.");
 });
 action("spTrackJobBannerBtn", () => trackCurrentJob());
 action("dashLogAppBtn", () => trackCurrentJob());

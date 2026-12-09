@@ -1135,6 +1135,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.workflowId) cancelledApplicationRuns.add(message.workflowId);
     return false;
   }
+  if (message?.type === "jobxapply:getCorrections") {
+    sendResponse(message.expectedUrl === location.href && correctionRun?.url === location.href
+      ? [...correctionRun.answers.values()] : []);
+    return false;
+  }
   if (message?.type === "jobxapply:getFieldStats") {
     try {
       const controls = candidateApplicationControls();
@@ -1748,7 +1753,15 @@ function applicationField(el, entries, portalMap) {
   if (/\b(?:first|given|legal first|preferred first) name\b|\bfirstname\b/.test(hinted)) return "firstname";
   if (/\b(?:last|family) name\b|\b(?:lastname|surname)\b/.test(hinted)) return "lastname";
   if (/\bmiddle name\b|\bmiddlename\b/.test(hinted)) return "middlename";
+  const employmentGroup = el.closest("[data-employment-entry], fieldset");
+  if (employmentGroup && /^(?:experience|work experience|employment)(?: |$)/i.test(
+    employmentGroup.getAttribute("aria-label") || employmentGroup.querySelector("legend")?.textContent?.trim() || ""
+  )) {
+    if (signals.some(signal => /^(?:employer|company|organization|organisation)$/.test(signal))) return "employmentcompany";
+    if (signals.some(signal => /^(?:role|position|job title|title)$/.test(signal))) return "employmentrole";
+  }
   const common = [
+    ["noticeperiod", /^(?:notice period(?: in)?(?: days)?|days of notice)$/],
     ["preferredlocations", /\b(?:preferred|desired) (?:job |work )?(?:city|location)s?\b/],
     ["city", /^(?:city|current city|current location|location|location city|city location|town)$/],
     ["school", /^(?:school|college|university|institution|school name|institution name|college university|school university)$/],
@@ -1853,8 +1866,8 @@ function nativeApplicationInput(el, value) {
   el.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, inputType: "insertText" }));
 }
 
-async function typeApplicationValue(el, value, stillCurrent) {
-  const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+async function typeApplicationValue(el, value, stillCurrent, progressive = true) {
+  const animate = progressive && !matchMedia("(prefers-reduced-motion: reduce)").matches &&
     /^(?:text|search|email|tel|url|textarea)$/.test(el.type || "");
   if (!stillCurrent()) return false;
   const bounds = el.getBoundingClientRect();
@@ -1896,7 +1909,7 @@ async function selectApplicationCombobox(el, value, field, report, stillCurrent)
   const search = async query => {
     el.focus({ preventScroll: true });
     if (el.getAttribute("aria-expanded") !== "true") el.click();
-    await typeApplicationValue(el, query, stillCurrent);
+    await typeApplicationValue(el, query, stillCurrent, false);
     const until = performance.now() + 1100;
     while (stillCurrent() && performance.now() < until) {
       const options = Array.from(list()?.querySelectorAll("[role=option]") || []).filter(option => option.getClientRects().length);
@@ -1956,6 +1969,18 @@ async function selectApplicationCombobox(el, value, field, report, stillCurrent)
 }
 
 let applicationFillRunning = false;
+let correctionRun;
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && (changes.jobxapplyToken || changes.jobxapplyActiveProfileId)) correctionRun = null;
+});
+document.addEventListener("change", event => {
+  if (!event.isTrusted || location.href !== correctionRun?.url) return;
+  const field = correctionRun.fields.get(event.target);
+  if (!field || !event.target.isConnected || event.target.validity?.valid === false) return;
+  const value = String(event.target.selectedOptions?.[0]?.label || applicationControlValue(event.target)).trim();
+  if (value && value.length <= 120) correctionRun.answers.set(field.key, { ...field, value });
+  else correctionRun.answers.delete(field.key);
+}, true);
 
 async function performAutofill(rawProfile, customPortalMap, requestedFields, _fillDocuments = false, options = {}) {
   if (applicationFillRunning) return { ok: false, filledCount: 0, error: "Autofill is already running on this page." };
@@ -1966,10 +1991,17 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     if (options.onProgress) options.onProgress({ field, status, completed: results.length });
   };
   applicationFillRunning = true;
+  const correctable = new Map();
+  correctionRun = { url: expectedUrl, fields: correctable, answers: new Map() };
   try {
     const { payload } = buildAutofillPayload(rawProfile, requestedFields);
     const previousJobs = (rawProfile.experienceList || []).filter(row => row?.endDate && !row.current && !/present|current/i.test(row.endDate));
     payload.currentcompany ||= currentEmployerFromRecords(rawProfile);
+    payload.noticeperiod = rawProfile.noticePeriodDays || rawProfile.noticePeriod || "";
+    const jobs = Array.isArray(rawProfile.experienceList) ? rawProfile.experienceList.filter(item => item?.role && item?.organization) : [];
+    const job = jobs.length === 1 ? jobs[0] : null;
+    payload.employmentcompany = job?.organization;
+    payload.employmentrole = job?.role;
     if (previousJobs.length === 1) payload.previouscompany = previousJobs[0].organization;
     const education = rawProfile.educationEntries?.length ? rawProfile.educationEntries : rawProfile.education;
     const entries = [...new Set([...Object.keys(payload), ...Object.keys(FIELD_ALIASES)])];
@@ -1984,6 +2016,23 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const graduateInstitution = applicationKey(rawProfile.eduGrad_college);
     const graduateRecords = graduateInstitution ? academic.filter(row =>
       applicationKey(row.institution || row.college || row.school) === graduateInstitution) : [];
+    const initial = controls();
+    const scope = initial[0]?.form || initial[0]?.closest('[role="form"]');
+    if (scope) {
+      for (const [label, records] of [["education", academic], ["experience", jobs]]) {
+        if (records.length !== 1) continue;
+        const add = Array.from(scope.querySelectorAll('button[type="button"][aria-controls]')).filter(button => {
+          const target = document.getElementById(button.getAttribute("aria-controls"));
+          return target && scope.contains(target) && visibleApplicationControl(button) &&
+            new RegExp(`^add (?:an? )?(?:another )?${label}$`).test(applicationKey(button.getAttribute("aria-label") || button.textContent)) &&
+            !target.querySelector("input, select, textarea");
+        });
+        if (add.length === 1 && stillCurrent()) {
+          add[0].click();
+          await applicationFrame();
+        }
+      }
+    }
     const current = controls();
     const educationGroups = [...new Set(current.filter(el => ["school","degree","specialization","graduationyear"].includes(applicationField(el, entries, maps))).map(fieldGroup).filter(Boolean))];
     for (const el of current) {
@@ -1997,6 +2046,10 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       }
       let status;
       let value = payload[field];
+      if (field === "noticeperiod" && el.type === "number") {
+        value = /^([0-9]+)(?:\s*days?)?$/i.exec(String(value).trim())?.[1] ||
+          (/^(?:immediate|immediately)$/i.test(String(value).trim()) ? "0" : "");
+      }
       if (educationFields.includes(field)) {
         const isDatePart = field.startsWith("education");
         const group = fieldGroup(el);
@@ -2056,7 +2109,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       } else if (el.type === "checkbox" || el.matches("[role=searchbox], [aria-autocomplete]:not([aria-autocomplete=none])")) status = "manual-review";
       else {
         progress(label,"typing");
-        const typed = await typeApplicationValue(el, String(value), stillCurrent);
+        const typed = await typeApplicationValue(el, String(value), stillCurrent, !["city", "state", "country", "preferredlocations"].includes(field));
         if (typed) {
           el.dispatchEvent(new Event("change", { bubbles: true }));
           el.blur();
@@ -2065,20 +2118,26 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
         status = typed && el.isConnected && el.value === String(value) && el.validity?.valid !== false ? "filled" : "validation-failed";
       }
       if (status === "filled") {
-        if (el.type !== "radio") written.push({ control: el, expected: applicationControlValue(el), resultIndex: results.length });
+        if (el.type !== "radio") written.push({ control: el, expected: applicationControlValue(el), resultIndex: results.length, field });
         const outline = el.style.outline;
         el.style.outline = "2px solid #2FDDC4";
         setTimeout(() => { if (el.style.outline === "rgb(47, 221, 196) solid 2px" || el.style.outline === "2px solid rgb(47, 221, 196)") el.style.outline = outline; }, 650);
+      }
+      if (["missing-profile-information", "no-matching-option", "validation-failed"].includes(status)) {
+        const key = { city: "city", noticeperiod: "noticePeriodDays" }[field];
+        if (key && !blocked) correctable.set(el, { key, label });
       }
       results.push({ field: label, status });
       progress(label, status);
     }
     if (stillCurrent() && written.length) {
       await new Promise(resolve => setTimeout(resolve, 180));
-      for (const { control, expected, resultIndex } of written) {
+      for (const { control, expected, resultIndex, field } of written) {
         if (!control.isConnected || applicationControlValue(control) !== expected || control.validity?.valid === false ||
             (control.type === "radio" && !control.checked)) {
           results[resultIndex].status = "portal-reset";
+          const key = { city: "city", noticeperiod: "noticePeriodDays" }[field];
+          if (key && control.isConnected) correctable.set(control, { key, label: results[resultIndex].field });
         }
       }
     }

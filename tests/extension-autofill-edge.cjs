@@ -37,6 +37,7 @@ async function main() {
         <label>Resume <input id="resume" type="file" accept=".pdf"></label>
         <label>Cover letter <input id="cover_letter" type="file" accept=".pdf"></label>
         <label>Cover letter <textarea id="letter"></textarea></label>
+        <label>Notice period <input id="notice" type="number"></label>
         <label>Will you need sponsorship? <input id="sponsor"></label>
         <button>Submit</button>
       </form>
@@ -77,7 +78,7 @@ async function main() {
       return chrome.tabs.sendMessage(tab.id, { expectedUrl: url, ...message }, { frameId: 0 });
     }, { url, message });
     const profile = {
-      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru",
+      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru", noticePeriodDays: "30 days",
       eduGrad_college: "Example Institute",
       educationEntries: [{ institution: "Example Institute", degree: "Bachelor of Science", startDate: "2021-08", endDate: "2025" },
         { institution: "Example High School", degree: "Secondary school" }]
@@ -86,7 +87,8 @@ async function main() {
     const result = await send({ type: "jobxapply:applyAutofill", profile });
     const elapsedMs = Math.round(performance.now() - start);
     assert.equal(result.ok, true);
-    assert.equal(result.filledCount, 8);
+    assert.equal(result.filledCount, 9);
+    assert.equal(await page.locator("#notice").inputValue(), "30");
     assert.deepEqual(result.results.slice(0, 4).map(item => item.field), ["First Name", "Last Name", "Email", "Location (City)"]);
     for (const [selector, value] of [
       ["#first_name", "Alex"], ["#last_name", "Morgan"], ["[type=email]", "existing@example.test"],
@@ -116,7 +118,7 @@ async function main() {
       document.querySelector("[aria-controls=cities]").value = "";
     }));
     const changed = await send({ type: "jobxapply:applyAutofill", profile });
-    assert.equal(changed.filledCount, 7);
+    assert.equal(changed.filledCount, 8);
     assert.equal(changed.results.find(item => item.field === "Location (City)").status, "portal-reset");
     const { getPortalRule } = await import("../extension/shared.js");
     for (const [address, portal] of [

@@ -176,3 +176,10 @@
 - Moved Tracker sync to worker scope and outside the fill outcome. Added a default master PDF fallback when several recognizable job skills have no profile match, and addressed common generated cover-letter separators.
 - Next stages are hosted template negotiation, review and combined attachment of approved documents, and consent-based correction capture. Map confirmed reusable facts to the selected persona, scope employer-specific answers to that employer, exclude sensitive screening, and verify that declining leaves storage untouched.
 - Extension regressions passed 104/104. Rebuilt v0.1.5. Live employer behavior and the new default-resume path remain unverified end to end.
+
+## 2026-12-09 - Portal form compatibility and reviewed answers
+
+- Location fields and combo queries receive a single complete input event. Notice period uses the saved profile and converts explicit day values for numeric controls. Add-button expansion is limited to one unambiguous record and a clearly labeled button linked to its section.
+- Added a direct existing-resume route, a combined attachment action for a selected PDF and reviewed cover letter, and optional photo storage through Career Profile. Photo binary stays in the browser document vault.
+- City and notice-period corrections can be reviewed and saved per answer to the active extension persona. Changes to account or persona invalidate captured suggestions.
+- Edge verified the updated controlled fixture with nine retained values including numeric notice period. All 104 extension regressions passed. Live portal Add widgets, the combined attachment UI and the consent dialog remain to be verified end to end.

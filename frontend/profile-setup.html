@@ -992,6 +992,12 @@ body {
               <button type="button" class="btn btn-secondary" id="master-resume-upload-btn" onclick="document.getElementById('file-masterResume').click()">Upload master resume</button>
             </div>
             <input type="file" id="file-masterResume" accept=".pdf,.docx" style="display:none;" onchange="handleDocUpload(this.files[0], 'masterResume_doc', 'doc-status-masterResume'); handleResumeFile(this.files[0]);">
+            <div class="form-group full" style="margin-top: 16px;">
+              <label for="file-profilePhoto">Application photo (optional)</label>
+              <input type="file" id="file-profilePhoto" accept="image/png,image/jpeg" onchange="handleDocUpload(this.files[0], 'profilePhoto_doc', 'doc-status-profilePhoto')">
+              <div class="doc-meta-status" id="doc-status-profilePhoto" role="status">No document uploaded yet</div>
+              <button type="button" class="btn btn-secondary" onclick="removeDoc('profilePhoto_doc', 'doc-status-profilePhoto', 'file-profilePhoto')">Remove photo</button>
+            </div>
           </div>
         </div>
 
@@ -1528,6 +1534,10 @@ let uploadedDocs = {};
 
 function handleDocUpload(file, docKey, statusElId) {
   if (!file) return;
+  if (docKey === "profilePhoto_doc" && (!["image/jpeg", "image/png"].includes(file.type) || !file.size || file.size > 1572864)) {
+    showToast("Choose a JPEG or PNG photo up to 1.5 MB.", "error");
+    return;
+  }
   const uploadPersona = currentPersonaId;
   const statusEl = document.getElementById(statusElId);
   if (docKey === 'masterResume_doc' && (!/\.(pdf|docx)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024)) {
@@ -1546,8 +1556,9 @@ function handleDocUpload(file, docKey, statusElId) {
       storage: 'indexeddb',
       updatedAt: Date.now()
     };
+    if (docKey === "profilePhoto_doc") meta.localFileId = crypto.randomUUID();
     // Keep binary data inline for files <= 1.5MB so extension autofill can attach them directly
-    if (file.size <= 1572864 && typeof binaryData === 'string') {
+    if (docKey !== 'profilePhoto_doc' && file.size <= 1572864 && typeof binaryData === 'string') {
       meta.data = binaryData;
     }
     uploadedDocs[docKey] = meta;
@@ -1555,7 +1566,7 @@ function handleDocUpload(file, docKey, statusElId) {
     // Decouple full binary into IndexedDB
     if (window.CareerBridgeDocsDB && window.CareerBridgeDocsDB.saveDocBinary) {
       try {
-        await window.CareerBridgeDocsDB.saveDocBinary(docKey, {
+        await window.CareerBridgeDocsDB.saveDocBinary(meta.localFileId || docKey, {
           ...meta,
           docKey: docKey,
           data: binaryData
@@ -1577,9 +1588,10 @@ function handleDocUpload(file, docKey, statusElId) {
 }
 
 function removeDoc(docKey, statusElId, inputElId) {
+  const localFileId = uploadedDocs[docKey]?.localFileId;
   delete uploadedDocs[docKey];
   if (window.CareerBridgeDocsDB && window.CareerBridgeDocsDB.deleteDocBinary) {
-    window.CareerBridgeDocsDB.deleteDocBinary(docKey).catch(() => {});
+    window.CareerBridgeDocsDB.deleteDocBinary(localFileId || docKey).catch(() => {});
   }
   const statusEl = document.getElementById(statusElId);
   const inputEl = document.getElementById(inputElId);
@@ -1954,14 +1966,16 @@ function populateFormFields(p) {
   renderCertifications();
 
   // Uploaded Docs
-  if (p.uploadedDocs && typeof p.uploadedDocs === 'object') {
-    uploadedDocs = { ...p.uploadedDocs };
+  {
+    uploadedDocs = p.uploadedDocs && typeof p.uploadedDocs === 'object' ? { ...p.uploadedDocs } : {};
+    document.getElementById('file-profilePhoto').value = '';
     updateDocDisplay('edu10_doc', 'doc-status-edu10');
     updateDocDisplay('edu12_doc', 'doc-status-edu12');
     updateDocDisplay('eduGrad_doc', 'doc-status-eduGrad');
     updateDocDisplay('eduPG_doc', 'doc-status-eduPG');
     updateDocDisplay('eduPhD_doc', 'doc-status-eduPhD');
     updateDocDisplay('masterResume_doc', 'doc-status-masterResume');
+    updateDocDisplay('profilePhoto_doc', 'doc-status-profilePhoto');
     updateDocDisplay('collegeId_doc', 'doc-status-collegeId');
     updateDocDisplay('govtId_doc', 'doc-status-govtId');
   }

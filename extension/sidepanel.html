@@ -66,6 +66,7 @@
           <button type="button" class="button compact" id="spBuildTailoredBtn">Generate resume</button>
         </div>
         <p id="spPrepareStatus" class="status" role="status"></p>
+        <button type="button" class="button compact" id="spUseExistingResumeBtn">Use an existing resume</button>
         <details class="inline-disclosure" id="spManualJobDetails">
           <summary>Enter or edit job details</summary>
           <div class="stack">
@@ -83,6 +84,7 @@
       <section class="sp-card" id="spCopilotReviewCard" aria-labelledby="reviewTitle" hidden>
         <div class="card-heading"><h2 id="reviewTitle">Review the application</h2><span class="tag" id="spReviewStatus"></span></div>
         <div id="spReviewDetails" class="stack"></div>
+        <button type="button" class="button compact" id="spReviewCorrectionsBtn">Review corrected answers</button>
         <div class="sp-grid-2">
           <button type="button" class="button" id="dashLogAppBtn">Save job</button>
           <button type="button" class="button" id="spMarkSubmittedBtn">Confirm submission</button>
@@ -146,6 +148,7 @@
           <button type="button" class="button" id="spPreviewCoverBtn">Preview PDF</button>
           <button type="button" class="button" id="spDownloadCoverBtn">Download PDF</button>
           <button type="button" class="button" id="spAttachCoverBtn">Attach PDF to form</button>
+          <button type="button" class="button" id="spAttachReviewedBtn" disabled>Attach selected resume and cover letter</button>
           <button type="button" class="button" id="spInsertCoverBtn">Insert text into form</button>
         </div>
         <div class="field"><label for="spCoverLetterOutput">Editable draft</label><textarea id="spCoverLetterOutput" rows="6" placeholder="Your draft will appear here"></textarea></div>
