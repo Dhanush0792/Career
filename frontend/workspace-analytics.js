@@ -276,7 +276,7 @@
         done: hasResume,
         weight: 15,
         route: 'profile-setup.html',
-        section: 'credentials',
+        section: 'resumes',
         field: 'master-resume-upload-btn'
       },
       {

@@ -12,7 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
 <script src="shared-shell.js?v=8"></script>
-<script src="workspace-analytics.js?v=2"></script>
+<script src="workspace-analytics.js?v=3"></script>
 <script src="assets/js/parsing/skill-taxonomy.js"></script>
 <script src="assets/js/parsing/layout-normalizer.js"></script>
 <script src="assets/js/parsing/section-classifier.js"></script>
@@ -83,6 +83,8 @@ body {
   box-shadow: 0 0 0 1px #E3E8EE, 0 14px 30px -24px rgba(50, 50, 93, 0.35);
 }
 .profile-section-card.pv2-active { display: block; }
+.profile-document-list { display: grid; gap: 10px; margin-bottom: 20px; }
+.profile-document-list > h3 { margin: 10px 0 0; }
 .section-header-row {
   display: flex;
   align-items: center;
@@ -275,7 +277,7 @@ body {
 .skill-pill { display:inline-flex; align-items:center; padding:5px 12px; border-radius:999px; background:#F6F9FC; border:1px solid #E3E8EE; color:#33465C; font-size:12.5px; font-weight:500; cursor:pointer; transition:all .15s ease; }
 .skill-pill:hover { background:#EDEBFF; border-color:#C7D2FE; color:#635BFF; }
 .profile-save-bar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:#FFFFFF; border:1px solid #E3E8EE; border-radius:16px; padding:14px 20px; margin-top:16px; box-shadow:0 0 0 1px rgba(227,232,238,0.4), 0 10px 24px -18px rgba(50,50,93,0.22); }
-  #career-record-editor { display: grid; gap: 18px; }
+  #career-record-editor, #career-project-editor { display: grid; gap: 18px; }
   .career-record-card { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 10px 0; padding: 12px; border: 1px solid #CBD8E5; border-radius: 8px; min-width: 0; }
   .career-record-card label { display: grid; gap: 5px; color: #0A2540; }
   .career-record-card :is(textarea, input:not([type=checkbox])) { width: 100%; min-width: 0; }
@@ -339,13 +341,14 @@ body {
 
   <div class="profile-v2-layout">
     <nav class="profile-v2-tabs" aria-label="Career Profile Sections">
-    <button type="button" aria-current="true" class="pv2-nav-btn active" data-route="personal" onclick="navigateProfileSection('personal')">Personal Details</button>
-    <button type="button" class="pv2-nav-btn" data-route="education" onclick="navigateProfileSection('education')">Education</button>
-    <button type="button" class="pv2-nav-btn" data-route="employment" onclick="navigateProfileSection('employment')">Experience</button>
-    <button type="button" class="pv2-nav-btn" data-route="skills" onclick="navigateProfileSection('skills')">Skills</button>
-    <button type="button" class="pv2-nav-btn" data-route="credentials" onclick="navigateProfileSection('credentials')">Certifications</button>
-    <button type="button" class="pv2-nav-btn" data-route="documents" onclick="navigateProfileSection('documents')">Documents &amp; Q&amp;A</button>
-    <button type="button" class="pv2-nav-btn" data-route="authorization" onclick="navigateProfileSection('authorization')">Preferences &amp; Auth</button>
+    <button type="button" class="pv2-nav-btn" data-route="personal" onclick="navigateProfileSection('personal')">Personal details</button>
+    <button type="button" class="pv2-nav-btn" data-route="education" onclick="navigateProfileSection('education')">Education &amp; projects</button>
+    <button type="button" class="pv2-nav-btn" data-route="employment" onclick="navigateProfileSection('employment')">Employment &amp; skills</button>
+    <button type="button" class="pv2-nav-btn" data-route="credentials" onclick="navigateProfileSection('credentials')">Credentials &amp; links</button>
+    <button type="button" class="pv2-nav-btn" data-route="documents" onclick="navigateProfileSection('documents')">Documents</button>
+    <button type="button" class="pv2-nav-btn" data-route="resumes" onclick="navigateProfileSection('resumes')">Resumes</button>
+    <button type="button" class="pv2-nav-btn" data-route="preferences" onclick="navigateProfileSection('preferences')">Job preferences</button>
+    <button type="button" class="pv2-nav-btn" data-route="answers" onclick="navigateProfileSection('answers')">Saved answers</button>
     <button type="button" class="pv2-nav-btn" data-route="account" onclick="navigateProfileSection('account')">Sync &amp; security</button>
   </nav>
     <div class="profile-v2-main">
@@ -356,9 +359,10 @@ body {
       <section class="profile-section-card" id="section-basics">
         <div class="section-header-row">
           <h2 class="section-title">Personal details</h2>
+          <a class="btn btn-secondary" href="#documents">Manage photo</a>
           <span class="section-status-badge" id="badge-basics">Required</span>
         </div>
-        
+
         <div class="form-row">
           <div class="form-group">
             <label for="f-fullName">Full Name *</label>
@@ -422,58 +426,6 @@ body {
           </div>
         </div>
 
-        <div class="form-group full" style="margin-top: 8px;">
-          <label>Preferred Work Locations (Select all that apply)</label>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;" id="preferred-locations-container">
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Hyderabad" style="width:auto; margin:0;" class="loc-chip-cb"> Hyderabad
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Gurgaon" style="width:auto; margin:0;" class="loc-chip-cb"> Gurgaon / Gurugram
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Chennai" style="width:auto; margin:0;" class="loc-chip-cb"> Chennai
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Bangalore" style="width:auto; margin:0;" class="loc-chip-cb"> Bangalore / Bengaluru
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Pune" style="width:auto; margin:0;" class="loc-chip-cb"> Pune
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Mumbai" style="width:auto; margin:0;" class="loc-chip-cb"> Mumbai
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Noida / Delhi NCR" style="width:auto; margin:0;" class="loc-chip-cb"> Noida / Delhi NCR
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
-              <input type="checkbox" value="Kolkata" style="width:auto; margin:0;" class="loc-chip-cb"> Kolkata
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background:#F8FAFC; border:1px solid #E3E8EE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#334155;">
-              <input type="checkbox" value="Remote" style="width:auto; margin:0;" class="loc-chip-cb"> Remote
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #F4F2FF; border: 1px solid #DDD6FE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#635BFF; font-weight: 600;">
-              <input type="checkbox" value="__OTHER__" id="loc-chip-other" style="width:auto; margin:0;" onchange="toggleOtherLocationInput(this.checked)"> Other
-            </label>
-          </div>
-          <div class="form-row" style="margin-top: 12px;">
-            <div class="form-group" id="preferred-locations-custom-wrap" style="display:none;">
-              <label for="f-preferredLocationsCustom">Other Preferred Cities (comma-separated)</label>
-              <input type="text" id="f-preferredLocationsCustom" placeholder="e.g. Ahmedabad, Kochi, Jaipur">
-            </div>
-            <div class="form-group">
-              <label for="f-preferredWorkMode">Preferred Work Mode</label>
-              <select id="f-preferredWorkMode">
-                <option value="Hybrid / Flexible">Hybrid / Flexible (Any)</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="Remote">Remote</option>
-                <option value="On-site">On-site / Work from Office</option>
-              </select>
-            </div>
-          </div>
-          <input type="hidden" id="f-preferredLocations">
-        </div>
-
         <div class="form-row">
           <div class="form-group">
             <label for="f-alternativeEmail">Alternative Email</label>
@@ -524,20 +476,7 @@ body {
             </div>
           </div>
           <!-- In-section 10th Marksheet Upload -->
-          <div class="doc-upload-box">
-            <div class="doc-info">
-              <div class="doc-icon">&#128196;</div>
-              <div>
-                <div class="doc-meta-title">10th Marksheet / Certificate</div>
-                <div class="doc-meta-status" id="doc-status-edu10">No document uploaded yet</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-edu10').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('edu10_doc', 'doc-status-edu10', 'file-edu10')" title="Remove document">&times;</button>
-            </div>
-            <input type="file" id="file-edu10" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'edu10_doc', 'doc-status-edu10')">
-          </div>
+
         </div>
 
         <!-- 12th Standard / Intermediate -->
@@ -566,20 +505,7 @@ body {
             </div>
           </div>
           <!-- In-section 12th Marksheet Upload -->
-          <div class="doc-upload-box">
-            <div class="doc-info">
-              <div class="doc-icon">&#128196;</div>
-              <div>
-                <div class="doc-meta-title">12th Marksheet / Passing Certificate</div>
-                <div class="doc-meta-status" id="doc-status-edu12">No document uploaded yet</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-edu12').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('edu12_doc', 'doc-status-edu12', 'file-edu12')" title="Remove document">&times;</button>
-            </div>
-            <input type="file" id="file-edu12" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'edu12_doc', 'doc-status-edu12')">
-          </div>
+
         </div>
 
         <!-- Undergraduate (UG) Degree -->
@@ -618,20 +544,7 @@ body {
             </div>
           </div>
           <!-- In-section UG Degree Upload -->
-          <div class="doc-upload-box">
-            <div class="doc-info">
-              <div class="doc-icon">&#127891;</div>
-              <div>
-                <div class="doc-meta-title">Graduation Degree / Consolidated Marksheet</div>
-                <div class="doc-meta-status" id="doc-status-eduGrad">No document uploaded yet</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduGrad').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('eduGrad_doc', 'doc-status-eduGrad', 'file-eduGrad')" title="Remove document">&times;</button>
-            </div>
-            <input type="file" id="file-eduGrad" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduGrad_doc', 'doc-status-eduGrad')">
-          </div>
+
         </div>
 
         <!-- Optional Collapsible: Postgraduate (PG / Master's) -->
@@ -670,20 +583,7 @@ body {
               <label for="f-eduPG_pursuing" style="cursor: pointer; font-size: 11px;">Currently Pursuing PG</label>
             </div>
           </div>
-          <div class="doc-upload-box">
-            <div class="doc-info">
-              <div class="doc-icon">&#127891;</div>
-              <div>
-                <div class="doc-meta-title">PG Degree / Provisional Certificate</div>
-                <div class="doc-meta-status" id="doc-status-eduPG">No document uploaded yet</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduPG').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('eduPG_doc', 'doc-status-eduPG', 'file-eduPG')">&times;</button>
-            </div>
-            <input type="file" id="file-eduPG" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduPG_doc', 'doc-status-eduPG')">
-          </div>
+
           <!-- Hidden inputs for backward compatibility -->
           <input type="hidden" id="f-eduMasters_college">
           <input type="hidden" id="f-eduMasters_degree">
@@ -729,20 +629,7 @@ body {
               <label for="f-eduPhD_pursuing" style="cursor: pointer; font-size: 11px;">Currently Pursuing Ph.D</label>
             </div>
           </div>
-          <div class="doc-upload-box">
-            <div class="doc-info">
-              <div class="doc-icon">&#127891;</div>
-              <div>
-                <div class="doc-meta-title">Ph.D Degree Certificate / Transcript</div>
-                <div class="doc-meta-status" id="doc-status-eduPhD">No document uploaded yet</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduPhD').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('eduPhD_doc', 'doc-status-eduPhD', 'file-eduPhD')">&times;</button>
-            </div>
-            <input type="file" id="file-eduPhD" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduPhD_doc', 'doc-status-eduPhD')">
-          </div>
+
         </div>
       </section>
 
@@ -824,10 +711,10 @@ body {
       <!-- SECTION 05: EMPLOYMENT, SUMMARY & WORK HISTORY -->
       <section class="profile-section-card" id="section-experience">
         <div class="section-header-row">
-          <h2 class="section-title">Employment &amp; projects</h2>
+          <h2 class="section-title">Employment</h2>
           <span class="section-status-badge" id="badge-experience">Career Info</span>
         </div>
-        
+
         <div class="form-row">
           <div class="form-group">
             <label for="f-employmentStatus">Employment Status</label>
@@ -844,7 +731,298 @@ body {
           </div>
         </div>
 
+
+
         <div class="form-row">
+
+          <div class="form-group" id="group-totalExperience">
+            <label for="f-totalExperience">Total Experience (Years)</label>
+            <input type="number" id="f-totalExperience" min="0" max="50" value="0">
+          </div>
+        </div>
+
+
+
+        <!-- Target Roles Multi-Select -->
+
+
+        <div class="form-group full" style="margin-top: 12px;">
+          <label for="f-headline">Professional Headline</label>
+          <input type="text" id="f-headline" placeholder="e.g. Java Developer | Spring Boot, Microservices, SQL, AWS">
+        </div>
+
+        <div class="form-group full">
+          <label for="f-summary">Professional Summary</label>
+          <textarea id="f-summary" placeholder="A 3-5 line technical summary detailing your core strengths and projects..."></textarea>
+        </div>
+
+
+
+
+
+
+
+        <div class="form-group full" style="margin-top: 12px;">
+          <div id="career-record-editor"></div>
+          <p id="career-record-status" role="alert" tabindex="-1"></p>
+          <button type="button" class="btn btn-outline" id="profile-conflict-review" hidden>Review sync conflict</button>
+          <details id="career-legacy" hidden>
+            <summary>Legacy notes for review</summary>
+            <p>These notes are preserved. Review them and add confirmed employment or projects using the fields above.</p>
+            <label for="f-experience">Original employment and project notes</label>
+            <textarea id="f-experience" rows="5" readonly></textarea>
+          </details>
+        </div>
+
+        <!-- Master Resume Document Tile (Stored cleanly) -->
+
+
+        <!-- Hidden compatibility textareas -->
+        <textarea id="f-resumeDraft" style="display:none;"></textarea>
+        <textarea id="f-coverLetterDraft" style="display:none;"></textarea>
+        <textarea id="f-otherDocuments" style="display:none;"></textarea>
+      </section>
+
+
+      <section class="profile-section-card" id="section-projects">
+        <div class="section-header-row"><h2 class="section-title">Projects</h2></div>
+        <div id="career-project-editor"></div>
+      </section>
+
+      <section class="profile-section-card" id="section-links">
+        <div class="section-header-row"><h2 class="section-title">Professional links</h2></div>
+<div class="form-row">
+          <div class="form-group">
+            <label for="f-linkedin">LinkedIn Profile URL</label>
+            <input type="url" id="f-linkedin" placeholder="https://linkedin.com/in/username">
+          </div>
+          <div class="form-group">
+            <label for="f-github">GitHub Profile URL</label>
+            <input type="url" id="f-github" placeholder="https://github.com/username">
+          </div>
+        </div>
+<div class="form-row">
+          <div class="form-group">
+            <label for="f-portfolio">Portfolio / Personal Website</label>
+            <input type="url" id="f-portfolio" placeholder="https://yourportfolio.dev">
+          </div>
+          <div class="form-group">
+            <label for="f-twitter">X (Twitter) Profile URL</label>
+            <input type="url" id="f-twitter" placeholder="https://x.com/username">
+          </div>
+        </div>
+<div class="form-row">
+          <div class="form-group">
+            <label for="f-leetcode">LeetCode Profile URL</label>
+            <input type="url" id="f-leetcode" placeholder="https://leetcode.com/u/username">
+          </div>
+          <div class="form-group">
+            <label for="f-otherProfileUrl">Other Profile (HackerRank / Kaggle / Behance)</label>
+            <input type="url" id="f-otherProfileUrl" placeholder="https://...">
+          </div>
+        </div>
+      </section>
+
+      <section class="profile-section-card" id="section-documents">
+        <div class="section-header-row"><h2 class="section-title">Documents</h2></div>
+<div class="profile-document-list"><div class="form-group full" style="margin-top: 16px;">
+              <label for="file-profilePhoto">Application photo (optional)</label>
+              <p>JPEG or PNG up to 1.5 MB. The image stays on this browser.</p>
+              <img id="profile-photo-preview" alt="Your saved application photo" hidden style="width:88px;height:88px;object-fit:contain;">
+              <input type="file" id="file-profilePhoto" accept="image/png,image/jpeg" onchange="handleDocUpload(this.files[0], 'profilePhoto_doc', 'doc-status-profilePhoto')">
+              <div class="doc-meta-status" id="doc-status-profilePhoto" role="status">No document uploaded yet</div>
+              <button type="button" class="btn btn-secondary" onclick="removeDoc('profilePhoto_doc', 'doc-status-profilePhoto', 'file-profilePhoto')">Remove photo</button>
+            </div><h3>Academic documents</h3>
+          <div class="doc-upload-box">
+            <div class="doc-info">
+              <div><div class="doc-meta-title">Diploma transcript or certificate</div>
+                <div class="doc-meta-status" id="doc-status-diploma" role="status">No document uploaded yet</div></div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-diploma').click()">Upload diploma</button>
+              <button type="button" class="btn btn-secondary" onclick="removeDoc('diploma_doc', 'doc-status-diploma', 'file-diploma')">Remove</button>
+            </div>
+            <input type="file" id="file-diploma" accept=".pdf,.png,.jpg,.jpeg" hidden onchange="handleDocUpload(this.files[0], 'diploma_doc', 'doc-status-diploma')">
+          </div><div class="doc-upload-box">
+            <div class="doc-info">
+              <div class="doc-icon">&#128196;</div>
+              <div>
+                <div class="doc-meta-title">10th Marksheet / Certificate</div>
+                <div class="doc-meta-status" id="doc-status-edu10">No document uploaded yet</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-edu10').click()">Upload File</button>
+              <button type="button" class="btn btn-danger" onclick="removeDoc('edu10_doc', 'doc-status-edu10', 'file-edu10')" title="Remove document">&times;</button>
+            </div>
+            <input type="file" id="file-edu10" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'edu10_doc', 'doc-status-edu10')">
+          </div>
+<div class="doc-upload-box">
+            <div class="doc-info">
+              <div class="doc-icon">&#128196;</div>
+              <div>
+                <div class="doc-meta-title">12th Marksheet / Passing Certificate</div>
+                <div class="doc-meta-status" id="doc-status-edu12">No document uploaded yet</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-edu12').click()">Upload File</button>
+              <button type="button" class="btn btn-danger" onclick="removeDoc('edu12_doc', 'doc-status-edu12', 'file-edu12')" title="Remove document">&times;</button>
+            </div>
+            <input type="file" id="file-edu12" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'edu12_doc', 'doc-status-edu12')">
+          </div>
+<div class="doc-upload-box">
+            <div class="doc-info">
+              <div class="doc-icon">&#127891;</div>
+              <div>
+                <div class="doc-meta-title">Graduation Degree / Consolidated Marksheet</div>
+                <div class="doc-meta-status" id="doc-status-eduGrad">No document uploaded yet</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduGrad').click()">Upload File</button>
+              <button type="button" class="btn btn-danger" onclick="removeDoc('eduGrad_doc', 'doc-status-eduGrad', 'file-eduGrad')" title="Remove document">&times;</button>
+            </div>
+            <input type="file" id="file-eduGrad" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduGrad_doc', 'doc-status-eduGrad')">
+          </div>
+<div class="doc-upload-box">
+            <div class="doc-info">
+              <div class="doc-icon">&#127891;</div>
+              <div>
+                <div class="doc-meta-title">Postgraduate or master’s transcript / certificate</div>
+                <div class="doc-meta-status" id="doc-status-eduPG">No document uploaded yet</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduPG').click()">Upload File</button>
+              <button type="button" class="btn btn-danger" onclick="removeDoc('eduPG_doc', 'doc-status-eduPG', 'file-eduPG')">&times;</button>
+            </div>
+            <input type="file" id="file-eduPG" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduPG_doc', 'doc-status-eduPG')">
+          </div>
+<div class="doc-upload-box">
+            <div class="doc-info">
+              <div class="doc-icon">&#127891;</div>
+              <div>
+                <div class="doc-meta-title">Ph.D Degree Certificate / Transcript</div>
+                <div class="doc-meta-status" id="doc-status-eduPhD">No document uploaded yet</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduPhD').click()">Upload File</button>
+              <button type="button" class="btn btn-danger" onclick="removeDoc('eduPhD_doc', 'doc-status-eduPhD', 'file-eduPhD')">&times;</button>
+            </div>
+            <input type="file" id="file-eduPhD" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduPhD_doc', 'doc-status-eduPhD')">
+          </div></div><div style="margin-bottom:22px; padding:16px; background:#F6F9FC; border:1px solid #E3E8EE; border-radius:14px;">
+          <div style="font-weight:600; font-size:14px; color:#0A2540; margin-bottom:4px;">Identity &amp; Verification Documents (Optional, Local Device Vault)</div>
+          <p style="font-size:12.5px; color:#5F7089; margin:0 0 12px;">Stored locally in your browser's IndexedDB for portals/exams that request IDs. </p>
+
+          <div style="display:grid; gap:10px;">
+            <div class="doc-upload-box" style="background:#fff;">
+              <div class="doc-info">
+                <div class="doc-icon">&#127891;</div>
+                <div>
+                  <div class="doc-meta-title">College / Student ID Card (PDF / JPG / PNG)</div>
+                  <div class="doc-meta-status" id="doc-status-collegeId">Not uploaded (optional)</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-collegeId').click()">Upload ID</button>
+              <input type="file" id="file-collegeId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleDocUpload(this.files[0], 'collegeId_doc', 'doc-status-collegeId')">
+            </div>
+
+            <div class="doc-upload-box" style="background:#fff;">
+              <div class="doc-info">
+                <div class="doc-icon">&#128274;</div>
+                <div>
+                  <div class="doc-meta-title">Government-Issued ID / Aadhaar / PAN / Passport</div>
+                  <div class="doc-meta-status" id="doc-status-govtId">Not uploaded (optional, stored locally only)</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-govtId').click()">Upload Govt ID</button>
+              <input type="file" id="file-govtId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleDocUpload(this.files[0], 'govtId_doc', 'doc-status-govtId')">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="profile-section-card" id="section-resumes">
+        <div class="section-header-row"><h2 class="section-title">Resumes</h2></div>
+<div class="form-row"><a class="btn btn-primary" href="resume-builder.html?mode=default&amp;template=F01">Create or edit default resume</a> <a class="btn btn-secondary" href="resume-builder.html">Open Resume Studio</a> <a class="btn btn-secondary" href="cover-letter.html">Open Cover Letter Studio</a></div><div style="margin-top: 16px;">
+          <div style="font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px;">
+            Primary Master Resume Document (PDF / DOCX)
+          </div>
+          <div class="doc-upload-box">
+            <div class="doc-info">
+              <div class="doc-icon">&#128196;</div>
+              <div>
+                <div class="doc-meta-title" id="master-resume-filename">Default Master Resume</div>
+                <div class="doc-meta-status" id="doc-status-masterResume">Store the original file here. Import Resume extracts details for your profile.</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" id="master-resume-upload-btn" onclick="document.getElementById('file-masterResume').click()">Upload master resume</button>
+            </div>
+            <input type="file" id="file-masterResume" accept=".pdf,.docx" style="display:none;" onchange="handleDocUpload(this.files[0], 'masterResume_doc', 'doc-status-masterResume'); handleResumeFile(this.files[0]);">
+
+          </div>
+        </div>
+      </section>
+
+      <section class="profile-section-card" id="section-preferences">
+        <div class="section-header-row"><h2 class="section-title">Job preferences</h2></div>
+        <div class="form-group full" style="margin-top: 8px;">
+          <label>Preferred Work Locations (Select all that apply)</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;" id="preferred-locations-container">
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Hyderabad" style="width:auto; margin:0;" class="loc-chip-cb"> Hyderabad
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Gurgaon" style="width:auto; margin:0;" class="loc-chip-cb"> Gurgaon / Gurugram
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Chennai" style="width:auto; margin:0;" class="loc-chip-cb"> Chennai
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Bangalore" style="width:auto; margin:0;" class="loc-chip-cb"> Bangalore / Bengaluru
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Pune" style="width:auto; margin:0;" class="loc-chip-cb"> Pune
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Mumbai" style="width:auto; margin:0;" class="loc-chip-cb"> Mumbai
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Noida / Delhi NCR" style="width:auto; margin:0;" class="loc-chip-cb"> Noida / Delhi NCR
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
+              <input type="checkbox" value="Kolkata" style="width:auto; margin:0;" class="loc-chip-cb"> Kolkata
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background:#F8FAFC; border:1px solid #E3E8EE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#334155;">
+              <input type="checkbox" value="Remote" style="width:auto; margin:0;" class="loc-chip-cb"> Remote
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #F4F2FF; border: 1px solid #DDD6FE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#635BFF; font-weight: 600;">
+              <input type="checkbox" value="__OTHER__" id="loc-chip-other" style="width:auto; margin:0;" onchange="toggleOtherLocationInput(this.checked)"> Other
+            </label>
+          </div>
+          <div class="form-row" style="margin-top: 12px;">
+            <div class="form-group" id="preferred-locations-custom-wrap" style="display:none;">
+              <label for="f-preferredLocationsCustom">Other Preferred Cities (comma-separated)</label>
+              <input type="text" id="f-preferredLocationsCustom" placeholder="e.g. Ahmedabad, Kochi, Jaipur">
+            </div>
+            <div class="form-group">
+              <label for="f-preferredWorkMode">Preferred Work Mode</label>
+              <select id="f-preferredWorkMode">
+                <option value="Hybrid / Flexible">Hybrid / Flexible (Any)</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Remote">Remote</option>
+                <option value="On-site">On-site / Work from Office</option>
+              </select>
+            </div>
+          </div>
+          <input type="hidden" id="f-preferredLocations">
+        </div>
+
+
+<div class="form-row">
           <div class="form-group">
             <label for="f-currentSalary">Current Annual CTC / Salary</label>
             <input type="text" id="f-currentSalary" placeholder="e.g. 800000 or 8 LPA (0 if Fresher)" oninput="syncSalaryPair('current', 'simple')">
@@ -854,9 +1032,7 @@ body {
             <input type="text" id="f-expectedSalary" placeholder="e.g. 1200000 or 12 LPA" oninput="syncSalaryPair('expected', 'simple')">
           </div>
         </div>
-
-        <div class="form-row">
-          <div class="form-group" id="group-noticePeriod">
+        <div class="form-group" id="group-noticePeriod">
             <label for="f-noticePeriod">Notice Period (Days)</label>
             <select id="f-noticePeriod" onchange="syncNoticePair('select')">
               <option value="0">Immediate / 0 Days</option>
@@ -866,13 +1042,7 @@ body {
               <option value="90">90 Days</option>
             </select>
           </div>
-          <div class="form-group" id="group-totalExperience">
-            <label for="f-totalExperience">Total Experience (Years)</label>
-            <input type="number" id="f-totalExperience" min="0" max="50" value="0">
-          </div>
-        </div>
-
-        <div class="form-row">
+<div class="form-row">
           <div class="form-group">
             <label for="f-servingNoticePeriod">Currently Serving Notice Period?</label>
             <select id="f-servingNoticePeriod">
@@ -885,9 +1055,7 @@ body {
             <input type="date" id="f-lastWorkingDay">
           </div>
         </div>
-
-        <!-- Target Roles Multi-Select -->
-        <div class="form-group full" style="margin-top: 12px;">
+<div class="form-group full" style="margin-top: 12px;">
           <label>Target Roles (Select all that apply)</label>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;" id="target-roles-container">
             <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background:#F8FAFC; border: 1px solid var(--glass-border); border-radius: 20px; cursor: pointer; font-size: 11px;">
@@ -918,133 +1086,19 @@ body {
               <input type="checkbox" value="QA Engineer" style="width:auto; margin:0;" class="role-chip-cb"> QA Engineer
             </label>
           </div>
+          <label for="target-roles-custom">Other target roles</label>
+          <input type="text" id="target-roles-custom" maxlength="500" placeholder="Comma-separated, e.g. Operations Analyst, Graphic Designer">
           <input type="hidden" id="f-targetRoles">
         </div>
-
-        <div class="form-group full" style="margin-top: 12px;">
-          <label for="f-headline">Professional Headline</label>
-          <input type="text" id="f-headline" placeholder="e.g. Java Developer | Spring Boot, Microservices, SQL, AWS">
-        </div>
-
-        <div class="form-group full">
-          <label for="f-summary">Professional Summary</label>
-          <textarea id="f-summary" placeholder="A 3-5 line technical summary detailing your core strengths and projects..."></textarea>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="f-linkedin">LinkedIn Profile URL</label>
-            <input type="url" id="f-linkedin" placeholder="https://linkedin.com/in/username">
-          </div>
-          <div class="form-group">
-            <label for="f-github">GitHub Profile URL</label>
-            <input type="url" id="f-github" placeholder="https://github.com/username">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="f-portfolio">Portfolio / Personal Website</label>
-            <input type="url" id="f-portfolio" placeholder="https://yourportfolio.dev">
-          </div>
-          <div class="form-group">
-            <label for="f-twitter">X (Twitter) Profile URL</label>
-            <input type="url" id="f-twitter" placeholder="https://x.com/username">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="f-leetcode">LeetCode Profile URL</label>
-            <input type="url" id="f-leetcode" placeholder="https://leetcode.com/u/username">
-          </div>
-          <div class="form-group">
-            <label for="f-otherProfileUrl">Other Profile (HackerRank / Kaggle / Behance)</label>
-            <input type="url" id="f-otherProfileUrl" placeholder="https://...">
-          </div>
-        </div>
-
-        <div class="form-group full" style="margin-top: 12px;">
-          <div id="career-record-editor"></div>
-          <p id="career-record-status" role="alert" tabindex="-1"></p>
-          <button type="button" class="btn btn-outline" id="profile-conflict-review" hidden>Review sync conflict</button>
-          <details id="career-legacy" hidden>
-            <summary>Legacy notes for review</summary>
-            <p>These notes are preserved. Review them and add confirmed employment or projects using the fields above.</p>
-            <label for="f-experience">Original employment and project notes</label>
-            <textarea id="f-experience" rows="5" readonly></textarea>
-          </details>
-        </div>
-
-        <!-- Master Resume Document Tile (Stored cleanly) -->
-        <div style="margin-top: 16px;">
-          <div style="font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px;">
-            Primary Master Resume Document (PDF / DOCX)
-          </div>
-          <div class="doc-upload-box">
-            <div class="doc-info">
-              <div class="doc-icon">&#128196;</div>
-              <div>
-                <div class="doc-meta-title" id="master-resume-filename">Default Master Resume</div>
-                <div class="doc-meta-status" id="doc-status-masterResume">Store the original file here. Import Resume extracts details for your profile.</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" id="master-resume-upload-btn" onclick="document.getElementById('file-masterResume').click()">Upload master resume</button>
-            </div>
-            <input type="file" id="file-masterResume" accept=".pdf,.docx" style="display:none;" onchange="handleDocUpload(this.files[0], 'masterResume_doc', 'doc-status-masterResume'); handleResumeFile(this.files[0]);">
-            <div class="form-group full" style="margin-top: 16px;">
-              <label for="file-profilePhoto">Application photo (optional)</label>
-              <input type="file" id="file-profilePhoto" accept="image/png,image/jpeg" onchange="handleDocUpload(this.files[0], 'profilePhoto_doc', 'doc-status-profilePhoto')">
-              <div class="doc-meta-status" id="doc-status-profilePhoto" role="status">No document uploaded yet</div>
-              <button type="button" class="btn btn-secondary" onclick="removeDoc('profilePhoto_doc', 'doc-status-profilePhoto', 'file-profilePhoto')">Remove photo</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Hidden compatibility textareas -->
-        <textarea id="f-resumeDraft" style="display:none;"></textarea>
-        <textarea id="f-coverLetterDraft" style="display:none;"></textarea>
-        <textarea id="f-otherDocuments" style="display:none;"></textarea>
       </section>
-
       <!-- SECTION 06: DOCUMENT VAULT & BEHAVIORAL Q&A VAULT -->
       <section class="profile-section-card" id="section-vault">
         <div class="section-header-row">
-          <h2 class="section-title">Documents &amp; Saved Answers</h2>
-          <span class="section-status-badge" id="badge-vault">Documents &amp; Q&amp;A</span>
+          <h2 class="section-title">Saved answers</h2>
+          <span class="section-status-badge" id="badge-vault">Q&amp;A</span>
         </div>
 
-        <div style="margin-bottom:22px; padding:16px; background:#F6F9FC; border:1px solid #E3E8EE; border-radius:14px;">
-          <div style="font-weight:600; font-size:14px; color:#0A2540; margin-bottom:4px;">Identity &amp; Verification Documents (Optional, Local Device Vault)</div>
-          <p style="font-size:12.5px; color:#5F7089; margin:0 0 12px;">Stored locally in your browser's IndexedDB for portals/exams that request IDs. Marksheets are under <a href="#education" onclick="navigateProfileSection('education')">Education</a> and your Master Resume is under <a href="#employment" onclick="navigateProfileSection('employment')">Experience</a>.</p>
 
-          <div style="display:grid; gap:10px;">
-            <div class="doc-upload-box" style="background:#fff;">
-              <div class="doc-info">
-                <div class="doc-icon">&#127891;</div>
-                <div>
-                  <div class="doc-meta-title">College / Student ID Card (PDF / JPG / PNG)</div>
-                  <div class="doc-meta-status" id="doc-status-collegeId">Not uploaded (optional)</div>
-                </div>
-              </div>
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-collegeId').click()">Upload ID</button>
-              <input type="file" id="file-collegeId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleDocUpload(this.files[0], 'collegeId_doc', 'doc-status-collegeId')">
-            </div>
-
-            <div class="doc-upload-box" style="background:#fff;">
-              <div class="doc-info">
-                <div class="doc-icon">&#128274;</div>
-                <div>
-                  <div class="doc-meta-title">Government-Issued ID / Aadhaar / PAN / Passport</div>
-                  <div class="doc-meta-status" id="doc-status-govtId">Not uploaded (optional, stored locally only)</div>
-                </div>
-              </div>
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-govtId').click()">Upload Govt ID</button>
-              <input type="file" id="file-govtId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleDocUpload(this.files[0], 'govtId_doc', 'doc-status-govtId')">
-            </div>
-          </div>
-        </div>
 
         <p style="font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 20px;">
           Save answers to reuse when you apply. Review them against each employer’s question before submitting.
@@ -1108,9 +1162,7 @@ body {
           <h2 class="section-title">Work authorization &amp; screening</h2>
           <span class="section-status-badge" id="badge-screening">Screening</span>
         </div>
-        <p style="font-size: 12px; color: var(--muted); margin-bottom: 20px;">
-          Pre-populate standard compliance questions asked on Workday, Greenhouse, and Lever application forms.
-        </p>
+
 
         <div class="form-row">
           <div class="form-group">
@@ -1318,7 +1370,7 @@ if (typeof renderNav === 'function') renderNav(document.getElementById('main-nav
     const email = localStorage.getItem('jxa_user_email') || '';
     const rawName = (localStorage.getItem('jxa_user_name') || email.split('@')[0] || 'User').trim();
     const cleanName = rawName ? (rawName.charAt(0).toUpperCase() + rawName.slice(1)) : 'User';
-    
+
     if (welcomeType === 'pro') {
       if (typeof showToast === 'function') {
         showToast(`🚀 JobXApply Pro Active! Let's complete your master profile.`, 'success');
@@ -1541,6 +1593,10 @@ function handleDocUpload(file, docKey, statusElId) {
   }
   const uploadPersona = currentPersonaId;
   const statusEl = document.getElementById(statusElId);
+  if (docKey === 'diploma_doc' && (!/\.(pdf|png|jpe?g)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024)) {
+    showToast('Choose a nonempty PDF, PNG or JPEG of 10 MB or less.', 'error');
+    return;
+  }
   if (docKey === 'masterResume_doc' && (!/\.(pdf|docx)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024)) {
     showToast('Choose a nonempty PDF or DOCX of 10 MB or less.', 'error');
     return;
@@ -1581,6 +1637,7 @@ function handleDocUpload(file, docKey, statusElId) {
     if (statusEl) {
       statusEl.innerHTML = `<span style="color:var(--success); font-weight:700;">&#10003; ${escapeHtml(file.name)}</span> <span style="color:var(--dim); font-size:10px;">(${(file.size / 1024).toFixed(1)} KB)</span>`;
     }
+    if (docKey === 'profilePhoto_doc') refreshProfilePhoto();
     triggerAutoSave();
     updateProfileCompleteness();
     showToast(`Uploaded ${file.name}`, 'success');
@@ -1597,14 +1654,32 @@ function removeDoc(docKey, statusElId, inputElId) {
   const statusEl = document.getElementById(statusElId);
   const inputEl = document.getElementById(inputElId);
   if (statusEl) statusEl.textContent = 'No document uploaded yet';
+  if (docKey === 'profilePhoto_doc') refreshProfilePhoto();
   if (inputEl) inputEl.value = '';
   triggerAutoSave();
   updateProfileCompleteness();
 }
 
+async function refreshProfilePhoto() {
+  const image = document.getElementById("profile-photo-preview");
+  image.hidden = true;
+  image.removeAttribute("src");
+  const ref = uploadedDocs.profilePhoto_doc?.localFileId;
+  if (!ref || !window.CareerBridgeDocsDB) return;
+  try {
+    const file = await window.CareerBridgeDocsDB.getDocBinary(ref);
+    if (uploadedDocs.profilePhoto_doc?.localFileId === ref &&
+        /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(file?.data || "")) {
+      image.src = file.data;
+      image.hidden = false;
+    }
+  } catch (_) {}
+}
+
 function updateDocDisplay(docKey, statusElId) {
   const statusEl = document.getElementById(statusElId);
   if (!statusEl) return;
+  if (docKey === 'profilePhoto_doc') refreshProfilePhoto();
   const doc = uploadedDocs[docKey];
   if (doc && doc.name) {
     statusEl.innerHTML = `<span style="color:var(--success); font-weight:700;">&#10003; ${escapeHtml(doc.name)}</span> <span style="color:var(--dim); font-size:10px;">(${doc.size || ''})</span>`;
@@ -1721,6 +1796,7 @@ function collectCareerRows(key) {
 function populateCareerRows(profile) {
   const editor = document.getElementById("career-record-editor");
   editor.replaceChildren();
+  document.getElementById("career-project-editor").replaceChildren();
   careerEditors.clear();
   careerRecordsEdited = false;
   for (const [key, definition] of Object.entries(JXA_CareerRecords.definitions)) {
@@ -1782,7 +1858,7 @@ function populateCareerRows(profile) {
       remove.className = "btn btn-outline";
       remove.textContent = `Remove ${definition.singular}`;
       remove.addEventListener("click", () => {
-        if (!window.confirm(`Remove this ${definition.singular} from the current persona?`)) return;
+        if (!window.confirm(`Remove this ${definition.singular} from Career Profile?`)) return;
         careerRecordsEdited = true;
         card.remove();
         syncEmpty();
@@ -1802,7 +1878,7 @@ function populateCareerRows(profile) {
     });
     group.append(heading, empty, list, add, note);
     if (key === "experienceList") group.append(tenure);
-    editor.append(group);
+    (key === "experienceList" ? editor : document.getElementById("career-project-editor")).append(group);
     syncEmpty();
   }
   const notes = ["experience", "projects"].map(key => JXA_CareerRecords.legacyNotes(profile, key)).filter(Boolean).join("\n\n");
@@ -1822,7 +1898,7 @@ function extractCurrentFormProfile() {
   profile.eduPG_pursuing = document.getElementById('f-eduPG_pursuing')?.checked || false;
   profile.eduMasters_pursuing = document.getElementById('f-eduPG_pursuing')?.checked || false;
   profile.eduPhD_pursuing = document.getElementById('f-eduPhD_pursuing')?.checked || false;
-  
+
   profile.customSnippets = currentCustomSnippets;
   profile.certifications = currentCertifications;
   profile.certificationsList = currentCertifications;
@@ -1857,7 +1933,10 @@ function extractCurrentFormProfile() {
   document.querySelectorAll(".role-chip-cb:checked").forEach(cb => {
     activeRoles.push(cb.value);
   });
-  profile.targetRoles = activeRoles.join(", ");
+  const customRoles = document.getElementById("target-roles-custom").value.split(",").map(role => role.trim()).filter(Boolean);
+  const rolesByName = new Map();
+  for (const role of [...activeRoles, ...customRoles]) if (!rolesByName.has(role.toLowerCase())) rolesByName.set(role.toLowerCase(), role);
+  profile.targetRoles = [...rolesByName.values()].join(", ");
 
   // Synchronize preferred work locations (chips + Other custom cities)
   const activeLocs = [];
@@ -1972,6 +2051,7 @@ function populateFormFields(p) {
     document.getElementById('file-profilePhoto').value = '';
     updateDocDisplay('edu10_doc', 'doc-status-edu10');
     updateDocDisplay('edu12_doc', 'doc-status-edu12');
+    updateDocDisplay('diploma_doc', 'doc-status-diploma');
     updateDocDisplay('eduGrad_doc', 'doc-status-eduGrad');
     updateDocDisplay('eduPG_doc', 'doc-status-eduPG');
     updateDocDisplay('eduPhD_doc', 'doc-status-eduPhD');
@@ -1986,11 +2066,15 @@ function populateFormFields(p) {
   renderCustomSnippets();
 
   // Target Roles checkboxes
-  const rolesStr = p.targetRoles || "";
-  const activeRoles = rolesStr.split(",").map(r => r.trim()).filter(Boolean);
+  const activeRoles = String(p.targetRoles || "").split(",").map(role => role.trim()).filter(Boolean);
+  const activeRoleNames = new Set(activeRoles.map(role => role.toLowerCase()));
+  const rolePresets = new Set();
   document.querySelectorAll(".role-chip-cb").forEach(cb => {
-    cb.checked = activeRoles.includes(cb.value);
+    const name = cb.value.toLowerCase();
+    cb.checked = activeRoleNames.has(name);
+    rolePresets.add(name);
   });
+  document.getElementById("target-roles-custom").value = activeRoles.filter(role => !rolePresets.has(role.toLowerCase())).join(", ");
 
   // Preferred Locations checkboxes + Other custom field
   const rawLocs = Array.isArray(p.preferredLocations)
@@ -2048,7 +2132,7 @@ let autoSaveTimer = null;
 function triggerAutoSave() {
   const saveDot = document.getElementById('bottom-save-dot');
   const saveText = document.getElementById('bottom-save-status');
-  
+
   if (saveDot) saveDot.style.background = '#F5A623';
   if (saveText) saveText.textContent = 'Saving changes locally...';
 
@@ -2388,7 +2472,7 @@ function parseResume(text, fileName = '', extractedLinks = []) {
 // ── Profile Completeness Meter ──────────────────────────────────────────────
 function updateProfileCompleteness() {
   const p = extractCurrentFormProfile();
-  
+
   const hasBasics = Boolean(p.fullName && (p.email || p.phone));
   const hasAcademics = Boolean(p.eduGrad_college || p.edu12_school || p.edu10_school || p.educationEntries?.length || p.education?.length);
   const hasCerts = Boolean(currentCertifications && currentCertifications.length > 0);
@@ -2582,39 +2666,35 @@ window.addEventListener("jobxapply:populateWebProfile", (e) => {
 
 <script>
 (function initProfileV2Router() {
-  const ROUTE_TO_SECTION = {
-    overview: 'section-basics',
-    personal: 'section-basics',
-    education: 'section-academic',
-    employment: 'section-experience',
-    skills: 'section-skills',
-    projects: 'section-experience',
-    credentials: 'section-certifications',
-    documents: 'section-vault',
-    links: 'section-basics',
-    preferences: 'section-basics',
-    authorization: 'section-screening',
-    answers: 'section-vault',
-    account: 'section-security'
-  };
+  const ROUTE_SECTIONS = new Map([
+    ['personal', ['section-basics']],
+    ['education', ['section-academic', 'section-projects']],
+    ['employment', ['section-experience', 'section-skills']],
+    ['credentials', ['section-certifications', 'section-links']],
+    ['documents', ['section-documents']],
+    ['resumes', ['section-resumes']],
+    ['preferences', ['section-preferences', 'section-screening']],
+    ['answers', ['section-vault']],
+    ['account', ['section-security']]
+  ]);
+  const aliases = new Map([
+    ['overview', 'personal'], ['skills', 'employment'], ['projects', 'education'],
+    ['links', 'credentials'], ['authorization', 'preferences']
+  ]);
 
   window.navigateProfileSection = function(route, updateHash = true) {
-    const cleanRoute = ROUTE_TO_SECTION[route] ? route : 'overview';
-    const targetId = ROUTE_TO_SECTION[cleanRoute];
-
+    const resolved = aliases.get(route) || route;
+    const cleanRoute = ROUTE_SECTIONS.has(resolved) ? resolved : 'personal';
+    const shown = ROUTE_SECTIONS.get(cleanRoute);
     document.querySelectorAll('.profile-section-card').forEach(sec => {
-      sec.classList.toggle('pv2-active', sec.id === targetId);
+      sec.classList.toggle('pv2-active', shown.includes(sec.id));
     });
     document.querySelectorAll('.pv2-nav-btn').forEach(btn => {
-      const active = ROUTE_TO_SECTION[btn.dataset.route] === targetId;
+      const active = btn.dataset.route === cleanRoute;
       btn.classList.toggle('active', active);
-      if (active) btn.setAttribute('aria-current', 'true');
+      if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
-    const mobSel = document.getElementById('pv2-mobile-select');
-    if (mobSel && Array.from(mobSel.options).some(o => o.value === cleanRoute)) {
-      mobSel.value = cleanRoute;
-    }
     if (updateHash && window.location.hash !== '#' + cleanRoute) {
       try { history.pushState(null, '', '#' + cleanRoute); } catch (_) { window.location.hash = cleanRoute; }
     }
@@ -2658,13 +2738,16 @@ window.addEventListener("jobxapply:populateWebProfile", (e) => {
     const params = new URLSearchParams(window.location.search);
     const sec = (params.get('section') || '').trim().toLowerCase();
     const fieldId = (params.get('field') || '').trim();
-    if (sec && ROUTE_TO_SECTION[sec]) {
+    if (sec && (ROUTE_SECTIONS.has(sec) || aliases.has(sec))) {
       window.navigateProfileSection(sec, false);
     }
     if (fieldId) {
       requestAnimationFrame(() => {
         const target = document.getElementById(fieldId);
         if (target) {
+          const cardId = target.closest(".profile-section-card")?.id;
+          const route = [...ROUTE_SECTIONS].find(([, cards]) => cards.includes(cardId))?.[0];
+          if (route) window.navigateProfileSection(route, false);
           target.scrollIntoView({ behavior: 'smooth', block: 'center' });
           if (typeof target.focus === 'function') target.focus({ preventScroll: true });
           const prevShadow = target.style.boxShadow;

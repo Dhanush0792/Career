@@ -200,3 +200,9 @@
 - Hid profile switching and management from the normal website and extension UI while retaining saved records and sync. The popup presents one primary preparation action and groups secondary actions under More options.
 - Consolidated resume and cover letter preparation into Apply with one document approval action. Kept Tracker, Profile and Settings accessible and added a status for locally tracked jobs.
 - The controlled Edge fixture checked that the existing PDF picker opens in Apply, the separate Resumes tab is absent, and attach remains disabled before selecting a document. Rebuilt v0.1.9.
+
+## 2026-12-09 - Career Profile section navigation and document vault
+
+- Grouped existing fields under Personal details, Education & projects, Employment & skills, Credentials & links, Documents, Resumes, Job preferences, Saved answers and Sync & security. Preserved field and upload keys, structured record collection and legacy deep links.
+- Centralized application photos, academic files and ID documents. Added a browser-local photo preview, a separate diploma slot and custom target roles.
+- Edge fixtures verified section navigation, legacy master-resume deep link, local photo preview/removal and no horizontal page overflow at 390 px. Career Profile intelligence regression passed.
