@@ -297,3 +297,6 @@
 
 - Netlify had the current admin editor while Render still served f7862ac. Triggered a Render deploy of GitHub main. Both Render discovery routes and corresponding Netlify files subsequently returned HTTP 200 with matching content. Public CMS responded successfully with maintenance off.
 - Replaced forced discovery rewrites with a bounded Netlify edge request that falls back to the existing bundled files. Local tests covered valid published text, HEAD, unauthorized responses, incorrect media types and backend errors.
+
+- Signed-in production Edge verified the unchanged discovery text through the publish form and both public URLs. Saved the existing CMS settings with maintenance off and confirmed the resulting public state. Verified homepage metadata, public robots and sitemap responses, Users & Access pagination, and Growth & Funnel loading. No account moderation was performed in production.
+- Follow-up scope includes stale discovery copy, HTML SEO metadata authoring, general CMS drafts and rollback, authenticated latency measurements, and policy approval for account erasure and automated moderation.
