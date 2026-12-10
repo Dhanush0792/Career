@@ -2,17 +2,15 @@
   publish = "frontend"
   command = "echo 'No build step required for this static site.'"
 
-[[redirects]]
-  from = "/llms.txt"
-  to = "https://jobxapply-backend.onrender.com/api/discovery/llms.txt"
-  status = 200
-  force = true
+[[edge_functions]]
+  function = "public-discovery"
+  path = "/llms.txt"
+  on_error = "bypass"
 
-[[redirects]]
-  from = "/llms-full.txt"
-  to = "https://jobxapply-backend.onrender.com/api/discovery/llms-full.txt"
-  status = 200
-  force = true
+[[edge_functions]]
+  function = "public-discovery"
+  path = "/llms-full.txt"
+  on_error = "bypass"
 
 [[redirects]]
   from = "/*"

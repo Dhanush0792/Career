@@ -292,3 +292,8 @@
 - Verified isolated suspension and reinstatement, CMS maintenance updates and discovery publishing to both public plain-text routes. Netlify rewrites connect the public discovery paths to stored settings. The editor verifies both public responses before reporting publication.
 - Acquisition analytics now discards stale requests and preserves the last successful figures when refresh fails. Browser fixtures covered the refresh failure, user drawer and pagination, and CMS and discovery actions. Backend suite passed 76 checks.
 - Hosted authenticated workflows and performance, automated moderation, permanent erasure, general CMS page publishing, and public HTML metadata publishing remain open.
+
+## 2026-12-10 - Admin rollout recovery
+
+- Netlify had the current admin editor while Render still served f7862ac. Triggered a Render deploy of GitHub main. Both Render discovery routes and corresponding Netlify files subsequently returned HTTP 200 with matching content. Public CMS responded successfully with maintenance off.
+- Replaced forced discovery rewrites with a bounded Netlify edge request that falls back to the existing bundled files. Local tests covered valid published text, HEAD, unauthorized responses, incorrect media types and backend errors.

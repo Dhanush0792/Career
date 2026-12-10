@@ -51,3 +51,9 @@
 
 - **Emergency Payment Disablement:** In Render Dashboard -> Environment, set `ENABLE_PUBLIC_CHECKOUT=false` (and clear `LIVE_CHECKOUT_EMAILS` / `TEST_CHECKOUT_EMAILS`). Render restarts immediately and `/api/create-order` returns `503`.
 - **Rollback Procedure:** Revert Render & Netlify to previous commit (`08ab890`). **Never drop** `payments`, `payment_receipts`, `subscription_entitlements`, `refunds`, or `admin_audit_logs`.
+
+## Admin discovery rollout
+
+Deploy the Render backend from the linked `main` branch before checking the Netlify editor. The older backend returns an authentication error for unknown routes. A healthy `/api/health` response alone cannot confirm the discovery publisher is installed.
+
+Confirm Render reports the intended GitHub revision as live. Check that `/api/discovery/llms.txt` and `/api/discovery/llms-full.txt` return HTTP 200 and plain text without authentication, then compare their bodies with the corresponding Netlify paths. Netlify falls back to its bundled discovery files during backend errors or slow startup. A public HTTP 200 during fallback does not establish publication of a newer revision.
