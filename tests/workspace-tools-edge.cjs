@@ -129,6 +129,22 @@ async function main() {
     await page.locator("#search-input").fill("Fictional");
     await page.getByText("1 matching account · Page 1 of 1").waitFor();
 
+    let publishedPage = null;
+    let pageDraft;
+    let publicationRevision = 0;
+    await context.route("**/api/admin/public-page?*", async route => {
+      if (route.request().method() === "POST") {
+        const body = route.request().postDataJSON();
+        if (body.action === "draft") pageDraft = body.content;
+        if (body.action === "publish") publishedPage = pageDraft;
+        if (body.action === "rollback") publishedPage = null;
+        publicationRevision++;
+      }
+      await route.fulfill({ json: { ok: true, revision: String(publicationRevision), draft: pageDraft, published: publishedPage } });
+    });
+    await context.route(base + "/", route => route.fulfill({ contentType: "text/html",
+      body: `<title>${publishedPage?.title || "Original title"}</title><h1 data-published-heading>${publishedPage?.heading || "Original heading"}</h1>`
+    }));
     let discovery = { llmsTxt: "# Existing brief", llmsFullTxt: "# Existing full" };
     let maintenance = { active: false, message: "Previous notice" };
     await context.route("**/api/admin/llms-config", async route => {
@@ -154,6 +170,23 @@ async function main() {
     await page.getByRole("button", { name: "Save Maintenance Config" }).click();
     await page.getByText("Maintenance settings published").waitFor();
     assert.equal(maintenance.message, "Maintenance fixture");
+
+    await page.locator("#site-heading").fill("Fixture section heading");
+    await page.locator("#site-title").fill("Fixture SEO title");
+    assert.equal(await page.locator("#page-publish").isDisabled(), true);
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
+    await page.getByText("Draft saved. The public page is unchanged.").waitFor();
+    assert.equal(publishedPage, null);
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#page-publish").click();
+    await page.getByText("Published content verified on the public page.").waitFor();
+    assert.equal(publishedPage.title, "Fixture SEO title");
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#page-rollback").click();
+    await page.getByText("Publication saved. Check the public page after rollout.").waitFor();
+    assert.equal(publishedPage, null);
+    assert.equal(await page.locator("#site-heading").inputValue(), "Fixture section heading");
+    console.log("PASS admin draft, publish, observed SEO content, and rollback controls");
 
     let acquisitionFails = false;
     await context.route("**/api/admin/acquisition?*", route => acquisitionFails

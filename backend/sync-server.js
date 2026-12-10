@@ -597,6 +597,26 @@ async function ensurePlatformConfigLoaded() {
   return platformConfigLoad;
 }
 
+const publicPageKeys = new Set(["home", "features", "pricing"]);
+const publicPageFieldLimits = { heading: 100, introduction: 300, title: 90, description: 200 };
+const pageWriteQueue = new Map();
+
+function normalizePublicPageDraft(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const fields = Object.entries(publicPageFieldLimits);
+  if (!fields.every(([key, max]) => typeof input[key] === "string" && input[key].trim().length <= max)) return null;
+  return Object.fromEntries(fields.map(([key]) => [key, input[key].trim()]));
+}
+
+function withPublicPageWrite(page, update) {
+  const previous = pageWriteQueue.get(page) || Promise.resolve();
+  const next = previous.catch(() => {}).then(update);
+  pageWriteQueue.set(page, next);
+  return next.finally(() => {
+    if (pageWriteQueue.get(page) === next) pageWriteQueue.delete(page);
+  });
+}
+
 const DISCOVERY_FILES = {
   "/api/discovery/llms.txt": "llmsTxt",
   "/api/discovery/llms-full.txt": "llmsFullTxt"
@@ -1123,6 +1143,17 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 503, { ok: false, error: "Discovery content is unavailable." });
     }
     return;
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/public-page") {
+    const page = urlObj.searchParams.get("page");
+    if (!publicPageKeys.has(page)) return sendJson(res, 404, { ok: false, error: "Unknown public page." });
+    try {
+      const saved = await db.getPlatformConfig(`public_page_${page}`);
+      return sendJson(res, 200, { ok: true, content: saved?.value?.published || null });
+    } catch {
+      return sendJson(res, 503, { ok: false, error: "Public page settings are unavailable." });
+    }
   }
 
   // Emergency Maintenance Mode Lockdown Check
@@ -2898,6 +2929,56 @@ const server = http.createServer(async (req, res) => {
       accessLog: accessAuditLog.slice(0, 20)
     });
     return;
+  }
+
+  if (urlObj.pathname === "/api/admin/public-page" && ["GET", "POST"].includes(req.method)) {
+    const page = urlObj.searchParams.get("page");
+    if (!publicPageKeys.has(page)) return sendJson(res, 404, { ok: false, error: "Unknown public page." });
+    const key = `public_page_${page}`;
+    try {
+      if (req.method === "GET") {
+        const [saved, history] = await Promise.all([db.getPlatformConfig(key), db.getPlatformConfigRevisions(key, 40)]);
+        const revisions = history.filter(entry => ["publish", "rollback"].includes(entry.value?.lastAction))
+          .map(({ id, createdAt, reason }) => ({ id, createdAt, reason }));
+        return sendJson(res, 200, { ok: true, ...saved?.value, revisions });
+      }
+      let input;
+      try { input = JSON.parse(await readBody(req, 8192)); } catch {
+        return sendJson(res, 400, { ok: false, error: "Invalid page settings." });
+      }
+      if (!["draft", "publish", "rollback"].includes(input?.action)) {
+        return sendJson(res, 400, { ok: false, error: "Unknown publishing action." });
+      }
+      return await withPublicPageWrite(page, async () => {
+        const saved = await db.getPlatformConfig(key);
+        const current = saved?.value || {};
+        if ((input.revision || null) !== (current.revision || null)) {
+          return sendJson(res, 409, { ok: false, error: "The page changed. Reload the draft before making changes." });
+        }
+        const next = { ...current, lastAction: input.action, revision: crypto.randomUUID() };
+        if (input.action === "draft") {
+          const draft = normalizePublicPageDraft(input.content);
+          if (!draft) return sendJson(res, 400, { ok: false, error: "Enter plain text within the indicated field limits." });
+          next.draft = draft;
+        } else if (input.action === "publish") {
+          if (!current.draft) return sendJson(res, 400, { ok: false, error: "Save a draft before publishing." });
+          next.published = current.draft;
+        } else {
+          let restored = null;
+          if (input.restore !== "default") {
+            const history = await db.getPlatformConfigRevisions(key, 40);
+            const entry = history.find(item => item.id === input.restore && ["publish", "rollback"].includes(item.value?.lastAction));
+            if (!entry) return sendJson(res, 404, { ok: false, error: "Published revision is unavailable." });
+            restored = entry.value.published || null;
+          }
+          next.published = restored;
+        }
+        await db.savePlatformConfig(key, next, activeUser.id, `Page ${page}: ${input.action}`);
+        return sendJson(res, 200, { ok: true, ...next });
+      });
+    } catch {
+      return sendJson(res, 503, { ok: false, error: "Page settings are unavailable. Try again." });
+    }
   }
 
   // ── CMS CONTROLLER ENDPOINTS ──────────────────────────────────────

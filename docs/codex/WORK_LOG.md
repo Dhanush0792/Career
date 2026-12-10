@@ -300,3 +300,8 @@
 
 - Signed-in production Edge verified the unchanged discovery text through the publish form and both public URLs. Saved the existing CMS settings with maintenance off and confirmed the resulting public state. Verified homepage metadata, public robots and sitemap responses, Users & Access pagination, and Growth & Funnel loading. No account moderation was performed in production.
 - Follow-up scope includes stale discovery copy, HTML SEO metadata authoring, general CMS drafts and rollback, authenticated latency measurements, and policy approval for account erasure and automated moderation.
+
+## 2026-12-10 - Page drafts, SEO metadata and discovery copy
+
+- Added authenticated draft, publish and rollback controls for Homepage, Features and Pricing. Page copy and SEO fields are plain text, public reads expose published values only, and rollback preserves the draft. The Netlify Edge handler renders page copy and metadata in the served HTML while preserving security headers.
+- Updated the bundled discovery files to describe the current workflow and limits. Verified 79 isolated backend checks, both edge fallback suites and the controlled Edge editor flow.

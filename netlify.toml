@@ -12,6 +12,26 @@
   path = "/llms-full.txt"
   on_error = "bypass"
 
+[[edge_functions]]
+  function = "public-page"
+  path = "/"
+  on_error = "bypass"
+
+[[edge_functions]]
+  function = "public-page"
+  path = "/index.html"
+  on_error = "bypass"
+
+[[edge_functions]]
+  function = "public-page"
+  path = "/features.html"
+  on_error = "bypass"
+
+[[edge_functions]]
+  function = "public-page"
+  path = "/pricing.html"
+  on_error = "bypass"
+
 [[redirects]]
   from = "/*"
   to = "/404.html"

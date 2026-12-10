@@ -1,115 +1,34 @@
-# JobXApply — Full Public Documentation (/llms-full.txt)
+# JobXApply public product documentation
 
-> One master career profile. 50+ supported job portals. 1-click browser extension autofill, real-time ATS resume scoring, LaTeX-backed resume and cover letter builders, and an application pipeline tracker.
+Canonical site: https://jobxapply.netlify.app/
 
-Canonical Website: https://jobxapply.netlify.app/
-Support Email: missionhousehq@gmail.com
+## Application workflow
 
----
+Create a Career Profile with accurate contact, education, employment, and skills information. Connect the Chromium browser extension and open an employer application form. Prepare application fills supported fields and identifies fields that need review. Resume and cover letter actions are available when the job context and plan support them. Review the form, confirm attachments, and submit yourself on the employer's site.
 
-## 1. Overview & Intended Audience
+JobXApply leaves unresolved or ambiguous fields for manual review. Portal widgets and upload behavior vary. The extension preserves manual submission and does not bypass portal restrictions.
 
-JobXApply is a career productivity web application and Manifest V3 browser extension designed for students, fresh graduates, and working professionals applying across multiple online job boards and Applicant Tracking Systems (ATS).
+## Website tools
 
-Instead of manually re-entering education history, work experience, links, and screening answers on every portal, candidates build one master profile and use the extension and web toolkit to review, tailor, and submit applications faster.
+- Career Profile stores information you confirm and lets you manage documents and reusable answers.
+- Resume Studio supports structured editing, preview, and PDF export. Some characters outside the current PDF font encoding require a different export workflow.
+- ATS Checker compares resume evidence with a job description. Use pasted text or a readable PDF or DOCX. Image-only PDF OCR is not available.
+- Cover Letter Studio provides editable drafts and templates.
+- Application Tracker helps organize jobs and application statuses.
+- Salary Guide and the government image resizer are separate tools.
 
----
+Match estimates are advisory. They reflect the requirements and profile evidence available to the tool. Employer screening decisions and portal acceptance are outside JobXApply's control.
 
-## 2. Core Products & Public Tools
+## Plans
 
-### 2.1 JobXApply Browser Extension (`extension-landing.html`, `extension-setup.html`)
-- **Architecture:** Manifest V3 browser extension compatible with Chromium browsers (Google Chrome, Microsoft Edge, Brave, Opera) with Firefox (`gecko`) support configured in manifest.
-- **Capabilities:**
-  - Detects active job application forms and populates matching personal, education, experience, compensation, location, and URL fields from the user's synced master profile.
-  - Supports automated PDF resume attachment on supported file inputs via standard `DataTransfer` injection while keeping final review and submission under the user's control.
-  - Includes a quick-access popup and side panel workspace (`Vault`, `Dashboard`, `Track`, `Autofill`) that syncs with the user's web account.
-- **Known Limitations:**
-  - External job portals frequently update their DOM markup and custom dropdown/iframe widgets. Heuristic fallback matching handles unmapped forms, and users should always review every populated field before submitting.
-  - Broad host permissions (`<all_urls>`) are required solely so the user-triggered autofill works across arbitrary company career subdomains (such as `*.myworkdayjobs.com`, `boards.greenhouse.io`, `jobs.lever.co`).
-  - The extension does not bypass logins, CAPTCHAs, or anti-bot checks, and does not auto-submit applications without user action.
+Free includes unlimited basic autofill and application tracking. The current catalog lists separate manual and tailored document allowances. Pro is a one-time ₹199 pass for 30 days with no automatic renewal. Consult the pricing page for current limits and availability.
 
-### 2.2 Free ATS Resume Score Checker (`/ats-checker.html`)
-- Scores a candidate's resume text against a target job description (0–100%).
-- Identifies matched vs. missing technical and domain keywords, section structure completeness, and quantified bullet points.
-- Free tier provides overall score, summary, and top missing keyword gaps; Pro Pass unlocks full missing-keyword breakdown and detailed diagnostics.
+## Public pages
 
-### 2.3 ATS Resume Builder (`/resume-builder.html`)
-- Side-by-side interactive editor with real-time A4 preview and 10 single-column, ATS-scannable templates.
-- Exports clean PDF resumes directly from the browser.
-- Free tier includes up to 2 PDF exports per UTC calendar month; Pro Pass unlocks unlimited exports.
-
-### 2.4 Cover Letter Generator (`/cover-letter.html`)
-- Generates tailored cover letters aligned to a target company, role, and pasted job description across 10 templates.
-- Free tier includes Template 01 with up to 2 monthly exports; Pro Pass unlocks all 10 templates and unlimited exports.
-
-### 2.5 Salary Benchmark & Offer Negotiation Calculator (`/salary-calculator.html`)
-- Public interactive calculator for benchmarking target compensation and evaluating counter-offer scenarios across roles and experience levels.
-
-### 2.6 Government Exam Photo & Signature Resizer (`/gov-resizer.html`)
-- Client-side image resizing tool for Indian competitive exam portals (SSC CGL, IBPS PO, UPSC) with exact pixel and file-size targets.
-
-### 2.7 Application Tracker (`/tracker.html`)
-- Tracks submitted applications across stages (`Applied`, `Screening`, `Interviewing`, `Offer`, `Rejected`) with notes and links.
-- Free tier supports up to 20 saved entries; Pro Pass unlocks unlimited entries.
-
----
-
-## 3. Supported Portals (`/portals.html`)
-
-JobXApply includes dedicated selector mappings and heuristic field matching across 50+ job boards and ATS platforms, including:
-- LinkedIn Easy Apply
-- Workday
-- Greenhouse
-- Lever
-- Indeed
-- Naukri
-- Ashby, SmartRecruiters, iCIMS, and generic HTML application forms
-
-Automated DOM simulation tests verify core mapping rules, while live portal behavior varies as third-party sites update their UI. Users can report broken fields or request new portals at `/contact.html`.
-
----
-
-## 4. Plans & Pricing (`/pricing.html`)
-
-JobXApply uses a two-tier model with **no automatic recurring billing**:
-- **Free Tier (₹0):** Master profile, 10 extension autofills per UTC month, 2 resume PDF exports/month, 2 cover letter exports/month (Template 01), basic ATS score + top 3 gaps, and up to 20 tracked applications.
-- **Pro Pass (₹199 one-time for 30 calendar days):** Unlimited extension autofills, unlimited resume & cover letter PDF exports, all 10 cover letter templates, full ATS gap breakdown, and unlimited application tracker entries. Processed securely via Razorpay; does not auto-renew.
-
----
-
-## 5. Privacy & Security (`/privacy-terms.html`)
-
-- **Authentication:** Passwordless Google Sign-In via Supabase Auth and signed JWT sessions.
-- **Encryption:** Synced profile payloads support client-side Web Crypto `AES-GCM 256-bit` encryption with PBKDF2 (`SHA-256`, 100,000 iterations).
-- **Zero Ad Tracking:** No third-party ad networks, no cross-site tracking cookies, and privacy-respecting first-party telemetry that honors `Do Not Track (DNT)` and `Global Privacy Control (GPC)`.
-- **Data Control:** Users can export their full JSON data or permanently delete their account from `/settings.html` or by emailing `missionhousehq@gmail.com`.
-
----
-
-## 6. Frequently Asked Questions
-
-- **Does JobXApply submit applications automatically without my review?**
-  No. JobXApply fills fields and attaches documents when you trigger it so you can inspect everything before clicking submit.
-- **Do I need a credit card to start?**
-  No. The Free tier requires no payment method, and the Pro Pass is a one-time ₹199 prepaid pass with no auto-renewal.
-- **Where do I report a bug or request a refund?**
-  Use `/contact.html` or email `missionhousehq@gmail.com`.
-
----
-
-## 7. Public Documentation Links
-
-- Home: https://jobxapply.netlify.app/
 - Features: https://jobxapply.netlify.app/features.html
-- How It Works: https://jobxapply.netlify.app/how-it-works.html
+- Extension: https://jobxapply.netlify.app/extension-landing.html
+- Portal directory: https://jobxapply.netlify.app/portals.html
+- ATS Checker: https://jobxapply.netlify.app/ats-checker.html
 - Pricing: https://jobxapply.netlify.app/pricing.html
-- Supported Portals: https://jobxapply.netlify.app/portals.html
-- ATS Resume Checker: https://jobxapply.netlify.app/ats-checker.html
-- Resume Builder: https://jobxapply.netlify.app/resume-builder.html
-- Cover Letter Builder: https://jobxapply.netlify.app/cover-letter.html
-- Salary Calculator: https://jobxapply.netlify.app/salary-calculator.html
-- Gov Exam Resizer: https://jobxapply.netlify.app/gov-resizer.html
-- Career Guides & Blog: https://jobxapply.netlify.app/blog.html
-- About Us: https://jobxapply.netlify.app/about.html
-- Contact & Support: https://jobxapply.netlify.app/contact.html
-- Privacy & Terms: https://jobxapply.netlify.app/privacy-terms.html
+- Privacy and terms: https://jobxapply.netlify.app/privacy-terms.html
+- Support: https://jobxapply.netlify.app/contact.html

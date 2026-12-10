@@ -388,3 +388,5 @@ tr:hover td { background: #FAFCFF; }
   border-radius: 999px;
   flex: none;
 }
+
+.page-editor-fields { border: 0; padding: 0; margin: 0; min-width: 0; }

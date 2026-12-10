@@ -6,7 +6,7 @@
 <title>JobXApply Owner // Features, CMS &amp; SEO</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
-<link rel="stylesheet" href="admin-design.css?v=1">
+<link rel="stylesheet" href="admin-design.css?v=2">
 <script src="../shared-shell.js?v=3" data-admin-gate="server"></script>
 <script src="admin-shell.js?v=6"></script>
 </head>
@@ -117,6 +117,28 @@
         <p id="cms-status" role="status">Loading maintenance settings…</p>
       </div>
     </div>
+    <div class="card">
+      <h2 class="card-title">Page copy and search metadata</h2>
+      <p class="card-sub">Save a draft to review changes. Published copy replaces only the fields you fill in.</p>
+      <div class="field"><label for="site-page">Public page</label>
+        <select id="site-page" class="select"><option value="home">Homepage</option><option value="features">Features</option><option value="pricing">Pricing</option></select>
+      </div>
+      <form id="page-draft-form">
+        <fieldset id="page-draft-fields" class="page-editor-fields" disabled>
+          <div class="field"><label for="site-heading">Page heading</label><input id="site-heading" class="input" maxlength="100"></div>
+          <div class="field"><label for="site-introduction">Page introduction</label><textarea id="site-introduction" class="input" rows="3" maxlength="300"></textarea></div>
+          <div class="field"><label for="site-title">SEO title</label><input id="site-title" class="input" maxlength="90"></div>
+          <div class="field"><label for="site-description">Meta description</label><textarea id="site-description" class="input" rows="3" maxlength="200"></textarea></div>
+        </fieldset>
+        <button type="submit" class="btn btn-secondary" id="page-save" disabled>Save draft</button>
+        <button type="button" class="btn btn-primary" id="page-publish" disabled>Publish saved draft</button>
+        <button type="button" class="btn btn-secondary" id="page-reload">Reload</button>
+      </form>
+      <details class="field"><summary>Draft preview</summary><div id="page-preview"></div></details>
+      <div class="field"><label for="page-revision">Restore published version</label><select id="page-revision" class="select"></select></div>
+      <button type="button" class="btn btn-secondary" id="page-rollback" disabled>Restore selected version</button>
+      <p id="page-editor-status" role="status">Loading page settings…</p>
+    </div>
   </section>
 
   <!-- Tab 4: SEO & Legal -->
@@ -124,7 +146,7 @@
     <div class="card">
       <h2 class="card-title">Published page metadata</h2>
       <div class="field"><label for="seo-public-page">Page</label><select id="seo-public-page" class="select">
-        <option value="/">Homepage</option><option value="/pricing.html">Pricing</option><option value="/extension-setup.html">Extension setup</option>
+        <option value="/">Homepage</option><option value="/features.html">Features</option><option value="/pricing.html">Pricing</option><option value="/extension-setup.html">Extension setup</option>
       </select></div>
       <button type="button" class="btn btn-secondary" id="seo-check-page">Check published page</button>
       <p id="seo-page-status" role="status"></p>
@@ -168,6 +190,7 @@ verifyAdminAccess(() => {
   loadBannerAndFlags();
   loadRolePresets();
   loadCms();
+  loadPageEditor();
   loadSeoAndLegal();
 });
 
@@ -353,7 +376,7 @@ document.getElementById("seo-check-page").addEventListener("click", async event 
   const status = document.getElementById("seo-page-status");
   const details = document.getElementById("seo-page-details");
   const path = document.getElementById("seo-public-page").value;
-  if (!["/", "/pricing.html", "/extension-setup.html"].includes(path)) return;
+  if (!["/", "/features.html", "/pricing.html", "/extension-setup.html"].includes(path)) return;
   button.disabled = true;
   details.replaceChildren();
   status.textContent = "Checking the published HTML…";
@@ -382,6 +405,110 @@ document.getElementById("seo-check-page").addEventListener("click", async event 
     button.disabled = false;
   }
 });
+
+const pageFields = ["heading", "introduction", "title", "description"];
+const publicPageUrls = { home: "/", features: "/features.html", pricing: "/pricing.html" };
+const pageInput = key => document.getElementById("site-" + key);
+const currentDraft = () => Object.fromEntries(pageFields.map(key => [key, pageInput(key).value.trim()]));
+let pageState;
+let pageRequest = 0;
+let pageBusy = false;
+
+function renderPageEditor() {
+  const ready = Boolean(pageState) && !pageBusy;
+  document.getElementById("page-draft-fields").disabled = !ready;
+  document.getElementById("page-save").disabled = !ready;
+  document.getElementById("page-publish").disabled = !ready || !pageState?.draft ||
+    pageFields.some(key => currentDraft()[key] !== pageState.draft[key]);
+  document.getElementById("page-rollback").disabled = !ready;
+  document.getElementById("site-page").disabled = pageBusy;
+  const preview = document.getElementById("page-preview");
+  preview.replaceChildren(...Object.entries(currentDraft()).map(([label, value]) => {
+    const row = document.createElement("p");
+    row.textContent = `${label[0].toUpperCase() + label.slice(1)}: ${value || "Bundled page text"}`;
+    return row;
+  }));
+}
+
+async function loadPageEditor(message = "") {
+  const request = ++pageRequest;
+  const page = document.getElementById("site-page").value;
+  const status = document.getElementById("page-editor-status");
+  pageState = undefined;
+  status.textContent = "Loading page settings…";
+  renderPageEditor();
+  try {
+    const response = await adminFetch(`/admin/public-page?page=${page}`);
+    const state = await response.json();
+    if (!response.ok) throw new Error(state.error || "Could not load page settings.");
+    if (request !== pageRequest) return;
+    pageState = state;
+    for (const key of pageFields) pageInput(key).value = state.draft?.[key] || "";
+    const options = (state.revisions || []).map(item =>
+      new Option(new Date(item.createdAt).toLocaleString() + " · " + item.reason, item.id));
+    document.getElementById("page-revision").replaceChildren(new Option("Bundled page defaults", "default"), ...options);
+    status.textContent = message || (state.draft ? "Draft loaded." : "No draft saved for this page.");
+  } catch (error) {
+    if (request === pageRequest) status.textContent = error.message || "Could not load page settings.";
+  } finally {
+    if (request === pageRequest) renderPageEditor();
+  }
+}
+
+async function changePagePublication(action) {
+  if (!pageState || pageBusy) return;
+  if (action !== "draft" && !confirm(action === "publish" ? "Publish the saved draft to the public page?" : "Restore the selected public version?")) return;
+  const page = document.getElementById("site-page").value;
+  const status = document.getElementById("page-editor-status");
+  pageBusy = true;
+  renderPageEditor();
+  try {
+    const response = await adminFetch(`/admin/public-page?page=${page}`, {
+      method: "POST",
+      body: JSON.stringify({
+        action, revision: pageState.revision, content: currentDraft(),
+        restore: document.getElementById("page-revision").value
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not save page settings.");
+    let message = "Draft saved. The public page is unchanged.";
+    if (action !== "draft") {
+      message = "Publication saved. Check the public page after rollout.";
+      const published = result.published || {};
+      if (Object.values(published).some(Boolean)) {
+        const observed = await fetch(publicPageUrls[page], { cache: "no-store", signal: AbortSignal.timeout(10000) }).catch(() => null);
+        if (observed?.ok) {
+          const html = new DOMParser().parseFromString(await observed.text(), "text/html");
+          const actual = {
+            heading: html.querySelector("[data-published-heading]")?.textContent,
+            introduction: html.querySelector("[data-published-introduction]")?.textContent,
+            title: html.title, description: html.querySelector('meta[name="description"]')?.content
+          };
+          if (pageFields.every(key => !published[key] || published[key] === actual[key])) {
+            message = "Published content verified on the public page.";
+          }
+        }
+      }
+    }
+    await loadPageEditor(message);
+  } catch (error) {
+    status.textContent = error.message || "Could not save page settings.";
+  } finally {
+    pageBusy = false;
+    renderPageEditor();
+  }
+}
+
+document.getElementById("site-page").addEventListener("change", () => loadPageEditor());
+document.getElementById("page-reload").addEventListener("click", () => { if (!pageBusy) loadPageEditor(); });
+document.getElementById("page-draft-form").addEventListener("input", renderPageEditor);
+document.getElementById("page-draft-form").addEventListener("submit", event => {
+  event.preventDefault();
+  changePagePublication("draft");
+});
+document.getElementById("page-publish").addEventListener("click", () => changePagePublication("publish"));
+document.getElementById("page-rollback").addEventListener("click", () => changePagePublication("rollback"));
 
 async function loadDiscoveryFiles() {
   const status = document.getElementById("discovery-status");

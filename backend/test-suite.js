@@ -558,6 +558,28 @@ async function runTestSuite() {
     logTest(cmsSaved.statusCode === 200 && cmsRead.json?.cms?.maintenance?.message === "Fixture maintenance notice",
       'CMS maintenance updates immediately invalidate the read cache');
 
+    const pagePath = '/api/admin/public-page?page=features';
+    const publicPagePath = '/api/public-page?page=features';
+    const fixtureCopy = { heading: 'Fixture heading', introduction: 'Fixture introduction', title: 'Fixture title', description: 'Fixture description' };
+    const pageWrite = (action, payload) => request({ path: pagePath, method: 'POST', headers: adminHeaders }, { action, ...payload });
+    const firstDraft = await pageWrite('draft', { content: fixtureCopy });
+    const unpublished = await request({ path: publicPagePath });
+    const firstPublish = await pageWrite('publish', { revision: firstDraft.json?.revision });
+    const published = await request({ path: publicPagePath });
+    logTest(firstDraft.statusCode === 200 && unpublished.json?.content === null && firstPublish.statusCode === 200 &&
+      published.json?.content?.title === fixtureCopy.title, 'Page drafts stay private until published');
+    const stalePublish = await pageWrite('publish', { revision: firstDraft.json?.revision });
+    const history = await request({ path: pagePath, headers: adminHeaders });
+    const modified = await pageWrite('draft', { revision: firstPublish.json?.revision, content: { ...fixtureCopy, title: 'Second draft' } });
+    const secondPublish = await pageWrite('publish', { revision: modified.json?.revision });
+    const restored = await pageWrite('rollback', { revision: secondPublish.json?.revision, restore: history.json?.revisions?.[0]?.id });
+    const defaultRestored = await pageWrite('rollback', { revision: restored.json?.revision, restore: 'default' });
+    logTest(stalePublish.statusCode === 409 && restored.json?.published?.title === fixtureCopy.title &&
+      defaultRestored.json?.published === null && defaultRestored.json?.draft?.title === 'Second draft',
+      'Page publishing rejects stale edits and restores prior versions without losing the draft');
+    const anonymousPage = await request({ path: pagePath });
+    logTest([401, 403].includes(anonymousPage.statusCode), 'Page drafts require admin access');
+
     const discoveryDraft = { llmsTxt: "# Fixture landing", llmsFullTxt: "# Fixture full discovery" };
     const invalidDiscovery = await request({ path: '/api/admin/llms-config', method: 'POST', headers: adminHeaders }, { llmsTxt: "" });
     const publishDiscovery = await request({ path: '/api/admin/llms-config', method: 'POST', headers: adminHeaders }, discoveryDraft);
