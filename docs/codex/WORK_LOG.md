@@ -267,3 +267,15 @@
 - Netlify extension setup and Render health returned HTTP 200 before release. Hosted Google sign-in, actual employer upload and current deployment revisions require separate verification.
 
 - The hosted Netlify ZIP matched the tested archive. The hosted plan catalog exposed a manual-versus-tailored copy mismatch; corrected the catalog copy and reran 41 mock payment and 59 backend checks.
+
+## 2026-12-10 - Website workspace verification and ATS input feedback
+
+- Edge loaded Career Profile, Resume Studio, Cover Letter Studio, Tracker and ATS Checker with fixture authentication. ATS rejected an unrelated article, scored a valid job description and explained why an image-only PDF could not be read. The browser fixture uses the existing integrity-pinned CDN dependencies.
+- Removed the fixed 600 ms ATS delay, cleared stale results after invalid inputs and separated actionable document failures from analysis errors.
+- Passed 60 Resume Builder checks, 128 layout fixtures, Career Profile intelligence, resume intelligence, ATS assessment and 59 backend checks. Backend coverage includes Tracker updates and one cover letter template generation. Full signed-in production flows, all cover letter templates and OCR remain open.
+
+## 2026-12-10 - Website release follow-through
+
+- Verified all ten cover-letter templates with a synthetic account. Fixed the draft fixture to check its actual text, rejected unknown template IDs, and escaped text in preview markup even if the sanitizer is unavailable.
+- Inspected first-page renders for all sixteen local resume PDF templates. The 60 resume checks passed. Characters outside the built-in font encoding still produce an explicit PDF export error. Full Unicode rendering, OCR, authenticated hosted flows and cross-device sync remain open.
+- Edge workspace and ATS regression passed. Backend suite passed 71 checks.

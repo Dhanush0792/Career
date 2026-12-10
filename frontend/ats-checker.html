@@ -1594,10 +1594,12 @@ runBtn.addEventListener('click', async () => {
   setInputError('analysis');
   updateStatus('');
   if (!uploadedFileData && !pastedResume) {
+    clearResults();
     setInputError('resume', 'Paste your resume or upload a PDF or DOCX.', true);
     return;
   }
   if (!jdText) {
+    clearResults();
     setInputError('jd', 'Paste the job description or upload a file.', true);
     return;
   }
@@ -1625,84 +1627,90 @@ runBtn.addEventListener('click', async () => {
   if (placeholderPanel) placeholderPanel.style.display = 'none';
   resultsPanel.style.display = 'none';
   
-  updateStatus('Parsing resume structure and keyword density...', 'working');
+  updateStatus('Reading your resume…', 'working');
 
-  setTimeout(async () => {
+  // Give the browser a chance to paint the busy state before parsing pasted text.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  try {
+    let extractedText = "";
+    let fileType = 'pdf';
+    let layoutData = {};
+
+    if (pastedResume) {
+      extractedText = pastedResume;
+      fileType = 'txt';
+    } else if (isDocx) {
+      fileType = 'docx';
+      const doc = await readAtsDocument(uploadedFileName, uploadedFileData, { docx: window.mammoth });
+      extractedText = doc.text;
+      layoutData = { links: doc.links };
+    } else {
+      fileType = 'pdf';
+      const parsed = await parsePdfTextAndLayout(uploadedFileData);
+      extractedText = parsed.text;
+      layoutData = parsed;
+
+    }
+
+    updateStatus('Comparing qualifications with resume evidence…', 'working');
+    const parsedResume = JXA_ResumeParser.parseResume(extractedText, { links: layoutData.links || [] });
+    if (parsedResume.classification.docType !== 'resume') {
+      clearResults();
+      updateStatus('');
+      setInputError('resume', 'This content could not be recognized as a resume. Include the full resume with section headings and details.');
+      requestAnimationFrame(() => resumeText.focus());
+      return;
+    }
+    const parsedJd = JXA_JdParser.parseJobDescription(jdText);
+    const result = JXA_AtsAssessment.assess(parsedResume, parsedJd, {
+      layout: layoutData, fileType, titleOverride: roleOverride ? roleSelect.selectedOptions[0]?.textContent.trim() : ''
+    });
+    renderAssessment(result, parsedJd);
+    const satisfied = result.skillRows.filter(row => row.status === 'exact' || row.status === 'equivalent');
+    const unmatched = result.skillRows.filter(row => row.status === 'missing' && row.strength === 'required');
+    renderSideBySideVisualizer(jdText, extractedText,
+      [...new Set(satisfied.map(row => row.skill || row.label))],
+      [...new Set(unmatched.flatMap(row => row.options?.map(option => option.skill) || [row.label]))]);
+    lastParsedResumePayload = parsedResume;
+    const score = result.score;
+
+    // Record scan in backend telemetry (rate-limited and non-blocking)
     try {
-      let extractedText = "";
-      let fileType = 'pdf';
-      let layoutData = {};
+      const syncUrl = getSyncUrl();
+      fetch(`${syncUrl}/api/telemetry/hit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ metric: "atsScans" })
+      }).catch(() => {});
+    } catch (e) {}
 
-      if (pastedResume) {
-        extractedText = pastedResume;
-        fileType = 'txt';
-      } else if (isDocx) {
-        fileType = 'docx';
-        const doc = await readAtsDocument(uploadedFileName, uploadedFileData, { docx: window.mammoth });
-        extractedText = doc.text;
-        layoutData = { links: doc.links };
-      } else {
-        fileType = 'pdf';
-        const parsed = await parsePdfTextAndLayout(uploadedFileData);
-        extractedText = parsed.text;
-        layoutData = parsed;
-        
-        if (parsed.isScanned) {
-          showToast('Warning: Document appears to be a scanned image with no selectable text.', 'warn');
-        }
-      }
+    updateStatus(score === null ? "Analysis complete · Limited job criteria" : `Analysis complete · ${score}% estimated compatibility`);
+    if (placeholderPanel) placeholderPanel.style.display = 'none';
+    resultsPanel.style.display = 'flex';
+    resultsPanel.scrollIntoView({ block: 'start' });
 
-      updateStatus('Comparing qualifications with resume evidence…', 'working');
-      const parsedResume = JXA_ResumeParser.parseResume(extractedText, { links: layoutData.links || [] });
-      if (parsedResume.classification.docType !== 'resume') {
-        clearResults();
-        setInputError('resume', 'This content could not be recognized as a resume. Include the full resume with section headings and details.');
-        requestAnimationFrame(() => resumeText.focus());
-        return;
-      }
-      const parsedJd = JXA_JdParser.parseJobDescription(jdText);
-      const result = JXA_AtsAssessment.assess(parsedResume, parsedJd, {
-        layout: layoutData, fileType, titleOverride: roleOverride ? roleSelect.selectedOptions[0]?.textContent.trim() : ''
-      });
-      renderAssessment(result, parsedJd);
-      const satisfied = result.skillRows.filter(row => row.status === 'exact' || row.status === 'equivalent');
-      const unmatched = result.skillRows.filter(row => row.status === 'missing' && row.strength === 'required');
-      renderSideBySideVisualizer(jdText, extractedText,
-        [...new Set(satisfied.map(row => row.skill || row.label))],
-        [...new Set(unmatched.flatMap(row => row.options?.map(option => option.skill) || [row.label]))]);
-      lastParsedResumePayload = parsedResume;
-      const score = result.score;
-
-      // Record scan in backend telemetry (rate-limited and non-blocking)
-      try {
-        const syncUrl = getSyncUrl();
-        fetch(`${syncUrl}/api/telemetry/hit`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ metric: "atsScans" })
-        }).catch(() => {});
-      } catch (e) {}
-
-      updateStatus(score === null ? "Analysis complete · Limited job criteria" : `Analysis complete · ${score}% estimated compatibility`);
-      if (placeholderPanel) placeholderPanel.style.display = 'none';
-      resultsPanel.style.display = 'flex';
-      resultsPanel.scrollIntoView({ block: 'start' });
-
-    } catch (err) {
-      updateStatus('Scoring encountered an error', 'idle');
-      if (placeholderPanel) placeholderPanel.style.removeProperty('display');
-      setInputError('analysis', err.message || 'Analysis could not finish. Try again.');
+  } catch (err) {
+    clearResults();
+    if (err.message === 'No readable text was found in this PDF. Upload a text-based PDF or DOCX.') {
+      updateStatus('');
+      setInputError('resume', 'This PDF has no selectable text. Paste the resume text or upload a searchable PDF or DOCX.', true);
+    } else if (/^(?:This PDF is password protected|Reading the document took too long|Choose a PDF with at most)/.test(err.message)) {
+      updateStatus('');
+      setInputError('resume', err.message, true);
+    } else {
+      updateStatus('Analysis could not finish.');
+      setInputError('analysis', 'Try again or paste the resume text directly.');
       document.getElementById('analysis-error').scrollIntoView({ block: 'nearest' });
       console.error(err);
-    } finally {
-      runBtn.disabled = false;
-      inputs.forEach(input => { input.disabled = false; });
-      runBtn.innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Analyze match</span>
-      `;
     }
-  }, 600);
+  } finally {
+    runBtn.disabled = false;
+    inputs.forEach(input => { input.disabled = false; });
+    runBtn.innerHTML = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Analyze match</span>
+    `;
+  }
 });
 
 function transferToResumeBuilder() {

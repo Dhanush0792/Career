@@ -2,10 +2,10 @@
 
 ## Confirmed in local source or test execution
 
-- ATS analysis has a catch-all toast that attributes scoring failures to resume format in `frontend/ats-checker.html`. The source also contains invalid-JD handling. Its existence does not establish that all invalid input is rejected.
+- ATS Checker rejects an unrelated article in the local browser fixture. Image-only PDFs require pasted text or a searchable file. OCR remains open.
 - The Free catalog now distinguishes manual and tailored exports in source. Verify the wording and quotas on the hosted catalog after the backend rollout.
 - Job Discovery is behind a Launching Soon overlay and contains sample listings.
-- The Resume Builder suite reached local assertions but aborted on a hard-coded Antigravity output path outside the workspace. Prior PASS claims do not establish current PDF acceptance.
+- The current Resume Builder suite passed all 60 assertions and generated samples for all 16 templates in a temporary directory. Visual fidelity and full Unicode PDF rendering still require acceptance.
 - The README predates the production PostgreSQL and Google OAuth architecture.
 
 ## Owner-observed symptoms awaiting current reproduction

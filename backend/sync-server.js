@@ -4189,8 +4189,8 @@ const server = http.createServer(async (req, res) => {
         });
       }
       const templateId = String(payload.templateId || "01");
-      if (templateId.includes("..") || templateId.includes("/") || templateId.includes("\\")) {
-        return sendJson(res, 400, { ok: false, error: "Invalid template ID format" });
+      if (!/^(?:0[1-9]|10)$/.test(templateId)) {
+        return sendJson(res, 400, { ok: false, error: "Unknown cover letter template." });
       }
       if (activeUser) {
         const tplCheck = await entitlementService.canAccessFeature(activeUser.id, activeUser, "cover_letter_template", { templateId });
@@ -4239,7 +4239,7 @@ const server = http.createServer(async (req, res) => {
         "10": "cover_10_referral.tex"
       };
 
-      const fileName = Object.hasOwn(templates, templateId) ? templates[templateId] : templates["01"];
+      const fileName = templates[templateId];
       const coverDir = path.join(__dirname, "templates", "coverletter");
       const templatePath = path.join(coverDir, fileName);
 

@@ -455,7 +455,6 @@ async function runTestSuite() {
 
     // Cover Letter Generation (Template 01)
     const coverPayload = {
-      templateId: '01',
       fullName: 'Jane Verified QA',
       email: testEmail,
       companyName: 'Acme Technologies',
@@ -464,8 +463,8 @@ async function runTestSuite() {
       bodyParagraph1: 'With extensive experience in testing systems, I have delivered resilient software.',
       closingParagraph: 'Thank you for your consideration.'
     };
-    const coverRes = await request({ path: '/api/cover-letter/generate', method: 'POST', headers: authHeaders }, coverPayload);
-    logTest(coverRes.statusCode === 200 && coverRes.json?.ok === true && typeof coverRes.json?.latex === 'string',
+    const coverRes = await request({ path: '/api/cover-letter/generate', method: 'POST', headers: authHeaders }, { templateId: '01', data: coverPayload });
+    logTest(coverRes.statusCode === 200 && coverRes.json?.ok === true && coverRes.json?.latex?.includes(coverPayload.openingParagraph),
       'POST /api/cover-letter/generate compiles valid LaTeX cover letter for Template 01', `status: ${coverRes.statusCode}`);
 
 
@@ -511,6 +510,24 @@ async function runTestSuite() {
     const anonymousSession = await request({ path: '/api/admin/session' });
     logTest(adminSession.statusCode === 200 && anonymousSession.statusCode === 401,
       'Admin session endpoint verifies role without exposing metrics');
+
+    const invalidCover = await request({ path: '/api/cover-letter/generate', method: 'POST', headers: authHeaders },
+      { templateId: '99', data: coverPayload });
+    logTest(invalidCover.statusCode === 400, 'Unknown cover letter templates are rejected');
+    const fixtureGrant = await request({ path: '/api/admin/grants', method: 'POST', headers: adminHeaders },
+      { userId: testUserId, action: 'grant', reason: 'Synthetic cover-letter template verification' });
+    logTest(fixtureGrant.statusCode === 200, 'Isolated admin can grant the synthetic user Pro');
+    for (let index = 2; index <= 10; index++) {
+      const templateId = String(index).padStart(2, '0');
+      const letter = await request({ path: '/api/cover-letter/generate', method: 'POST', headers: authHeaders },
+        { templateId, data: coverPayload });
+      logTest(letter.statusCode === 200 && letter.json?.latex?.includes(coverPayload.openingParagraph),
+        `Cover letter template ${templateId} renders the supplied draft`, `status: ${letter.statusCode}`);
+    }
+
+    const revokeFixture = await request({ path: '/api/admin/grants', method: 'POST', headers: adminHeaders },
+      { userId: testUserId, action: 'revoke', reason: 'Restore isolated account for free-tier checks' });
+    logTest(revokeFixture.statusCode === 200, 'Synthetic account is restored after Pro template checks');
 
     const inspected = await request({ path: `/api/admin/users/${encodeURIComponent(testUserId)}/profile`, headers: adminHeaders });
     logTest(inspected.statusCode === 200 && inspected.json?.user?.emailMasked?.includes("*") &&

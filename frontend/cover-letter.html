@@ -2269,6 +2269,9 @@ const CL_TEMPLATE_CATALOG = [
 ];
 
 function buildCoverLetterHtml(data) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  data = Object.fromEntries(Object.entries(data).map(([field, value]) =>
+    [field, String(value ?? "").replace(/[&<>"']/g, character => entities[character])]));
   const id = String(data.templateId || '01');
   const serif = "font-family: Georgia, 'Times New Roman', serif;";
   const sans = "font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;";
