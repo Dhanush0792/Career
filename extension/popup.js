@@ -38,6 +38,9 @@ async function renderProfile() {
   profile = profiles[active] || local.jobxapplyProfile || {};
   const connected = Boolean(local.jobxapplyPasscode || local.jobxapplyToken || hasProfile(profile) ||
     Object.values(profiles).some(hasProfile));
+  const indicator = byId("popupConnection");
+  indicator.dataset.connected = String(connected);
+  indicator.textContent = local.jobxapplyToken ? "Connected" : connected ? "Local profile" : "Disconnected";
   byId("loginView").hidden = connected;
   byId("autofillView").hidden = !connected;
   byId("popupPlanBadge").hidden = true;

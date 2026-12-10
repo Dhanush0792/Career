@@ -37,7 +37,7 @@ export async function prepareTargetedResume(job, templateId, isCurrent, role = "
   }
 }
 
-function pdfObjectUrl(pdf) {
+export function pdfObjectUrl(pdf) {
   const bytes = Uint8Array.from(atob(pdf.fileData), symbol => symbol.charCodeAt(0));
   return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
 }

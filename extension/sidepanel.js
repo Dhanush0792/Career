@@ -1,5 +1,5 @@
 import { WEBSITE, autofillPage, fillOutcome, getActiveTab, hasProfile, inspectPage, pageStatus, portalLabel } from "./workspace-page.js";
-import { prepareTargetedResume, downloadTargetedResume, previewTargetedResume, attachTargetedResume, attachExistingResume } from "./targeted-resume-client.js";
+import { prepareTargetedResume, downloadTargetedResume, pdfObjectUrl, attachTargetedResume, attachExistingResume } from "./targeted-resume-client.js";
 import { buildCoverLetterPdf } from "./resume-pdf-builder.js";
 import { uint8ToBase64 } from "./shared.js";
 import JDMatcher from "./jd-matcher.js";
@@ -250,9 +250,11 @@ function renderActions() {
   byId("spConnectLink").hidden = profileReady;
   byId("dashFillBtn").disabled = filling || !page?.form || !profileReady;
   byId("spMatchResumeBtn").disabled = matching || !descriptionReady || !profileReady;
-  byId("spBuildTailoredBtn").disabled = preparing;
+  byId("spBuildTailoredBtn").disabled = preparing || !page?.form || !profileReady;
+  byId("spQuickCoverBtn").disabled = drafting || preparing || !page?.form ||
+    !descriptionReady || !page?.title || !page?.company || !profileReady;
   byId("spGenerateRoleResumeBtn").disabled = preparing || !page?.tabId || !profileReady;
-  byId("spBuildTailoredBtn").textContent = descriptionReady ? "Generate resume" : "Use default resume";
+  byId("spBuildTailoredBtn").textContent = descriptionReady ? "Generate & attach resume" : "Attach default resume";
   byId("spApplyManualJdBtn").disabled = matching;
   byId("spResTabDownloadBtn").disabled = preparing || !page?.tabId;
   byId("spPreviewPdfBtn").disabled = preparing || !page?.tabId;
@@ -432,9 +434,10 @@ function renderApplicationOutcome(result, attachment = "") {
     "validation-failed": "The application did not retain or validate the value",
     "salary-review": "Confirm the currency and full annual amount in Career Profile or enter it manually.",
     "portal-reset": "The portal changed or cleared this value. Select it again on the form.",
-    "document-required": "Use Resumes to select a document, or attach it manually"
+    "document-required": "Use the document controls above, or attach a file on the application"
   };
-  const flags = (result?.results || []).filter(item => Object.hasOwn(labels, item.status));
+  const flags = (result?.results || []).map((item, index) => ({ item, index }))
+    .filter(({ item }) => Object.hasOwn(labels, item.status));
   if (flags.length) {
     const disclosure = document.createElement("details");
     disclosure.className = "inline-disclosure";
@@ -442,10 +445,36 @@ function renderApplicationOutcome(result, attachment = "") {
     const title = document.createElement("summary");
     title.textContent = `${flags.length} fields to review`;
     const list = document.createElement("ul");
-    for (const item of flags) {
+    list.className = "review-field-list";
+    const job = page;
+    for (const { item, index } of flags) {
       const row = document.createElement("li");
       const field = String(item.field || "Field").replace(/([a-z])([A-Z])/g, "$1 $2");
-      row.textContent = `${field} · ${labels[item.status]}`;
+      const name = document.createElement("strong");
+      name.textContent = field;
+      const reason = document.createElement("span");
+      reason.textContent = labels[item.status];
+      row.append(name, reason);
+      if (job?.tabId && item.status !== "document-required") {
+        const locate = document.createElement("button");
+        locate.type = "button";
+        locate.className = "button compact";
+        locate.textContent = "Go to field";
+        locate.setAttribute("aria-label", `Go to field: ${field}`);
+        locate.onclick = async () => {
+          try {
+            const tab = await getActiveTab();
+            if (page !== job || tab?.id !== job.tabId || tab.url !== job.url) throw new Error();
+            const response = await chrome.tabs.sendMessage(job.tabId, {
+              type: "jobxapply:focusReviewField", expectedUrl: job.url, index, field: item.field
+            }, { frameId: 0 });
+            if (!response?.ok) throw new Error();
+          } catch {
+            showToast("That field is no longer available. Review the form on the application page.");
+          }
+        };
+        row.append(locate);
+      }
       list.append(row);
     }
     disclosure.append(title, list);
@@ -458,7 +487,11 @@ function renderApplicationOutcome(result, attachment = "") {
   }
   byId("spReviewStatus").textContent = count ? `${count} filled` : "No fields filled";
   byId("spCopilotReviewCard").hidden = false;
-  window.requestAnimationFrame(() => byId("spCopilotReviewCard").scrollIntoView({ block: "nearest" }));
+  window.requestAnimationFrame(() => {
+    const card = byId("spCopilotReviewCard");
+    card.scrollIntoView({ block: "start" });
+    card.querySelector("h2")?.focus({ preventScroll: true });
+  });
 
 }
 
@@ -512,14 +545,14 @@ async function runMatch() {
   }
 }
 
-async function prepareResume(mode, role = "") {
+async function prepareResume(mode, role = "", quick = false) {
   if (preparing) return;
   const job = page;
   const profile = activeProfile;
   const template = byId("spCopilotTemplate").value;
   if (!job?.tabId) return;
-  const status = byId("spAttachStatusBadge");
-  const control = byId({ download: "spResTabDownloadBtn", preview: "spPreviewPdfBtn", attach: "spResTabAttachBtn", both: "spAttachAndFillBtn" }[mode]);
+  const status = byId(quick ? "spQuickDocumentStatus" : "spAttachStatusBadge");
+  const control = quick ? byId("spBuildTailoredBtn") : byId({ download: "spResTabDownloadBtn", preview: "spPreviewPdfBtn", attach: "spResTabAttachBtn", both: "spAttachAndFillBtn" }[mode]);
   preparing = true;
   control.setAttribute("aria-busy", "true");
   renderActions();
@@ -538,6 +571,7 @@ async function prepareResume(mode, role = "") {
         profile.uploadedDocs?.masterResume_doc;
       const data = /^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/i.exec(master?.data || "")?.[1];
       if (!data || data.length > 14_000_000 || !atob(data.slice(0, 12)).startsWith("%PDF-")) {
+        byId("spDocumentOptions").open = true;
         byId("spExistingPdf").closest("details").open = true;
         status.textContent = "No default PDF saved. Create one in Resume Studio or choose an existing PDF below.";
         return;
@@ -552,8 +586,8 @@ async function prepareResume(mode, role = "") {
       downloadTargetedResume(pdf);
       status.textContent = `${documentName} download started.`;
     } else if (mode === "preview") {
-      await previewTargetedResume(pdf);
-      status.textContent = `${documentName} preview opened in a new browser tab.`;
+      openDocumentPreview({ title: documentName, pdf, status, isCurrent: pdf.isCurrent });
+      status.textContent = `${documentName} ready to preview.`;
     } else {
       await attachTargetedResume(pdf);
       status.textContent = "File selected. Check upload status on the application page.";
@@ -575,7 +609,7 @@ async function prepareResume(mode, role = "") {
   }
 }
 
-async function generateCoverLetter() {
+async function generateCoverLetter(notify = true) {
   if (drafting) return;
   const job = page;
   const profile = activeProfile;
@@ -594,7 +628,7 @@ async function generateCoverLetter() {
         matchedSkills: skills.map(skill => String(skill).trim()).filter(skill => matched.has(skill.toLowerCase()))
       });
       byId("spCoverLetterOutput").value = letter;
-      showToast("Cover letter draft ready to review.");
+      if (notify) showToast("Cover letter draft ready to review.");
     });
   } finally {
     drafting = false;
@@ -615,7 +649,7 @@ function renderTrackerList() {
   }
   for (const record of found) {
     const row = document.createElement("div");
-    row.className = "list-row";
+    row.className = "list-row tracker-list-row";
     const content = document.createElement("div");
     const link = safeJobUrl(record.url);
     const title = document.createElement(link ? "a" : "strong");
@@ -631,7 +665,7 @@ function renderTrackerList() {
     content.append(title, meta);
     const status = document.createElement("span");
     status.className = "tag";
-    status.textContent = record.status || "Status unavailable";
+    status.textContent = record.status ? record.status[0].toUpperCase() + record.status.slice(1) : "Status unavailable";
     const remove = document.createElement("button");
     remove.className = "button compact delete";
     remove.textContent = "Remove";
@@ -773,8 +807,7 @@ action("spGenerateRoleResumeBtn", async () => {
 });
 action("spBuildTailoredBtn", async () => {
   if (preparing) return;
-  byId("spDocumentOptions").open = true;
-  await prepareResume("preview");
+  await prepareResume(byId("spPreviewBeforeAttach").checked ? "preview" : "attach", "", true);
 });
 action("spResTabDownloadBtn", () => prepareResume("download"));
 action("spPreviewPdfBtn", () => prepareResume("preview"));
@@ -798,24 +831,90 @@ action("spAttachExistingBtn", async () => {
   }
 });
 byId("spExistingPdf").addEventListener("change", renderActions);
-action("spResTabGenCoverBtn", generateCoverLetter);
+action("spResTabGenCoverBtn", () => generateCoverLetter());
 action("spResTabCopyCoverBtn", async () => {
   await navigator.clipboard.writeText(byId("spCoverLetterOutput").value);
   showToast("Cover letter copied.");
 });
-function currentCoverPdf() {
+function currentCoverPdf(text = byId("spCoverLetterOutput").value) {
   const job = page;
   const persona = activeProfile;
   return {
     fileName: "Cover_Letter.pdf",
-    fileData: uint8ToBase64(buildCoverLetterPdf(byId("spCoverLetterOutput").value)),
+    fileData: uint8ToBase64(buildCoverLetterPdf(text)),
     tabId: job?.tabId,
     url: job?.url,
     isCurrent: () => page === job && activeProfile === persona
   };
 }
 
-action("spPreviewCoverBtn", () => previewTargetedResume(currentCoverPdf()));
+function openDocumentPreview({ title, pdf, letter, status, isCurrent }) {
+  const dialog = byId("spDocumentPreview");
+  const frame = byId("spPreviewFrame");
+  const editor = byId("spPreviewLetter");
+  const message = byId("spPreviewStatus");
+  const attach = byId("spPreviewAttach");
+  const source = pdf ? pdfObjectUrl(pdf) : "";
+  byId("spPreviewTitle").textContent = title;
+  byId("spPreviewLetterLabel").hidden = editor.hidden = Boolean(pdf);
+  frame.hidden = !pdf;
+  if (source) frame.src = source;
+  editor.value = letter || "";
+  message.textContent = "";
+  attach.onclick = async () => {
+    if (attach.disabled) return;
+    attach.disabled = true;
+    try {
+      if (!isCurrent()) throw new Error("The active job or Career Profile changed.");
+      await attachTargetedResume(pdf || currentCoverPdf(editor.value), pdf ? "resume" : "cover-letter");
+      status.textContent = "File selected. Check the portal upload status.";
+      dialog.close();
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      attach.disabled = false;
+    }
+  };
+  dialog.addEventListener("close", () => {
+    frame.removeAttribute("src");
+    if (source) URL.revokeObjectURL(source);
+    editor.value = "";
+    attach.onclick = null;
+  }, { once: true });
+  dialog.showModal();
+}
+
+action("spQuickCoverBtn", async () => {
+  const job = page;
+  const profile = activeProfile;
+  const isCurrent = () => job === page && profile === activeProfile;
+  const status = byId("spQuickDocumentStatus");
+  status.textContent = "Preparing your cover letter…";
+  try {
+    await generateCoverLetter(false);
+    if (!isCurrent()) throw new Error("The active job or Career Profile changed.");
+    const letter = byId("spCoverLetterOutput").value;
+    if (!letter.trim()) throw new Error("No cover letter draft was generated.");
+    if (byId("spPreviewBeforeAttach").checked) {
+      openDocumentPreview({ title: "Cover letter", letter, status, isCurrent });
+      status.textContent = "Cover letter ready to review.";
+      return;
+    }
+    await attachTargetedResume(currentCoverPdf(letter), "cover-letter");
+    status.textContent = "Cover letter selected. Check the portal upload status.";
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+action("spPreviewCoverBtn", () => {
+  const job = page;
+  const profile = activeProfile;
+  openDocumentPreview({
+    title: "Cover letter", letter: byId("spCoverLetterOutput").value,
+    status: byId("spQuickDocumentStatus"), isCurrent: () => job === page && profile === activeProfile
+  });
+});
 action("spDownloadCoverBtn", () => downloadTargetedResume(currentCoverPdf()));
 action("spAttachCoverBtn", async () => {
   await attachTargetedResume(currentCoverPdf(), "cover-letter");

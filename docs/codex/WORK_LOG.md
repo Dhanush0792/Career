@@ -220,3 +220,14 @@
 - Fixed the dashboard announcement response mapping. Added validated image and link fields, an editor preview, durable CMS maintenance settings and a read-only check of published SEO metadata.
 - The isolated `node backend/test-suite.js` run passed all 59 checks. A controlled Edge fixture passed for admin bootstrap, banner preview, CMS loading and published metadata inspection. Hosted timings and live admin publishing remain unverified.
 - Permanent deletion, automated suspension and the broader analytics redesign remain in the admin rebuild plan.
+
+## 2026-12-10 - Extension workflow implementation plan
+
+- Traced the popup, sidebar, form selection and saved-answer import paths. Recorded implementation phases and browser acceptance checks in design-plans/extension-one-click-application.md.
+
+## 2026-12-10 - Extension application preparation improvements
+
+- Added a labeled popup connection indicator, full-question mappings for residence and notice period, and more readable application review rows with a Go to field action.
+- Moved resume and cover letter attachment actions into Apply with an optional in-panel preview and editable cover letter. Attachment states report that the file was selected and direct the user to portal upload status.
+- The extension verifier passed 104 checks. The Edge fixture passed with 12 retained writes and verified the cover letter preview dialog and popup status rendering. Rebuilt v0.2.1.
+- Direct saved-answer cloud sync, individual field retry, expanded Tracker controls and live portal verification remain open.

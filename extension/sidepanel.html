@@ -62,7 +62,12 @@
         <div class="workflow-row">
           <span class="tile tile-resume" aria-hidden="true">▤</span>
           <div><h3>Resume and cover letter</h3><p>Review files before attaching.</p></div>
-          <button type="button" class="button compact" id="spBuildTailoredBtn">Generate resume</button>
+          <button type="button" class="button compact" id="spBuildTailoredBtn">Generate &amp; attach resume</button>
+        </div>
+        <div class="stack">
+          <label class="preview-choice"><input type="checkbox" id="spPreviewBeforeAttach"> Preview before attaching</label>
+          <button type="button" class="button" id="spQuickCoverBtn">Generate &amp; attach cover letter</button>
+          <p id="spQuickDocumentStatus" role="status"></p>
         </div>
         <p id="spPrepareStatus" class="status" role="status"></p>
         <button type="button" class="button compact" id="spUseExistingResumeBtn">Use an existing resume</button>
@@ -92,7 +97,7 @@
       </section>
 
       <section class="sp-card" id="spCopilotReviewCard" aria-labelledby="reviewTitle" hidden>
-        <div class="card-heading"><h2 id="reviewTitle">Review the application</h2><span class="tag" id="spReviewStatus"></span></div>
+        <div class="card-heading"><h2 id="reviewTitle" tabindex="-1">Review the application</h2><span class="tag" id="spReviewStatus"></span></div>
         <div id="spReviewDetails" class="stack"></div>
         <button type="button" class="button compact" id="spReviewCorrectionsBtn">Review corrected answers</button>
         <div id="spCorrectionApproval" class="stack" aria-live="polite"></div>
@@ -138,7 +143,7 @@
           <button type="button" class="button primary" id="spResTabDownloadBtn" disabled>Download PDF</button>
           <button type="button" class="button" id="spResTabAttachBtn" disabled>Attach to form</button>
         </div>
-        <button type="button" class="link-button" id="spPreviewPdfBtn" disabled>Preview PDF in a browser tab</button>
+        <button type="button" class="link-button" id="spPreviewPdfBtn" disabled>Preview PDF</button>
         <button type="button" class="link-button" id="spAttachAndFillBtn" disabled>Attach and autofill</button>
         <p class="status" id="spAttachStatusBadge" role="status"></p>
       </div>
@@ -401,5 +406,16 @@
   </main>
   <div class="sp-toast" id="spToast" role="status"></div>
   <script type="module" src="sidepanel.js"></script>
+  <dialog id="spDocumentPreview" class="document-preview" aria-labelledby="spPreviewTitle">
+    <div class="preview-heading">
+      <h2 id="spPreviewTitle">Document preview</h2>
+      <form method="dialog"><button class="button compact">Close</button></form>
+    </div>
+    <iframe id="spPreviewFrame" title="Resume PDF preview" hidden></iframe>
+    <label id="spPreviewLetterLabel" for="spPreviewLetter" hidden>Edit cover letter</label>
+    <textarea id="spPreviewLetter" rows="13" hidden></textarea>
+    <p id="spPreviewStatus" role="status"></p>
+    <button type="button" class="button primary" id="spPreviewAttach">Attach to application</button>
+  </dialog>
 </body>
 </html>

@@ -1135,6 +1135,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.workflowId) cancelledApplicationRuns.add(message.workflowId);
     return false;
   }
+  if (message?.type === "jobxapply:focusReviewField") {
+    const run = correctionRun;
+    const control = message.expectedUrl === location.href && run?.url === location.href
+      && run.results[message.index]?.field === message.field ? run.controls.get(message.index) : null;
+    const visible = Boolean(control?.isConnected && control.getClientRects().length);
+    if (visible) {
+      control.scrollIntoView({ block: "center" });
+      control.focus({ preventScroll: true });
+    }
+    sendResponse({ ok: visible });
+    return false;
+  }
   if (message?.type === "jobxapply:getCorrections") {
     const run = message.expectedUrl === location.href && correctionRun?.url === location.href ? correctionRun : null;
     const updated = run?.results?.map((item, index) => {
@@ -1774,7 +1786,8 @@ function applicationField(el, entries, portalMap) {
     if (signals.some(signal => /^(?:role|position|job title|title)$/.test(signal))) return "employmentrole";
   }
   const common = [
-    ["noticeperiod", /^(?:notice period(?: in)?(?: days)?|days of notice)$/],
+    ["noticeperiod", /^(?:(?:please (?:enter|provide|fill out)|what is) )?(?:your )?(?:current )?(?:notice period(?: in)?(?: days)?|days of notice)(?: required)?$/],
+    ["address", /^(?:(?:please (?:enter|provide|fill out)|what is) )?(?:your )?(?:current )?(?:residence|residential|home|mailing) address(?: required)?$/],
     ["preferredlocations", /\b(?:preferred|desired) (?:job |work )?(?:city|location)s?\b/],
     ["city", /^(?:city|current city|current location|location|location city|city location|town)$/],
     ["school", /^(?:school|college|university|institution|school name|institution name|college university|school university)$/],
@@ -1923,7 +1936,7 @@ function applicationSelectedDisplay(el) {
 }
 
 function applicationControlValue(el) {
-  if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls]")) {
+  if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls], input[aria-autocomplete][aria-owns]")) {
     return applicationSelectedDisplay(el)?.textContent?.trim() || el.value;
   }
   return el.value;
@@ -2025,7 +2038,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const { payload } = buildAutofillPayload(rawProfile, requestedFields);
     const previousJobs = (rawProfile.experienceList || []).filter(row => row?.endDate && !row.current && !/present|current/i.test(row.endDate));
     payload.currentcompany ||= currentEmployerFromRecords(rawProfile);
-    payload.noticeperiod = rawProfile.noticePeriodDays || rawProfile.noticePeriod || "";
+    payload.noticeperiod = rawProfile.noticePeriodDays ?? rawProfile.noticePeriod ?? "";
     const jobs = Array.isArray(rawProfile.experienceList) ? rawProfile.experienceList.filter(item => item?.role && item?.organization) : [];
     const job = jobs.length === 1 ? jobs[0] : null;
     payload.employmentcompany = job?.organization;
@@ -2139,7 +2152,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       else if (!el.matches("select,[type=radio],[type=checkbox]") && el.value.trim()) status = "already-completed";
       else if (needsSalaryReview) status = "salary-review";
       else if (!["string","number","boolean"].includes(typeof value) || String(value).trim() === "") status = "missing-profile-information";
-      else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
+      else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls], input[aria-autocomplete][aria-owns]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
       else if (el.matches("select")) {
         const match = matchingApplicationOption(Array.from(el.options), value);
         const prior = Array.from(el.selectedOptions).some(option => option.value && !option.disabled && (option.defaultSelected || option.index > 0) && !/^(?:choose|select|please select)/i.test(option.label));

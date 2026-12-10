@@ -40,7 +40,8 @@ async function main() {
         <label>Cover letter <textarea id="letter"></textarea></label>
         <label>Current CTC <input id="ctc"></label>
         <label>What are your annual salary expectations in INR? <input id="expected"></label>
-        <label>Notice period <input id="notice" type="number"></label>
+        <label>What is your current Notice Period? <input id="notice" type="number"></label>
+        <label>Please fill out your current residence address <textarea id="residence"></textarea></label>
         <label>Will you need sponsorship? <input id="sponsor"></label>
         <button>Submit</button>
       </form>
@@ -81,7 +82,7 @@ async function main() {
       return chrome.tabs.sendMessage(tab.id, { expectedUrl: url, ...message }, { frameId: 0 });
     }, { url, message });
     const profile = {
-      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru", noticePeriodDays: "30 days", currentFixedSalary: "450,000", expectedFixedSalary: "4", expectedSalaryCurrency: "INR",
+      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru", address: "8 Example Street", noticePeriodDays: "30 days", currentFixedSalary: "450,000", expectedFixedSalary: "4", expectedSalaryCurrency: "INR",
       eduGrad_college: "Example Institute",
       educationEntries: [{ institution: "Example Institute", degree: "Bachelor of Science", startDate: "2021-08", endDate: "2025" },
         { institution: "Example High School", degree: "Secondary school" }]
@@ -90,11 +91,16 @@ async function main() {
     const result = await send({ type: "jobxapply:applyAutofill", profile });
     const elapsedMs = Math.round(performance.now() - start);
     assert.equal(result.ok, true);
-    assert.equal(result.filledCount, 11);
+    assert.equal(result.filledCount, 12);
     assert.equal(await page.locator("#start_combined").inputValue(), "2021-08");
     assert.equal(await page.locator("#ctc").inputValue(), "450000");
     assert.equal(await page.locator("#expected").inputValue(), "");
+    const salaryField = "What are your annual salary expectations in INR?";
+    const salaryIndex = result.results.findIndex(item => item.field === salaryField);
+    assert.equal((await send({ type: "jobxapply:focusReviewField", index: salaryIndex, field: salaryField })).ok, true);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "expected");
     assert.equal(await page.locator("#notice").inputValue(), "30");
+    assert.equal(await page.locator("#residence").inputValue(), "8 Example Street");
     assert.deepEqual(result.results.slice(0, 4).map(item => item.field), ["First Name", "Last Name", "Email", "Location (City)"]);
     for (const [selector, value] of [
       ["#first_name", "Alex"], ["#last_name", "Morgan"], ["[type=email]", "existing@example.test"],
@@ -135,7 +141,7 @@ async function main() {
       document.querySelector("[aria-controls=cities]").value = "";
     }));
     const changed = await send({ type: "jobxapply:applyAutofill", profile });
-    assert.equal(changed.filledCount, 10);
+    assert.equal(changed.filledCount, 11);
     assert.equal(changed.results.find(item => item.field === "Location (City)").status, "portal-reset");
     const explicit = await send({ type: "jobxapply:applyAutofill", profile: { ...profile, expectedFixedSalary: "4 LPA" } });
     assert.equal(explicit.ok, true);
@@ -174,7 +180,7 @@ async function main() {
       const answer = await worker.evaluate(async ({ address, profile }) => {
         const tab = (await chrome.tabs.query({})).find(item => item.url === address);
         return chrome.tabs.sendMessage(tab.id, { type: "jobxapply:applyAutofill", expectedUrl: address, profile });
-      }, { address, profile: { ...profile, email: "candidate@example.test", country: "India" } });
+      }, { address, profile: { ...profile, address: "", email: "candidate@example.test", country: "India" } });
       const workable = address.includes("workable.com");
       assert.equal(answer.filledCount, workable ? 5 : 4, address);
       assert.equal(await page.locator("#address").inputValue(), workable ? "Bengaluru, India" : "");
@@ -191,6 +197,19 @@ async function main() {
     assert.ok(await sidebar.locator("#spExistingPdf").isVisible());
     assert.ok(await sidebar.locator("#spAttachReviewedBtn").isDisabled());
     assert.equal(await sidebar.locator("#spExistingPdf").evaluate(el => el.closest('[role="tabpanel"]').id), "dashboardView");
+    await sidebar.setViewportSize({ width: 380, height: 580 });
+    assert.equal(await sidebar.locator("#spPreviewBeforeAttach").isVisible(), true);
+    await sidebar.locator("#spCoverLetterOutput").fill("Fictional cover letter.");
+    await sidebar.locator("#spPreviewCoverBtn").click();
+    assert.equal(await sidebar.getByRole("dialog").isVisible(), true);
+    assert.equal(await sidebar.locator("#spPreviewLetter").inputValue(), "Fictional cover letter.");
+    await sidebar.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+    assert.equal(await sidebar.getByRole("dialog").isVisible(), false);
+    assert.ok(await sidebar.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const popup = await context.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+    await popup.locator("#popupConnection[data-connected]").waitFor();
+    assert.ok(await popup.locator("#popupConnection").isVisible());
     console.log(JSON.stringify({ browser: await worker.evaluate(() => navigator.userAgent), elapsedMs, result }, null, 2));
   } finally {
     await context.close();
