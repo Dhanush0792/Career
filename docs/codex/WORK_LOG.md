@@ -213,3 +213,10 @@
 - Review corrected answers exposes Approve and save and Skip controls for recognized reusable corrections. Career Profile can import approved entries for the same connected account and active profile.
 - Added an explicit role preset PDF action on the application workspace using the existing manual export endpoint and confirmed Career Profile data. No job description or generated qualifications are needed.
 - Edge fixture passed for Workable-style address and education month fields. No-JD role client check, 104 extension checks and Career Profile intelligence passed. Hosted document upload, answer transfer and role-based generation still need real-account verification. Rebuilt v0.2.0.
+
+## 2026-12-10 - Admin access, inspection and publishing repairs
+
+- Added a lightweight admin session check and account-scoped in-memory caching. The inspector now calls the redacted account endpoint and handles lookup failures.
+- Fixed the dashboard announcement response mapping. Added validated image and link fields, an editor preview, durable CMS maintenance settings and a read-only check of published SEO metadata.
+- The isolated `node backend/test-suite.js` run passed all 59 checks. A controlled Edge fixture passed for admin bootstrap, banner preview, CMS loading and published metadata inspection. Hosted timings and live admin publishing remain unverified.
+- Permanent deletion, automated suspension and the broader analytics redesign remain in the admin rebuild plan.

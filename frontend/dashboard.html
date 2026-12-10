@@ -41,6 +41,8 @@
     <div style="display:flex;align-items:center;gap:10px;flex:1;">
       <span id="sys-broadcast-tag" class="jxa-badge jxa-badge-indigo">Announcement</span>
       <span id="sys-broadcast-text"></span>
+      <img id="sys-broadcast-image" alt="" hidden style="max-width:96px;max-height:64px;">
+      <a id="sys-broadcast-link" hidden target="_blank" rel="noopener noreferrer"></a>
     </div>
     <button type="button" onclick="document.getElementById('sys-broadcast-banner').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:16px;" aria-label="Dismiss announcement">&times;</button>
   </div>
@@ -653,10 +655,33 @@ renderNav(document.getElementById('main-nav'), 'dashboard.html');
   // Announcement Banner
   if (typeof SYNC_API !== 'undefined') {
     fetch(`${SYNC_API}/admin/banner`).then(r => r.ok ? r.json() : null).then(d => {
-      if (d && d.active && d.message) {
+      const banner = d?.banner;
+      if (banner?.active && banner.text) {
         const b = document.getElementById('sys-broadcast-banner');
         const t = document.getElementById('sys-broadcast-text');
-        if (b && t) { t.textContent = d.message; b.style.display = 'flex'; }
+        if (!b || !t) return;
+        const https = value => {
+          try {
+            const url = new URL(value);
+            return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+          } catch (_) { return ''; }
+        };
+        t.textContent = banner.text;
+        const image = document.getElementById('sys-broadcast-image');
+        const src = https(banner.imageUrl);
+        if (src && banner.imageAlt) {
+          image.src = src;
+          image.alt = banner.imageAlt;
+          image.hidden = false;
+        }
+        const link = document.getElementById('sys-broadcast-link');
+        const href = https(banner.linkUrl);
+        if (href && banner.linkLabel) {
+          link.href = href;
+          link.textContent = banner.linkLabel;
+          link.hidden = false;
+        }
+        b.style.display = 'flex';
       }
     }).catch(() => {});
   }

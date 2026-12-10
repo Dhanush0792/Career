@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
 <link rel="stylesheet" href="admin-design.css?v=1">
 <script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js?v=4"></script>
+<script src="admin-shell.js?v=5"></script>
 </head>
 <body>
 <div class="admin-wrap">
@@ -51,7 +51,15 @@
             <input type="checkbox" id="banner-active"> Active
           </label>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveBanner()">Save Banner</button>
+        <div class="field"><label for="banner-image-url">Image URL (optional)</label><input id="banner-image-url" class="input" type="url" placeholder="https://…"></div>
+      <div class="field"><label for="banner-image-alt">Image description</label><input id="banner-image-alt" class="input" maxlength="150"></div>
+      <div class="field"><label for="banner-link-url">Button destination (optional)</label><input id="banner-link-url" class="input" type="url" placeholder="https://…"></div>
+      <div class="field"><label for="banner-link-label">Button label</label><input id="banner-link-label" class="input" maxlength="60"></div>
+      <div class="card" aria-label="Dashboard banner preview">
+        <p id="banner-preview-text"></p><img id="banner-preview-image" hidden alt="" style="max-width:100%;max-height:112px;">
+        <a id="banner-preview-link" hidden target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="saveBanner()">Save Banner</button>
       </div>
 
       <div class="card">
@@ -112,6 +120,15 @@
 
   <!-- Tab 4: SEO & Legal -->
   <section class="tab-panel" id="tab-seo">
+    <div class="card">
+      <h2 class="card-title">Published page metadata</h2>
+      <div class="field"><label for="seo-public-page">Page</label><select id="seo-public-page" class="select">
+        <option value="/">Homepage</option><option value="/pricing.html">Pricing</option><option value="/extension-setup.html">Extension setup</option>
+      </select></div>
+      <button type="button" class="btn btn-secondary" id="seo-check-page">Check published page</button>
+      <p id="seo-page-status" role="status"></p>
+      <dl id="seo-page-details"></dl>
+    </div>
     <div class="grid-2-eq">
       <div class="card">
         <div class="card-head"><div><h2 class="card-title">llms.txt / AI Discovery</h2><div class="card-sub">Live status from /admin/llms-config</div></div></div>
@@ -150,14 +167,15 @@ verifyAdminAccess(() => {
 
 async function loadBannerAndFlags() {
   try {
-    const bRes = await adminFetch('/admin/banner');
+    const [bRes, fRes] = await Promise.all([adminFetch('/admin/banner'), adminFetch('/admin/features')]);
     if (bRes.ok) {
       const b = (await bRes.json()).banner || {};
       document.getElementById('banner-text').value = b.text || '';
       document.getElementById('banner-severity').value = b.severity || 'info';
       document.getElementById('banner-active').checked = !!b.active;
+      for (const [field, id] of Object.entries(bannerFields)) document.getElementById(id).value = b[field] || '';
+      renderBannerPreview();
     }
-    const fRes = await adminFetch('/admin/features');
     if (fRes.ok) {
       const flags = (await fRes.json()).features || {};
       document.getElementById('features-list').innerHTML = Object.entries(flags).map(([k, v]) => `
@@ -170,16 +188,46 @@ async function loadBannerAndFlags() {
   } catch (_) {}
 }
 
+const bannerFields = { imageUrl: 'banner-image-url', imageAlt: 'banner-image-alt', linkUrl: 'banner-link-url', linkLabel: 'banner-link-label' };
+function bannerHttps(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+  } catch (_) { return ''; }
+}
+function renderBannerPreview() {
+  const get = id => document.getElementById(id).value;
+  document.getElementById('banner-preview-text').textContent = get('banner-text') || 'Your dashboard announcement';
+  const image = document.getElementById('banner-preview-image');
+  const src = bannerHttps(get('banner-image-url'));
+  image.hidden = !src;
+  if (src) image.src = src;
+  else image.removeAttribute('src');
+  image.alt = get('banner-image-alt');
+  const link = document.getElementById('banner-preview-link');
+  const href = bannerHttps(get('banner-link-url'));
+  link.hidden = !href || !get('banner-link-label');
+  if (href) link.href = href;
+  else link.removeAttribute('href');
+  link.textContent = get('banner-link-label');
+}
+for (const id of ['banner-text', ...Object.values(bannerFields)]) document.getElementById(id).addEventListener('input', renderBannerPreview);
+renderBannerPreview();
+
 async function saveBanner() {
+  try {
   const res = await adminFetch('/admin/banner', {
     method: 'POST',
     body: JSON.stringify({
       text: document.getElementById('banner-text').value,
       severity: document.getElementById('banner-severity').value,
-      active: document.getElementById('banner-active').checked
+      active: document.getElementById('banner-active').checked,
+      ...Object.fromEntries(Object.entries(bannerFields).map(([field, id]) => [field, document.getElementById(id).value.trim()]))
     })
   });
-  showToast(res.ok ? 'Banner updated' : 'Failed to update banner', res.ok ? 'success' : 'error');
+  const result = await res.json().catch(() => ({}));
+  showToast(res.ok ? 'Dashboard banner updated' : result.error || 'Could not update the dashboard banner.', res.ok ? 'success' : 'error');
+  } catch (_) { showToast('Could not reach the banner service. Try again.', 'error'); }
 }
 
 async function toggleFeature(feature, enabled) {
@@ -187,7 +235,8 @@ async function toggleFeature(feature, enabled) {
     method: 'POST',
     body: JSON.stringify({ feature, enabled })
   });
-  showToast(res.ok ? `${feature} ${enabled ? 'enabled' : 'disabled'}` : 'Failed', res.ok ? 'info' : 'error');
+  showToast(res.ok ? `${feature} ${enabled ? 'enabled' : 'disabled'}` : 'Could not update this feature. The saved state was restored.', res.ok ? 'info' : 'error');
+  if (!res.ok) await loadBannerAndFlags();
 }
 
 async function loadRolePresets() {
@@ -253,7 +302,7 @@ async function loadCms() {
     const res = await adminFetch('/admin/cms');
     if (res.ok) {
       const data = await res.json();
-      const m = data.maintenance || {};
+      const m = data.cms?.maintenance || {};
       document.getElementById('maint-active').checked = !!m.active;
       document.getElementById('maint-msg').value = m.message || '';
     }
@@ -273,14 +322,48 @@ async function saveCms() {
   showToast(res.ok ? 'Maintenance settings saved' : 'Failed to save CMS', res.ok ? 'success' : 'error');
 }
 
+document.getElementById("seo-check-page").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  const status = document.getElementById("seo-page-status");
+  const details = document.getElementById("seo-page-details");
+  const path = document.getElementById("seo-public-page").value;
+  if (!["/", "/pricing.html", "/extension-setup.html"].includes(path)) return;
+  button.disabled = true;
+  details.replaceChildren();
+  status.textContent = "Checking the published HTML…";
+  try {
+    const response = await fetch(path, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`Page returned HTTP ${response.status}.`);
+    const html = new DOMParser().parseFromString(await response.text(), "text/html");
+    const metadata = [
+      ["Title", html.title],
+      ["Description", html.querySelector('meta[name="description"]')?.content],
+      ["Canonical", html.querySelector('link[rel="canonical"]')?.getAttribute("href")],
+      ["Robots", response.headers.get("X-Robots-Tag") || html.querySelector('meta[name="robots"]')?.content || "Default indexing rules"],
+      ["Social image", html.querySelector('meta[property="og:image"]')?.content]
+    ];
+    for (const [name, value] of metadata) {
+      const label = document.createElement("dt");
+      const text = document.createElement("dd");
+      label.textContent = name;
+      text.textContent = value || "Missing";
+      details.append(label, text);
+    }
+    status.textContent = "Published HTML checked.";
+  } catch (error) {
+    status.textContent = error.name === "TimeoutError" ? "The page check timed out." : error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function loadSeoAndLegal() {
   try {
     const sRes = await adminFetch('/admin/llms-config');
     document.getElementById('seo-box').textContent = sRes.ok ? JSON.stringify(await sRes.json(), null, 2) : 'Unavailable';
   } catch (_) { document.getElementById('seo-box').textContent = 'Unavailable'; }
   try {
-    const lRes = await adminFetch('/admin/legal');
-    const cRes = await adminFetch('/admin/communications');
+    const [lRes, cRes] = await Promise.all([adminFetch('/admin/legal'), adminFetch('/admin/communications')]);
     const legal = lRes.ok ? await lRes.json() : {};
     const comms = cRes.ok ? await cRes.json() : {};
     document.getElementById('legal-box').textContent = JSON.stringify({ legal, communications: comms }, null, 2);

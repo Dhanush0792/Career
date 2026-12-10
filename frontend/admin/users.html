@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
 <link rel="stylesheet" href="admin-design.css?v=1">
 <script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js?v=4"></script>
+<script src="admin-shell.js?v=5"></script>
 <script src="admin-charts.js?v=1"></script>
 </head>
 <body>
@@ -126,17 +126,17 @@
     </div>
 
     <div class="card" style="background:var(--bg);padding:16px;margin-bottom:14px;box-shadow:none;">
-      <div style="font-family:var(--m);font-size:11px;font-weight:600;color:var(--ind);margin-bottom:8px;">01 // CONTACT &amp; LINKS</div>
+      <div style="font-family:var(--m);font-size:11px;font-weight:600;color:var(--ind);margin-bottom:8px;">01 // MASKED ACCOUNT IDENTITY</div>
       <div id="drawerContactBox" style="font-size:13.5px;line-height:1.65;"></div>
     </div>
 
     <div class="card" style="background:var(--bg);padding:16px;margin-bottom:14px;box-shadow:none;">
-      <div style="font-family:var(--m);font-size:11px;font-weight:600;color:var(--ind);margin-bottom:8px;">02 // ROLE &amp; SKILLS</div>
+      <div style="font-family:var(--m);font-size:11px;font-weight:600;color:var(--ind);margin-bottom:8px;">02 // ACCOUNT STATUS</div>
       <div id="drawerSummaryBox" style="font-size:13.5px;line-height:1.65;"></div>
     </div>
 
     <div class="card" style="background:var(--bg);padding:16px;margin-bottom:16px;box-shadow:none;">
-      <div id="drawerAppsTitle" style="font-family:var(--m);font-size:11px;font-weight:600;color:var(--ind);margin-bottom:8px;">03 // TRACKED APPLICATIONS</div>
+      <div id="drawerAppsTitle" style="font-family:var(--m);font-size:11px;font-weight:600;color:var(--ind);margin-bottom:8px;">03 // CONNECTION AND CONSENT</div>
       <div id="drawerAppsList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
@@ -261,7 +261,7 @@ async function inspectUserProfile(userId) {
   status.hidden = retry.hidden = true;
   revoke.disabled = suspend.disabled = true;
   for (const el of [retry, revoke, suspend]) el.onclick = null;
-  document.getElementById('drawerAppsTitle').textContent = '03 // TRACKED APPLICATIONS';
+  document.getElementById('drawerAppsTitle').textContent = '03 // CONNECTION AND CONSENT';
   const backdrop = document.getElementById('userDrawerBackdrop');
   backdrop.classList.add('open');
   document.getElementById('drawerUserName').textContent = 'Loading profile...';
@@ -278,30 +278,15 @@ async function inspectUserProfile(userId) {
     const data = await res.json();
     if (drawerRequest !== request) return;
     const u = data.user || {};
-    const profile = data.profile || {};
-    const apps = data.applications || [];
-
-    document.getElementById('drawerUserName').textContent = profile.fullName || u.name || 'Candidate';
-    document.getElementById('drawerUserId').textContent = `ID: ${userId} • Email: ${u.email || profile.email || 'N/A'}`;
-    document.getElementById('drawerContactBox').innerHTML = `
-      <div><strong>Email:</strong> ${escHtml(profile.email || u.email || 'None')}</div>
-      <div><strong>Phone:</strong> ${escHtml(profile.phone || 'None')}</div>
-      <div><strong>Location:</strong> ${escHtml(profile.location || profile.city || 'None')}</div>
-      <div><strong>Portfolio:</strong> ${profile.portfolio || profile.linkedin ? `<a href="${escHtml(safeHref(profile.portfolio || profile.linkedin))}" target="_blank" rel="noopener noreferrer">${escHtml(profile.portfolio || profile.linkedin)}</a>` : 'None'}</div>
-    `;
-    document.getElementById('drawerSummaryBox').innerHTML = `
-      <div style="margin-bottom:6px;"><strong>Target Role:</strong> ${escHtml(profile.targetRole || profile.headline || 'Not specified')}</div>
-      <div style="margin-bottom:6px;"><strong>Skills:</strong> ${escHtml(Array.isArray(profile.skills) ? profile.skills.join(', ') : (profile.skills || 'None'))}</div>
-      <div><strong>Summary:</strong> ${escHtml(profile.summary || 'No summary entered yet.')}</div>
-    `;
-    document.getElementById('drawerAppsTitle').textContent = `03 // TRACKED APPLICATIONS (${apps.length})`;
-    document.getElementById('drawerAppsList').innerHTML = apps.length
-      ? apps.map(a => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#fff;border:1px solid var(--hair);border-radius:10px;">
-          <span><strong>${escHtml(a.company || 'Company')}</strong> &mdash; ${escHtml(a.role || 'Role')}</span>
-          <span class="badge ${a.status === 'Offer' ? 'badge-ok' : 'badge-ind'}">${escHtml(a.status || 'Applied')}</span>
-        </div>`).join('')
-      : '<div style="color:var(--dim);font-size:13px;">No applications tracked yet.</div>';
-
+    document.getElementById('drawerUserName').textContent = u.nameMasked || 'Account details';
+    document.getElementById('drawerUserId').textContent = `ID: ${userId}`;
+    document.getElementById('drawerContactBox').textContent = u.emailMasked || 'Masked email unavailable';
+    document.getElementById('drawerSummaryBox').textContent = [u.role, u.tier, u.status].filter(Boolean).join(' · ') || 'Account status unavailable';
+    document.getElementById('drawerAppsTitle').textContent = '03 // CONNECTION AND CONSENT';
+    document.getElementById('drawerAppsList').textContent = [
+      u.authMethod, u.extensionBrowser, u.extensionVersion,
+      u.legal?.termsVersion ? `Terms v${u.legal.termsVersion}` : ""
+    ].filter(Boolean).join(' · ') || 'Connection details unavailable';
     revoke.onclick = () => revokeUserSessions(userId, false);
     const suspBtn = suspend;
     revoke.disabled = suspend.disabled = false;

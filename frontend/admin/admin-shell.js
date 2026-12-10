@@ -121,29 +121,22 @@ function _jwtNeedsRefresh(tok) {
   } catch (_) { return false; }
 }
 
+const adminResponseCache = new Map();
 function adminCacheGet(key, maxAgeMs = 900000) {
-  try {
-    const raw = localStorage.getItem("jxa_adm_c:" + key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || (Date.now() - parsed.t) > maxAgeMs) return null;
-    return parsed.d;
-  } catch (_) { return null; }
+  const cached = adminResponseCache.get(key);
+  return cached && cached.token === adminToken() && Date.now() - cached.time <= maxAgeMs ? cached.data : null;
 }
-
 function adminCacheSet(key, data) {
-  try {
-    localStorage.setItem("jxa_adm_c:" + key, JSON.stringify({ t: Date.now(), d: data }));
-  } catch (_) {}
+  adminResponseCache.set(key, { data, token: adminToken(), time: Date.now() });
 }
-
 function adminCacheClear() {
-  try {
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith("jxa_adm_c:")) localStorage.removeItem(k);
-    });
-  } catch (_) {}
+  adminResponseCache.clear();
 }
+try {
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith("jxa_adm_c:")) localStorage.removeItem(key);
+  }
+} catch (_) {}
 
 async function adminSWR(path, onData, options = {}) {
   const cached = adminCacheGet(path, options.maxAgeMs || 900000);
@@ -378,11 +371,13 @@ async function verifyAdminAccess(onSuccess) {
 
   // Cold tab: unlock & run data load in parallel with lightweight stats check, redirecting if 401/403
   try {
-    const res = await adminFetch("/admin/stats", { signal: AbortSignal.timeout(15000) });
+    let res = await adminFetch("/admin/session", { signal: AbortSignal.timeout(15000) });
+    // Support a frontend rollout before the API rollout.
+    if (res.status === 404) res = await adminFetch("/admin/stats", { signal: AbortSignal.timeout(15000) });
     if (res.ok) {
       _markAdminVerified(adminToken());
       unlockAdminPageRender();
-      if (typeof onSuccess === "function") onSuccess(res);
+      if (typeof onSuccess === "function") onSuccess();
       return;
     }
     if (res.status === 401 || res.status === 403) {

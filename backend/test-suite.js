@@ -507,6 +507,40 @@ async function runTestSuite() {
     logTest(adminStatsRes.statusCode === 200 && adminStatsRes.json?.ok === true,
       'Admin token grants authorized access to /api/admin/stats', `status: ${adminStatsRes.statusCode}`);
 
+    const adminSession = await request({ path: '/api/admin/session', headers: adminHeaders });
+    const anonymousSession = await request({ path: '/api/admin/session' });
+    logTest(adminSession.statusCode === 200 && anonymousSession.statusCode === 401,
+      'Admin session endpoint verifies role without exposing metrics');
+
+    const inspected = await request({ path: `/api/admin/users/${encodeURIComponent(testUserId)}/profile`, headers: adminHeaders });
+    logTest(inspected.statusCode === 200 && inspected.json?.user?.emailMasked?.includes("*") &&
+      !Object.hasOwn(inspected.json || {}, "profile") && !Object.hasOwn(inspected.json || {}, "applications"),
+      'Admin inspection returns redacted account metadata only');
+
+    const flagsOff = await request({ path: '/api/admin/features', method: 'POST', headers: adminHeaders },
+      { feature: "tracker", enabled: false });
+    const pausedTracker = await request({ path: '/api/tracker', method: 'POST', headers: authHeaders }, { applications: [] });
+    const restoredFlag = await request({ path: '/api/admin/features', method: 'POST', headers: adminHeaders },
+      { feature: "tracker", enabled: true });
+    logTest(flagsOff.statusCode === 200 && pausedTracker.json?.code === "FEATURE_DISABLED" && restoredFlag.statusCode === 200,
+      'Tracker flag enforces the write gate and can be restored');
+
+    const dryBanner = { active: true, text: "Fixture announcement", imageUrl: "https://example.org/banner.png",
+      imageAlt: "Fictional banner", linkUrl: "https://example.org/details", linkLabel: "Read more" };
+    const badBanner = await request({ path: '/api/admin/banner', method: 'POST', headers: adminHeaders },
+      { ...dryBanner, linkUrl: "javascript:alert(1)" });
+    const savedBanner = await request({ path: '/api/admin/banner', method: 'POST', headers: adminHeaders }, dryBanner);
+    const publicBanner = await request({ path: '/api/admin/banner' });
+    logTest(badBanner.statusCode === 400 && savedBanner.statusCode === 200 &&
+      publicBanner.json?.banner?.imageAlt === dryBanner.imageAlt && publicBanner.json?.banner?.linkUrl === dryBanner.linkUrl,
+      'Dashboard announcement round trip and invalid-link rejection');
+
+    const cmsSaved = await request({ path: '/api/admin/cms', method: 'POST', headers: adminHeaders },
+      { maintenance: { active: false, message: "Fixture maintenance notice" } });
+    const cmsRead = await request({ path: '/api/cms' });
+    logTest(cmsSaved.statusCode === 200 && cmsRead.json?.cms?.maintenance?.message === "Fixture maintenance notice",
+      'CMS maintenance updates immediately invalidate the read cache');
+
     const adminSysRes = await request({ path: '/api/admin/system/health', headers: adminHeaders });
     logTest(adminSysRes.statusCode === 200 && adminSysRes.json?.ok === true,
       'Admin token grants authorized access to /api/admin/system/health', `status: ${adminSysRes.statusCode}`);

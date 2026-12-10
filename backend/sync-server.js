@@ -583,18 +583,34 @@ const platformConfig = {
 const accessAuditLog = [];
 const apiErrorLog = [];
 
-let _platformConfigHydrated = false;
+let platformConfigLoad;
 async function ensurePlatformConfigLoaded() {
-  if (_platformConfigHydrated) return;
-  _platformConfigHydrated = true;
-  try {
-    const b = await db.getPlatformConfig("banner");
-    if (b?.value) platformConfig.banner = { ...platformConfig.banner, ...b.value };
-    const f = await db.getPlatformConfig("feature_flags");
-    if (f?.value) platformConfig.featureFlags = { ...platformConfig.featureFlags, ...f.value };
-    const rp = await db.getPlatformConfig("role_presets");
-    if (rp?.value) platformConfig.rolePresets = { ...platformConfig.rolePresets, ...rp.value };
-  } catch (_) {}
+  if (!platformConfigLoad) {
+    platformConfigLoad = Promise.all([
+      db.getPlatformConfig("banner"), db.getPlatformConfig("feature_flags"), db.getPlatformConfig("role_presets")
+    ]).then(([banner, flags, presets]) => {
+      if (banner?.value) platformConfig.banner = { ...platformConfig.banner, ...banner.value };
+      if (flags?.value) platformConfig.featureFlags = { ...platformConfig.featureFlags, ...flags.value };
+      if (presets?.value) platformConfig.rolePresets = { ...platformConfig.rolePresets, ...presets.value };
+    }).catch(() => { platformConfigLoad = null; });
+  }
+  return platformConfigLoad;
+}
+
+let cmsCache;
+let cmsRead;
+let cmsRevision = 0;
+function readCmsConfig() {
+  if (cmsCache && Date.now() < cmsCache.expiresAt) return Promise.resolve(cmsCache.value);
+  if (!cmsRead) {
+    const revision = cmsRevision;
+    cmsRead = Promise.all([db.getCmsConfig(), db.getPlatformConfig("cms")]).then(([defaults, stored]) => {
+      const value = { ...defaults, ...stored?.value };
+      if (revision === cmsRevision) cmsCache = { value, expiresAt: Date.now() + 5000 };
+      return revision === cmsRevision ? value : cmsCache?.value || value;
+    }).finally(() => { cmsRead = null; });
+  }
+  return cmsRead;
 }
 
 function recordToolUsage(tool, isError) {
@@ -1081,7 +1097,8 @@ const server = http.createServer(async (req, res) => {
 
   // Emergency Maintenance Mode Lockdown Check
   // Allow health checks, CMS config read, and admin authentication/APIs
-  const cmsConfig = await db.getCmsConfig();
+  const isAdminRoute = urlObj.pathname.startsWith("/api/admin/");
+  const cmsConfig = isAdminRoute ? null : await readCmsConfig();
   if (cmsConfig && cmsConfig.maintenance && cmsConfig.maintenance.active) {
     const isExempt = 
       urlObj.pathname === "/api/health" ||
@@ -1122,7 +1139,7 @@ const server = http.createServer(async (req, res) => {
 
   // GET /api/cms -- public site configuration and dynamic hero copy
   if (req.method === "GET" && urlObj.pathname === "/api/cms") {
-    const cms = await db.getCmsConfig();
+    const cms = await readCmsConfig();
     sendJson(res, 200, { ok: true, cms });
     return;
   }
@@ -2044,6 +2061,8 @@ const server = http.createServer(async (req, res) => {
 
   // POST /api/usage/autofill/authorize
   if (req.method === "POST" && urlObj.pathname === "/api/usage/autofill/authorize") {
+    await ensurePlatformConfigLoaded();
+    if (!platformConfig.featureFlags.autofill) return sendJson(res, 503, { ok: false, code: "FEATURE_DISABLED", error: "Autofill temporarily disabled." });
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, code: "AUTH_REQUIRED", error: "Authentication required" });
     }
@@ -2232,6 +2251,8 @@ const server = http.createServer(async (req, res) => {
 
   // POST Sync Applications Tracker
   if (req.method === "POST" && urlObj.pathname === "/api/tracker") {
+    await ensurePlatformConfigLoaded();
+    if (!platformConfig.featureFlags.tracker) return sendJson(res, 503, { ok: false, code: "FEATURE_DISABLED", error: "Tracker writes temporarily disabled." });
     if (activeUser && (process.env.NODE_ENV === "production" || process.env.ENFORCE_LEGAL_ACCEPTANCE === "true")) {
       const acc = await db.getLegalAcceptance(activeUser.id, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION);
       if (!acc || (legalConfig.AGE_ELIGIBILITY.enabled && !acc.ageConfirmed18Plus)) {
@@ -2362,11 +2383,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (!global.__adminReadCache) global.__adminReadCache = new Map();
-    const skipAdminCache = urlObj.pathname === "/api/admin/exports" || urlObj.pathname === "/api/admin/database/backup" || urlObj.pathname === "/api/admin/system/health";
+    const skipAdminCache = urlObj.pathname === "/api/admin/session" || urlObj.pathname.startsWith("/api/admin/users") || urlObj.pathname === "/api/admin/exports" || urlObj.pathname === "/api/admin/database/backup" || urlObj.pathname === "/api/admin/system/health";
     if (req.method !== "GET" && req.method !== "HEAD") {
       global.__adminReadCache.clear();
     } else if (req.method === "GET" && !skipAdminCache) {
-      const cacheKey = urlObj.pathname + urlObj.search;
+      const cacheKey = JSON.stringify([activeUser.id, urlObj.pathname, urlObj.search]);
       const hit = global.__adminReadCache.get(cacheKey);
       if (hit && (Date.now() - hit.ts) < 15000) {
         res.statusCode = 200;
@@ -2387,6 +2408,11 @@ const server = http.createServer(async (req, res) => {
         return origEnd(chunk, encoding, cb);
       };
     }
+  }
+
+  if (req.method === "GET" && urlObj.pathname === "/api/admin/session") {
+    sendJson(res, 200, { ok: true });
+    return;
   }
 
   // GET Admin Telemetry Stats
@@ -2425,35 +2451,7 @@ const server = http.createServer(async (req, res) => {
     const remainingPath = urlObj.pathname.substring("/api/admin/users/".length);
     const isOwnerProtected = (u, targetId) => Boolean(!u || u.role === "admin" || targetId === activeUser.id);
 
-    if (req.method === "GET" && remainingPath.endsWith("/profile")) {
-      const userId = decodeURIComponent(remainingPath.substring(0, remainingPath.lastIndexOf("/profile")));
-      if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
-      try {
-        const [targetUser, profile, applications] = await Promise.all([
-          db.getUserById(userId),
-          db.getProfile(userId),
-          db.getApplications(userId)
-        ]);
-        if (!targetUser) return sendJson(res, 404, { ok: false, error: "User not found" });
-        return sendJson(res, 200, {
-          ok: true,
-          user: {
-            id: targetUser.id,
-            name: targetUser.name || (profile && profile.fullName) || "",
-            email: targetUser.email || (profile && profile.email) || "",
-            role: targetUser.role || "user",
-            tier: targetUser.tier || "free",
-            status: targetUser.status || "active"
-          },
-          profile: profile || {},
-          applications: Array.isArray(applications) ? applications : []
-        });
-      } catch (e) {
-        return sendJson(res, 500, { ok: false, error: e.message || "Failed to load user profile" });
-      }
-    }
 
-    // Deprecate conflicting direct tier mutation in favor of audited /api/admin/grants
     if (remainingPath.endsWith("/tier")) {
       return sendJson(res, 410, {
         ok: false,
@@ -2652,16 +2650,35 @@ const server = http.createServer(async (req, res) => {
   // POST /api/admin/banner
   if (req.method === "POST" && urlObj.pathname === "/api/admin/banner") {
     let body;
-    try { body = await readBody(req, 4096); } catch (e) {
+    try { body = await readBody(req, 8192); } catch (e) {
       return sendJson(res, 413, { ok: false, error: "Request body too large" });
     }
     try {
       const incoming = JSON.parse(body || "{}");
-      platformConfig.banner.active = Boolean(incoming.active);
-      platformConfig.banner.text = typeof incoming.text === "string" ? incoming.text.slice(0, 500).trim() : "";
-      platformConfig.banner.severity = ["info","warning","critical"].includes(incoming.severity) ? incoming.severity : "info";
-      platformConfig.banner.setAt = new Date().toISOString();
-      await db.savePlatformConfig("banner", platformConfig.banner, activeUser.id, "Banner updated");
+      const webUrl = value => {
+        if (!value) return "";
+        const url = new URL(String(value));
+        if (url.protocol !== "https:" || url.username || url.password || String(value).length > 1000) {
+          throw new Error("Use an HTTPS URL without credentials.");
+        }
+        return url.href;
+      };
+      const banner = {
+        active: incoming.active === true,
+        text: typeof incoming.text === "string" ? incoming.text.slice(0, 500).trim() : "",
+        severity: ["info","warning","critical"].includes(incoming.severity) ? incoming.severity : "info",
+        imageUrl: webUrl(incoming.imageUrl),
+        imageAlt: String(incoming.imageAlt || "").trim().slice(0, 150),
+        linkUrl: webUrl(incoming.linkUrl),
+        linkLabel: String(incoming.linkLabel || "").trim().slice(0, 60),
+        setAt: new Date().toISOString()
+      };
+      if ((banner.active && !banner.text) || (banner.imageUrl && !banner.imageAlt) ||
+          Boolean(banner.linkUrl) !== Boolean(banner.linkLabel)) {
+        return sendJson(res, 400, { ok: false, error: "Add a banner message, alt text for an image, and both a button label and link if used." });
+      }
+      await db.savePlatformConfig("banner", banner, activeUser.id, "Banner updated");
+      platformConfig.banner = banner;
       await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_banner_updated", reason: `active=${platformConfig.banner.active}`, metadata: { severity: platformConfig.banner.severity } });
       logAdminActivity(`Banner ${platformConfig.banner.active ? "activated" : "cleared"}`);
       sendJson(res, 200, { ok: true, banner: platformConfig.banner });
@@ -2683,9 +2700,12 @@ const server = http.createServer(async (req, res) => {
       if (!feature || !Object.prototype.hasOwnProperty.call(platformConfig.featureFlags, feature)) {
         return sendJson(res, 400, { ok: false, error: "Invalid feature name" });
       }
+      await ensurePlatformConfigLoaded();
+      if (typeof incoming.enabled !== "boolean") return sendJson(res, 400, { ok: false, error: "Invalid feature state" });
       const prev = platformConfig.featureFlags[feature];
-      platformConfig.featureFlags[feature] = Boolean(incoming.enabled);
-      await db.savePlatformConfig("feature_flags", platformConfig.featureFlags, activeUser.id, `${feature}: ${prev} -> ${platformConfig.featureFlags[feature]}`);
+      const next = { ...platformConfig.featureFlags, [feature]: incoming.enabled };
+      await db.savePlatformConfig("feature_flags", next, activeUser.id, `${feature}: ${prev} -> ${incoming.enabled}`);
+      platformConfig.featureFlags = next;
       await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_feature_flag_updated", reason: `${feature}=${platformConfig.featureFlags[feature]}`, metadata: { feature, prev, next: platformConfig.featureFlags[feature] } });
       logAdminActivity(`Feature '${feature}' set to ${platformConfig.featureFlags[feature]}`);
       sendJson(res, 200, { ok: true, features: platformConfig.featureFlags });
@@ -2842,7 +2862,7 @@ const server = http.createServer(async (req, res) => {
   // ── CMS CONTROLLER ENDPOINTS ──────────────────────────────────────
   // GET /api/admin/cms
   if (req.method === "GET" && urlObj.pathname === "/api/admin/cms") {
-    const cms = await db.getCmsConfig();
+    const cms = await readCmsConfig();
     sendJson(res, 200, { ok: true, cms });
     return;
   }
@@ -2855,7 +2875,16 @@ const server = http.createServer(async (req, res) => {
     }
     try {
       const incoming = JSON.parse(body || "{}");
-      await db.saveCmsConfig(incoming);
+      if (typeof incoming.maintenance?.active !== "boolean" || typeof incoming.maintenance.message !== "string") {
+        return sendJson(res, 400, { ok: false, error: "Invalid maintenance settings" });
+      }
+      const next = { ...await readCmsConfig(), maintenance: {
+        active: incoming.maintenance.active,
+        message: incoming.maintenance.message.trim().slice(0, 500)
+      } };
+      await db.savePlatformConfig("cms", next, activeUser.id, "Maintenance settings updated");
+      cmsRevision++;
+      cmsCache = { value: next, expiresAt: Date.now() + 5000 };
       logAdminActivity(`Updated platform CMS & copy settings`);
       sendJson(res, 200, { ok: true, message: "CMS settings saved successfully" });
     } catch (e) {
@@ -2963,43 +2992,49 @@ const server = http.createServer(async (req, res) => {
   // GET /api/admin/users/:id/profile (Least-privilege redacted operational metadata ONLY — no private docs/PII)
   if (req.method === "GET" && /^\/api\/admin\/users\/[^/]+\/profile$/.test(urlObj.pathname)) {
     const targetUserId = urlObj.pathname.split("/")[4];
-    const reason = String(urlObj.searchParams.get("reason") || req.headers["x-audit-reason"] || "").trim();
-    const userMeta = await db.getUserById(targetUserId);
-    if (!userMeta) return sendJson(res, 404, { ok: false, error: "User not found" });
-    await db.recordAdminAuditLog({
-      adminUserId: activeUser.id,
-      adminEmail: activeUser.email,
-      action: "admin_user_metadata_viewed",
-      targetUserId,
-      reason: reason || "Support metadata inspection"
-    });
-    const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
-    const ent = await db.getSubscriptionEntitlement(targetUserId, envName === "live" ? "live" : "test").catch(() => null);
-    const legalAcc = await db.getLegalAcceptance(targetUserId, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION).catch(() => null);
-    const maskEmailOp = (em) => {
-      if (!em || !em.includes("@")) return "";
-      const [u, d] = em.split("@");
-      return (u.length > 2 ? u[0] + "***" + u[u.length - 1] : u[0] + "***") + "@" + d;
-    };
-    sendJson(res, 200, {
-      ok: true,
-      user: {
-        id: userMeta.id,
-        emailMasked: maskEmailOp(userMeta.email),
-        nameMasked: userMeta.name ? String(userMeta.name).slice(0, 1) + "***" : "",
-        role: userMeta.role,
-        tier: ent && ent.status === "active" && (!ent.expiresAt || ent.expiresAt > Date.now()) ? "pro" : "free",
-        status: userMeta.status || "active",
-        createdAt: userMeta.createdAt,
-        lastActiveAt: userMeta.lastActiveAt || userMeta.lastSync,
-        authMethod: userMeta.authMethod || "google",
-        extensionVersion: userMeta.extensionVersion || "",
-        extensionBrowser: userMeta.extensionBrowser || "",
-        adminNotes: userMeta.adminNotes || "",
-        entitlement: ent ? { planId: ent.planId, status: ent.status, expiresAt: ent.expiresAt, source: String(ent.sourcePaymentId || "").startsWith("admin_grant_") ? "admin_grant" : "razorpay" } : null,
-        legal: legalAcc ? { termsVersion: legalAcc.termsVersion, privacyVersion: legalAcc.privacyVersion, analyticsOptIn: Boolean(legalAcc.analyticsOptIn), acceptedAt: legalAcc.acceptedAt } : null
-      }
-    });
+    try {
+      const reason = String(urlObj.searchParams.get("reason") || req.headers["x-audit-reason"] || "").trim();
+      const userMeta = await db.getUserById(targetUserId);
+      if (!userMeta) return sendJson(res, 404, { ok: false, error: "User not found" });
+      await db.recordAdminAuditLog({
+        adminUserId: activeUser.id,
+        adminEmail: activeUser.email,
+        action: "admin_user_metadata_viewed",
+        targetUserId,
+        reason: reason || "Support metadata inspection"
+      });
+      const envName = planCatalog.getPaymentEnvironment(process.env.RAZORPAY_KEY_ID);
+      const [ent, legalAcc] = await Promise.all([
+        db.getEntitlement(targetUserId, envName === "live" ? "live" : "test").catch(() => null),
+        db.getLegalAcceptance(targetUserId, legalConfig.TERMS_VERSION, legalConfig.PRIVACY_VERSION).catch(() => null)
+      ]);
+      const maskEmailOp = (em) => {
+        if (!em || !em.includes("@")) return "";
+        const [u, d] = em.split("@");
+        return (u.length > 2 ? u[0] + "***" + u[u.length - 1] : u[0] + "***") + "@" + d;
+      };
+      sendJson(res, 200, {
+        ok: true,
+        user: {
+          id: userMeta.id,
+          emailMasked: maskEmailOp(userMeta.email),
+          nameMasked: userMeta.name ? String(userMeta.name).slice(0, 1) + "***" : "",
+          role: userMeta.role,
+          tier: ent && ent.status === "active" && (!ent.expiresAt || ent.expiresAt > Date.now()) ? "pro" : "free",
+          status: userMeta.status || "active",
+          createdAt: userMeta.createdAt,
+          lastActiveAt: userMeta.lastActiveAt || userMeta.lastSync,
+          authMethod: userMeta.authMethod || "google",
+          extensionVersion: userMeta.extensionVersion || "",
+          extensionBrowser: userMeta.extensionBrowser || "",
+          adminNotes: userMeta.adminNotes || "",
+          entitlement: ent ? { planId: ent.planId, status: ent.status, expiresAt: ent.expiresAt, source: String(ent.sourcePaymentId || "").startsWith("admin_grant_") ? "admin_grant" : "razorpay" } : null,
+          legal: legalAcc ? { termsVersion: legalAcc.termsVersion, privacyVersion: legalAcc.privacyVersion, analyticsOptIn: Boolean(legalAcc.analyticsOptIn), acceptedAt: legalAcc.acceptedAt } : null
+        }
+      });
+    } catch (_) {
+      sendJson(res, 503, { ok: false, error: "Account metadata is temporarily unavailable." });
+    }
     return;
   }
 
