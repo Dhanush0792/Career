@@ -1,3 +1,4 @@
+import { assessProfileMatch } from "./profile-match.js";
 import { WEBSITE, autofillPage, fillOutcome, getActiveTab, hasProfile, inspectPage, pageStatus, portalLabel } from "./workspace-page.js";
 import { prepareTargetedResume, downloadTargetedResume, pdfObjectUrl, attachTargetedResume, attachExistingResume } from "./targeted-resume-client.js";
 import { buildCoverLetterPdf } from "./resume-pdf-builder.js";
@@ -15,7 +16,6 @@ let page;
 let requestId = 0;
 let filling = false;
 let preparing = false;
-let reviewedResume;
 let matching = false;
 let drafting = false;
 let tracking = false;
@@ -248,25 +248,23 @@ function renderActions() {
   const profileReady = hasProfile(activeProfile);
   const descriptionReady = Boolean(page?.description);
   byId("spConnectLink").hidden = profileReady;
-  byId("dashFillBtn").disabled = filling || !page?.form || !profileReady;
+  const fillButton = byId("dashFillBtn");
+  fillButton.disabled = filling || !page?.form || !profileReady;
+  fillButton.textContent = filling ? "Filling the form…" : byId("spCopilotReviewCard").hidden ? "Prepare application" : "Check and fill again";
   byId("spMatchResumeBtn").disabled = matching || !descriptionReady || !profileReady;
   byId("spBuildTailoredBtn").disabled = preparing || !page?.form || !profileReady;
   byId("spQuickCoverBtn").disabled = drafting || preparing || !page?.form ||
     !descriptionReady || !page?.title || !page?.company || !profileReady;
   byId("spGenerateRoleResumeBtn").disabled = preparing || !page?.tabId || !profileReady;
-  byId("spBuildTailoredBtn").textContent = descriptionReady ? "Generate & attach resume" : "Attach default resume";
+  byId("spBuildTailoredBtn").textContent = descriptionReady ? "Generate & attach resume" : "Use default resume";
   byId("spApplyManualJdBtn").disabled = matching;
   byId("spResTabDownloadBtn").disabled = preparing || !page?.tabId;
   byId("spPreviewPdfBtn").disabled = preparing || !page?.tabId;
-  byId("spResTabAttachBtn").disabled = preparing || !page?.form;
   byId("spAttachExistingBtn").disabled = preparing || !page?.form || !byId("spExistingPdf").files.length;
-  byId("spAttachAndFillBtn").disabled = preparing || !page?.form || !profileReady || filling;
   byId("spResTabGenCoverBtn").disabled = drafting || !descriptionReady || !page?.title || !page?.company || !profileReady;
   const hasCover = Boolean(byId("spCoverLetterOutput").value.trim());
   for (const id of ["spResTabCopyCoverBtn", "spPreviewCoverBtn", "spDownloadCoverBtn"]) byId(id).disabled = !hasCover;
-  const readyResume = byId("spExistingPdf").files.length || reviewedResume?.isCurrent();
-  byId("spAttachReviewedBtn").disabled = preparing || !page?.form || (!hasCover && !readyResume);
-  for (const id of ["spAttachCoverBtn", "spInsertCoverBtn"]) byId(id).disabled = !hasCover || !page?.tabId;
+  byId("spInsertCoverBtn").disabled = !hasCover || !page?.tabId;
   const url = page?.url?.split("#")[0];
   const tracked = Boolean(url && applications.some(item => item.url?.split("#")[0] === url));
   byId("spTrackerSaveStatus").textContent = tracked ? "Saved to Tracker" : "";
@@ -276,7 +274,7 @@ function renderActions() {
   byId("spMarkSubmittedBtn").disabled = tracking || !page?.company || !page?.title;
   byId("spAutofillHint").textContent = !page ? "Checking whether the page has application fields." :
     !page.form ? "Open the application form to use your saved details." :
-    !profileReady ? "Connect your Career Profile to use autofill." : "Fill matching fields using your active persona.";
+    !profileReady ? "Connect your Career Profile to use autofill." : "Fill application fields using your Career Profile.";
 }
 
 function renderPage() {
@@ -292,9 +290,11 @@ function renderPage() {
   link.hidden = !jobUrl;
   if (jobUrl) link.href = jobUrl;
   else link.removeAttribute("href");
+  const needsJobDetails = !page.description || !page.title || !page.company;
+  byId("spOpenJobDetailsBtn").hidden = !needsJobDetails;
   byId("spPrepareStatus").textContent = !page.description
-    ? "Job description unavailable on this page. Open the listing or enter its details below."
-    : !page.title || !page.company ? "Add the job title and company to generate a cover letter." : "";
+    ? "Use a default resume, or add a job description to tailor your documents."
+    : needsJobDetails ? "Add the job title and company to generate a cover letter." : "";
   byId("spDocumentContext").textContent = page.description
     ? [page.title, page.company].filter(Boolean).join(" · ") || "Using the current job description"
     : "Open a listing or paste its description in Apply.";
@@ -308,7 +308,6 @@ async function refreshPage() {
   const samePage = page?.tabId === tab?.id && page?.url === tab?.url;
   const previous = samePage ? page : null;
   if (!samePage) {
-    reviewedResume = undefined;
     byId("spCorrectionApproval").replaceChildren();
     byId("spDocumentOptions").open = false;
     page = null;
@@ -319,6 +318,8 @@ async function refreshPage() {
     byId("spPortalTier").textContent = "Checking…";
     byId("spJobLink").hidden = true;
     byId("spCopilotReviewCard").hidden = true;
+    byId("spFinishStep").hidden = true;
+    byId("spMatchOptions").open = false;
     byId("spCopilotMatchCard").hidden = true;
     byId("spManualJdInput").value = "";
     byId("spManualRole").value = "";
@@ -400,6 +401,7 @@ async function executeAutofill(attachment = "") {
   byId("dashFillBtn").setAttribute("aria-busy", "true");
   const progress = byId("spAutofillProgress");
   progress.hidden = false;
+  progress.textContent = "Starting autofill…";
   try {
     const result = await autofillPage(job, activeProfile, message => { progress.textContent = message; });
     if (page !== job) return;
@@ -413,19 +415,17 @@ async function executeAutofill(attachment = "") {
 }
 
 let lastApplicationOutcome;
-function renderApplicationOutcome(result, attachment = "") {
+function renderApplicationOutcome(result, attachment = "", moveFocus = true) {
   lastApplicationOutcome = result;
   const count = result?.filledCount || result?.filled || 0;
   const detail = byId("spReviewDetails");
   detail.replaceChildren();
   const summary = document.createElement("p");
-  summary.textContent = fillOutcome(result);
+  summary.textContent = result?.ok
+    ? "Check the items below, then prepare any requested documents."
+    : fillOutcome(result);
   detail.append(summary);
-  if (result?.verifiedWrites > 0) {
-    const verification = document.createElement("p");
-    verification.textContent = `${count} of ${result.verifiedWrites} written fields retained their values at the final check.`;
-    detail.append(verification);
-  }
+  byId("spReviewTitleHint").textContent = "";
   const labels = {
     "manual-review": "Confirm this field on the application",
     "missing-profile-information": "Add the value in Career Profile or enter it on this application",
@@ -434,16 +434,19 @@ function renderApplicationOutcome(result, attachment = "") {
     "validation-failed": "The application did not retain or validate the value",
     "salary-review": "Confirm the currency and full annual amount in Career Profile or enter it manually.",
     "portal-reset": "The portal changed or cleared this value. Select it again on the form.",
-    "document-required": "Use the document controls above, or attach a file on the application"
+    "document-required": "Prepare the document below or attach it on the job site"
   };
   const flags = (result?.results || []).map((item, index) => ({ item, index }))
     .filter(({ item }) => Object.hasOwn(labels, item.status));
   if (flags.length) {
+    const required = flags.filter(({ item }) => item.required).length;
+    byId("spReviewTitleHint").textContent = required ? `${required} required ${required === 1 ? "field needs" : "fields need"} attention` : "Review the remaining fields";
+    flags.sort((a, b) => Number(Boolean(b.item.required)) - Number(Boolean(a.item.required)));
     const disclosure = document.createElement("details");
     disclosure.className = "inline-disclosure";
-    disclosure.open = true;
+    disclosure.open = required > 0;
     const title = document.createElement("summary");
-    title.textContent = `${flags.length} fields to review`;
+    title.textContent = `${flags.length} ${flags.length === 1 ? "item" : "items"} to review`;
     const list = document.createElement("ul");
     list.className = "review-field-list";
     const job = page;
@@ -451,7 +454,7 @@ function renderApplicationOutcome(result, attachment = "") {
       const row = document.createElement("li");
       const field = String(item.field || "Field").replace(/([a-z])([A-Z])/g, "$1 $2");
       const name = document.createElement("strong");
-      name.textContent = field;
+      name.textContent = item.required ? `${field} (required)` : field;
       const reason = document.createElement("span");
       reason.textContent = labels[item.status];
       row.append(name, reason);
@@ -486,12 +489,17 @@ function renderApplicationOutcome(result, attachment = "") {
     detail.append(note);
   }
   byId("spReviewStatus").textContent = count ? `${count} filled` : "No fields filled";
-  byId("spCopilotReviewCard").hidden = false;
-  window.requestAnimationFrame(() => {
-    const card = byId("spCopilotReviewCard");
-    card.scrollIntoView({ block: "start" });
-    card.querySelector("h2")?.focus({ preventScroll: true });
-  });
+  const card = byId("spCopilotReviewCard");
+  card.hidden = false;
+  byId("spFinishStep").hidden = !result?.ok;
+  renderActions();
+  if (moveFocus && !byId("dashboardView").hidden) {
+    window.requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.scrollIntoView({ block: "start", behavior: reduceMotion ? "instant" : "smooth" });
+      card.querySelector("h2")?.focus({ preventScroll: true });
+    });
+  }
 
 }
 
@@ -516,28 +524,60 @@ async function runMatch() {
   if (matching || !page?.description || !hasProfile(activeProfile)) return;
   const job = page;
   const profile = activeProfile;
-  const result = JDMatcher.matchKnownSkills(job.description, profile);
-  if (result.score === null) throw new Error("No recognizable skills found. Review the description or try a more detailed listing.");
+  const result = assessProfileMatch(job, profile);
   const control = byId("spMatchResumeBtn");
   matching = true;
   control.setAttribute("aria-busy", "true");
   renderActions();
   try {
-    await usageOperation("ats_match", () => {
+    const render = () => {
       if (job !== page || profile !== activeProfile) throw new Error("The job or Career Profile changed. Check the match again.");
       const summary = byId("spMatchSkillsSummary");
       summary.replaceChildren();
-      for (const [label, values] of [["Matched skills", result.matched], ["Missing or unconfirmed", result.missing]]) {
-        const item = document.createElement("p");
+      const coverage = document.createElement("p");
+      coverage.textContent = result.groups.length ? `${result.coverage}% of identified requirements assessed` :
+        "No supported requirements were identified. Review the original listing.";
+      summary.append(coverage);
+      for (const [rows, label] of [[result.conflicts, "Required conditions not met"], [result.unknown, "Required conditions need confirmation"]]) {
+        if (!rows.length) continue;
+        const note = document.createElement("p");
         const title = document.createElement("strong");
         title.textContent = label;
-        item.append(title, document.createTextNode(` · ${values?.slice(0, 10).join(", ") || "None identified"}`));
-        summary.append(item);
+        note.append(title, document.createTextNode(` · ${rows.map(item => item.label).join("; ")}`));
+        summary.append(note);
       }
-      byId("spMatchScoreBadge").textContent = `${result.score}%`;
+      const statuses = { meets: "Meets", partial: "Partially meets", conflict: "Does not meet", unknown: "Unknown" };
+      for (const group of result.groups) {
+        const section = document.createElement("details");
+        section.className = "inline-disclosure";
+        const heading = document.createElement("summary");
+        heading.textContent = `${group.label} · ${group.rows.filter(item => item.status === "meets").length} of ${group.rows.length} met`;
+        const requirements = document.createElement("ul");
+        requirements.className = "review-field-list";
+        for (const item of group.rows) {
+          const li = document.createElement("li");
+          const title = document.createElement("strong");
+          title.textContent = item.label;
+          const assessment = document.createElement("span");
+          assessment.textContent = [statuses[item.status], item.evidence || "Check the listing and your Career Profile."].join(" · ");
+          li.append(title, assessment);
+          if (item.source && item.source !== item.label) {
+            const source = document.createElement("span");
+            source.textContent = `Listing: ${item.source}`;
+            li.append(source);
+          }
+          requirements.append(li);
+        }
+        section.append(heading, requirements);
+        summary.append(section);
+      }
+      byId("spMatchScoreBadge").textContent = result.score === null ? "Insufficient evidence" : `${result.score}%`;
       byId("spCopilotMatchCard").hidden = false;
-      requestAnimationFrame(() => { byId("spMatchMeter").style.width = `${result.score}%`; });
-    });
+      byId("spMatchMeter").parentElement.hidden = result.score === null;
+      byId("spMatchMeter").style.width = `${result.score ?? 0}%`;
+    };
+    if (result.groups.length) await usageOperation("ats_match", render);
+    else render();
   } finally {
     matching = false;
     control.removeAttribute("aria-busy");
@@ -552,7 +592,7 @@ async function prepareResume(mode, role = "", quick = false) {
   const template = byId("spCopilotTemplate").value;
   if (!job?.tabId) return;
   const status = byId(quick ? "spQuickDocumentStatus" : "spAttachStatusBadge");
-  const control = quick ? byId("spBuildTailoredBtn") : byId({ download: "spResTabDownloadBtn", preview: "spPreviewPdfBtn", attach: "spResTabAttachBtn", both: "spAttachAndFillBtn" }[mode]);
+  const control = quick ? byId("spBuildTailoredBtn") : byId(mode === "download" ? "spResTabDownloadBtn" : "spPreviewPdfBtn");
   preparing = true;
   control.setAttribute("aria-busy", "true");
   renderActions();
@@ -570,18 +610,16 @@ async function prepareResume(mode, role = "", quick = false) {
       const master = stored ? { name: stored.fileName, data: `data:application/pdf;base64,${stored.fileData}` } :
         profile.uploadedDocs?.masterResume_doc;
       const data = /^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/i.exec(master?.data || "")?.[1];
-      if (!data || data.length > 14_000_000 || !atob(data.slice(0, 12)).startsWith("%PDF-")) {
-        byId("spDocumentOptions").open = true;
-        byId("spExistingPdf").closest("details").open = true;
-        status.textContent = "No default PDF saved. Create one in Resume Studio or choose an existing PDF below.";
-        return;
+      if (data && data.length <= 14_000_000 && atob(data.slice(0, 12)).startsWith("%PDF-")) {
+        pdf = { fileData: data, fileName: master.name || "Resume.pdf", tabId: job.tabId, url: job.url, isCurrent };
+      } else {
+        status.textContent = "No saved default PDF. Creating a resume from Career Profile…";
+        pdf = await prepareTargetedResume(job, "F01", isCurrent, "", true);
       }
-      pdf = { fileData: data, fileName: master.name || "Resume.pdf", tabId: job.tabId, url: job.url, isCurrent };
     } else {
       pdf = await prepareTargetedResume(job, role ? "F01" : template, isCurrent, role);
     }
     const documentName = role ? `${role} resume` : defaultResume ? "Default resume" : "Targeted resume";
-    if (mode === "preview" || mode === "download") reviewedResume = pdf;
     if (mode === "download") {
       downloadTargetedResume(pdf);
       status.textContent = `${documentName} download started.`;
@@ -591,10 +629,7 @@ async function prepareResume(mode, role = "", quick = false) {
     } else {
       await attachTargetedResume(pdf);
       status.textContent = "File selected. Check upload status on the application page.";
-      if (mode === "both") {
-        openView("dashboardView");
-        await executeAutofill(status.textContent);
-      }
+
     }
   } catch (error) {
     if (/unknown template id/i.test(error.message)) {
@@ -782,6 +817,11 @@ action("setNewPersonaBtn", addPersona);
 action("saveProfileBottomBtn", saveProfileFromForm);
 action("dashFillBtn", () => executeAutofill());
 action("spMatchResumeBtn", runMatch);
+action("spOpenJobDetailsBtn", () => {
+  byId("spMatchOptions").open = true;
+  byId("spManualJobDetails").open = true;
+  byId("spManualRole").focus();
+});
 action("spApplyManualJdBtn", async () => {
   const description = byId("spManualJdInput").value.trim();
   if (description.length < 45) throw new Error("Paste at least 45 characters from the job listing, including its responsibilities or requirements.");
@@ -811,8 +851,6 @@ action("spBuildTailoredBtn", async () => {
 });
 action("spResTabDownloadBtn", () => prepareResume("download"));
 action("spPreviewPdfBtn", () => prepareResume("preview"));
-action("spResTabAttachBtn", () => prepareResume("attach"));
-action("spAttachAndFillBtn", () => prepareResume("both"));
 action("spAttachExistingBtn", async () => {
   if (preparing || !page?.form) return;
   const job = page;
@@ -916,46 +954,6 @@ action("spPreviewCoverBtn", () => {
   });
 });
 action("spDownloadCoverBtn", () => downloadTargetedResume(currentCoverPdf()));
-action("spAttachCoverBtn", async () => {
-  await attachTargetedResume(currentCoverPdf(), "cover-letter");
-  showToast("Cover letter selected. Check the portal upload status.");
-});
-action("spAttachReviewedBtn", async () => {
-  if (preparing || !page?.form) return;
-  const job = page;
-  const persona = activeProfile;
-  const chosen = byId("spExistingPdf").files[0];
-  const resume = reviewedResume?.isCurrent() ? reviewedResume : null;
-  const cover = byId("spCoverLetterOutput").value.trim() ? currentCoverPdf() : null;
-  const status = byId("spAttachStatusBadge");
-  const outcomes = [];
-  preparing = true;
-  renderActions();
-  try {
-    if (chosen || resume) {
-      try {
-        if (chosen) await attachExistingResume(chosen, { ...job, isCurrent: () => page === job && activeProfile === persona });
-        else await attachTargetedResume(resume);
-        outcomes.push("Resume selected");
-      } catch (error) {
-        outcomes.push(`Resume: ${error.message}`);
-      }
-    }
-    if (cover) {
-      try {
-        await attachTargetedResume(cover, "cover-letter");
-        outcomes.push("Cover letter selected");
-      } catch (error) {
-        outcomes.push(`Cover letter: ${error.message}`);
-      }
-    }
-    if (page === job) status.textContent = outcomes.join(" · ");
-    showToast(outcomes.join(" · "));
-  } finally {
-    preparing = false;
-    renderActions();
-  }
-});
 action("spInsertCoverBtn", async () => {
   const job = page;
   const persona = activeProfile;
@@ -979,7 +977,7 @@ action("spReviewCorrectionsBtn", async () => {
   }, { frameId: 0 });
   if (page !== job || activeProfileId !== personaId) return;
   if (Array.isArray(reviewed?.results) && lastApplicationOutcome) {
-    renderApplicationOutcome({ ...lastApplicationOutcome, results: reviewed.results });
+    renderApplicationOutcome({ ...lastApplicationOutcome, results: reviewed.results }, "", false);
   }
   const list = byId("spCorrectionApproval");
   list.replaceChildren();
@@ -1074,7 +1072,7 @@ function showApplicationState(state) {
   progress.hidden = !state.stage;
   progress.textContent = state.stage || "";
   if (state.outcome) {
-    renderApplicationOutcome(state.outcome);
+    if (!filling) renderApplicationOutcome(state.outcome, "", byId("spCopilotReviewCard").hidden);
     loadTrackerData().catch(() => {});
   }
 }
@@ -1084,7 +1082,8 @@ chrome.runtime.onMessage.addListener(message => {
     showApplicationState(message);
   }
   if (message?.type === "jobxapply:profileUpdated") {
-    loadStoredProfiles().catch(() => {});
+    byId("spCopilotMatchCard").hidden = true;
+    loadStoredProfiles().then(renderActions).catch(() => {});
     refreshPlan().catch(() => {});
   }
 });

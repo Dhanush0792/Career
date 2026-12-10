@@ -150,7 +150,7 @@ async function fill() {
   filling = true;
   updateFillButton();
   byId("apply").setAttribute("aria-busy", "true");
-  setStatus("status", "");
+  setStatus("status", "Starting autofill…");
   try {
     const run = autofillPage(page, profile, message => setStatus("status", message));
     const opened = workspaceWindowId != null && chrome.sidePanel?.open

@@ -5,7 +5,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 async function main() {
-  const extension = path.resolve("extension");
+  const extension = path.resolve(process.env.JXA_EXTENSION_DIR || "extension");
   const profileDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "jxa-edge-"));
   const context = await chromium.launchPersistentContext(profileDirectory, {
     channel: "msedge", headless: false,
@@ -20,6 +20,7 @@ async function main() {
       body: `<!doctype html><meta charset="utf-8"><title>Application fixture</title>
       <style>body{font:16px system-ui;margin:32px}label{display:block;margin:10px 0}[hidden]{display:none!important}fieldset{width:430px}</style>
       <h1>Fictional application fixture</h1>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"JobPosting","title":"Software Engineer","hiringOrganization":{"name":"Example Systems"},"description":"Job description: Build internal tools. Requirements: Java and a bachelor's degree."}</script>
       <form id="application">
         <label>First Name <input id="first_name"></label>
         <label>Last Name <input id="last_name"></label>
@@ -35,6 +36,8 @@ async function main() {
           <label>End date year <input id="end_year" type="number"></label>
           <label>Start date <input id="start_combined" type="month"></label>
         </fieldset>
+        <label>Photo <input type="file" accept="image/*"></label>
+        <label>Transcripts <input type="file"></label>
         <label>Resume <input id="resume" type="file" accept=".pdf"></label>
         <label>Cover letter <input id="cover_letter" type="file" accept=".pdf"></label>
         <label>Cover letter <textarea id="letter"></textarea></label>
@@ -65,6 +68,13 @@ async function main() {
               list.replaceChildren();
               if (label === "Other") document.querySelector("#custom").hidden = false;
             };
+            if (list.id === "cities") {
+              const unrelated = document.createElement("div");
+              unrelated.role = "option";
+              unrelated.textContent = "Bangalore, California, United States";
+              unrelated.onclick = () => { input.value = unrelated.textContent; };
+              list.append(unrelated);
+            }
             list.append(option);
           });
         }
@@ -82,7 +92,7 @@ async function main() {
       return chrome.tabs.sendMessage(tab.id, { expectedUrl: url, ...message }, { frameId: 0 });
     }, { url, message });
     const profile = {
-      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru", address: "8 Example Street", noticePeriodDays: "30 days", currentFixedSalary: "450,000", expectedFixedSalary: "4", expectedSalaryCurrency: "INR",
+      fullName: "Alex Robin Morgan", firstName: "Alex", lastName: "Morgan", city: "Bengaluru", state: "Karnataka", country: "India", address: "8 Example Street", noticePeriodDays: "30 days", currentFixedSalary: "450,000", expectedFixedSalary: "4", expectedSalaryCurrency: "INR",
       eduGrad_college: "Example Institute",
       educationEntries: [{ institution: "Example Institute", degree: "Bachelor of Science", startDate: "2021-08", endDate: "2025" },
         { institution: "Example High School", degree: "Secondary school" }]
@@ -92,6 +102,7 @@ async function main() {
     const elapsedMs = Math.round(performance.now() - start);
     assert.equal(result.ok, true);
     assert.equal(result.filledCount, 12);
+    assert.equal(result.results.some(item => /^(?:Photo|Transcripts)$/.test(item.field)), false);
     assert.equal(await page.locator("#start_combined").inputValue(), "2021-08");
     assert.equal(await page.locator("#ctc").inputValue(), "450000");
     assert.equal(await page.locator("#expected").inputValue(), "");
@@ -146,6 +157,45 @@ async function main() {
     const explicit = await send({ type: "jobxapply:applyAutofill", profile: { ...profile, expectedFixedSalary: "4 LPA" } });
     assert.equal(explicit.ok, true);
     assert.equal(await page.locator("#expected").inputValue(), "400000");
+    await worker.evaluate(async profile => {
+      const realFetch = globalThis.fetch;
+      globalThis.restoreFixtureFetch = () => { globalThis.fetch = realFetch; };
+      globalThis.fetch = async (input, options) => {
+        const endpoint = new URL(typeof input === "string" ? input : input.url);
+        const json = body => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
+        if (endpoint.pathname.endsWith("/usage/autofill/authorize")) {
+          return json({ ok: true, operationId: JSON.parse(options.body).operationId, tier: "free" });
+        }
+        if (endpoint.pathname.endsWith("/usage/autofill/complete")) return json({ ok: true });
+        if (endpoint.pathname.endsWith("/tracker")) {
+          if (options?.method === "POST") {
+            globalThis.fixtureTrackerPost = JSON.parse(options.body).applications;
+            return json({ ok: true });
+          }
+          return json({ applications: [] });
+        }
+        return new Response(null, { status: 503 });
+      };
+      await chrome.storage.local.set({ jobxapplyProfile: profile, jobxapplyToken: "fixture-only-session" });
+    }, profile);
+    await page.reload();
+    await page.locator("#jxa-pill-drag").waitFor();
+    await page.locator("#jxa-floating-fill-pill").click();
+    await page.waitForFunction(() => document.getElementById("jxa-pill-text")?.textContent?.includes("12 filled"));
+    assert.equal(await page.locator("#first_name").inputValue(), "Alex");
+    assert.equal(await page.evaluate(() => submissions), 0);
+    const trackerRecord = await worker.evaluate(async () => {
+      for (let attempt = 0; attempt < 40 && !globalThis.fixtureTrackerPost?.length; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      return globalThis.fixtureTrackerPost?.[0];
+    });
+    assert.equal(trackerRecord?.company, "Example Systems");
+    assert.equal(trackerRecord?.status, "preparing");
+    await worker.evaluate(async () => {
+      await chrome.storage.local.remove(["jobxapplyToken", "jobxapplyApplications"]);
+      globalThis.restoreFixtureFetch();
+    });
     const { getPortalRule } = await import("../extension/shared.js");
     for (const [address, portal] of [
       ["https://jobs.ashbyhq.com/example/job/application", "Ashby"],
@@ -165,6 +215,7 @@ async function main() {
       ["https://example.oraclecloud.com/console", "Unknown"]
     ]) assert.equal(getPortalRule(address).portal, portal, address);
     for (const address of ["https://apply.workable.com/example/j/TEST/apply/", "https://careers.example.test/opening/42"]) {
+      const workable = address.includes("workable.com");
       await context.route(address, route => route.fulfill({ contentType: "text/html", body: `
         <title>Candidate application</title>
         <form id="newsletter"><label>Name <input></label><label>Email <input type="email"></label></form>
@@ -174,28 +225,53 @@ async function main() {
           <label>Email <input autocomplete="email"></label>
           <label>City <input autocomplete="address-level2"></label>
           <label>Address (Optional) <input id="address"></label>
+          ${workable ? `<div class="education-entry">
+            <label>School <input id="workable-school"></label>
+            <label>Degree <input id="workable-degree"></label>
+            <label>Start date <input id="workable-start" placeholder="MM/YYYY"></label>
+          </div>
+          <div><span>Experience (Optional)</span><button type="button" onclick="this.parentElement.innerHTML = '<section data-employment-entry><label>Company <input id=workable-employer></label><label>Title <input id=workable-role></label></section>'">+ Add</button></div>` : ""}
         </section>
       ` }));
       await page.goto(address);
       const answer = await worker.evaluate(async ({ address, profile }) => {
         const tab = (await chrome.tabs.query({})).find(item => item.url === address);
         return chrome.tabs.sendMessage(tab.id, { type: "jobxapply:applyAutofill", expectedUrl: address, profile });
-      }, { address, profile: { ...profile, address: "", email: "candidate@example.test", country: "India" } });
-      const workable = address.includes("workable.com");
-      assert.equal(answer.filledCount, workable ? 5 : 4, address);
-      assert.equal(await page.locator("#address").inputValue(), workable ? "Bengaluru, India" : "");
+      }, { address, profile: { ...profile, address: "", email: "candidate@example.test",
+        city: "Bengaluru, India", state: "Karnataka", country: "India",
+        experienceList: [{ organization: "Example Systems", role: "Developer" }] } });
+      assert.equal(answer.filledCount, workable ? 10 : 4, JSON.stringify(answer));
+      if (workable) {
+        assert.equal(await page.locator("#workable-start").inputValue(), "08/2021");
+        assert.equal(await page.locator("#workable-employer").inputValue(), "Example Systems");
+      }
+      assert.equal(await page.locator("#address").inputValue(), workable ? "Bengaluru, Karnataka, India" : "");
       assert.equal(await page.locator("[autocomplete=given-name]").inputValue(), "Alex");
       assert.equal(await page.locator("[autocomplete=address-level2]").inputValue(), "Bengaluru");
       assert.equal(await page.locator("#newsletter input[type=email]").inputValue(), "");
     }
     const sidebar = await context.newPage();
     const extensionId = new URL(worker.url()).host;
+    await sidebar.addInitScript(() => {
+      if (!globalThis.chrome?.runtime?.sendMessage) return;
+      const send = chrome.runtime.sendMessage.bind(chrome.runtime);
+      chrome.runtime.sendMessage = (message, ...args) => {
+        if (message?.type === "jobxapply:getApplicationState" && globalThis.fixtureOutcome) {
+          return Promise.resolve({ outcome: globalThis.fixtureOutcome });
+        }
+        if (["jobxapply:authorizeUsage", "jobxapply:completeUsage"].includes(message?.type)) {
+          return Promise.resolve({ ok: true });
+        }
+        return send(message, ...args);
+      };
+    });
+    await worker.evaluate(profile => chrome.storage.local.set({ jobxapplyProfile: { ...profile, willingToTravel: true } }), profile);
     await sidebar.goto(`chrome-extension://${extensionId}/sidepanel.html`);
     await sidebar.getByRole("button", { name: "Prepare application" }).waitFor();
     assert.equal(await sidebar.getByRole("tab", { name: "Resumes" }).count(), 0);
     await sidebar.getByRole("button", { name: "Use an existing resume" }).click();
     assert.ok(await sidebar.locator("#spExistingPdf").isVisible());
-    assert.ok(await sidebar.locator("#spAttachReviewedBtn").isDisabled());
+    assert.equal(await sidebar.locator("#spAttachReviewedBtn").count(), 0);
     assert.equal(await sidebar.locator("#spExistingPdf").evaluate(el => el.closest('[role="tabpanel"]').id), "dashboardView");
     await sidebar.setViewportSize({ width: 380, height: 580 });
     assert.equal(await sidebar.locator("#spPreviewBeforeAttach").isVisible(), true);
@@ -206,10 +282,46 @@ async function main() {
     await sidebar.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     assert.equal(await sidebar.getByRole("dialog").isVisible(), false);
     assert.ok(await sidebar.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await sidebar.locator("#spMatchOptions").evaluate(node => node.open), false);
+    await sidebar.getByRole("button", { name: "Add job details" }).click();
+    assert.equal(await sidebar.locator("#spManualRole").evaluate(node => node === document.activeElement), true);
+    await sidebar.locator("#spManualRole").fill("Retail assistant");
+    await sidebar.locator("#spManualJdInput").fill("Requirements\n- Must be willing to travel.\n- Must join within 15 days.");
+    await sidebar.locator("#spApplyManualJdBtn").click();
+    await sidebar.getByRole("button", { name: "Check match" }).click();
+    await sidebar.getByText("Required conditions not met", { exact: true }).waitFor();
+    assert.match(await sidebar.locator("#spMatchScoreBadge").textContent(), /50%/);
+    assert.match(await sidebar.locator("#spMatchSkillsSummary").textContent(), /100% of identified requirements assessed/);
+    await sidebar.emulateMedia({ reducedMotion: "reduce" });
+    await sidebar.evaluate(() => {
+      globalThis.fixtureOutcome = {
+        ok: true, filledCount: 12,
+        results: [{ field: "Location", required: true, status: "no-matching-option" }]
+      };
+    });
+    await sidebar.locator("#spRefreshJobBtn").click();
+    await sidebar.locator("#reviewTitle").waitFor();
+    assert.match(await sidebar.locator("#spReviewTitleHint").textContent(), /1 required field/);
+    assert.ok(await sidebar.locator("#finishTitle").isVisible());
+    await sidebar.waitForFunction(() => document.activeElement?.id === "reviewTitle");
+    assert.equal(await sidebar.locator("#spCopilotReviewCard").evaluate(node => getComputedStyle(node).animationName), "none");
+    for (const width of [320, 380, 560]) {
+      await sidebar.setViewportSize({ width, height: 768 });
+      assert.ok(await sidebar.locator(".sp-main").evaluate(node => node.scrollWidth <= node.clientWidth));
+    }
+    if (process.env.JXA_ARTIFACTS) {
+      await sidebar.setViewportSize({ width: 380, height: 768 });
+      await sidebar.screenshot({ path: path.join(process.env.JXA_ARTIFACTS, "jobxapply-apply-review.png") });
+    }
     const popup = await context.newPage();
     await popup.goto(`chrome-extension://${extensionId}/popup.html`);
     await popup.locator("#popupConnection[data-connected]").waitFor();
     assert.ok(await popup.locator("#popupConnection").isVisible());
+    assert.equal(await popup.locator("#autofillView details").evaluate(node => node.open), false);
+    if (process.env.JXA_ARTIFACTS) {
+      await popup.setViewportSize({ width: 380, height: 580 });
+      await popup.screenshot({ path: path.join(process.env.JXA_ARTIFACTS, "jobxapply-popup.png") });
+    }
     console.log(JSON.stringify({ browser: await worker.evaluate(() => navigator.userAgent), elapsedMs, result }, null, 2));
   } finally {
     await context.close();

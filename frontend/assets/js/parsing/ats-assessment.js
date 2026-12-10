@@ -274,5 +274,15 @@
       originalTitle: jd.jobTitle, normalizedRole: role?.title || titleOverride || normalizedTitle, titleOverride,
       summaries, summaryChecks, summary: take(resume.summary, 1600) };
   }
-  return { assess };
+  function assessQualifications(candidate, jd, title, now = new Date()) {
+    const sections = [{ canonical: "skills", text: candidate.skills.join("\n") }];
+    const evidence = skillEvidence(candidate, sections);
+    return {
+      skills: skillRequirements(jd, evidence),
+      experience: evaluateExperience(jd, candidate, title || jd.jobTitle, now),
+      education: evaluateEducation(jd, candidate)
+    };
+  }
+
+  return { assess, assessQualifications };
 });

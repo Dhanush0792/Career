@@ -1,18 +1,18 @@
 let prepared;
 let pending;
 
-async function activeTabForJob(job, role) {
+async function activeTabForJob(job, role, baseline) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || job.tabId !== tab.id || job.url !== tab.url || (!role && !job.description?.trim())) {
+  if (!tab?.id || job.tabId !== tab.id || job.url !== tab.url || (!baseline && !role && !job.description?.trim())) {
     throw new Error("Load a job description from the active application before generating a resume.");
   }
   return tab;
 }
 
-export async function prepareTargetedResume(job, templateId, isCurrent, role = "") {
-  const tab = await activeTabForJob(job, role);
+export async function prepareTargetedResume(job, templateId, isCurrent, role = "", baseline = false) {
+  const tab = await activeTabForJob(job, role, baseline);
   if (!isCurrent()) throw new Error("The job, profile or template changed. Try again.");
-  const key = JSON.stringify([tab.id, tab.url, job.description, templateId, role]);
+  const key = JSON.stringify([tab.id, tab.url, job.description, templateId, role, baseline]);
   if (prepared?.key === key && prepared.isCurrent()) return prepared;
   if (pending?.key === key && pending.isCurrent()) return pending.promise;
   const promise = (async () => {
@@ -21,10 +21,11 @@ export async function prepareTargetedResume(job, templateId, isCurrent, role = "
       templateId,
       jdText: job.description,
       role,
+      baseline,
       operationId: crypto.randomUUID()
     });
     if (!result?.ok) throw new Error(result?.error || "Resume generation failed.");
-    await activeTabForJob(job, role);
+    await activeTabForJob(job, role, baseline);
     if (!isCurrent()) throw new Error("The job, profile or template changed during generation. Try again.");
     prepared = { ...result, tabId: tab.id, url: tab.url, key, isCurrent };
     return prepared;

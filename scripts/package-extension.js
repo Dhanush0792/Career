@@ -26,6 +26,7 @@ const ALLOWLIST_FILES = [
   "profile.html",
   "profile.js",
   "jd-matcher.js",
+  "profile-match.js",
   "cover-letter-engine.js",
   "resume-pdf-builder.js",
   "targeted-resume-client.js",
@@ -69,6 +70,15 @@ function main() {
     const src = path.join(EXT_DIR, dir);
     if (fs.existsSync(src)) {
       copyRecursive(src, path.join(STAGE_DIR, dir));
+    }
+  }
+
+  for (const name of ["skill-taxonomy", "section-classifier", "layout-normalizer", "jd-parser", "ats-assessment"]) {
+    const filename = name + ".js";
+    const canonical = path.join(ROOT, "frontend", "assets", "js", "parsing", filename);
+    const bundled = path.join(STAGE_DIR, "assets", "match", filename);
+    if (!fs.readFileSync(canonical).equals(fs.readFileSync(bundled))) {
+      throw new Error(`Refresh extension/assets/match/${filename} from the canonical parser before packaging.`);
     }
   }
 

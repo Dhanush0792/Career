@@ -35,41 +35,34 @@
         </div>
       </article>
 
-      <section class="action-card" aria-labelledby="autofillTitle">
-        <div><h2 id="autofillTitle">Autofill</h2><p id="spAutofillHint">Checking whether the page has application fields.</p></div>
+      <section class="action-card apply-step" id="spFillStep" aria-labelledby="autofillTitle">
+        <div class="step-heading"><span class="step-index" aria-hidden="true">1</span><div><h2 id="autofillTitle">Fill the form</h2><p id="spAutofillHint">Checking whether the page has application fields.</p></div></div>
         <button type="button" class="button primary" id="dashFillBtn" disabled>Prepare application</button>
         <a id="spConnectLink" href="https://jobxapply.netlify.app/extension-setup.html" target="_blank" rel="noopener" hidden>Connect your profile ↗</a>
+        <div class="operation apply-progress" id="spAutofillProgress" role="status" hidden></div>
+        <button type="button" class="button compact" id="spStopAutofillBtn" hidden>Stop autofill</button>
       </section>
-      <div class="operation" id="spAutofillProgress" role="status" hidden></div>
-      <button type="button" class="button" id="spStopAutofillBtn" hidden>Stop autofill</button>
 
-      <section class="sp-card workflow" aria-labelledby="prepareTitle">
-        <h2 id="prepareTitle">Job match and documents</h2>
-        <div class="workflow-row">
-          <span class="tile tile-match" aria-hidden="true">◎</span>
-          <div><h3>Match estimate</h3><p>Compare job requirements with your profile.</p></div>
-          <button type="button" class="button compact" id="spMatchResumeBtn" disabled>Check match</button>
-        </div>
-        <section class="match-result" id="spCopilotMatchCard" aria-labelledby="matchResultTitle" hidden>
-          <div class="card-heading"><h3 id="matchResultTitle">Estimated profile match</h3><output id="spMatchScoreBadge"></output></div>
-          <div class="meter"><div id="spMatchMeter"></div></div>
-          <div class="match-summary" id="spMatchSkillsSummary"></div>
-          <details class="inline-disclosure">
-            <summary>How this is estimated</summary>
-            <p>The percentage reflects how many recognizable skills from the listing appear in your profile. Review the full description for requirements outside this estimate.</p>
-          </details>
-        </section>
-        <div class="workflow-row">
-          <span class="tile tile-resume" aria-hidden="true">▤</span>
-          <div><h3>Resume and cover letter</h3><p>Review files before attaching.</p></div>
-          <button type="button" class="button compact" id="spBuildTailoredBtn">Generate &amp; attach resume</button>
-        </div>
-        <div class="stack">
-          <label class="preview-choice"><input type="checkbox" id="spPreviewBeforeAttach"> Preview before attaching</label>
+      <section class="sp-card apply-step" id="spCopilotReviewCard" aria-labelledby="reviewTitle" hidden>
+        <div class="card-heading review-heading"><span class="step-index" aria-hidden="true">2</span><h2 id="reviewTitle" tabindex="-1">Review the form</h2><span class="tag" id="spReviewStatus"></span></div>
+        <p class="review-title-hint" id="spReviewTitleHint"></p>
+        <div id="spReviewDetails" class="stack"></div>
+        <button type="button" class="button compact" id="spReviewCorrectionsBtn">Review corrected answers</button>
+        <div id="spCorrectionApproval" class="stack" aria-live="polite"></div>
+        <a class="review-next" href="#spDocumentsStep">Continue to documents ↓</a>
+      </section>
+      <section class="sp-card workflow apply-step" id="spDocumentsStep" aria-labelledby="prepareTitle">
+        <div class="step-heading"><span class="step-index" aria-hidden="true">3</span><div><h2 id="prepareTitle">Prepare documents</h2><p>Use the files this application asks for.</p></div></div>
+        <label class="preview-choice"><input type="checkbox" id="spPreviewBeforeAttach"> Preview before attaching</label>
+        <div class="document-actions">
+          <button type="button" class="button" id="spBuildTailoredBtn">Generate &amp; attach resume</button>
           <button type="button" class="button" id="spQuickCoverBtn">Generate &amp; attach cover letter</button>
-          <p id="spQuickDocumentStatus" role="status"></p>
         </div>
-        <p id="spPrepareStatus" class="status" role="status"></p>
+        <p id="spQuickDocumentStatus" role="status"></p>
+        <div class="document-note">
+          <p id="spPrepareStatus" class="status" role="status"></p>
+          <button type="button" class="link-button" id="spOpenJobDetailsBtn" hidden>Add job details</button>
+        </div>
         <button type="button" class="button compact" id="spUseExistingResumeBtn">Use an existing resume</button>
         <details class="inline-disclosure" id="spRoleResumeOptions">
           <summary>Generate a resume for a role</summary>
@@ -82,38 +75,12 @@
             <button type="button" class="button" id="spGenerateRoleResumeBtn">Preview role-based resume</button>
           </div>
         </details>
-        <details class="inline-disclosure" id="spManualJobDetails">
-          <summary>Enter or edit job details</summary>
-          <div class="stack">
-            <label for="spManualRole">Job title</label>
-            <input id="spManualRole" maxlength="120">
-            <label for="spManualCompany">Company</label>
-            <input id="spManualCompany" maxlength="120">
-            <label for="spManualJdInput">Job description</label>
-            <textarea id="spManualJdInput" rows="4" placeholder="Paste the responsibilities and requirements"></textarea>
-            <button type="button" class="button" id="spApplyManualJdBtn">Use this description</button>
-          </div>
-        </details>
-      </section>
-
-      <section class="sp-card" id="spCopilotReviewCard" aria-labelledby="reviewTitle" hidden>
-        <div class="card-heading"><h2 id="reviewTitle" tabindex="-1">Review the application</h2><span class="tag" id="spReviewStatus"></span></div>
-        <div id="spReviewDetails" class="stack"></div>
-        <button type="button" class="button compact" id="spReviewCorrectionsBtn">Review corrected answers</button>
-        <div id="spCorrectionApproval" class="stack" aria-live="polite"></div>
-        <a href="https://jobxapply.netlify.app/profile-setup.html#answers" target="_blank" rel="noopener">Open Saved answers ↗</a>
-        <div class="sp-grid-2">
-          <button type="button" class="button" id="dashLogAppBtn" hidden>Save job</button>
-          <button type="button" class="button" id="spMarkSubmittedBtn">Confirm submission</button>
-        </div>
-      </section>
       <details class="disclosure" id="spDocumentOptions">
-        <summary>Document options</summary>
+        <summary>Templates, existing PDFs and draft tools</summary>
         <div class="stack">
-          <button type="button" class="button primary" id="spAttachReviewedBtn" disabled>Attach approved documents</button>
-      <div class="page-heading"><h2>Documents</h2><a class="button compact" href="https://jobxapply.netlify.app/resume-builder.html" target="_blank" rel="noopener">Resume Studio ↗</a></div>
+      <div class="page-heading"><h3>More resume options</h3><a class="button compact" href="https://jobxapply.netlify.app/resume-builder.html" target="_blank" rel="noopener">Resume Studio ↗</a></div>
       <div class="sp-card document-card" id="spCopilotPrepCard">
-        <div class="card-heading"><span class="tile tile-resume" aria-hidden="true">▤</span><div><h2>Targeted resume</h2><p id="spDocumentContext">Open a listing or paste its description in Apply.</p></div></div>
+        <div class="card-heading"><span class="tile tile-resume" aria-hidden="true">▤</span><div><h2>Resume settings</h2><p id="spDocumentContext">Open a listing or paste its description in Apply.</p></div></div>
         <div class="field">
           <label for="spCopilotTemplate">Resume template</label>
           <select id="spCopilotTemplate">
@@ -141,10 +108,8 @@
         </div>
         <div class="sp-grid-2">
           <button type="button" class="button primary" id="spResTabDownloadBtn" disabled>Download PDF</button>
-          <button type="button" class="button" id="spResTabAttachBtn" disabled>Attach to form</button>
         </div>
-        <button type="button" class="link-button" id="spPreviewPdfBtn" disabled>Preview PDF</button>
-        <button type="button" class="link-button" id="spAttachAndFillBtn" disabled>Attach and autofill</button>
+        <button type="button" class="link-button" id="spPreviewPdfBtn" disabled>Preview draft</button>
         <p class="status" id="spAttachStatusBadge" role="status"></p>
       </div>
       <details class="disclosure">
@@ -159,11 +124,10 @@
       <div class="sp-card document-card cover-card">
         <div class="card-heading"><span class="tile tile-cover" aria-hidden="true">◇</span><div><h2>Cover letter</h2><p>Generate a draft from your profile and the job description.</p></div></div>
         <div class="sp-grid-2">
-          <button type="button" class="button" id="spResTabGenCoverBtn" disabled>Generate draft</button>
+          <button type="button" class="button" id="spResTabGenCoverBtn" disabled>Regenerate draft</button>
           <button type="button" class="button" id="spResTabCopyCoverBtn">Copy letter</button>
-          <button type="button" class="button" id="spPreviewCoverBtn">Preview PDF</button>
+          <button type="button" class="button" id="spPreviewCoverBtn">Preview draft</button>
           <button type="button" class="button" id="spDownloadCoverBtn">Download PDF</button>
-          <button type="button" class="button" id="spAttachCoverBtn">Attach PDF to form</button>
 
           <button type="button" class="button" id="spInsertCoverBtn">Insert text into form</button>
         </div>
@@ -172,7 +136,50 @@
       </div>
         </div>
       </details>
-      <details class="disclosure"><summary>Saved answers</summary><div id="dashSnippetList" class="list"></div></details>
+      </section>
+      <section class="sp-card apply-step finish-step" id="spFinishStep" aria-labelledby="finishTitle" hidden>
+        <div class="step-heading"><span class="step-index" aria-hidden="true">4</span><div><h2 id="finishTitle">Finish on the job site</h2><p>Check the form and submit it on the employer’s site. Then update Tracker.</p></div></div>
+        <div class="sp-grid-2">
+          <button type="button" class="button" id="dashLogAppBtn" hidden>Save job</button>
+          <button type="button" class="button" id="spMarkSubmittedBtn">Mark as submitted in Tracker</button>
+        </div>
+      </section>
+      <details class="disclosure optional-match" id="spMatchOptions">
+        <summary>Job match and description</summary>
+        <div class="stack">
+        <div class="workflow-row">
+          <span class="tile tile-match" aria-hidden="true">◎</span>
+          <div><h3>Match estimate</h3><p>Compare job requirements with your profile.</p></div>
+          <button type="button" class="button compact" id="spMatchResumeBtn" disabled>Check match</button>
+        </div>
+        <section class="match-result" id="spCopilotMatchCard" aria-labelledby="matchResultTitle" hidden>
+          <div class="card-heading"><h3 id="matchResultTitle">Estimated profile match</h3><output id="spMatchScoreBadge"></output></div>
+          <div class="meter"><div id="spMatchMeter"></div></div>
+          <div class="match-summary" id="spMatchSkillsSummary"></div>
+          <details class="inline-disclosure">
+            <summary>How this is estimated</summary>
+            <p>The estimate uses the requirements we could evaluate from your Career Profile. Evidence coverage shows how much of the listing was assessed. Review unknown or conflicting conditions before applying.</p>
+          </details>
+        </section>
+        <details class="inline-disclosure" id="spManualJobDetails">
+          <summary>Enter or edit job details</summary>
+          <div class="stack">
+            <label for="spManualRole">Job title</label>
+            <input id="spManualRole" maxlength="120">
+            <label for="spManualCompany">Company</label>
+            <input id="spManualCompany" maxlength="120">
+            <label for="spManualJdInput">Job description</label>
+            <textarea id="spManualJdInput" rows="4" placeholder="Paste the responsibilities and requirements"></textarea>
+            <button type="button" class="button" id="spApplyManualJdBtn">Use this description</button>
+          </div>
+        </details>
+        </div>
+      </details>
+      <details class="disclosure"><summary>Saved answers</summary>
+        <div class="stack"><div id="dashSnippetList" class="list"></div>
+          <a href="https://jobxapply.netlify.app/profile-setup.html#answers" target="_blank" rel="noopener">Manage answers in Career Profile ↗</a>
+        </div>
+      </details>
       <div class="utility-links"><span id="spTrackerSaveStatus" role="status"></span><button type="button" class="link-button" id="spTrackJobBannerBtn" disabled>Save job</button></div>
     </section>
 
@@ -405,6 +412,11 @@
     </section>
   </main>
   <div class="sp-toast" id="spToast" role="status"></div>
+  <script src="assets/match/skill-taxonomy.js"></script>
+  <script src="assets/match/section-classifier.js"></script>
+  <script src="assets/match/layout-normalizer.js"></script>
+  <script src="assets/match/jd-parser.js"></script>
+  <script src="assets/match/ats-assessment.js"></script>
   <script type="module" src="sidepanel.js"></script>
   <dialog id="spDocumentPreview" class="document-preview" aria-labelledby="spPreviewTitle">
     <div class="preview-heading">

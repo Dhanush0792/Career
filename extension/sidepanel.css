@@ -220,3 +220,47 @@ details > .stack, details > .list { margin: 3px 0 11px; }
 .document-preview iframe { width: 100%; height: min(55vh, 560px); border: 1px solid #e3e8ee; }
 .document-preview textarea { width: 100%; }
 .tracker-list-row { flex-wrap: wrap; align-items: center; }
+
+.popup-header-meta { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; }
+.connection-status { white-space: nowrap; font-size: 12px; }
+.review-title-hint { margin-block: 8px; font-weight: 600; color: #9a5a0b; }
+.review-title-hint:empty { display: none; }
+#spQuickDocumentStatus:not(:empty) { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas, #f6f9fc); }
+
+/* Apply sequence */
+#dashboardView { gap: 14px; }
+.apply-step { min-width: 0; gap: 12px; padding: 14px; scroll-margin-block-start: 12px; }
+#spFillStep { grid-template-columns: minmax(0, 1fr); }
+#spFillStep > .button.primary { min-height: 44px; }
+.step-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; }
+.step-heading p { margin-top: 4px; }
+.step-index { display: grid; flex: none; place-items: center; inline-size: 25px; block-size: 25px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-hover); font-weight: 650; }
+.review-heading { justify-content: flex-start; }
+.review-heading .tag { margin-inline-start: auto; }
+.review-next { justify-self: start; }
+.document-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.document-actions .button { min-height: 42px; }
+#spDocumentsStep .preview-choice input { width: 16px; height: 16px; min-height: 0; padding: 0; accent-color: var(--primary); }
+#spDocumentsStep .preview-choice { min-height: 32px; line-height: 1.35; }
+#spDocumentsStep :is(.status, #spQuickDocumentStatus):empty { display: none; }
+#spDocumentsStep > .disclosure { box-shadow: none; }
+#spManualJobDetails :is(input, textarea), .document-preview textarea { min-height: 44px; font-size: 14px; line-height: 1.5; }
+#spManualJobDetails textarea { min-height: 106px; }
+#dashboardView .account-row, .popup .account-row { border: 0; }
+.popup .account-row { grid-template-columns: auto minmax(0, 1fr); padding: 2px 0 7px; }
+.optional-match .workflow-row { grid-template-columns: auto minmax(0, 1fr); }
+.optional-match .workflow-row .button { grid-column: 1 / -1; justify-self: start; }
+.finish-step .sp-grid-2 { grid-template-columns: minmax(0, 1fr); }
+@media (prefers-reduced-motion: no-preference) {
+  #spCopilotReviewCard:not([hidden]), #spCopilotMatchCard:not([hidden]), .document-preview[open] { animation: enter .18s ease-out both; }
+}
+@media (min-width: 460px) {
+  .document-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.document-note { display: grid; gap: 3px; }
+.document-note:not(:has(.status:not(:empty), .link-button:not([hidden]))) { display: none; }
+.document-note .link-button { min-height: 32px; }
+#dashboardView .job-context::before, .popup .job-context::before { display: none; }
+#spReviewDetails, #spReviewTitleHint { font-size: 13px; }
+#spReviewDetails ul.review-field-list { margin: 6px 0 0; padding: 0; }
+#spReviewDetails .review-field-list .button { margin-top: 6px; }

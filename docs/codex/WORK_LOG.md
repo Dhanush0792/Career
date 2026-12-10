@@ -231,3 +231,37 @@
 - Moved resume and cover letter attachment actions into Apply with an optional in-panel preview and editable cover letter. Attachment states report that the file was selected and direct the user to portal upload status.
 - The extension verifier passed 104 checks. The Edge fixture passed with 12 retained writes and verified the cover letter preview dialog and popup status rendering. Rebuilt v0.2.1.
 - Direct saved-answer cloud sync, individual field retry, expanded Tracker controls and live portal verification remain open.
+
+## 2026-12-10 - Extension Check match implementation plan
+
+- Confirmed the Apply match score comes from the skill-only helper. Traced the website assessment and canonical profile fields and documented the shared evidence, scoring and acceptance plan in design-plans/extension-evidence-based-match.md.
+
+## 2026-12-10 - Evidence-based extension Check match
+
+- Replaced the skills-only panel with local shared qualification evaluation and a Career Profile adapter. Added weighted evidence coverage, required conflict notices and expanded requirement evidence.
+- Ran the shared ATS assessment suite, 104 extension verifier checks, focused match fixtures and the Edge sidebar fixture. Edge verified a nontechnical JD, 50% match, 100% evidence coverage and a required notice-period conflict using mocked usage authorization.
+- Rebuilt local v0.2.2 packages. Country-specific authorization requires a scoped record. Unsupported or ambiguous conditions stay unconfirmed. Hosted entitlement and portal behavior remain unverified.
+
+## 2026-12-10 - Autofill review, Workable sections and default resume
+
+- Fixed contextual city dropdown matching and deduplicated Workable location components. Enabled the scoped Add button for a single confirmed education or employment record, and recognized Workable-style month fields inside a matching education card.
+- Suppressed optional unrelated upload review rows, prioritized required fields, grouped the popup status with the plan badge, and consolidated duplicate document attach controls.
+- When no default PDF is available, the default resume action requests the standard PDF from the existing manual resume generation route. Local client regression and controlled Edge checks passed, along with 104 extension verifier checks. No live portal attachment or hosted default PDF request was verified.
+- Rebuilt local extension v0.2.3, including the pending evidence-based Check match update.
+
+## 2026-12-10 - Guided extension application interface
+
+- Simplified the popup around the current page and one prepare action. Grouped account and sync actions under Profile and settings.
+- Reordered Apply into autofill, review, documents and manual finish. Moved match and description into a disclosure, kept document options contextual, and added inline progress and clearer conditional instructions.
+- Added reduced-motion-aware review scrolling and brief appearance transitions. Edge verified review focus, finish visibility, match disclosure, modal preview, popup and no horizontal sidebar overflow at 320, 380 and 560 pixels. The 104 extension checks passed.
+- Rebuilt the local v0.2.4 extension package. Live portal behavior and remote release remain unverified.
+
+## 2026-12-10 - Platform readiness inventory
+
+- Compared the feature registry, release plan, known issues, recent extension and admin changes, and active frontend surfaces. Recorded remaining implementation and hosted acceptance checks in the owner-facing checklist. No production write or destructive test was run.
+
+## 2026-12-10 - Extension release sign-off and local platform checks
+
+- Loaded the extracted v0.2.4 Edge release archive. The controlled browser flow exercised the floating Fill button through the real extension service worker with mocked authorization and tracker transport. It retained 12 fields, recorded the job as preparing and did not submit the form. Checked document targeting, cover preview, Check Match and guided review in the same suite.
+- Passed 104 extension checks, 59 backend checks, 41 mock payment checks, 31 legal checks, focused match and default resume tests, shared ATS regressions and 11 checks against a temporary local PostgreSQL 16 database.
+- Netlify extension setup and Render health returned HTTP 200 before release. Hosted Google sign-in, actual employer upload and current deployment revisions require separate verification.

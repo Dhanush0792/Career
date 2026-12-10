@@ -1778,12 +1778,14 @@ function applicationField(el, entries, portalMap) {
   if (/\b(?:first|given|legal first|preferred first) name\b|\bfirstname\b/.test(hinted)) return "firstname";
   if (/\b(?:last|family) name\b|\b(?:lastname|surname)\b/.test(hinted)) return "lastname";
   if (/\bmiddle name\b|\bmiddlename\b/.test(hinted)) return "middlename";
-  const employmentGroup = el.closest("[data-employment-entry], fieldset");
-  if (employmentGroup && /^(?:experience|work experience|employment)(?: |$)/i.test(
+  const employmentGroup = el.closest("[data-employment-entry], fieldset, [role=group]");
+  if (employmentGroup && (employmentGroup.matches("[data-employment-entry]") || /^(?:experience|work experience|employment)(?: |$)/i.test(
     employmentGroup.getAttribute("aria-label") || employmentGroup.querySelector("legend")?.textContent?.trim() || ""
-  )) {
-    if (signals.some(signal => /^(?:employer|company|organization|organisation)$/.test(signal))) return "employmentcompany";
+  ))) {
+    if (signals.some(signal => /^(?:employer|company(?: name)?|organization|organisation)$/.test(signal))) return "employmentcompany";
     if (signals.some(signal => /^(?:role|position|job title|title)$/.test(signal))) return "employmentrole";
+    if (signals.some(signal => /^start date$/.test(signal))) return "employmentstartdate";
+    if (signals.some(signal => /^end date$/.test(signal))) return "employmentenddate";
   }
   const common = [
     ["noticeperiod", /^(?:(?:please (?:enter|provide|fill out)|what is) )?(?:your )?(?:current )?(?:notice period(?: in)?(?: days)?|days of notice)(?: required)?$/],
@@ -1942,7 +1944,7 @@ function applicationControlValue(el) {
   return el.value;
 }
 
-async function selectApplicationCombobox(el, value, field, report, stillCurrent) {
+async function selectApplicationCombobox(el, value, field, report, stillCurrent, profile) {
   const list = () => [el.getAttribute("aria-controls"), el.getAttribute("aria-owns")]
     .filter(Boolean).flatMap(ids => ids.split(/\s+/)).map(id => document.getElementById(id))
     .find(box => box?.getAttribute("role") === "listbox" && box.getClientRects().length);
@@ -1962,7 +1964,13 @@ async function selectApplicationCombobox(el, value, field, report, stillCurrent)
             label: text.split(",")[0], matches: () => false, getAttribute: () => null
           }], query));
         });
-        if (cityMatches.length === 1) return cityMatches[0];
+        const context = [profile.state, profile.country].map(applicationKey).filter(Boolean);
+        const contextual = cityMatches.filter(option => {
+          const parts = option.textContent.split(",").slice(1).map(applicationKey);
+          return context.length && context.every(part => parts.includes(part));
+        });
+        if (contextual.length === 1) return contextual[0];
+        if (!context.length && cityMatches.length === 1) return cityMatches[0];
       }
       await new Promise(resolve => setTimeout(resolve, 45));
     }
@@ -2039,10 +2047,12 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const previousJobs = (rawProfile.experienceList || []).filter(row => row?.endDate && !row.current && !/present|current/i.test(row.endDate));
     payload.currentcompany ||= currentEmployerFromRecords(rawProfile);
     payload.noticeperiod = rawProfile.noticePeriodDays ?? rawProfile.noticePeriod ?? "";
-    const jobs = Array.isArray(rawProfile.experienceList) ? rawProfile.experienceList.filter(item => item?.role && item?.organization) : [];
+    const jobs = (Array.isArray(rawProfile.experienceList) ? rawProfile.experienceList :
+      Array.isArray(rawProfile.experience) ? rawProfile.experience : [])
+      .filter(item => (item?.role || item?.title) && (item?.organization || item?.company));
     const job = jobs.length === 1 ? jobs[0] : null;
-    payload.employmentcompany = job?.organization;
-    payload.employmentrole = job?.role;
+    payload.employmentcompany = job?.organization || job?.company;
+    payload.employmentrole = job?.role || job?.title;
     if (previousJobs.length === 1) payload.previouscompany = previousJobs[0].organization;
     const education = rawProfile.educationEntries?.length ? rawProfile.educationEntries : rawProfile.education;
     const entries = [...new Set([...Object.keys(payload), ...Object.keys(FIELD_ALIASES)])];
@@ -2050,7 +2060,19 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const controls = candidateApplicationControls;
     const written = [];
     const radioGroups = new Set();
-    const fieldGroup = el => el.closest("[data-education-entry], fieldset");
+    const fieldGroup = el => {
+      const explicit = el.closest("[data-education-entry], fieldset");
+      if (explicit || location.hostname !== "apply.workable.com") return explicit;
+      for (let parent = el.parentElement; parent && parent !== el.form; parent = parent.parentElement) {
+        const inputs = Array.from(parent.querySelectorAll("input, select, textarea")).filter(visibleApplicationControl);
+        if (inputs.length < 3) continue;
+        if (inputs.length > 8) break;
+        const fields = inputs.map(input => applicationField(input, entries, maps));
+        if (fields.filter(field => field === "school").length === 1 &&
+            fields.some(field => field === "educationstartdate" || field === "educationenddate")) return parent;
+      }
+      return null;
+    };
     const educationFields = ["school", "degree", "specialization", "graduationyear",
       "educationstartdate", "educationenddate", "educationstartmonth", "educationstartyear", "educationendmonth", "educationendyear"];
     const academic = Array.isArray(education) ? education.filter(row => row?.institution || row?.college || row?.school) : [];
@@ -2060,14 +2082,35 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
     const initial = controls();
     const scope = initial[0]?.form || initial[0]?.closest('[role="form"]');
     if (scope) {
+      const visibleAddButton = button => button.getClientRects().length > 0 &&
+        getComputedStyle(button).visibility !== "hidden" &&
+        !button.matches(":disabled,[aria-disabled=true]") && !button.closest("[inert],[aria-hidden=true]");
       for (const [label, records] of [["education", academic], ["experience", jobs]]) {
         if (records.length !== 1) continue;
         const add = Array.from(scope.querySelectorAll('button[type="button"][aria-controls]')).filter(button => {
           const target = document.getElementById(button.getAttribute("aria-controls"));
-          return target && scope.contains(target) && visibleApplicationControl(button) &&
+          return target && scope.contains(target) && visibleAddButton(button) &&
             new RegExp(`^add (?:an? )?(?:another )?${label}$`).test(applicationKey(button.getAttribute("aria-label") || button.textContent)) &&
             !target.querySelector("input, select, textarea");
         });
+        if (!add.length && location.hostname === "apply.workable.com") {
+          const headingPattern = new RegExp(`^${label}(?: optional|required)?$`);
+          const headings = Array.from(scope.querySelectorAll("h2,h3,h4,legend,label,span"))
+            .filter(node => headingPattern.test(applicationKey(node.textContent)));
+          const scopedAdds = new Set();
+          for (const heading of headings) {
+            for (let owner = heading.parentElement; owner && owner !== scope; owner = owner.parentElement) {
+              const buttons = Array.from(owner.querySelectorAll("button"));
+              if (owner.querySelector("input,textarea,select") || buttons.length > 1) break;
+              const button = buttons[0];
+              if (!button) continue;
+              if (button.type === "button" && visibleAddButton(button) &&
+                /^(?:add|add another)$/.test(applicationKey(button.getAttribute("aria-label") || button.textContent))) scopedAdds.add(button);
+              break;
+            }
+          }
+          add.push(...scopedAdds);
+        }
         if (add.length === 1 && stillCurrent()) {
           add[0].click();
           await applicationFrame();
@@ -2093,8 +2136,20 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       }
       let status;
       let value = payload[field];
+      if (field === "city" && typeof value === "string" && value.includes(",")) {
+        const [city, ...suffix] = value.split(",").map(part => part.trim());
+        const known = [rawProfile.state, rawProfile.country].map(applicationKey).filter(Boolean);
+        if (city && suffix.every(part => known.includes(applicationKey(part)))) value = city;
+      }
       if (field === "address" && location.hostname === "apply.workable.com" && /^address(?: optional|required)?$/.test(applicationKey(label))) {
-        value = [rawProfile.city, rawProfile.state, rawProfile.country].filter(Boolean).map(String).join(", ");
+        const [city, state, country] = [rawProfile.city, rawProfile.state, rawProfile.country].map(part => String(part || "").trim());
+        const regionKeys = [state, country].map(applicationKey).filter(Boolean);
+        const components = [...city.split(",").map(part => part.trim()).filter(part =>
+          part && !regionKeys.includes(applicationKey(part))), state, country].filter(Boolean);
+        value = [...new Map(components.map(part => [applicationKey(part), part])).values()].join(", ");
+      }
+      if (field === "employmentstartdate" || field === "employmentenddate") {
+        value = formatEducationMonth(field === "employmentstartdate" ? job?.startDate : job?.endDate, el);
       }
       let needsSalaryReview = false;
       if (field === "expectedsalary" || field === "currentsalary") {
@@ -2144,15 +2199,23 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       }
       const category = identifyQuestionCategory(label);
       const blocked = ["knockout", "eeo", "essay"].includes(category) || /citizenship|sponsor|work authori[sz]ation|eligible to work|consent|certif(?:y|ication) that|equal opportunity|self.identif|disability|gender|sex|veteran|hispanic|latino|previously (?:applied|interviewed)|over (?:the age of )?18/i.test(label);
-      if (el.type === "file") status = el.files?.length ? "already-completed" : "document-required";
+      if (el.type === "file") {
+        if (!el.required && el.getAttribute("aria-required") !== "true" &&
+          !/\bresume\b|^cv$/i.test(applicationKey(label))) continue;
+        status = el.files?.length ? "already-completed" : "document-required";
+      }
       else if (el.matches("textarea") && /cover[\s_-]*letter/i.test(label)) status = el.value.trim() ? "already-completed" : "document-required";
       else if (el.value.trim() && isOtherSchoolLabel(applicationKey(label))) status = "already-completed";
       else if (blocked) status = "manual-review";
-      else if (!field) status = "ambiguous-mapping";
+      else if (!field) {
+        if (!el.required && el.getAttribute("aria-required") !== "true" &&
+            (!el.labels?.length || /^(?:postcode|postal code|zip|zip code)$/i.test(label))) continue;
+        status = "ambiguous-mapping";
+      }
       else if (!el.matches("select,[type=radio],[type=checkbox]") && el.value.trim()) status = "already-completed";
       else if (needsSalaryReview) status = "salary-review";
       else if (!["string","number","boolean"].includes(typeof value) || String(value).trim() === "") status = "missing-profile-information";
-      else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls], input[aria-autocomplete][aria-owns]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent);
+      else if (el.matches("input[role=combobox], input[aria-autocomplete][aria-controls], input[aria-autocomplete][aria-owns]")) status = await selectApplicationCombobox(el, String(value), field, state => progress(label, state), stillCurrent, rawProfile);
       else if (el.matches("select")) {
         const match = matchingApplicationOption(Array.from(el.options), value);
         const prior = Array.from(el.selectedOptions).some(option => option.value && !option.disabled && (option.defaultSelected || option.index > 0) && !/^(?:choose|select|please select)/i.test(option.label));
@@ -2176,7 +2239,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
       } else if (el.type === "checkbox" || el.matches("[role=searchbox], [aria-autocomplete]:not([aria-autocomplete=none])")) status = "manual-review";
       else {
         progress(label,"typing");
-        const typed = await typeApplicationValue(el, String(value), stillCurrent, !["address", "city", "state", "country", "preferredlocations", "educationstartdate", "educationenddate"].includes(field));
+        const typed = await typeApplicationValue(el, String(value), stillCurrent, !["address", "city", "state", "country", "preferredlocations", "educationstartdate", "educationenddate", "employmentstartdate", "employmentenddate"].includes(field));
         if (typed) {
           el.dispatchEvent(new Event("change", { bubbles: true }));
           el.blur();
@@ -2195,7 +2258,7 @@ async function performAutofill(rawProfile, customPortalMap, requestedFields, _fi
         const key = { city: "city", noticeperiod: "noticePeriodDays" }[field] || (reusable ? "savedAnswer" : "");
         if (key && (!blocked || reusable)) correctable.set(el, { key, label });
       }
-      results.push({ field: label, status });
+      results.push({ field: label, status, required: el.required || el.getAttribute("aria-required") === "true" });
       progress(label, status);
     }
     if (stillCurrent() && written.length) {
