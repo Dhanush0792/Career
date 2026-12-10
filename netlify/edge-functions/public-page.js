@@ -39,5 +39,9 @@ export default async function servePublicPage(request, context) {
   const headers = new Headers(base.headers);
   for (const name of ["content-length", "content-encoding", "etag", "last-modified"]) headers.delete(name);
   headers.set("Cache-Control", "no-store");
-  return new Response(applyPublishedContent(await base.text(), result.content), { status: base.status, headers });
+  try {
+    return new Response(applyPublishedContent(await base.clone().text(), result.content), { status: base.status, headers });
+  } catch {
+    return base;
+  }
 }
