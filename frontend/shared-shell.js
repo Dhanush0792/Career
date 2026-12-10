@@ -342,6 +342,10 @@ function getEffectiveAuthToken() {
  * Call this at the top of every inner page.
  * Returns true if authenticated or public page, false if redirecting/unauthenticated.
  */
+// Active admin pages own their server-side role verification through admin-shell.js.
+const useAdminServerGate = typeof document !== "undefined" &&
+  document.currentScript?.dataset.adminGate === "server";
+
 function requireAuth() {
   const path = (typeof window !== 'undefined' && window.location) ? window.location.pathname : '';
   const isInAdmin = path.includes('/admin/');
@@ -441,7 +445,7 @@ function requireAuth() {
   } else {
     // Non-admin trying to access admin pages: allow backend-verified Google OAuth admins (jxa_role === 'admin') and double-check via /api/admin/stats
     const storedRole = typeof localStorage !== 'undefined' ? localStorage.getItem('jxa_role') : '';
-    if (tokenRole !== 'admin' && isInAdmin) {
+    if (tokenRole !== 'admin' && isInAdmin && !useAdminServerGate) {
       if (storedRole !== 'admin') {
         if (typeof document !== 'undefined' && document.documentElement) {
           document.documentElement.style.display = 'none';

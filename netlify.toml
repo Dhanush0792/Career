@@ -3,6 +3,18 @@
   command = "echo 'No build step required for this static site.'"
 
 [[redirects]]
+  from = "/llms.txt"
+  to = "https://jobxapply-backend.onrender.com/api/discovery/llms.txt"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/llms-full.txt"
+  to = "https://jobxapply-backend.onrender.com/api/discovery/llms-full.txt"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/404.html"
   status = 404

@@ -2884,7 +2884,7 @@ module.exports = {
       if (tier !== "all" && r.tier !== tier) return false;
       if (role !== "all" && r.role !== role) return false;
       if (qLower) {
-        const hay = `${r.id} ${r.emailMasked} ${r.adminNotes}`.toLowerCase();
+        const hay = `${r.id} ${r.name || ""} ${r.emailMasked || ""}`.toLowerCase();
         if (!hay.includes(qLower)) return false;
       }
       return true;
@@ -2904,6 +2904,10 @@ module.exports = {
       page: safePage,
       pageSize: safeSize,
       totalPages: Math.max(1, Math.ceil(total / safeSize)),
+      counts: {
+        pro: filtered.filter(row => row.tier === "pro").length,
+        suspended: filtered.filter(row => row.status === "suspended").length
+      },
       users: filtered.slice(start, start + safeSize)
     };
   },

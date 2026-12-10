@@ -8,35 +8,21 @@ function _adminTokenSync() {
   } catch (_) { return ""; }
 }
 
-function _isAdminSessionCached(tok) {
-  if (!tok) return false;
-  try {
-    const raw = sessionStorage.getItem("jxa_admin_verified");
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.p === tok.slice(0, 24) && (Date.now() - parsed.t) < 15 * 60 * 1000) {
-        return true;
-      }
-    }
-    const uRaw = localStorage.getItem("jxa_user");
-    if (uRaw) {
-      const u = JSON.parse(uRaw);
-      const role = String(u?.role || "").toLowerCase();
-      if (role === "admin" || role === "owner" || u?.is_admin === true) return true;
-    }
-  } catch (_) {}
-  return false;
+let verifiedAdminToken = "";
+let verifiedAdminAt = 0;
+
+function _isAdminSessionCached(token) {
+  return Boolean(token && token === verifiedAdminToken && Date.now() - verifiedAdminAt < 15 * 60 * 1000);
 }
 
-function _markAdminVerified(tok) {
-  if (!tok) return;
-  try {
-    sessionStorage.setItem("jxa_admin_verified", JSON.stringify({ p: tok.slice(0, 24), t: Date.now() }));
-  } catch (_) {}
+function _markAdminVerified(token) {
+  verifiedAdminToken = token;
+  verifiedAdminAt = Date.now();
 }
 
 function _clearAdminVerified() {
-  try { sessionStorage.removeItem("jxa_admin_verified"); } catch (_) {}
+  verifiedAdminToken = "";
+  verifiedAdminAt = 0;
 }
 
 (function enforceAdminPreRenderGate() {
@@ -48,8 +34,6 @@ function _clearAdminVerified() {
     window.location.replace("login.html");
     return;
   }
-  // If admin session is already verified or cached locally, render immediately (0ms white-screen)
-  if (_isAdminSessionCached(tok)) return;
   if (!document.getElementById("jxa-admin-auth-gate")) {
     const gate = document.createElement("style");
     gate.id = "jxa-admin-auth-gate";
@@ -168,8 +152,11 @@ async function adminFetch(path, options = {}) {
     { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
     options.headers || {}
   );
-  const res = await fetch(ADMIN_API + path, Object.assign({}, options, { headers }));
-  if ((res.status === 401 || res.status === 403) && path.startsWith("/admin/")) {
+  const signal = options.signal || (method === "GET" || method === "HEAD" ? AbortSignal.timeout(15000) : undefined);
+  const res = await fetch(ADMIN_API + path, { ...options, headers, signal });
+  const forbiddenSession = res.status === 403 && (path === "/admin/session" ||
+    (await res.clone().json().catch(() => null))?.code === "ADMIN_REQUIRED");
+  if ((res.status === 401 || forbiddenSession) && path.startsWith("/admin/")) {
     _clearAdminVerified();
     adminCacheClear();
     window.location.replace(res.status === 401 ? "login.html" : "../dashboard.html");
@@ -362,14 +349,14 @@ async function verifyAdminAccess(onSuccess) {
     return;
   }
 
-  // Fast path: already verified in this browser session or cached admin role -> 0ms unlock + immediate data load
+  // Reuse verification within the current document only.
   if (_isAdminSessionCached(token)) {
     unlockAdminPageRender();
     if (typeof onSuccess === "function") onSuccess();
     return;
   }
 
-  // Cold tab: unlock & run data load in parallel with lightweight stats check, redirecting if 401/403
+  // Verify access with the server before revealing the admin workspace.
   try {
     let res = await adminFetch("/admin/session", { signal: AbortSignal.timeout(15000) });
     // Support a frontend rollout before the API rollout.
@@ -380,20 +367,25 @@ async function verifyAdminAccess(onSuccess) {
       if (typeof onSuccess === "function") onSuccess();
       return;
     }
-    if (res.status === 401 || res.status === 403) {
+    if (res.status === 401) return;
+    if (res.status === 403) {
       _clearAdminVerified();
       window.location.replace("../dashboard.html");
       return;
     }
-    window.location.replace("../dashboard.html");
+    throw new Error(res.status === 429 ? "Too many access checks. Wait a moment before retrying."
+      : "Admin access could not be verified. Try again.");
   } catch (e) {
     const loading = document.getElementById("jxa-admin-loading");
     if (!loading) return;
     loading.replaceChildren();
     const message = document.createElement("p");
-    message.textContent = "Could not verify admin access. Try again.";
+    message.textContent = e.name === "TimeoutError" ? "Admin access verification timed out. Try again."
+      : e.message === "Too many access checks. Wait a moment before retrying." ? e.message
+      : "Admin access could not be verified. Try again.";
     const retry = document.createElement("button");
     retry.type = "button";
+    retry.className = "btn";
     retry.textContent = "Retry";
     retry.onclick = () => {
       retry.disabled = true;

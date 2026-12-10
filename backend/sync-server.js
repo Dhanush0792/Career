@@ -597,6 +597,20 @@ async function ensurePlatformConfigLoaded() {
   return platformConfigLoad;
 }
 
+const DISCOVERY_FILES = {
+  "/api/discovery/llms.txt": "llmsTxt",
+  "/api/discovery/llms-full.txt": "llmsFullTxt"
+};
+
+async function readDiscoveryConfig() {
+  const saved = await db.getPlatformConfig("discovery");
+  const readStatic = filename => fs.promises.readFile(path.join(__dirname, "..", "frontend", filename), "utf8")
+    .catch(error => { if (error.code === "ENOENT") return ""; throw error; });
+  if (saved?.value) return { ...saved.value, revision: saved.updatedAt };
+  const [llmsTxt, llmsFullTxt] = await Promise.all([readStatic("llms.txt"), readStatic("llms-full.txt")]);
+  return { llmsTxt, llmsFullTxt, revision: null };
+}
+
 let cmsCache;
 let cmsRead;
 let cmsRevision = 0;
@@ -1092,6 +1106,22 @@ const server = http.createServer(async (req, res) => {
     urlObj = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   } catch (urlErr) {
     sendJson(res, 400, { ok: false, error: "Bad request: malformed Host or URL" });
+    return;
+  }
+
+  const discoveryKey = Object.hasOwn(DISCOVERY_FILES, urlObj.pathname) && DISCOVERY_FILES[urlObj.pathname];
+  if (discoveryKey && (req.method === "GET" || req.method === "HEAD")) {
+    try {
+      const discovery = await readDiscoveryConfig();
+      res.writeHead(200, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=60",
+        "X-Content-Type-Options": "nosniff"
+      });
+      res.end(req.method === "HEAD" ? undefined : discovery[discoveryKey]);
+    } catch {
+      sendJson(res, 503, { ok: false, error: "Discovery content is unavailable." });
+    }
     return;
   }
 
@@ -2374,7 +2404,7 @@ const server = http.createServer(async (req, res) => {
         actorId: activeUser ? activeUser.id : null,
         summary: `Unauthorized ${req.method} ${urlObj.pathname}`
       }).catch(() => {});
-      sendJson(res, 403, { ok: false, error: "Forbidden: Admin privileges required" });
+      sendJson(res, 403, { ok: false, code: "ADMIN_REQUIRED", error: "Forbidden: Admin privileges required" });
       return;
     }
     // Rate limit admin reads to prevent enumeration scraping
@@ -2449,7 +2479,7 @@ const server = http.createServer(async (req, res) => {
   // User Management Mutations (Strict method, body limit, owner protection, persistent audit)
   if (urlObj.pathname.startsWith("/api/admin/users/")) {
     const remainingPath = urlObj.pathname.substring("/api/admin/users/".length);
-    const isOwnerProtected = (u, targetId) => Boolean(!u || u.role === "admin" || targetId === activeUser.id);
+    const isOwnerProtected = (u, targetId) => Boolean(!u || ["admin", "owner"].includes(u.role) || targetId === activeUser.id);
 
 
     if (remainingPath.endsWith("/tier")) {
@@ -2541,8 +2571,19 @@ const server = http.createServer(async (req, res) => {
       if (!userId) return sendJson(res, 400, { ok: false, error: "User ID is required" });
       let body = "{}";
       try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
-      const incoming = JSON.parse(body || "{}");
-      const disconnectExt = Boolean(incoming.disconnectExtension);
+      let incoming;
+      try { incoming = JSON.parse(body || "{}"); } catch {
+        return sendJson(res, 400, { ok: false, error: "Invalid session revocation request." });
+      }
+      if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid session revocation request." });
+      }
+      const target = await db.getUserById(userId);
+      if (!target) return sendJson(res, 404, { ok: false, error: "User not found" });
+      if (isOwnerProtected(target, userId)) {
+        return sendJson(res, 403, { ok: false, error: "Owner and administrator sessions cannot be revoked here." });
+      }
+      const disconnectExt = incoming.disconnectExtension === true;
       const ok = await db.revokeUserSessions(userId, disconnectExt);
       if (!ok) return sendJson(res, 404, { ok: false, error: "User not found" });
       await db.recordAdminAuditLog({
@@ -2893,39 +2934,39 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // ── LLM AEO/GEO CONFIGURATION ENDPOINTS ────────────────────────────
-  // GET /api/admin/llms-config
-  if (req.method === "GET" && urlObj.pathname === "/api/admin/llms-config") {
-    const llmsFile = path.join(__dirname, "..", "frontend", "llms.txt");
-    const llmsFullFile = path.join(__dirname, "..", "frontend", "llms-full.txt");
-    const llmsContent = fs.existsSync(llmsFile) ? fs.readFileSync(llmsFile, "utf-8") : "";
-    const llmsFullContent = fs.existsSync(llmsFullFile) ? fs.readFileSync(llmsFullFile, "utf-8") : "";
-    sendJson(res, 200, { ok: true, llmsTxt: llmsContent, llmsFullTxt: llmsFullContent });
-    return;
-  }
-
-  // POST /api/admin/llms-config
-  if (req.method === "POST" && urlObj.pathname === "/api/admin/llms-config") {
-    let body;
-    try { body = await readBody(req, 128 * 1024); } catch (e) {
-      return sendJson(res, 413, { ok: false, error: "Payload too large" });
-    }
-    try {
-      const incoming = JSON.parse(body || "{}");
-      const llmsFile = path.join(__dirname, "..", "frontend", "llms.txt");
-      const llmsFullFile = path.join(__dirname, "..", "frontend", "llms-full.txt");
-      if (typeof incoming.llmsTxt === "string") {
-        fs.writeFileSync(llmsFile, incoming.llmsTxt, "utf-8");
+  // Discovery file publishing uses the same revisioned store as other platform settings.
+  if (urlObj.pathname === "/api/admin/llms-config") {
+    if (req.method === "GET") {
+      try {
+        sendJson(res, 200, { ok: true, ...await readDiscoveryConfig() });
+      } catch {
+        sendJson(res, 503, { ok: false, error: "Discovery settings are unavailable." });
       }
-      if (typeof incoming.llmsFullTxt === "string") {
-        fs.writeFileSync(llmsFullFile, incoming.llmsFullTxt, "utf-8");
-      }
-      logAdminActivity(`Updated AI / LLM knowledge configurations (llms.txt)`);
-      sendJson(res, 200, { ok: true, message: "LLM knowledge files updated successfully" });
-    } catch (e) {
-      sendJson(res, 400, { ok: false, error: e.message });
+      return;
     }
-    return;
+    if (req.method === "POST") {
+      let body;
+      try { body = await readBody(req, 128 * 1024); } catch {
+        return sendJson(res, 413, { ok: false, error: "Discovery files are too large." });
+      }
+      let incoming;
+      try { incoming = JSON.parse(body); } catch {
+        return sendJson(res, 400, { ok: false, error: "Invalid discovery settings." });
+      }
+      const keys = ["llmsTxt", "llmsFullTxt"];
+      if (!keys.every(key => typeof incoming?.[key] === "string" &&
+          Boolean(incoming[key].trim()) && !incoming[key].includes("\u0000"))) {
+        return sendJson(res, 400, { ok: false, error: "Both discovery files must contain plain text." });
+      }
+      try {
+        const next = Object.fromEntries(keys.map(key => [key, incoming[key].replace(/\r\n/g, "\n")]));
+        await db.savePlatformConfig("discovery", next, activeUser.id, "Published discovery files");
+        sendJson(res, 200, { ok: true, message: "Discovery revision saved." });
+      } catch {
+        sendJson(res, 503, { ok: false, error: "Could not save the discovery revision." });
+      }
+      return;
+    }
   }
 
   // Legacy full-database JSON download disabled for privacy & PG accuracy

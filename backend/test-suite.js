@@ -558,6 +558,31 @@ async function runTestSuite() {
     logTest(cmsSaved.statusCode === 200 && cmsRead.json?.cms?.maintenance?.message === "Fixture maintenance notice",
       'CMS maintenance updates immediately invalidate the read cache');
 
+    const discoveryDraft = { llmsTxt: "# Fixture landing", llmsFullTxt: "# Fixture full discovery" };
+    const invalidDiscovery = await request({ path: '/api/admin/llms-config', method: 'POST', headers: adminHeaders }, { llmsTxt: "" });
+    const publishDiscovery = await request({ path: '/api/admin/llms-config', method: 'POST', headers: adminHeaders }, discoveryDraft);
+    const discoverySettings = await request({ path: '/api/admin/llms-config', headers: adminHeaders });
+    const servedDiscovery = await request({ path: '/api/discovery/llms.txt' });
+    const servedFullDiscovery = await request({ path: '/api/discovery/llms-full.txt' });
+    logTest(invalidDiscovery.statusCode === 400 && publishDiscovery.statusCode === 200 &&
+      discoverySettings.json?.llmsTxt === discoveryDraft.llmsTxt &&
+      servedDiscovery.data === discoveryDraft.llmsTxt && servedFullDiscovery.data === discoveryDraft.llmsFullTxt,
+      'Discovery files publish through configuration storage and public plain-text routes');
+    const anonymousDiscoveryWrite = await request({ path: '/api/admin/llms-config', method: 'POST' }, discoveryDraft);
+    logTest([401, 403].includes(anonymousDiscoveryWrite.statusCode), 'Anonymous discovery changes are denied');
+
+    const filteredUsers = await request({ path: `/api/admin/users?q=${encodeURIComponent(testUserId)}&pageSize=1`, headers: adminHeaders });
+    logTest(filteredUsers.json?.total === 1 && filteredUsers.json?.users?.[0]?.id === testUserId &&
+      filteredUsers.json?.counts?.suspended === 0, 'User search and totals are computed before pagination');
+    const malformedRevoke = await request({ path: `/api/admin/users/${testUserId}/revoke-sessions`, method: 'POST', headers: adminHeaders }, []);
+    const protectAdmin = await request({ path: '/api/admin/users/u_pa52u5ad0x/revoke-sessions', method: 'POST', headers: adminHeaders }, {});
+    logTest(malformedRevoke.statusCode === 400 && protectAdmin.statusCode === 403, 'Session revocation rejects malformed payloads and protects administrators');
+    const suspendFixture = await request({ path: `/api/admin/users/${testUserId}/suspend`, method: 'POST', headers: adminHeaders });
+    const suspended = await request({ path: `/api/admin/users?q=${testUserId}&status=suspended`, headers: adminHeaders });
+    const reinstateFixture = await request({ path: `/api/admin/users/${testUserId}/reinstate`, method: 'POST', headers: adminHeaders });
+    logTest(suspendFixture.statusCode === 200 && suspended.json?.counts?.suspended === 1 && reinstateFixture.statusCode === 200,
+      'Disposable account suspension and reinstatement round trip');
+
     const adminSysRes = await request({ path: '/api/admin/system/health', headers: adminHeaders });
     logTest(adminSysRes.statusCode === 200 && adminSysRes.json?.ok === true,
       'Admin token grants authorized access to /api/admin/system/health', `status: ${adminSysRes.statusCode}`);

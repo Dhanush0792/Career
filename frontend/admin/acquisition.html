@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
 <link rel="stylesheet" href="admin-design.css?v=1">
-<script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js?v=5"></script>
+<script src="../shared-shell.js?v=3" data-admin-gate="server"></script>
+<script src="admin-shell.js?v=6"></script>
 <script src="admin-charts.js?v=1"></script>
 </head>
 <body>
@@ -24,6 +24,8 @@
       <button type="button" class="btn btn-primary btn-sm" id="btn-refresh-acq">Refresh</button>
     </div>
   </section>
+
+  <p id="acquisition-status" role="status"></p>
 
   <!-- Filters -->
   <section class="card" style="margin-bottom:20px;">
@@ -149,6 +151,7 @@
 <script>
 renderAdminNav('acquisition.html');
 let lastData = null;
+let acquisitionRequest;
 let currentTrendGran = 'daily';
 
 verifyAdminAccess(() => loadAcquisition());
@@ -218,18 +221,22 @@ function renderAll(data) {
 }
 
 async function loadAcquisition() {
+  acquisitionRequest?.abort();
+  const request = new AbortController();
+  acquisitionRequest = request;
+  const status = document.getElementById("acquisition-status");
+  status.textContent = lastData ? "Refreshing analytics…" : "Loading analytics…";
   try {
     const endpoint = `/admin/acquisition?${buildQueryParams()}`;
-    if (typeof adminSWR === 'function') {
-      await adminSWR(endpoint, (data) => renderAll(data));
-    } else {
-      const res = await adminFetch(endpoint);
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || 'Failed to load acquisition');
-      renderAll(data);
-    }
-  } catch (err) {
-    showToast(err.message, 'error');
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(12000)]);
+    await adminSWR(endpoint, data => {
+      if (acquisitionRequest === request) renderAll(data);
+    }, { signal });
+    if (acquisitionRequest === request) status.textContent = "Analytics are up to date.";
+  } catch {
+    if (acquisitionRequest !== request) return;
+    status.textContent = lastData ? "Could not refresh. Showing the last results. Use Refresh to retry."
+      : "Analytics are unavailable. Use Refresh to retry.";
   }
 }
 

@@ -279,3 +279,16 @@
 - Verified all ten cover-letter templates with a synthetic account. Fixed the draft fixture to check its actual text, rejected unknown template IDs, and escaped text in preview markup even if the sanitizer is unavailable.
 - Inspected first-page renders for all sixteen local resume PDF templates. The 60 resume checks passed. Characters outside the built-in font encoding still produce an explicit PDF export error. Full Unicode rendering, OCR, authenticated hosted flows and cross-device sync remain open.
 - Edge workspace and ATS regression passed. Backend suite passed 71 checks.
+
+## 2026-12-10 - Admin access and recovery verification
+
+- Active admin pages now use the server session endpoint before revealing the workspace. The shell no longer treats browser-cached roles or a shared JWT prefix as proof of access, and the legacy parallel stats authorization is skipped on the updated pages.
+- Added a deadline to admin reads and a retry state for service errors. Edge verified 503 recovery, removal of the loading gate after successful verification, and 403 redirection despite a cached admin role.
+- This is a local admin change. Hosted latency, retention-approved deletion, moderation, broader publishing and analytics remain open.
+
+## 2026-12-10 - Admin loading, accounts, publishing and analytics
+
+- Verified server-gated startup, outage retry and denied access in Edge. User search and pagination now use the existing backend filters and cohort totals, and protected or malformed session revocation requests are rejected.
+- Verified isolated suspension and reinstatement, CMS maintenance updates and discovery publishing to both public plain-text routes. Netlify rewrites connect the public discovery paths to stored settings. The editor verifies both public responses before reporting publication.
+- Acquisition analytics now discards stale requests and preserves the last successful figures when refresh fails. Browser fixtures covered the refresh failure, user drawer and pagination, and CMS and discovery actions. Backend suite passed 76 checks.
+- Hosted authenticated workflows and performance, automated moderation, permanent erasure, general CMS page publishing, and public HTML metadata publishing remain open.

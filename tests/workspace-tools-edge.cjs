@@ -84,6 +84,89 @@ async function main() {
     assert.equal(await page.locator("#results-panel").isVisible(), false);
     assert.equal(await analyze.isEnabled(), true);
     console.log("PASS website workspace smoke and ATS valid JD, invalid JD, and image-only PDF");
+
+    let adminCheck = 0;
+    await context.addInitScript(() => localStorage.setItem("jxa_user", JSON.stringify({ role: "admin" })));
+    await context.route("**/api/admin/session", route => {
+      adminCheck++;
+      const status = adminCheck === 1 ? 503 : adminCheck === 3 ? 403 : 200;
+      return route.fulfill({ status, json: { ok: status === 200 } });
+    });
+    await page.goto(base + "/admin/content.html", { waitUntil: "domcontentloaded" });
+    const retry = page.getByRole("button", { name: "Retry", exact: true });
+    await retry.waitFor();
+    assert.equal(adminCheck, 1);
+    assert.equal(await page.getByRole("heading", { name: "Features, CMS & SEO" }).isVisible(), false);
+    await retry.click();
+    await page.getByRole("heading", { name: "Features, CMS & SEO" }).waitFor();
+    assert.equal(adminCheck, 2);
+    assert.equal(await page.locator("#jxa-admin-loading").count(), 0);
+    await page.reload();
+    await page.waitForURL("**/dashboard.html");
+    assert.equal(adminCheck, 3);
+    console.log("PASS admin outage, retry, server verification and later access denial with a cached role");
+
+    await context.route("**/api/admin/users?*", route => {
+      const query = new URL(route.request().url()).searchParams;
+      const page = Number(query.get("page"));
+      const searched = query.get("q") === "Fictional";
+      return route.fulfill({ json: {
+        ok: true, page, total: searched ? 1 : 26, totalPages: searched ? 1 : 2,
+        counts: { pro: 0, suspended: 0 },
+        users: [{ id: `fixture-${page}`, name: page === 2 ? "Fictional second page" : "Fictional first page", status: "active" }]
+      } });
+    });
+    await context.route("**/api/admin/users/fixture-2/profile", route => route.fulfill({
+      json: { ok: true, user: { nameMasked: "F***", emailMasked: "f***@example.test", status: "active" } }
+    }));
+    await page.goto(base + "/admin/users.html");
+    await page.getByText("26 matching accounts · Page 1 of 2").waitFor();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByText("Fictional second page").waitFor();
+    await page.getByRole("button", { name: "Inspect", exact: true }).click();
+    await page.getByText("f***@example.test").waitFor();
+    await page.locator("#userDrawerBackdrop").getByRole("button", { name: "Close" }).click();
+    await page.locator("#search-input").fill("Fictional");
+    await page.getByText("1 matching account · Page 1 of 1").waitFor();
+
+    let discovery = { llmsTxt: "# Existing brief", llmsFullTxt: "# Existing full" };
+    let maintenance = { active: false, message: "Previous notice" };
+    await context.route("**/api/admin/llms-config", async route => {
+      if (route.request().method() === "POST") discovery = route.request().postDataJSON();
+      await route.fulfill({ json: { ok: true, ...discovery } });
+    });
+    await context.route("**/api/admin/cms", async route => {
+      if (route.request().method() === "POST") maintenance = route.request().postDataJSON().maintenance;
+      await route.fulfill({ json: { ok: true, cms: { maintenance } } });
+    });
+    for (const [file, field] of [["llms.txt", "llmsTxt"], ["llms-full.txt", "llmsFullTxt"]]) {
+      await context.route(base + "/" + file, route =>
+        route.fulfill({ contentType: "text/plain", body: discovery[field] }));
+    }
+    await page.goto(base + "/admin/content.html#seo");
+    await page.locator("#discovery-brief").fill("# Updated fixture");
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByRole("button", { name: "Publish discovery files" }).click();
+    await page.getByText("Published and verified on the public website.").waitFor();
+    assert.equal(discovery.llmsTxt, "# Updated fixture");
+    await page.getByRole("button", { name: "Maintenance & CMS" }).click();
+    await page.locator("#maint-msg").fill("Maintenance fixture");
+    await page.getByRole("button", { name: "Save Maintenance Config" }).click();
+    await page.getByText("Maintenance settings published").waitFor();
+    assert.equal(maintenance.message, "Maintenance fixture");
+
+    let acquisitionFails = false;
+    await context.route("**/api/admin/acquisition?*", route => acquisitionFails
+      ? route.fulfill({ status: 503, json: { ok: false } })
+      : route.fulfill({ json: { ok: true, summary: { totalRegistrations: 42 } } }));
+    await page.goto(base + "/admin/acquisition.html");
+    await page.getByText("Analytics are up to date.").waitFor();
+    assert.equal(await page.locator("#k-reg").textContent(), "42");
+    acquisitionFails = true;
+    await page.locator("#btn-refresh-acq").click();
+    await page.getByText(/Showing the last results/).waitFor();
+    assert.equal(await page.locator("#k-reg").textContent(), "42");
+    console.log("PASS admin users pagination and inspection, CMS save, discovery public verification, and stale analytics recovery");
   } finally {
     await browser?.close();
     server.close();

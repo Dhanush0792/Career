@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
 <link rel="stylesheet" href="admin-design.css?v=1">
-<script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js?v=5"></script>
+<script src="../shared-shell.js?v=3" data-admin-gate="server"></script>
+<script src="admin-shell.js?v=6"></script>
 </head>
 <body>
 <div class="admin-wrap">
@@ -113,7 +113,8 @@
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
           <input type="checkbox" id="maint-active"> Enable Maintenance Mode
         </label>
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveCms()">Save Maintenance Config</button>
+        <button type="button" class="btn btn-primary btn-sm" id="save-cms" disabled onclick="saveCms()">Save Maintenance Config</button>
+        <p id="cms-status" role="status">Loading maintenance settings…</p>
       </div>
     </div>
   </section>
@@ -131,8 +132,13 @@
     </div>
     <div class="grid-2-eq">
       <div class="card">
-        <div class="card-head"><div><h2 class="card-title">llms.txt / AI Discovery</h2><div class="card-sub">Live status from /admin/llms-config</div></div></div>
-        <pre id="seo-box" style="background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:14px;font-family:var(--m);font-size:12px;overflow:auto;max-height:260px;">Loading...</pre>
+        <div class="card-head"><div><h2 class="card-title">AI discovery files</h2><div class="card-sub">Edit the plain-text files used by AI discovery tools.</div></div></div>
+        <form id="discovery-form">
+          <div class="field"><label for="discovery-brief">llms.txt</label><textarea id="discovery-brief" class="input" rows="6" maxlength="50000" required disabled></textarea></div>
+          <div class="field"><label for="discovery-full">llms-full.txt</label><textarea id="discovery-full" class="input" rows="8" maxlength="75000" required disabled></textarea></div>
+          <button type="submit" class="btn btn-primary" id="discovery-publish" disabled>Publish discovery files</button>
+          <p id="discovery-status" role="status">Loading discovery files…</p>
+        </form>
       </div>
       <div class="card">
         <div class="card-head"><div><h2 class="card-title">Legal &amp; Communications</h2><div class="card-sub">Consent metrics &amp; outbound logs</div></div></div>
@@ -298,28 +304,48 @@ async function deletePreset(key) {
 }
 
 async function loadCms() {
+  const status = document.getElementById("cms-status");
   try {
-    const res = await adminFetch('/admin/cms');
-    if (res.ok) {
-      const data = await res.json();
-      const m = data.cms?.maintenance || {};
-      document.getElementById('maint-active').checked = !!m.active;
-      document.getElementById('maint-msg').value = m.message || '';
-    }
-  } catch (_) {}
+    const res = await adminFetch("/admin/cms");
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const settings = data.cms?.maintenance;
+    if (!settings || typeof settings.active !== "boolean") throw new Error();
+    document.getElementById("maint-active").checked = settings.active;
+    document.getElementById("maint-msg").value = settings.message || "";
+    document.getElementById("save-cms").disabled = false;
+    status.textContent = settings.active ? "Maintenance is active." : "Maintenance is off.";
+  } catch {
+    status.textContent = "Could not load maintenance settings. Refresh before making changes.";
+  }
 }
 
 async function saveCms() {
-  const res = await adminFetch('/admin/cms', {
-    method: 'POST',
-    body: JSON.stringify({
-      maintenance: {
-        active: document.getElementById('maint-active').checked,
-        message: document.getElementById('maint-msg').value
-      }
-    })
-  });
-  showToast(res.ok ? 'Maintenance settings saved' : 'Failed to save CMS', res.ok ? 'success' : 'error');
+  const button = document.getElementById('save-cms');
+  if (button?.disabled) return;
+  if (button) button.disabled = true;
+  try {
+    const res = await adminFetch('/admin/cms', {
+      method: 'POST',
+      body: JSON.stringify({
+        maintenance: {
+          active: document.getElementById('maint-active').checked,
+          message: document.getElementById('maint-msg').value
+        }
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    showToast(res.ok ? 'Maintenance settings published' : data.error || 'Failed to save maintenance settings',
+      res.ok ? 'success' : 'error');
+    if (res.ok) {
+      document.getElementById('cms-status').textContent = document.getElementById('maint-active').checked
+        ? 'Maintenance is active.' : 'Maintenance is off.';
+    }
+  } catch {
+    showToast('Could not reach the CMS. Try again.', 'error');
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
 document.getElementById("seo-check-page").addEventListener("click", async event => {
@@ -357,11 +383,51 @@ document.getElementById("seo-check-page").addEventListener("click", async event 
   }
 });
 
-async function loadSeoAndLegal() {
+async function loadDiscoveryFiles() {
+  const status = document.getElementById("discovery-status");
   try {
-    const sRes = await adminFetch('/admin/llms-config');
-    document.getElementById('seo-box').textContent = sRes.ok ? JSON.stringify(await sRes.json(), null, 2) : 'Unavailable';
-  } catch (_) { document.getElementById('seo-box').textContent = 'Unavailable'; }
+    const res = await adminFetch("/admin/llms-config");
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    document.getElementById("discovery-brief").value = data.llmsTxt || "";
+    document.getElementById("discovery-full").value = data.llmsFullTxt || "";
+    for (const control of document.querySelectorAll("#discovery-form [disabled]")) control.disabled = false;
+    status.textContent = data.revision ? `Last saved ${new Date(data.revision).toLocaleString()}` : "Using the default discovery files.";
+  } catch {
+    status.textContent = "Could not load the discovery files. Refresh this page to retry.";
+  }
+}
+
+document.getElementById("discovery-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("discovery-publish");
+  const status = document.getElementById("discovery-status");
+  if (button.disabled || !confirm("Publish both discovery files to the public website?")) return;
+  button.disabled = true;
+  status.textContent = "Saving discovery revision…";
+  const expected = {
+    llmsTxt: document.getElementById("discovery-brief").value,
+    llmsFullTxt: document.getElementById("discovery-full").value
+  };
+  try {
+    const response = await adminFetch("/admin/llms-config", { method: "POST", body: JSON.stringify(expected) });
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || "Could not save discovery files.");
+    status.textContent = "Saved. Checking the public files…";
+    const matches = await Promise.all([["/llms.txt", expected.llmsTxt], ["/llms-full.txt", expected.llmsFullTxt]].map(async ([url, value]) => {
+      const published = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+      return published.ok && (await published.text()).replace(/\r\n/g, "\n") === value.replace(/\r\n/g, "\n");
+    })).catch(() => []);
+    status.textContent = matches.length === 2 && matches.every(Boolean) ? "Published and verified on the public website."
+      : "Revision saved. The public files have not yet returned the new content.";
+  } catch (error) {
+    status.textContent = error.message || "Could not save discovery files.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function loadSeoAndLegal() {
+  void loadDiscoveryFiles();
   try {
     const [lRes, cRes] = await Promise.all([adminFetch('/admin/legal'), adminFetch('/admin/communications')]);
     const legal = lRes.ok ? await lRes.json() : {};

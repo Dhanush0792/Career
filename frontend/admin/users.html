@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="../assets/app-logo.png?v=8">
 <link rel="stylesheet" href="admin-design.css?v=1">
-<script src="../shared-shell.js?v=2"></script>
-<script src="admin-shell.js?v=5"></script>
+<script src="../shared-shell.js?v=3" data-admin-gate="server"></script>
+<script src="admin-shell.js?v=6"></script>
 <script src="admin-charts.js?v=1"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
         <div>
           <div class="kpi-label">Registered Accounts</div>
           <div class="kpi-val" id="kpi-u-total">--</div>
-          <div class="kpi-sub">All users</div>
+          <div class="kpi-sub">Matching accounts</div>
         </div>
         <div class="kpi-icon ind">ALL</div>
       </div>
@@ -65,8 +65,8 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <h2 class="card-title">Plan &amp; Status Distribution</h2>
-          <div class="card-sub">Live breakdown of loaded accounts</div>
+          <h2 class="card-title">Plan distribution</h2>
+          <div class="card-sub">Plan counts for matching accounts</div>
         </div>
       </div>
       <div id="chart-users-donut"></div>
@@ -76,7 +76,7 @@
   <!-- Users Table Card -->
   <section class="card">
     <div class="toolbar">
-      <input type="text" id="search-input" class="input" placeholder="Search email, name, role, or ID...">
+      <input type="text" id="search-input" class="input" placeholder="Search name, masked email, or ID">
       <select id="filter-tier" class="select">
         <option value="all">All Tiers</option>
         <option value="free">Free</option>
@@ -94,6 +94,11 @@
       </select>
     </div>
 
+    <div class="toolbar">
+      <button type="button" class="btn btn-secondary btn-sm" id="users-prev" disabled>Previous</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="users-next" disabled>Next</button>
+      <span id="users-page-status" role="status">Loading accounts…</span>
+    </div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -153,40 +158,53 @@
 renderAdminNav('users.html');
 verifyAdminAccess(loadUsers);
 
-let allUsers = [];
+let usersPage = 1;
+let usersRequest;
+let usersSearchTimer;
 
-async function loadUsers() {
+async function loadUsers(page = usersPage) {
+  usersRequest?.abort();
+  const request = new AbortController();
+  usersRequest = request;
+  const status = document.getElementById('users-page-status');
+  const previous = document.getElementById('users-prev');
+  const next = document.getElementById('users-next');
+  const query = new URLSearchParams({
+    page: String(page),
+    q: document.getElementById('search-input').value.trim(),
+    tier: document.getElementById('filter-tier').value,
+    role: document.getElementById('filter-role').value,
+    status: document.getElementById('filter-status').value
+  });
+  status.textContent = 'Loading accounts…';
+  previous.disabled = next.disabled = true;
   try {
-    const renderUsersData = (data) => {
-      allUsers = data.users || [];
-
-      const proCount = allUsers.filter(u => ['pro', 'paid', 'premium', 'operative', 'command'].includes(u.tier)).length;
-      const freeCount = allUsers.length - proCount;
-      const suspCount = allUsers.filter(u => u.status === 'suspended').length;
-      const activeCount = allUsers.length - suspCount;
-
-      document.getElementById('kpi-u-total').textContent = fmtNum(allUsers.length);
-      document.getElementById('kpi-u-pro').textContent = fmtNum(proCount);
-      document.getElementById('kpi-u-active').textContent = fmtNum(activeCount);
-      document.getElementById('kpi-u-suspended').textContent = fmtNum(suspCount);
-
-      AdminCharts.donut('chart-users-donut', [
-        { label: 'Free Tier', value: freeCount, color: '#635BFF' },
-        { label: 'Pro Pass', value: proCount, color: '#15BE53' },
-        { label: 'Suspended', value: suspCount, color: '#DC2626' }
-      ], { centerValue: fmtNum(allUsers.length), centerLabel: 'Users' });
-
-      applyFilters();
-    };
-    if (typeof adminSWR === 'function') {
-      await adminSWR('/admin/users', renderUsersData);
-    } else {
-      const res = await adminFetch('/admin/users');
-      if (!res.ok) throw new Error('Failed to load users');
-      renderUsersData(await res.json());
-    }
-  } catch (e) {
-    document.getElementById('users-tbody').innerHTML = `<tr><td colspan="6" class="empty-state" style="color:var(--rose);">${escHtml(e.message)}</td></tr>`;
+    const response = await adminFetch(`/admin/users?${query}`, {
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)])
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error('Accounts are unavailable.');
+    if (usersRequest !== request) return;
+    if (page > data.totalPages) return loadUsers(data.totalPages);
+    usersPage = data.page;
+    previous.disabled = usersPage <= 1;
+    next.disabled = usersPage >= data.totalPages;
+    status.textContent = `${fmtNum(data.total)} matching ${data.total === 1 ? "account" : "accounts"} · Page ${usersPage} of ${data.totalPages}`;
+    const pro = data.counts?.pro;
+    const suspended = data.counts?.suspended;
+    document.getElementById('kpi-u-total').textContent = fmtNum(data.total);
+    document.getElementById('kpi-u-pro').textContent = fmtNum(pro);
+    document.getElementById('kpi-u-active').textContent = fmtNum(suspended == null ? null : data.total - suspended);
+    document.getElementById('kpi-u-suspended').textContent = fmtNum(suspended);
+    AdminCharts.donut('chart-users-donut', pro == null ? [] : [
+      { label: 'Free Tier', value: data.total - pro, color: '#635BFF' },
+      { label: 'Pro Pass', value: pro, color: '#15BE53' }
+    ], { centerValue: fmtNum(data.total), centerLabel: 'Accounts' });
+    renderTable(data.users || []);
+  } catch {
+    if (usersRequest !== request) return;
+    status.textContent = 'Could not load accounts. Use Refresh to retry.';
+    document.getElementById('users-tbody').innerHTML = '<tr><td colspan="6" class="empty-state">Accounts are unavailable.</td></tr>';
   }
 }
 
@@ -211,11 +229,11 @@ function renderTable(users) {
         <td style="font-family:var(--m);font-size:12px;color:var(--dim);">${escHtml(timeSince(u.lastLoginAt || u.createdAt))}</td>
         <td>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="inspectUserProfile('${escHtml(u.id)}')">Inspect</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="revokeUserSessions('${escHtml(u.id)}', false)">Revoke</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-user-action="inspect" data-user-id="${escHtml(u.id)}">Inspect</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-user-action="revoke" data-user-id="${escHtml(u.id)}">Revoke</button>
             ${isSusp
-              ? `<button type="button" class="btn btn-primary btn-sm" onclick="reinstateUser('${escHtml(u.id)}')">Reinstate</button>`
-              : `<button type="button" class="btn btn-danger btn-sm" onclick="suspendUser('${escHtml(u.id)}')">Suspend</button>`}
+              ? `<button type="button" class="btn btn-primary btn-sm" data-user-action="reinstate" data-user-id="${escHtml(u.id)}">Reinstate</button>`
+              : `<button type="button" class="btn btn-danger btn-sm" data-user-action="suspend" data-user-id="${escHtml(u.id)}">Suspend</button>`}
           </div>
         </td>
       </tr>
@@ -223,30 +241,20 @@ function renderTable(users) {
   }).join('');
 }
 
-['search-input', 'filter-tier', 'filter-role', 'filter-status'].forEach(id => {
-  document.getElementById(id).addEventListener('input', applyFilters);
-  document.getElementById(id).addEventListener('change', applyFilters);
+document.getElementById('users-tbody').addEventListener('click', event => {
+  const button = event.target.closest('[data-user-action]');
+  if (!button) return;
+  const actions = { inspect: inspectUserProfile, revoke: revokeUserSessions, suspend: suspendUser, reinstate: reinstateUser };
+  actions[button.dataset.userAction]?.(button.dataset.userId);
 });
-
-function applyFilters() {
-  const q = document.getElementById('search-input').value.toLowerCase();
-  const t = document.getElementById('filter-tier').value;
-  const r = document.getElementById('filter-role').value;
-  const s = document.getElementById('filter-status').value;
-
-  const filtered = allUsers.filter(u => {
-    const matchQ = (u.email || '').toLowerCase().includes(q) ||
-                   (u.name || '').toLowerCase().includes(q) ||
-                   (u.targetRole || '').toLowerCase().includes(q) ||
-                   (u.id || '').toLowerCase().includes(q);
-    const isPaid = ['pro', 'paid', 'premium', 'operative', 'command'].includes(u.tier);
-    const userTierNorm = isPaid ? 'pro' : 'free';
-    const matchT = t === 'all' || userTierNorm === t;
-    const matchR = r === 'all' || (u.role || 'user') === r;
-    const matchS = s === 'all' || (s === 'suspended' ? u.status === 'suspended' : u.status !== 'suspended');
-    return matchQ && matchT && matchR && matchS;
-  });
-  renderTable(filtered);
+document.getElementById('users-prev').onclick = () => loadUsers(usersPage - 1);
+document.getElementById('users-next').onclick = () => loadUsers(usersPage + 1);
+document.getElementById('search-input').addEventListener('input', () => {
+  clearTimeout(usersSearchTimer);
+  usersSearchTimer = setTimeout(() => loadUsers(1), 220);
+});
+for (const id of ['filter-tier', 'filter-role', 'filter-status']) {
+  document.getElementById(id).addEventListener('change', () => loadUsers(1));
 }
 
 let drawerRequest;
@@ -326,7 +334,7 @@ async function revokeUserSessions(userId, disconnectExtension = false) {
       body: JSON.stringify({ disconnectExtension })
     });
     if (res.ok) showToast('Sessions revoked', 'success');
-    else showToast('Failed to revoke sessions', 'error');
+    else showToast((await res.json().catch(() => ({}))).error || 'Failed to revoke sessions', 'error');
   } catch (_) {
     showToast('Network error', 'error');
   }
@@ -337,7 +345,7 @@ async function suspendUser(userId) {
   try {
     const res = await adminFetch(`/admin/users/${encodeURIComponent(userId)}/suspend`, { method: 'POST' });
     if (res.ok) { showToast('User suspended', 'info'); loadUsers(); }
-    else showToast('Failed to suspend user', 'error');
+    else showToast((await res.json().catch(() => ({}))).error || 'Failed to suspend user', 'error');
   } catch (_) { showToast('Network error', 'error'); }
 }
 
