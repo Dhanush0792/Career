@@ -5,7 +5,7 @@
  *   - Free: ₹0 forever (Unlimited autofill, unlimited tracking, universal form detection,
  *           2 saved resume drafts, 5 resume PDFs/mo, 2 resume templates, 10 ATS/JD matches/mo, 5 cover letters/mo)
  *   - Pro:  ₹199 for 30 days (one-time prepaid pass, NO auto-renewal, unlimited document prep,
- *           25 saved resume drafts, all 6 resume templates, editable LaTeX export, advanced analytics)
+ *           25 saved resume drafts, all resume templates, editable LaTeX export, advanced analytics)
  *
  * Server-owned pricing & limits — never trust client-submitted plan amounts or tier flags.
  */
@@ -52,7 +52,8 @@ const PLAN_CATALOG = Object.freeze({
       "Unlimited Application Tracker & all supported portals",
       "Universal form detection & existing document attachment",
       "10 ATS / JD matches per 30-day period",
-      "5 tailored Resume PDFs & 5 Cover Letters per 30-day period",
+      "5 manual resume PDF exports and 5 manual cover letter exports per 30-day period",
+      "2 tailored resume exports and 2 tailored cover letter exports per 30-day period",
       "2 saved resume drafts, 10 professional templates and 2 legacy templates"
     ])
   }),
@@ -67,7 +68,7 @@ const PLAN_CATALOG = Object.freeze({
     durationDays: 30,
     billingType: "one_time_prepaid",
     autoRenew: false,
-    tagline: "Unlimited tailored documents, all 6 templates, LaTeX & analytics for 30 days.",
+    tagline: "Unlimited tailored documents, all resume templates, LaTeX & analytics for 30 days.",
     limits: Object.freeze({
       autofillsPerMonth: null,
       trackerMaxApplications: null,
@@ -89,7 +90,7 @@ const PLAN_CATALOG = Object.freeze({
       "Everything in Free (Unlimited autofill & tracking)",
       "Unlimited ATS / JD matches, Resume PDFs & Cover Letters",
       "Up to 25 saved resume drafts",
-      "All 6 Resume templates & all 10 Cover Letter templates",
+      "All resume templates and all 10 cover letter templates",
       "Editable LaTeX (.tex) resume export & advanced analytics",
       "₹199 for 30 days — one-time prepaid, no auto-renewal"
     ])

@@ -265,3 +265,5 @@
 - Loaded the extracted v0.2.4 Edge release archive. The controlled browser flow exercised the floating Fill button through the real extension service worker with mocked authorization and tracker transport. It retained 12 fields, recorded the job as preparing and did not submit the form. Checked document targeting, cover preview, Check Match and guided review in the same suite.
 - Passed 104 extension checks, 59 backend checks, 41 mock payment checks, 31 legal checks, focused match and default resume tests, shared ATS regressions and 11 checks against a temporary local PostgreSQL 16 database.
 - Netlify extension setup and Render health returned HTTP 200 before release. Hosted Google sign-in, actual employer upload and current deployment revisions require separate verification.
+
+- The hosted Netlify ZIP matched the tested archive. The hosted plan catalog exposed a manual-versus-tailored copy mismatch; corrected the catalog copy and reran 41 mock payment and 59 backend checks.

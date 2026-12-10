@@ -3,7 +3,7 @@
 ## Confirmed in local source or test execution
 
 - ATS analysis has a catch-all toast that attributes scoring failures to resume format in `frontend/ats-checker.html`. The source also contains invalid-JD handling. Its existence does not establish that all invalid input is rejected.
-- Free catalog promotional text describes five tailored exports while structured limits specify two tailored resume and two tailored cover letter exports. Verify actual enforcement and displayed copy before changing either.
+- The Free catalog now distinguishes manual and tailored exports in source. Verify the wording and quotas on the hosted catalog after the backend rollout.
 - Job Discovery is behind a Launching Soon overlay and contains sample listings.
 - The Resume Builder suite reached local assertions but aborted on a hard-coded Antigravity output path outside the workspace. Prior PASS claims do not establish current PDF acceptance.
 - The README predates the production PostgreSQL and Google OAuth architecture.
