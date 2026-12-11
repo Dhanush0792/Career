@@ -310,3 +310,6 @@
 - Netlify rejected unsupported on_error declarations. Corrected deployment and verified hosted admin draft form and discovery files. Features has no published override. Live revision rollback remains unverified.
 - Render health and pricing returned 200. Public status reported PostgreSQL available and Razorpay test credentials with a webhook configured. Both provider dashboards require sign-in.
 - Blocked public sandbox checkout in production and live orders outside production or without payment secrets. Local node backend/payment-test-suite.js passed 43/43 with mock payments. No real orders or public checkout activation.
+
+### 2026-12-11 — Payment readiness recheck
+Render deployed 9102c2d on Free. Stored ID and running API still indicate test mode, public checkout disabled. Razorpay live webhook enabled with six events. Invalid signature rejected (400), signed live delivery unverified. Public home, pricing, CMS shell and plans returned 200, anonymous admin health 401. No order or purchase. Fixed stale ATS and LaTeX security fixtures and asserted JSON response type and both escaped commands. Local payment 43/43, compliance 31/31, adversarial 22 passed and 1 N/A. Backend npm audit --omit=dev found zero vulnerabilities.

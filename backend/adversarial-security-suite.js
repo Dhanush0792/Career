@@ -272,7 +272,7 @@ async function run() {
       selectorTried: "javascript:alert(1)"
     });
     const atsXss = await req("POST", "/api/ats/analyze", {
-      jdText: "Looking for a software engineer skilled in React, Node.js, PostgreSQL, and TypeScript.",
+      jdText: "Job Title: Software Engineer\nWe are hiring a full-time engineer. Requirements: 3 years of experience in software development.\nResponsibilities: Build accessible React applications and maintain Node.js APIs. Write integration tests and review code with the engineering team.\nRequired skills: PostgreSQL, TypeScript, React and Node.js.",
       profile: {
         fullName: "<script>alert(1)</script>",
         summary: "Experienced engineer <img src=x onerror=alert(1)>",
@@ -281,8 +281,8 @@ async function run() {
     });
     record("SEC-A11", "XSS Input Handling", "POST /api/report, /api/ats/analyze", "Unauthenticated",
       "Stored/processed safely as JSON; UI uses escHtml/escapeHtml", `report=${xssRes.statusCode}, ats=${atsXss.statusCode}`,
-      (xssRes.statusCode === 200 && atsXss.statusCode === 200) ? "PASS" : "FAIL",
-      "MEDIUM", "JSON API returns text; verified escapeHtml/escHtml in ats-checker.html & admin/*.html");
+      [xssRes, atsXss].every(r => r.statusCode === 200 && r.json && /^application\/json\b/i.test(r.headers["content-type"])) ? "PASS" : "FAIL",
+      "MEDIUM", "Checks JSON response handling only. Browser rendering requires separate verification.");
 
     // SEC-A12: Malicious File Upload & Path Traversal
     const badMimeFb = await req("POST", "/api/feedback", {
@@ -293,11 +293,12 @@ async function run() {
     });
     const travRes = await req("POST", "/api/resume/generate", { templateId: "../../package.json", data: {} }, hdrB);
     const latexCmd = await req("POST", "/api/resume/generate", {
-      templateId: "01",
-      data: { fullName: "\\write18{calc} \\input{/etc/passwd}" }
+      templateId: "F01", preview: true, useProfile: false,
+      draft: { fullName: "\\write18{calc} \\input{/etc/passwd}" }
     }, hdrB);
     const rawTex = latexCmd.raw || "";
-    const escapedLatex = Boolean(rawTex && rawTex.includes("textbackslash") && !rawTex.includes("\\write18{") && !rawTex.includes("\\input{"));
+    const escapedLatex = latexCmd.statusCode === 200 && rawTex.includes("textbackslash{}write18") &&
+      rawTex.includes("textbackslash{}input") && !rawTex.includes("\\write18{") && !rawTex.includes("\\input{");
     record("SEC-A12", "Malicious Upload & Traversal", "POST /api/feedback, /api/resume/generate", "Authenticated / Unauth",
       "SVG rejected (400), path traversal rejected (400), LaTeX backslash escaped",
       `svg=${badMimeFb.statusCode}, trav=${travRes.statusCode}, latexEsc=${escapedLatex}`,

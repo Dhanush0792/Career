@@ -171,7 +171,7 @@
       "actual": "report=200, ats=200",
       "status": "PASS",
       "severity": "MEDIUM",
-      "evidence": "JSON API returns text; verified escapeHtml/escHtml in ats-checker.html & admin/*.html"
+      "evidence": "Checks JSON response handling only. Browser rendering requires separate verification."
     },
     {
       "id": "SEC-A12",
