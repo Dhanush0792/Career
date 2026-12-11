@@ -313,3 +313,7 @@
 
 ### 2026-12-11 — Payment readiness recheck
 Render deployed 9102c2d on Free. Stored ID and running API still indicate test mode, public checkout disabled. Razorpay live webhook enabled with six events. Invalid signature rejected (400), signed live delivery unverified. Public home, pricing, CMS shell and plans returned 200, anonymous admin health 401. No order or purchase. Fixed stale ATS and LaTeX security fixtures and asserted JSON response type and both escaped commands. Local payment 43/43, compliance 31/31, adversarial 22 passed and 1 N/A. Backend npm audit --omit=dev found zero vulnerabilities.
+
+### 2026-12-11 — Live gateway configuration verified
+Render 9eeba07 live, API healthy with PostgreSQL and live mode. Saved public key ID matches the active Razorpay key. Public checkout disabled. Six live events enabled on the correct URL, unsigned/invalid signature rejected (400). No successful signed event observed in recent logs. API secret authentication and end-to-end fulfillment remain unverified. No real order, payment or paid plan. Home, pricing, discovery files, CMS shell and plans 200, anonymous admin health 401. Official extension ID allowlisting still needs confirmation.
+Fixed overlapping local fixture ports after concurrent suite failures. Concurrent rerun passed backend 79 and compliance 31. Payments 43, security 22 (1 N/A), direct extension verifier 104 passed.

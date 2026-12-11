@@ -19,7 +19,8 @@ const http = require("http");
 const { spawn } = require("child_process");
 const jwt = require("jsonwebtoken");
 
-const PORT = 8798;
+// Keep the compliance fixture separate from test-suite.js on 8798.
+const PORT = 8819;
 const BASE = `http://127.0.0.1:${PORT}/api`;
 
 let passed = 0;
