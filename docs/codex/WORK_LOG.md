@@ -305,3 +305,8 @@
 
 - Added authenticated draft, publish and rollback controls for Homepage, Features and Pricing. Page copy and SEO fields are plain text, public reads expose published values only, and rollback preserves the draft. The Netlify Edge handler renders page copy and metadata in the served HTML while preserving security headers.
 - Updated the bundled discovery files to describe the current workflow and limits. Verified 79 isolated backend checks, both edge fallback suites and the controlled Edge editor flow.
+
+### 2026-12-11 — Production checkout preflight and CMS rollout
+- Netlify rejected unsupported on_error declarations. Corrected deployment and verified hosted admin draft form and discovery files. Features has no published override. Live revision rollback remains unverified.
+- Render health and pricing returned 200. Public status reported PostgreSQL available and Razorpay test credentials with a webhook configured. Both provider dashboards require sign-in.
+- Blocked public sandbox checkout in production and live orders outside production or without payment secrets. Local node backend/payment-test-suite.js passed 43/43 with mock payments. No real orders or public checkout activation.

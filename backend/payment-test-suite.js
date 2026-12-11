@@ -297,6 +297,20 @@ async function runTests() {
       "Unverified LIVE_CHECKOUT_EMAILS account rejected (503)");
     delete process.env.LIVE_CHECKOUT_EMAILS;
 
+    process.env.ENABLE_PUBLIC_CHECKOUT = "true";
+    const webhook = process.env.RAZORPAY_WEBHOOK_SECRET;
+    process.env.RAZORPAY_WEBHOOK_SECRET = "";
+    const attempt = () => paymentService.createOrderForUser({ user: userB, planId: "pro", rzpClient: mockRzp })
+      .then(() => null, error => error);
+    const missingWebhook = await attempt();
+    assert(missingWebhook?.statusCode === 503 && missingWebhook.message.includes("complete payment credentials"),
+      "Live checkout blocks a missing webhook secret");
+    process.env.RAZORPAY_WEBHOOK_SECRET = webhook;
+    process.env.RAZORPAY_KEY_ID = prevKeyId;
+    const sandboxPublic = await attempt();
+    assert(sandboxPublic?.statusCode === 503 && sandboxPublic.message.includes("live payment credentials"),
+      "Production public checkout rejects test keys");
+
     process.env.RAZORPAY_KEY_ID = prevKeyId;
     process.env.NODE_ENV = prevNodeEnv;
     process.env.ENABLE_PUBLIC_CHECKOUT = prevEnablePub;

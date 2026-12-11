@@ -52,6 +52,15 @@ async function createOrderForUser({ user, planId = "pro", clientAmount, clientCu
   }
 
   const environment = resolvePaymentEnvironmentForGateway();
+  // A public rollout must never expose the sandbox, even with a stale allowlist.
+  const publicCheckout = process.env.ENABLE_PUBLIC_CHECKOUT === "true";
+  if (process.env.NODE_ENV === "production" && publicCheckout && environment !== "live") {
+    throw makeHttpError(503, "Public checkout requires live payment credentials.");
+  }
+  if (environment === "live" && (process.env.NODE_ENV !== "production" ||
+      !process.env.RAZORPAY_KEY_SECRET?.trim() || !process.env.RAZORPAY_WEBHOOK_SECRET?.trim())) {
+    throw makeHttpError(503, "Live checkout requires production and complete payment credentials.");
+  }
   const allowedTestEmails = new Set(
     String(process.env.TEST_CHECKOUT_EMAILS || "")
       .split(",")
