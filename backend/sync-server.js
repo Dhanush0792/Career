@@ -885,7 +885,7 @@ async function getRequestUser(req) {
     token = authHeader.substring(7).trim();
   } else if (req.headers.cookie) {
     const match = req.headers.cookie.match(/(?:^|;\s*)token=([^;]+)/);
-    if (match) token = decodeURIComponent(match[1]).trim();
+    if (match) { try { token = decodeURIComponent(match[1]).trim(); } catch { return null; } }
   }
   if (!token) {
     return null;
@@ -896,7 +896,7 @@ async function getRequestUser(req) {
     return null;
   }
 
-  const adminEmailsList = (process.env.ADMIN_EMAILS || "admin@jobxapply.app")
+  const adminEmailsList = (process.env.ADMIN_EMAILS || (process.env.NODE_ENV === "production" ? "" : "admin@jobxapply.app"))
     .split(",")
     .map(e => e.trim().toLowerCase())
     .filter(Boolean);
@@ -915,18 +915,18 @@ async function getRequestUser(req) {
         decoded.confirmed_at ||
         decoded.app_metadata?.email_confirmed ||
         decoded.email_verified === true ||
-        decoded.user_metadata?.email_verified === true ||
         decoded.app_metadata?.provider === "google"
       );
+      if (process.env.NODE_ENV === "production" && (!userId || !email || !isEmailConfirmed)) return null;
       const isAdminEmail = ADMIN_EMAILS.has((email || "").toLowerCase().trim()) && isEmailConfirmed;
       const isOAuthToken = Boolean(decoded.sub && (decoded.role === "authenticated" || decoded.app_metadata?.provider));
-      const effectiveRole = isAdminEmail ? "admin" : (isOAuthToken ? "user" : (decoded.role || "user"));
+      const effectiveRole = isAdminEmail ? "admin" : (isOAuthToken || process.env.NODE_ENV === "production" ? "user" : (decoded.role || "user"));
       
       if (userId && await db.isUserDeleted(userId)) {
         return null;
       }
       let user = userId ? await db.getUserById(userId) : null;
-      if (!user && email) {
+      if (!user && email && isEmailConfirmed) {
         user = await db.getUserByEmail(email);
       }
       if (!user && (userId || email)) {
@@ -938,16 +938,19 @@ async function getRequestUser(req) {
           tier: isAdminEmail ? "paid" : "free"
         });
         user = userId ? await db.getUserById(userId) : await db.getUserByEmail(email);
-      } else if (isAdminEmail && user && user.role !== "admin") {
+      } else if (isAdminEmail && user && user.email?.toLowerCase() === email.toLowerCase() && user.role !== "admin") {
         await db.updateUserRole(user.id, "admin");
         user.role = "admin";
       }
       if (user) {
         if (user.status === "suspended") return null;
-        if (user.sessionRevokedAt && decoded.iat && (decoded.iat * 1000 < user.sessionRevokedAt)) {
+        if (user.sessionRevokedAt && !(Number(decoded.iat) * 1000 >= user.sessionRevokedAt)) {
           return null;
         }
-        user.emailVerified = isEmailConfirmed;
+        // A stale DB role or a changed account email cannot authorize admin access or live checkout.
+        const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
+        user = { ...user, emailVerified: isEmailConfirmed && sameEmail };
+        if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
         const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
         const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
         db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
@@ -966,6 +969,7 @@ async function getRequestUser(req) {
       const email = (sbUser.email || "").toLowerCase().trim();
       const name = sbUser.user_metadata?.full_name || sbUser.user_metadata?.name || (email ? email.split("@")[0] : "Candidate");
       const isEmailConfirmed = Boolean(sbUser.email_confirmed_at || sbUser.confirmed_at);
+      if (process.env.NODE_ENV === "production" && (!email || !isEmailConfirmed)) return null;
       const isAdminEmail = ADMIN_EMAILS.has(email) && isEmailConfirmed;
       const effectiveRole = isAdminEmail ? "admin" : "user";
 
@@ -973,7 +977,7 @@ async function getRequestUser(req) {
         return null;
       }
       let user = await db.getUserById(userId);
-      if (!user && email) {
+      if (!user && email && isEmailConfirmed) {
         user = await db.getUserByEmail(email);
       }
       if (!user && (userId || email)) {
@@ -985,16 +989,19 @@ async function getRequestUser(req) {
           tier: isAdminEmail ? "paid" : "free"
         });
         user = await db.getUserById(userId);
-      } else if (isAdminEmail && user && user.role !== "admin") {
+      } else if (isAdminEmail && user && user.email?.toLowerCase() === email.toLowerCase() && user.role !== "admin") {
         await db.updateUserRole(user.id, "admin");
         user.role = "admin";
       }
       if (user) {
         if (user.status === "suspended") return null;
-        if (user.sessionRevokedAt && decoded.iat && (decoded.iat * 1000 < user.sessionRevokedAt)) {
+        if (user.sessionRevokedAt && !(Number(jwt.decode(token)?.iat) * 1000 >= user.sessionRevokedAt)) {
           return null;
         }
-        user.emailVerified = isEmailConfirmed;
+        // A stale DB role or a changed account email cannot authorize admin access or live checkout.
+        const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
+        user = { ...user, emailVerified: isEmailConfirmed && sameEmail };
+        if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
         const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
         const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
         db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
@@ -1013,7 +1020,9 @@ async function getRequestUser(req) {
       const localUser = await db.getUserById(localId);
       if (localUser) {
         if (localUser.status === "suspended") return null;
-        localUser.emailVerified = Boolean(decodedLocal.emailVerified || localUser.emailVerified);
+        if (localUser.sessionRevokedAt && !(Number(decodedLocal.iat) * 1000 >= localUser.sessionRevokedAt)) return null;
+        if (process.env.NODE_ENV === "production" && localUser.role === "admin") return null;
+        localUser.emailVerified = Boolean(decodedLocal.emailVerified && decodedLocal.email === localUser.email);
         return localUser;
       }
     }
@@ -1023,13 +1032,14 @@ async function getRequestUser(req) {
   if (typeof token === "string" && /^[a-f0-9]{32,128}$/i.test(token)) {
     const passcodeUser = await db.getUserByPasscodeHash(token);
     if (passcodeUser && passcodeUser.status !== "suspended" && passcodeUser.role !== "admin") {
-      return passcodeUser;
+      return { ...passcodeUser, emailVerified: false };
     }
   }
   return null;
 }
 
 function sendJson(res, code, payload) {
+  if (code === 429 && !res.hasHeader("Retry-After")) res.setHeader("Retry-After", /hour/i.test(payload.error || "") ? "3600" : "60");
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
@@ -1097,7 +1107,62 @@ function sanitizeAnalyticsMetadata(raw, depth = 0) {
   return clean;
 }
 
-const server = http.createServer(async (req, res) => {
+// Cache only a rate-limit bucket, never authorization. Each request still checks revocation.
+const knownBuckets = new Map();
+function requestBucket(req) {
+  const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+  if (!token) return null;
+  const hash = crypto.createHash("sha256").update(token).digest("hex");
+  const hit = knownBuckets.get(hash);
+  if (hit && hit.until > Date.now()) return hit.key;
+  req.bucketHash = hash;
+  try {
+    const claims = jwt.verify(token, process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET || auth.JWT_SECRET, { algorithms: ["HS256"] });
+    if (claims.sub && claims.exp) return "account:" + claims.sub;
+  } catch { /* Remote tokens share the anonymous budget until verified. */ }
+  return null;
+}
+
+// Smooth bursts into the ten-connection database pool. Health and payment callbacks
+// must remain available while the profile and rendering queue is full.
+const workQueue = [];
+let activeWork = 0;
+async function runWorkspaceRequest(req, res) {
+  if (activeWork >= 20) {
+    if (workQueue.length >= 250) {
+      res.setHeader("Retry-After", "5");
+      return sendJson(res, 503, { ok: false, error: "Workspace busy. Please retry shortly." });
+    }
+    const admitted = await new Promise(resolve => {
+      const enter = () => { clearTimeout(timer); resolve(true); };
+      const timer = setTimeout(() => {
+        workQueue.splice(workQueue.indexOf(enter), 1);
+        resolve(false);
+      }, 15000);
+      workQueue.push(enter);
+    });
+    if (!admitted) {
+      res.setHeader("Retry-After", "5");
+      return sendJson(res, 503, { ok: false, error: "Workspace busy. Please retry shortly." });
+    }
+  } else activeWork++;
+  try {
+    if (!res.destroyed) await routeRequest(req, res);
+  } finally {
+    const next = workQueue.shift();
+    if (next) next();
+    else activeWork--;
+  }
+}
+
+const server = http.createServer((req, res) => {
+  handleRequest(req, res).catch(() => {
+    if (!res.headersSent) sendJson(res, 503, { ok: false, error: "Service temporarily unavailable. Please retry." });
+    else if (!res.writableEnded) res.end();
+  });
+});
+
+async function handleRequest(req, res) {
   writeCorsHeaders(req, res);
 
   // Preflight must not consume rate-limit quota
@@ -1109,12 +1174,22 @@ const server = http.createServer(async (req, res) => {
 
   const clientIp = getClientIp(req);
 
-  // Global DDoS / flood protection: limit any single IP to 120 requests per minute
-  if (isRateLimited(clientIp + ":global", 120, 60000, ipRateLimits)) {
+  const bucket = requestBucket(req);
+  const health = /^\/(?:api\/)?health(?:\?|$)/.test(req.url);
+  if (isRateLimited(health ? clientIp + ":health" : bucket || clientIp + ":global",
+      120, 60000, bucket && !health ? userRateLimits : ipRateLimits)) {
     sendJson(res, 429, { ok: false, error: "Too many requests. Please slow down." });
     return;
   }
 
+  if (/^\/api\/(?:profile|legal\/accept|resume\/generate|ats\/analyze|cover-letter\/generate)(?:\?|$)/.test(req.url)) {
+    return runWorkspaceRequest(req, res);
+  }
+  return routeRequest(req, res);
+}
+
+async function routeRequest(req, res) {
+  const clientIp = getClientIp(req);
   // Increment apiRequests telemetry
   if (req.url && req.url.startsWith("/api/")) {
     db.recordTelemetryHit("apiRequests").catch(() => {});
@@ -1358,7 +1433,7 @@ const server = http.createServer(async (req, res) => {
       token = authHeader.substring(7).trim();
     } else if (req.headers.cookie) {
       const match = req.headers.cookie.match(/(?:^|;\s*)token=([^;]+)/);
-      if (match) token = decodeURIComponent(match[1]).trim();
+      if (match) { try { token = decodeURIComponent(match[1]).trim(); } catch { return null; } }
     }
     if (token && typeof auth.revokeToken === "function") {
       auth.revokeToken(token);
@@ -1633,7 +1708,10 @@ const server = http.createServer(async (req, res) => {
   // ── Protected Authenticated Routes ────────────────────────────────────────
 
   let activeUser = await getRequestUser(req);
-  const isUninitialized = !(await db.hasAnyUsers());
+  if (activeUser && req.bucketHash) {
+    boundedMapSet(knownBuckets, req.bucketHash, { key: "account:" + activeUser.id, until: Date.now() + 60000 });
+  }
+  const isUninitialized = !activeUser && process.env.NODE_ENV !== "production" && Boolean(process.env.INITIAL_SETUP_TOKEN) && !(await db.hasAnyUsers());
 
   let isUnauthProfileRequest = false;
 
@@ -4066,7 +4144,7 @@ const server = http.createServer(async (req, res) => {
       const tpl = resumeEngine.routeTemplate({ explicitTemplateId: normalized.templateId });
       const relevance = resumeEngine.analyzeTargetRoleRelevance(normalized, payload.targetRole || normalized.professional.targetRole, payload.jdText || "", payload.mode || "comprehensive");
       const validation = resumeEngine.validateNormalizedResume(normalized);
-      const html = resumeEngine.renderResumeHtml(normalized, tpl.id);
+      const html = !isPreviewOnly && ["html", "bundle"].includes(fmt) ? resumeEngine.renderResumeHtml(normalized, tpl.id) : "";
       return sendJson(res, 200, {
         ok: true,
         profileRevision: rawState?.updatedAt || rawState?.version || 0,
@@ -4201,8 +4279,8 @@ const server = http.createServer(async (req, res) => {
 
       const tpl = resumeEngine.routeTemplate({ explicitTemplateId: resolvedTplId });
       const relevance = resumeEngine.analyzeTargetRoleRelevance(normalized, payload.targetRole || normalized.professional.targetRole, payload.jdText || "", payload.mode || "comprehensive");
-      const latex = resumeEngine.renderResumeLatex(normalized, tpl.id);
-      const html = resumeEngine.renderResumeHtml(normalized, tpl.id);
+      const latex = isPreviewOnly || !["pdf", "html"].includes(fmt) ? resumeEngine.renderResumeLatex(normalized, tpl.id) : "";
+      const html = !isPreviewOnly && ["html", "bundle"].includes(fmt) ? resumeEngine.renderResumeHtml(normalized, tpl.id) : "";
       const pdfBuf = !isPreviewOnly && ["pdf", "bundle"].includes(fmt) ? resumePdf.generateResumePdfBuffer(normalized, tpl.id) : null;
       const filename = resumePdf.buildSanitizedPdfFilename(normalized.contact.fullName, normalized.professional.targetRole);
 
@@ -4512,6 +4590,9 @@ const server = http.createServer(async (req, res) => {
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, error: "Authentication required" });
     }
+    if (isRateLimited(activeUser.id + ":verify-payment", 20, 60000, userRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many verification attempts. Retry in a minute." });
+    }
     try {
       const body = await readBody(req, 16384);
       const payload = JSON.parse(body || "{}");
@@ -4566,7 +4647,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   sendJson(res, 404, { ok: false, error: "Not found" });
-});
+}
 
 // One read-only authentication check per live deployment. Discard order data.
 async function checkLiveGateway() {
@@ -4585,6 +4666,18 @@ async function checkLiveGateway() {
 }
 
 server.listen(PORT, () => {
+  if (process.env.NODE_ENV === "production" && validatePaymentEnv().environment === "live") {
+    const entries = (process.env.LIVE_CHECKOUT_EMAILS || "").split(",").map(x => x.trim()).filter(Boolean);
+    const eligible = (email, emailVerified) => {
+      try {
+        paymentService.checkoutAccess({ email, emailVerified });
+        return true;
+      } catch { return false; }
+    };
+    const restricted = entries.length === 1 && eligible(entries[0], true) &&
+      !eligible(entries[0], false) && !eligible("outside-checkout@example.invalid", true);
+    console.log("[CHECKOUT_ACCESS] single verified account only: " + restricted);
+  }
   void checkLiveGateway();
   console.log(`JobXApply sync server running on http://localhost:${PORT}`);
 });
