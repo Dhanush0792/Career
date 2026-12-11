@@ -43,14 +43,7 @@ function resolvePaymentEnvironmentForGateway() {
   return env;
 }
 
-/**
- * Authoritative Server-Side Order Creation
- */
-async function createOrderForUser({ user, planId = "pro", clientAmount, clientCurrency, receipt, checkoutTermsVersion = null, checkoutAcceptedAt = null, rzpClient = null }) {
-  if (!user || !user.id) {
-    throw makeHttpError(401, "Authentication required");
-  }
-
+function checkoutAccess(user) {
   const environment = resolvePaymentEnvironmentForGateway();
   // A public rollout must never expose the sandbox, even with a stale allowlist.
   const publicCheckout = process.env.ENABLE_PUBLIC_CHECKOUT === "true";
@@ -93,6 +86,19 @@ async function createOrderForUser({ user, planId = "pro", clientAmount, clientCu
   ) {
     throw makeHttpError(503, "Public paid checkout is disabled pending final verification.");
   }
+
+  return { environment, isAuthorizedControlledLiveUser, normalizedUserEmail };
+}
+
+/**
+ * Authoritative Server-Side Order Creation
+ */
+async function createOrderForUser({ user, planId = "pro", clientAmount, clientCurrency, receipt, checkoutTermsVersion = null, checkoutAcceptedAt = null, rzpClient = null }) {
+  if (!user || !user.id) {
+    throw makeHttpError(401, "Authentication required");
+  }
+
+  const { environment, isAuthorizedControlledLiveUser, normalizedUserEmail } = checkoutAccess(user);
 
   if (isAuthorizedControlledLiveUser && process.env.ENABLE_PUBLIC_CHECKOUT !== "true") {
     try {
@@ -845,6 +851,7 @@ async function reconcileUserOrders({ user, orderId = null, rzpClient = null }) {
 
 module.exports = {
   SUPPORTED_WEBHOOK_EVENTS,
+  checkoutAccess,
   createOrderForUser,
   verifyCheckoutAndFulfill,
   fulfillCapturedPaymentTx,

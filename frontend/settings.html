@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="workspace-design.css?v=3">
 <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
-<script src="shared-shell.js?v=3"></script>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="shared-shell.js?v=checkout5"></script>
+
 <style>
 body.jxa-workspace {
   background: #F6F9FC;
@@ -741,35 +741,12 @@ function triggerRazorpayUpgrade(btnEl) {
   if (typeof JobXApplyCheckout === 'undefined') {
     return showToast('Payment module not loaded.', 'error');
   }
-  const origText = btnEl ? btnEl.textContent : '';
-  const reset = () => {
-    if (btnEl) {
-      btnEl.disabled = false;
-      btnEl.textContent = origText;
-    }
-  };
-
-  JobXApplyCheckout.startProCheckout({
-    onState: (state, msg) => {
-      if (state === 'checkout_loading' || state === 'creating_order') {
-        if (btnEl) {
-          btnEl.disabled = true;
-          btnEl.textContent = state === 'creating_order' ? 'Creating Order...' : 'Loading Checkout...';
-        }
-      } else if (state === 'verifying') {
-        if (btnEl) btnEl.textContent = 'Verifying...';
-      } else if (state !== 'payment_pending') {
-        reset();
-      }
-    },
+  JobXApplyPaywall.show({
+    title: btnEl?.id === 'btn-settings-renew' ? 'Extend Pro access' : 'Review your upgrade',
+    message: 'Get full ATS results, all résumé templates and tailored exports.',
     onSuccess: (verifyData) => {
-      reset();
       renderSubscriptionCard('pro', verifyData.subscription);
-      showToast('Pro Plan activated (30-day prepaid access)! Synced across your workspace.');
-    },
-    onError: (errMsg, meta = {}) => {
-      reset();
-      showToast(errMsg, meta.cancelled ? 'success' : 'error');
+      showToast('Payment verified. Your Pro access is active.');
     }
   });
 }

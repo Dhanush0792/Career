@@ -317,3 +317,8 @@ Render deployed 9102c2d on Free. Stored ID and running API still indicate test m
 ### 2026-12-11 — Live gateway configuration verified
 Render 9eeba07 live, API healthy with PostgreSQL and live mode. Saved public key ID matches the active Razorpay key. Public checkout disabled. Six live events enabled on the correct URL, unsigned/invalid signature rejected (400). No successful signed event observed in recent logs. API secret authentication and end-to-end fulfillment remain unverified. No real order, payment or paid plan. Home, pricing, discovery files, CMS shell and plans 200, anonymous admin health 401. Official extension ID allowlisting still needs confirmation.
 Fixed overlapping local fixture ports after concurrent suite failures. Concurrent rerun passed backend 79 and compliance 31. Payments 43, security 22 (1 N/A), direct extension verifier 104 passed.
+
+### 2026-12-11 — Launch controls and checkout
+- Pinned the direct-download Chromium ID knilojmcoopohbcnkclbikgfcnbblhnl with a public RSA SPKI only. Edge loaded version 0.2.5 from the rebuilt archive with that ID. Store-issued IDs must be verified separately before adding them.
+- Shared account eligibility checks with order creation. Pricing, onboarding and Settings now require explicit prepaid consent in one accessible dialog. Added a read-only live gateway probe at startup, discarding response data and logging HTTP status only.
+- Local payment 43, compliance 33, security 22 applicable, extension 104 and backend 79 passed. Edge fixture and scoped axe checks passed at 1366, 1440, 1920 and 390 widths including reduced motion. Mock cancellation and verification exercised without a real order. Live signed event and fulfillment require genuine provider evidence.

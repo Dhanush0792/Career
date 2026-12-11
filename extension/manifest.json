@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "JobXApply Autofill",
-  "version": "0.2.4",
+  "version": "0.2.5",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyofJcVRPFeLGwz6NJEaLGcsJZToOtzzGp7r8ZVLyDifaFJQ3xnfzxGtrqcwgCekOOUMsxTP158oZtd+VmirFuJPrca/8dObDbJUSepvE4nD+gJvJ9xhGPdryBJ14SyfggP4QFVKgwFPqGzEu9OnOrmAb2FRQJh6NQr9aO1QZ6MlHP/rEJkeKpk4NdOC8dIwgvLhJZjW31z7DLe2ZUvyt4n3tX4I/8jj/8yjK4rxZVp9lo7hBBexQpZIMm/jFk9KkWp/RLScn3tVFr7V6mPyPKE6vF4QJWr5+9R+pF55LArg9zVle2R6zZyaOLvjq7tuzDYO1VlpbqMq5/pDFUSeGtwIDAQAB",
   "description": "JobXApply profile sync, portal coverage, and safe autofill helpers.",
   "action": {
     "default_popup": "popup.html",

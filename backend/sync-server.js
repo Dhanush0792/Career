@@ -4441,6 +4441,18 @@ const server = http.createServer(async (req, res) => {
 
   // ── Razorpay Standard Checkout & Reconciliation Routes ──────────────────────
 
+  if (req.method === "GET" && urlObj.pathname === "/api/payments/checkout-status") {
+    res.setHeader("Cache-Control", "private, no-store");
+    if (!activeUser) return sendJson(res, 401, { ok: false });
+    try {
+      paymentService.checkoutAccess(activeUser);
+      db.assertPaymentPersistenceAvailable();
+      return sendJson(res, 200, { ok: true, available: true });
+    } catch {
+      return sendJson(res, 200, { ok: true, available: false });
+    }
+  }
+
   // POST /api/create-order
   if (req.method === "POST" && urlObj.pathname === "/api/create-order") {
     if (!activeUser) {
@@ -4556,6 +4568,23 @@ const server = http.createServer(async (req, res) => {
   sendJson(res, 404, { ok: false, error: "Not found" });
 });
 
+// One read-only authentication check per live deployment. Discard order data.
+async function checkLiveGateway() {
+  if (process.env.NODE_ENV !== "production" || validatePaymentEnv().environment !== "live") return;
+  try {
+    const credentials = Buffer.from(process.env.RAZORPAY_KEY_ID + ":" + process.env.RAZORPAY_KEY_SECRET).toString("base64");
+    const response = await fetch("https://api.razorpay.com/v1/orders?count=1", {
+      headers: { Authorization: "Basic " + credentials },
+      redirect: "error", signal: AbortSignal.timeout(8000)
+    });
+    await response.body?.cancel();
+    console.log("[GATEWAY_CHECK] read-only HTTP " + response.status);
+  } catch {
+    console.warn("[GATEWAY_CHECK] read-only check unavailable");
+  }
+}
+
 server.listen(PORT, () => {
+  void checkLiveGateway();
   console.log(`JobXApply sync server running on http://localhost:${PORT}`);
 });

@@ -84,6 +84,10 @@ function main() {
 
   // Verify production manifest invariants
   const manifest = JSON.parse(fs.readFileSync(path.join(STAGE_DIR, "manifest.json"), "utf8"));
+  // Chromium uses the first 128 bits of the SPKI hash for unpacked installs.
+  const id = crypto.createHash("sha256").update(Buffer.from(manifest.key, "base64"))
+    .digest("hex").slice(0, 32).replace(/./g, digit => String.fromCharCode(97 + parseInt(digit, 16)));
+  if (id !== "knilojmcoopohbcnkclbikgfcnbblhnl") throw new Error("Unexpected unpacked extension identity");
   const ecMatches = manifest.externally_connectable?.matches || [];
   if (ecMatches.length !== 1 || ecMatches[0] !== "https://jobxapply.netlify.app/*") {
     throw new Error(`Invalid production externally_connectable: ${JSON.stringify(ecMatches)}`);

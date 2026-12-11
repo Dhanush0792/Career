@@ -3708,8 +3708,10 @@ function ensureRazorpaySDK() {
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
-    script.onload = () => resolve(typeof window.Razorpay !== 'undefined');
-    script.onerror = () => resolve(false);
+    const fail = () => { script.remove(); resolve(false); };
+    const timeout = setTimeout(fail, 12000);
+    script.onload = () => { clearTimeout(timeout); resolve(typeof window.Razorpay !== 'undefined'); };
+    script.onerror = () => { clearTimeout(timeout); fail(); };
     document.head.appendChild(script);
   });
 }
@@ -3737,7 +3739,7 @@ const JobXApplyCheckout = {
     try {
       const targetOrder = orderId || sessionStorage.getItem('jxa_pending_order_id') || null;
       const res = await fetch(`${SYNC_API}/payment/reconcile`, {
-        method: 'POST',
+        method: 'POST', signal: AbortSignal.timeout(20000),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
@@ -3769,6 +3771,10 @@ const JobXApplyCheckout = {
 
   async startProCheckout(callbacks = {}) {
     if (_checkoutInFlight) return;
+    if (callbacks.checkoutAccepted !== true) {
+      callbacks.onError?.('Please accept the payment terms first.');
+      return;
+    }
     _checkoutInFlight = true;
 
     const onState = callbacks.onState || (() => {});
@@ -3796,14 +3802,14 @@ const JobXApplyCheckout = {
 
       onState('creating_order', 'Creating secure payment order (₹199 for 30 days)...');
       const orderRes = await fetch(`${SYNC_API}/create-order`, {
-        method: 'POST',
+        method: 'POST', signal: AbortSignal.timeout(20000),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
           plan: 'pro',
-          checkoutAccepted: callbacks.checkoutAccepted !== false
+          checkoutAccepted: callbacks.checkoutAccepted === true
         })
       });
 
@@ -3818,6 +3824,7 @@ const JobXApplyCheckout = {
       sessionStorage.setItem('jxa_pending_order_id', orderData.order_id);
       onState('payment_pending', 'Complete your ₹199 payment in the Razorpay window...');
 
+      let settled = false;
       const rzp = new window.Razorpay({
         key: orderData.key_id,
         amount: orderData.amount,
@@ -3829,19 +3836,24 @@ const JobXApplyCheckout = {
           name: (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_user_name')) || '',
           email: (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_user_email')) || ''
         },
+        retry: { enabled: false },
         theme: { color: '#5B4FE8' },
         modal: {
           ondismiss: function () {
+            if (settled) return;
+            settled = true;
             release();
             onState('cancelled', 'Checkout closed. If funds were debited, use Recover Payment before retrying.');
             onError('Checkout closed. If funds were debited, use Recover Payment before trying again.', { cancelled: true, recoverable: true, orderId: orderData.order_id });
           }
         },
         handler: async function (response) {
+          if (settled) return;
+          settled = true;
           onState('verifying', 'Verifying payment signature & activating Pro...');
           try {
             const verifyRes = await fetch(`${SYNC_API}/verify-payment`, {
-              method: 'POST',
+              method: 'POST', signal: AbortSignal.timeout(20000),
               headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
@@ -3892,6 +3904,8 @@ const JobXApplyCheckout = {
       });
 
       rzp.on('payment.failed', function (resp) {
+        if (settled) return;
+        settled = true;
         release();
         const reason = (resp && resp.error && resp.error.description) || 'Payment failed. Please try again.';
         onState('failed', reason);
@@ -3939,54 +3953,76 @@ const JobXApplyPaywall = {
     const featureKey = opts.featureKey || 'general';
     JobXApplyTrackFunnel('paywall_shown', { featureKey });
 
-    const prev = document.getElementById('jxa-paywall-modal');
-    if (prev) prev.remove();
-
-    const overlay = document.createElement('div');
+    if (document.getElementById('jxa-paywall-modal') || JobXApplyCheckout.isBusy()) return;
+    const opener = document.activeElement;
+    const overlay = document.createElement('dialog');
     overlay.id = 'jxa-paywall-modal';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(10,12,18,.75);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;';
-
+    overlay.setAttribute('aria-labelledby', 'jxa-pw-title');
     overlay.innerHTML = `
-      <div style="background:#131620;border:1px solid rgba(255,255,255,.12);border-radius:16px;max-width:440px;width:100%;padding:24px;color:#f3f4f6;box-shadow:0 24px 60px rgba(0,0,0,.5);">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#a78bfa;text-transform:uppercase;margin-bottom:6px;">JobXApply Pro &bull; ₹199 / 30 days</div>
-        <h3 style="margin:0 0 8px;font-size:20px;font-weight:700;color:#fff;">${String(title).replace(/</g, '&lt;')}</h3>
-        <p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#9ca3af;">${String(message).replace(/</g, '&lt;')}</p>
-        <ul style="margin:0 0 18px;padding-left:18px;font-size:13px;color:#d1d5db;line-height:1.7;">
-          <li>Unlimited Smart Autofills &amp; Application Tracker</li>
-          <li>Full ATS keyword &amp; section breakdown</li>
-          <li>Unlimited Resume &amp; all 10 Cover Letter templates</li>
-          <li>One-time prepaid 30-day pass &mdash; no auto-renewal</li>
-        </ul>
-        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:#cbd5e1;margin-bottom:14px;cursor:pointer;">
-          <input type="checkbox" id="jxa-pw-accept" style="margin-top:2px;">
-          <span>I agree to the one-time prepaid charge of <strong>₹199 for 30 days</strong> (no auto-renewal) and accept the <a href="privacy-terms.html#tab-terms" target="_blank" style="color:#a78bfa;text-decoration:underline;">Terms</a> and <a href="privacy-terms.html#tab-storage" target="_blank" style="color:#a78bfa;text-decoration:underline;">Refund Policy</a>.</span>
-        </label>
-        <div id="jxa-pw-status" style="display:none;font-size:12px;margin-bottom:12px;padding:8px 10px;border-radius:8px;background:rgba(91,79,232,.15);color:#c4b5fd;"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" id="jxa-pw-upgrade" disabled style="flex:1;min-width:170px;padding:10px 14px;border-radius:10px;border:none;background:#5b4fe8;color:#fff;font-weight:700;font-size:13px;cursor:pointer;opacity:0.6;">Upgrade to Pro &mdash; ₹199</button>
-          <button type="button" id="jxa-pw-close" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#d1d5db;font-weight:600;font-size:13px;cursor:pointer;">Keep Free</button>
-        </div>
-      </div>
-    `;
-
+      <style>
+        #jxa-paywall-modal{position:fixed;inset:0;margin:auto;box-sizing:border-box;padding:24px;width:min(420px,calc(100% - 32px));max-height:90dvh;overflow:auto;border:1px solid #E3E8EE;border-radius:20px;background:white;color:#0A2540;box-shadow:0 20px 64px #0a254033;font:14px/1.55 Geist,system-ui,sans-serif;text-align:left}
+        #jxa-paywall-modal::backdrop{background:#0a254066}
+        #jxa-paywall-modal h2{font:650 22px/1.25 Geist,system-ui,sans-serif;margin:6px 0 10px;color:#0a2540}
+        #jxa-paywall-modal p{margin:0 0 16px;color:#33465c;font-size:14px}
+        #jxa-paywall-modal a{color:#4138bd;text-decoration:underline}
+        #jxa-paywall-modal label{display:flex;align-items:flex-start;gap:10px;margin:16px 0;font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
+        #jxa-pw-accept{flex:none;width:18px;height:18px;margin:2px 0;accent-color:#5249f0}
+        #jxa-pw-status{margin:14px 0;background:#eef2f7;padding:12px;border-radius:10px;overflow-wrap:anywhere}
+        #jxa-paywall-modal button{min-height:44px;border-radius:10px;cursor:pointer;font:600 14px Geist,system-ui,sans-serif;border:1px solid #d4ddea;padding:10px 14px;color:#0a2540;background:white}
+        #jxa-paywall-modal #jxa-pw-upgrade{flex:1;background:#5249f0;color:white;border:0}
+        #jxa-paywall-modal #jxa-pw-upgrade:disabled{background:#e3e8ee;color:#41536a;cursor:default}
+        #jxa-paywall-modal [hidden]{display:none!important}
+        @media(prefers-reduced-motion:no-preference){
+          #jxa-paywall-modal[open]{animation:jxaCheckoutIn .18s ease-out}
+          #jxa-paywall-modal button{transition:background-color .16s}
+          @keyframes jxaCheckoutIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+        }
+      </style>
+      <strong style="color:#4138bd">JobXApply Pro</strong>
+      <h2 id="jxa-pw-title"></h2><p id="jxa-pw-message"></p>
+      <div style="border-block:1px solid #e3e8ee;padding:14px 0"><strong style="font-size:22px">₹199</strong> for 30 days<br>One payment · No automatic renewal</div>
+      <label hidden><input type="checkbox" id="jxa-pw-accept"><span>I agree to pay ₹199 once and accept the <a href="privacy-terms.html#tab-terms" target="_blank" rel="noopener">Terms</a> and <a href="privacy-terms.html#tab-storage" target="_blank" rel="noopener">Refund Policy</a>.</span></label>
+      <div id="jxa-pw-status" role="status" aria-live="polite">Checking checkout availability…</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" id="jxa-pw-upgrade" disabled hidden>Pay ₹199</button>
+        <button type="button" id="jxa-pw-close" autofocus>Close</button>
+      </div>`;
+    overlay.querySelector('#jxa-pw-title').textContent = title;
+    overlay.querySelector('#jxa-pw-message').textContent = message;
     document.body.appendChild(overlay);
-    const close = () => overlay.remove();
-    overlay.querySelector('#jxa-pw-close').addEventListener('click', close);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-
+    const close = () => { overlay.remove(); opener?.focus(); };
     const chkAccept = overlay.querySelector('#jxa-pw-accept');
     const upBtn = overlay.querySelector('#jxa-pw-upgrade');
     const stBox = overlay.querySelector('#jxa-pw-status');
-    if (chkAccept && upBtn) {
-      chkAccept.addEventListener('change', () => {
-        upBtn.disabled = !chkAccept.checked;
-        upBtn.style.opacity = chkAccept.checked ? '1' : '0.6';
-      });
+    const dismiss = overlay.querySelector('#jxa-pw-close');
+    dismiss.onclick = close;
+    overlay.oncancel = e => { e.preventDefault(); if (!dismiss.disabled) close(); };
+    overlay.showModal();
+    const token = getEffectiveAuthToken();
+    if (!token) {
+      stBox.textContent = 'Sign in to check your upgrade options.';
+      upBtn.hidden = upBtn.disabled = false;
+      upBtn.textContent = 'Sign in';
+      upBtn.onclick = () => location.assign('auth.html?plan=pro');
+      return;
     }
+    fetch(SYNC_API + '/payments/checkout-status', {
+      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: AbortSignal.timeout(8000)
+    }).then(async response => {
+      if (!response.ok) throw Error();
+      const status = await response.json();
+      if (!status.ok) throw Error();
+      if (!status.available) {
+        stBox.textContent = 'Checkout is paused. Your current plan is unchanged. No payment was taken.';
+        return;
+      }
+      stBox.textContent = 'Secure checkout opens in Razorpay after you confirm.';
+      chkAccept.parentElement.hidden = upBtn.hidden = false;
+    }).catch(() => { stBox.textContent = 'Could not check availability. Close and try again. No payment was started.'; });
+    chkAccept.onchange = () => { upBtn.disabled = !chkAccept.checked || JobXApplyCheckout.isBusy(); };
     upBtn.addEventListener('click', () => {
-      if (!chkAccept || !chkAccept.checked) return;
+      if (!chkAccept.checked || upBtn.disabled || JobXApplyCheckout.isBusy()) return;
+      if (getEffectiveAuthToken() !== token) { close(); return; }
       JobXApplyTrackFunnel('paywall_upgrade_clicked', { featureKey });
       if (!getEffectiveAuthToken()) {
         window.location.href = `auth.html?next=${encodeURIComponent(window.location.pathname.split('/').pop() || 'dashboard.html')}`;
@@ -3997,14 +4033,28 @@ const JobXApplyPaywall = {
       stBox.textContent = 'Opening secure checkout...';
       JobXApplyCheckout.startProCheckout({
         checkoutAccepted: true,
-        onState: (_, msg) => { stBox.textContent = msg; },
+        onState: (state, msg) => {
+          stBox.textContent = msg;
+          chkAccept.disabled = dismiss.disabled = true;
+          if (state === 'payment_pending') overlay.close();
+          if (state === 'verifying' && !overlay.open) overlay.showModal();
+        },
         onSuccess: (data) => {
           close();
           if (typeof opts.onSuccess === 'function') opts.onSuccess(data);
         },
-        onError: (errMsg) => {
-          upBtn.disabled = false;
+        onError: (errMsg, meta = {}) => {
+          if (!overlay.open) overlay.showModal();
+          chkAccept.checked = chkAccept.disabled = dismiss.disabled = false;
+          upBtn.disabled = true;
           stBox.textContent = errMsg;
+          if (meta.recoverable) {
+            chkAccept.parentElement.hidden = upBtn.hidden = true;
+            const link = document.createElement('a');
+            link.href = 'settings.html#subscription-card';
+            link.textContent = 'Check payment in Settings';
+            stBox.append(' ', link);
+          }
         }
       });
     });

@@ -194,6 +194,11 @@ async function run() {
     const postAutofill = await reqJson("POST", "/usage/autofill/authorize", { urlHost: "linkedin.com" }, userToken);
     assert(postAutofill.status === 200 && postAutofill.body?.ok === true, "POST /api/usage/autofill/authorize succeeds after legal acceptance");
 
+    const anonStatus = await reqJson("GET", "/payments/checkout-status", null);
+    assert(anonStatus.status === 401, "Checkout eligibility is account-specific");
+    const checkoutStatus = await reqJson("GET", "/payments/checkout-status", null, userToken);
+    assert(checkoutStatus.status === 200 && checkoutStatus.body?.available === true &&
+      !checkoutStatus.body.order_id, "Checkout eligibility works without creating an order");
     const noCheckoutChk = await reqJson("POST", "/create-order", { plan: "pro" }, userToken);
     assert(noCheckoutChk.status === 400 && noCheckoutChk.body?.code === "CHECKOUT_CONFIRMATION_REQUIRED", "POST /api/create-order requires explicit checkoutAccepted: true");
 

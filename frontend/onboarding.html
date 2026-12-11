@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/app-logo.png?v=8">
-  <script src="shared-shell.js?v=2"></script>
+  <script src="shared-shell.js?v=checkout5"></script>
   <script src="assets/js/attribution.js"></script>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
   <style>
     :root {
       --base: #F6F9FC;
@@ -792,31 +792,9 @@ if (localStorage.getItem('jxa_role') === 'admin') {
   }
 
   function startRazorpayProFlow() {
-    showStage('payment', 'STEP 5 // PRO CHECKOUT');
-    if (paySpinner) paySpinner.style.display = 'block';
-    if (payErrorBox) payErrorBox.style.display = 'none';
-    if (payFallbackActions) payFallbackActions.style.display = 'none';
-
-    if (typeof JobXApplyCheckout === 'undefined') {
-      showPaymentError('Checkout module failed to load. Please refresh and try again.');
-      return;
-    }
-
-    JobXApplyCheckout.startProCheckout({
-      onState: (state, msg) => {
-        if (state === 'checkout_loading' || state === 'creating_order') {
-          if (paySpinner) paySpinner.style.display = 'block';
-          if (payTitle) payTitle.textContent = 'PREPARING YOUR PRO UPGRADE...';
-          if (payMsg) payMsg.textContent = msg;
-        } else if (state === 'payment_pending') {
-          if (payTitle) payTitle.textContent = 'COMPLETE PAYMENT IN POPUP';
-          if (payMsg) payMsg.textContent = msg;
-        } else if (state === 'verifying') {
-          if (paySpinner) paySpinner.style.display = 'block';
-          if (payTitle) payTitle.textContent = 'VERIFYING & SYNCING PRO ACCESS...';
-          if (payMsg) payMsg.textContent = msg;
-        }
-      },
+    JobXApplyPaywall.show({
+      title: 'Review your upgrade',
+      message: 'You can continue with Free or choose 30 days of Pro.',
       onSuccess: async () => {
         await persistOnboardingChoice('pro');
         if (payTitle) payTitle.textContent = 'PRO ACCOUNT ACTIVATED!';
