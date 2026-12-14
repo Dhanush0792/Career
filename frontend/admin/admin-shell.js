@@ -272,7 +272,7 @@ function renderAdminNav(activePage) {
     topbar = document.createElement("div");
     topbar.id = "jxa-admin-topbar";
     topbar.style.cssText = "position:fixed;top:0;left:0;right:0;height:56px;background:rgba(255,255,255,0.96);border-bottom:1px solid #E3E8EE;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:1001;backdrop-filter:blur(12px);";
-    topbar.innerHTML = `<button type="button" id="jxa-sb-toggle" aria-label="Toggle admin menu" style="background:#F6F9FC;border:1px solid #E3E8EE;color:#0A2540;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;">☰ Menu</button><span style="font-family:'Geist',sans-serif;font-weight:600;color:#0A2540;font-size:15px;">JobXApply <span style="color:#635BFF;">Owner</span></span><button type="button" onclick="adminLogout()" style="background:#fff;border:1px solid #E3E8EE;color:#33465C;padding:5px 12px;border-radius:99px;font-size:12px;cursor:pointer;">Sign out</button>`;
+    topbar.innerHTML = `<button type="button" id="jxa-sb-toggle" aria-label="Toggle admin menu" style="background:#F6F9FC;border:1px solid #E3E8EE;color:#0A2540;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;">☰ Menu</button><span style="font-family:'Geist',sans-serif;font-weight:600;color:#0A2540;font-size:15px;">JobXApply <span style="color:#635BFF;">Owner</span></span><button type="button" data-admin-logout="1" style="background:#fff;border:1px solid #E3E8EE;color:#33465C;padding:5px 12px;border-radius:99px;font-size:12px;cursor:pointer;">Sign out</button>`;
     document.body.prepend(topbar);
   }
 
@@ -301,9 +301,16 @@ function renderAdminNav(activePage) {
     <div style="flex:1;">${groupsHtml}</div>
     <div style="border-top:1px solid #E3E8EE;padding-top:14px;display:flex;flex-direction:column;gap:8px;">
       <a href="../dashboard.html" style="display:block;text-align:center;padding:8px 12px;border-radius:99px;border:1px solid #E3E8EE;color:#0A2540;text-decoration:none;font-size:12.5px;font-weight:500;background:#F6F9FC;">Back to App</a>
-      <button type="button" onclick="adminLogout()" style="width:100%;padding:8px 12px;border-radius:99px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;cursor:pointer;font-size:12.5px;font-weight:500;">Sign Out</button>
+      <button type="button" data-admin-logout="1" style="width:100%;padding:8px 12px;border-radius:99px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;cursor:pointer;font-size:12.5px;font-weight:500;">Sign Out</button>
     </div>
   `;
+
+  if (!window.__jxaAdminLogoutBound) {
+    window.__jxaAdminLogoutBound = true;
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest("[data-admin-logout]")) adminLogout();
+    });
+  }
 
   const toggle = document.getElementById("jxa-sb-toggle");
   if (toggle) {

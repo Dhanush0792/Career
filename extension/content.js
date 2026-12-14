@@ -1270,9 +1270,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 else if (addr) ldLocation = [addr.addressLocality, addr.addressRegion, addr.addressCountry].filter(Boolean).join(", ");
               }
               if (it.description && !ldDesc) {
-                const tmp = document.createElement("div");
-                tmp.innerHTML = String(it.description).replace(/<script[\s\S]*?<\/script>/gi, "");
-                ldDesc = (tmp.innerText || tmp.textContent || "").trim();
+                const stripHtmlToText = (htmlStr) => {
+                  let text = String(htmlStr || "")
+                    .replace(/<(?:script|style|iframe|object|embed|svg|img|video|audio|source|link)[\s\S]*?(?:<\/(?:script|style|iframe|object|embed|svg|img|video|audio|source|link)>|$)/gi, " ")
+                    .replace(/<(?:br\s*\/?|\/(?:p|div|li|h[1-6]|tr))\b[^>]*>/gi, "\n");
+                  let prev;
+                  do {
+                    prev = text;
+                    text = text.replace(/<[^>]*>/g, " ");
+                  } while (text !== prev);
+                  const entityMap = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", ndash: "-", mdash: "-", bull: "*", copy: "(c)" };
+                  text = text
+                    .replace(/&#(\d+);/g, (_, d) => { const n = Number(d); return n >= 32 && n < 0x10ffff ? String.fromCodePoint(n) : ""; })
+                    .replace(/&#x([0-9a-f]+);/gi, (_, h) => { const n = parseInt(h, 16); return n >= 32 && n < 0x10ffff ? String.fromCodePoint(n) : ""; })
+                    .replace(/&([a-z]+);/gi, (m, k) => entityMap[k.toLowerCase()] || m);
+                  if (/<[a-z/!][^>]*>/i.test(text)) {
+                    text = text.replace(/<(?:br\s*\/?|\/(?:p|div|li|h[1-6]|tr))\b[^>]*>/gi, "\n");
+                    do {
+                      prev = text;
+                      text = text.replace(/<[^>]*>/g, " ");
+                    } while (text !== prev);
+                  }
+                  return text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+                };
+                ldDesc = stripHtmlToText(it.description);
               }
             }
           }

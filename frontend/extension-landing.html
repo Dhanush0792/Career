@@ -123,22 +123,6 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
   <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder-info.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
   <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
 </div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
-<script>
-const token = localStorage.getItem('jxa_token') || '';
-if (token) {
-  const ctaBtn = document.querySelector('.hero-ctas .btn');
-  if (ctaBtn) ctaBtn.textContent = 'Go to Extension Setup & Pairing ›';
-}
-document.getElementById('download-zip-btn').addEventListener('click', (e) => {
-  e.preventDefault();
-  if (!localStorage.getItem('jxa_token')) {
-    window.location.href = 'auth.html?redirect=extension-setup.html#signup';
-    return;
-  }
-  const host = window.location.hostname;
-  const apiBase = (host === 'localhost' || host === '127.0.0.1') ? 'http://localhost:8787/api' : 'https://jobxapply-backend.onrender.com/api';
-  window.location.href = `${apiBase}/extension/download`;
-});
-</script>
+<script src="assets/js/pages/extension-landing.js?v=1"></script>
 </body>
 </html>

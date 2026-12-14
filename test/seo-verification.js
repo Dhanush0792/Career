@@ -98,7 +98,8 @@ console.log('\nTest Group 3: Private Route Noindex Enforcement');
 const privateFiles = [
   'dashboard.html', 'settings.html', 'profile-setup.html', 'auth.html',
   'auth-callback.html', 'reset-password.html', 'apply-sandbox.html',
-  'autofill-lab.html', 'maintenance.html', '404.html', 'onboarding.html'
+  'autofill-lab.html', 'maintenance.html', '404.html', 'onboarding.html',
+  'tracker.html'
 ];
 let allPrivateFilesNoindexed = true;
 for (const file of privateFiles) {
@@ -118,7 +119,7 @@ console.log('\nTest Group 4: Public Route Canonical Tags & Social Graph');
 const keyPublicFiles = [
   'index.html', 'ats-checker.html', 'resume-builder.html', 'cover-letter.html',
   'salary-calculator.html', 'jobs.html', 'extension-landing.html', 'extension-setup.html',
-  'tracker.html', 'tools.html', 'portals.html', 'gov-resizer.html', 'gov-ssc-cgl.html',
+  'tools.html', 'portals.html', 'gov-resizer.html', 'gov-ssc-cgl.html',
   'gov-ibps-po.html', 'roadmap-software-engineer.html', 'roadmap-data-scientist.html',
   'resume-importance.html', 'how-it-works.html', 'features.html', 'pricing.html',
   'blog.html', 'about.html', 'contact.html', 'privacy-terms.html'

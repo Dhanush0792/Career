@@ -49,12 +49,6 @@ a{text-decoration:none}
     </div>
   </div>
 </main>
-<script>
-const urlParams = new URLSearchParams(window.location.search);
-const msg = urlParams.get('msg');
-if (msg) {
-  document.getElementById('maint-text').textContent = decodeURIComponent(msg);
-}
-</script>
+<script src="assets/js/pages/maintenance.js?v=1"></script>
 </body>
 </html>

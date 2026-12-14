@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>try{if(localStorage.getItem('jxa_token'))document.documentElement.classList.add('jxa-ws-boot');}catch(e){}</script>
+<script src="assets/js/pages/privacy-terms-1.js?v=1"></script>
 <title>JobXApply // Privacy Policy &amp; Terms of Service</title>
 <meta name="description" content="JobXApply Privacy Policy and Terms of Service. Learn how we protect your career data with client-side AES-GCM encryption, Supabase authentication, and zero ad tracking.">
 <meta name="robots" content="index, follow">
@@ -120,9 +120,9 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="privacy" onclick="switchTab('privacy', this)">Privacy Policy</button>
-    <button class="tab-btn" data-tab="terms" onclick="switchTab('terms', this)">Terms of Service</button>
-    <button class="tab-btn" data-tab="cookies" onclick="switchTab('cookies', this)">Storage, Billing, Refunds &amp; Notices</button>
+    <button class="tab-btn active" data-tab="privacy">Privacy Policy</button>
+    <button class="tab-btn" data-tab="terms">Terms of Service</button>
+    <button class="tab-btn" data-tab="cookies">Storage, Billing, Refunds &amp; Notices</button>
   </div>
 
   <!-- PRIVACY POLICY -->
@@ -365,34 +365,6 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
   <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
 </div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 
-<script>
-if (localStorage.getItem('jxa_token') && typeof renderNav === 'function') {
-  const pubHd = document.getElementById('pub-hd');
-  if (pubHd) pubHd.style.display = 'none';
-  renderNav(document.getElementById('main-nav'), 'privacy-terms.html');
-}
-function switchTab(tab, btn) {
-  const targetId = tab === 'storage' ? 'cookies' : tab;
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  const panel = document.getElementById('tab-' + targetId);
-  if (panel) panel.classList.add('active');
-  if (btn) btn.classList.add('active');
-  else {
-    const matchBtn = document.querySelector(`.tab-btn[data-tab="${targetId}"]`);
-    if (matchBtn) matchBtn.classList.add('active');
-  }
-}
-document.addEventListener('DOMContentLoaded', () => {
-  const h = (window.location.hash || '').replace('#', '');
-  if (h === 'tab-terms' || h === 'terms') switchTab('terms');
-  else if (h === 'tab-storage' || h === 'tab-cookies' || h === 'refund-policy') switchTab('cookies');
-  else if (h === 'extension-privacy' || h === 'data-rights' || h === 'data-retention' || h === 'tab-privacy') {
-    switchTab('privacy');
-    const el = document.getElementById(h);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  }
-});
-</script>
+<script src="assets/js/pages/privacy-terms-2.js?v=1"></script>
 </body>
 </html>

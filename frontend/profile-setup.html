@@ -300,12 +300,12 @@ body {
     </div>
     <div class="jxa-hd-actions">
       <span class="section-status-badge" id="readiness-badge">Loading profile</span>
-      <select id="persona-selector" hidden aria-label="Saved profile" onchange="switchActivePersona(this.value)" class="jxa-select" style="width:auto;min-width:165px;height:36px;padding:6px 12px;border-radius:999px;">
+      <select id="persona-selector" hidden aria-label="Saved profile"  class="jxa-select" style="width:auto;min-width:165px;height:36px;padding:6px 12px;border-radius:999px;">
         <option value="default">Primary Profile</option>
       </select>
       <a class="jxa-btn-pill jxa-btn-secondary" href="resume-builder.html?mode=default&amp;template=F01">Create default resume</a>
-      <button type="button" id="import-resume-btn" class="jxa-btn-pill jxa-btn-primary" onclick="document.getElementById('top-resume-input').click()">Import Resume</button>
-      <button type="button" class="jxa-btn-pill jxa-btn-secondary" onclick="saveCloudProfile()">Save &amp; Sync</button>
+      <button type="button" id="import-resume-btn" class="jxa-btn-pill jxa-btn-primary" data-ps-trigger="top-resume-input">Import Resume</button>
+      <button type="button" class="jxa-btn-pill jxa-btn-secondary" data-ps-act="saveCloud">Save &amp; Sync</button>
     </div>
   </header>
 
@@ -341,18 +341,18 @@ body {
 
   <div class="profile-v2-layout">
     <nav class="profile-v2-tabs" aria-label="Career Profile Sections">
-    <button type="button" class="pv2-nav-btn" data-route="personal" onclick="navigateProfileSection('personal')">Personal details</button>
-    <button type="button" class="pv2-nav-btn" data-route="education" onclick="navigateProfileSection('education')">Education &amp; projects</button>
-    <button type="button" class="pv2-nav-btn" data-route="employment" onclick="navigateProfileSection('employment')">Employment &amp; skills</button>
-    <button type="button" class="pv2-nav-btn" data-route="credentials" onclick="navigateProfileSection('credentials')">Credentials &amp; links</button>
-    <button type="button" class="pv2-nav-btn" data-route="documents" onclick="navigateProfileSection('documents')">Documents</button>
-    <button type="button" class="pv2-nav-btn" data-route="resumes" onclick="navigateProfileSection('resumes')">Resumes</button>
-    <button type="button" class="pv2-nav-btn" data-route="preferences" onclick="navigateProfileSection('preferences')">Job preferences</button>
-    <button type="button" class="pv2-nav-btn" data-route="answers" onclick="navigateProfileSection('answers')">Saved answers</button>
-    <button type="button" class="pv2-nav-btn" data-route="account" onclick="navigateProfileSection('account')">Sync &amp; security</button>
+    <button type="button" class="pv2-nav-btn" data-route="personal" data-ps-nav="personal">Personal details</button>
+    <button type="button" class="pv2-nav-btn" data-route="education" data-ps-nav="education">Education &amp; projects</button>
+    <button type="button" class="pv2-nav-btn" data-route="employment" data-ps-nav="employment">Employment &amp; skills</button>
+    <button type="button" class="pv2-nav-btn" data-route="credentials" data-ps-nav="credentials">Credentials &amp; links</button>
+    <button type="button" class="pv2-nav-btn" data-route="documents" data-ps-nav="documents">Documents</button>
+    <button type="button" class="pv2-nav-btn" data-route="resumes" data-ps-nav="resumes">Resumes</button>
+    <button type="button" class="pv2-nav-btn" data-route="preferences" data-ps-nav="preferences">Job preferences</button>
+    <button type="button" class="pv2-nav-btn" data-route="answers" data-ps-nav="answers">Saved answers</button>
+    <button type="button" class="pv2-nav-btn" data-route="account" data-ps-nav="account">Sync &amp; security</button>
   </nav>
     <div class="profile-v2-main">
-<form id="profile-form" onsubmit="event.preventDefault();">
+<form id="profile-form" >
     <div class="profile-stream">
 
       <!-- SECTION 01: IDENTITY & CONTACT -->
@@ -559,7 +559,7 @@ body {
         </div>
 
         <!-- Optional Collapsible: Postgraduate (PG / Master's) -->
-        <button type="button" class="collapsible-trigger-btn" onclick="toggleCollapsible('pg-body', this)">
+        <button type="button" class="collapsible-trigger-btn" data-ps-collapse="pg-body">
           <span>+ Add Post-Graduation (PG / Master's Degree)</span>
           <span class="collapsible-arrow">&#9662;</span>
         </button>
@@ -605,7 +605,7 @@ body {
         </div>
 
         <!-- Optional Collapsible: Doctorate (Ph.D) -->
-        <button type="button" class="collapsible-trigger-btn" onclick="toggleCollapsible('phd-body', this)">
+        <button type="button" class="collapsible-trigger-btn" data-ps-collapse="phd-body">
           <span>+ Add Doctorate (Ph.D)</span>
           <span class="collapsible-arrow">&#9662;</span>
         </button>
@@ -657,7 +657,7 @@ body {
         <!-- Dynamic Certifications List -->
         <div id="certifications-list"></div>
 
-        <button type="button" class="btn btn-secondary" onclick="addCertificationCard()" style="margin-top: 10px;">
+        <button type="button" class="btn btn-secondary" data-ps-act="addCert" style="margin-top: 10px;">
           + Add Certification
         </button>
       </section>
@@ -680,8 +680,8 @@ body {
 
           <!-- Add Skill Input -->
           <div style="display: flex; gap: 10px;">
-            <input type="text" id="new-skill-input" placeholder="Enter a skill (e.g. Java, Spring Boot, PostgreSQL) and press Enter" style="flex: 1;" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addSkillFromInput(); }">
-            <button type="button" class="btn btn-primary" onclick="addSkillFromInput()">Add Skill</button>
+            <input type="text" id="new-skill-input" placeholder="Enter a skill (e.g. Java, Spring Boot, PostgreSQL) and press Enter" style="flex: 1;" >
+            <button type="button" class="btn btn-primary" data-ps-act="addSkillInput">Add Skill</button>
           </div>
 
           <!-- Popular Quick-Add Skill Suggestions -->
@@ -690,27 +690,27 @@ body {
               Popular Suggested Skills (Click to add):
             </div>
             <div class="skills-suggest-pills" id="suggested-skills-container">
-              <span class="skill-pill" onclick="addSkillTag('Java')">+ Java</span>
-              <span class="skill-pill" onclick="addSkillTag('Python')">+ Python</span>
-              <span class="skill-pill" onclick="addSkillTag('Spring Boot')">+ Spring Boot</span>
-              <span class="skill-pill" onclick="addSkillTag('SQL')">+ SQL</span>
-              <span class="skill-pill" onclick="addSkillTag('PostgreSQL')">+ PostgreSQL</span>
-              <span class="skill-pill" onclick="addSkillTag('MySQL')">+ MySQL</span>
-              <span class="skill-pill" onclick="addSkillTag('Git')">+ Git</span>
-              <span class="skill-pill" onclick="addSkillTag('Docker')">+ Docker</span>
-              <span class="skill-pill" onclick="addSkillTag('Kubernetes')">+ Kubernetes</span>
-              <span class="skill-pill" onclick="addSkillTag('AWS')">+ AWS</span>
-              <span class="skill-pill" onclick="addSkillTag('Azure')">+ Azure</span>
-              <span class="skill-pill" onclick="addSkillTag('REST APIs')">+ REST APIs</span>
-              <span class="skill-pill" onclick="addSkillTag('Microservices')">+ Microservices</span>
-              <span class="skill-pill" onclick="addSkillTag('Redis')">+ Redis</span>
-              <span class="skill-pill" onclick="addSkillTag('Data Structures')">+ Data Structures</span>
-              <span class="skill-pill" onclick="addSkillTag('Algorithms')">+ Algorithms</span>
-              <span class="skill-pill" onclick="addSkillTag('CI/CD')">+ CI/CD</span>
-              <span class="skill-pill" onclick="addSkillTag('Linux')">+ Linux</span>
-              <span class="skill-pill" onclick="addSkillTag('JavaScript')">+ JavaScript</span>
-              <span class="skill-pill" onclick="addSkillTag('React')">+ React</span>
-              <span class="skill-pill" onclick="addSkillTag('HTML/CSS')">+ HTML/CSS</span>
+              <span class="skill-pill" data-ps-skill-tag="Java">+ Java</span>
+              <span class="skill-pill" data-ps-skill-tag="Python">+ Python</span>
+              <span class="skill-pill" data-ps-skill-tag="Spring Boot">+ Spring Boot</span>
+              <span class="skill-pill" data-ps-skill-tag="SQL">+ SQL</span>
+              <span class="skill-pill" data-ps-skill-tag="PostgreSQL">+ PostgreSQL</span>
+              <span class="skill-pill" data-ps-skill-tag="MySQL">+ MySQL</span>
+              <span class="skill-pill" data-ps-skill-tag="Git">+ Git</span>
+              <span class="skill-pill" data-ps-skill-tag="Docker">+ Docker</span>
+              <span class="skill-pill" data-ps-skill-tag="Kubernetes">+ Kubernetes</span>
+              <span class="skill-pill" data-ps-skill-tag="AWS">+ AWS</span>
+              <span class="skill-pill" data-ps-skill-tag="Azure">+ Azure</span>
+              <span class="skill-pill" data-ps-skill-tag="REST APIs">+ REST APIs</span>
+              <span class="skill-pill" data-ps-skill-tag="Microservices">+ Microservices</span>
+              <span class="skill-pill" data-ps-skill-tag="Redis">+ Redis</span>
+              <span class="skill-pill" data-ps-skill-tag="Data Structures">+ Data Structures</span>
+              <span class="skill-pill" data-ps-skill-tag="Algorithms">+ Algorithms</span>
+              <span class="skill-pill" data-ps-skill-tag="CI/CD">+ CI/CD</span>
+              <span class="skill-pill" data-ps-skill-tag="Linux">+ Linux</span>
+              <span class="skill-pill" data-ps-skill-tag="JavaScript">+ JavaScript</span>
+              <span class="skill-pill" data-ps-skill-tag="React">+ React</span>
+              <span class="skill-pill" data-ps-skill-tag="HTML/CSS">+ HTML/CSS</span>
             </div>
           </div>
         </div>
@@ -729,7 +729,7 @@ body {
         <div class="form-row">
           <div class="form-group">
             <label for="f-employmentStatus">Employment Status</label>
-            <select id="f-employmentStatus" onchange="toggleEmploymentFields()">
+            <select id="f-employmentStatus" >
               <option value="">Select Employment Status</option>
               <option value="Fresher">Fresher (Looking for first job / Graduate)</option>
               <option value="Student">Student (Looking for internships)</option>
@@ -840,9 +840,9 @@ body {
               <label for="file-profilePhoto">Application photo (optional)</label>
               <p>JPEG or PNG up to 1.5 MB. The image stays on this browser.</p>
               <img id="profile-photo-preview" alt="Your saved application photo" hidden style="width:88px;height:88px;object-fit:contain;">
-              <input type="file" id="file-profilePhoto" accept="image/png,image/jpeg" onchange="handleDocUpload(this.files[0], 'profilePhoto_doc', 'doc-status-profilePhoto')">
+              <input type="file" id="file-profilePhoto" accept="image/png,image/jpeg" data-ps-doc-key="profilePhoto_doc" data-ps-status-id="doc-status-profilePhoto">
               <div class="doc-meta-status" id="doc-status-profilePhoto" role="status">No document uploaded yet</div>
-              <button type="button" class="btn btn-secondary" onclick="removeDoc('profilePhoto_doc', 'doc-status-profilePhoto', 'file-profilePhoto')">Remove photo</button>
+              <button type="button" class="btn btn-secondary" data-ps-rm-doc="profilePhoto_doc" data-ps-status-id="doc-status-profilePhoto" data-ps-input-id="file-profilePhoto">Remove photo</button>
             </div><h3>Academic documents</h3>
           <div class="doc-upload-box">
             <div class="doc-info">
@@ -850,10 +850,10 @@ body {
                 <div class="doc-meta-status" id="doc-status-diploma" role="status">No document uploaded yet</div></div>
             </div>
             <div>
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-diploma').click()">Upload diploma</button>
-              <button type="button" class="btn btn-secondary" onclick="removeDoc('diploma_doc', 'doc-status-diploma', 'file-diploma')">Remove</button>
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-diploma">Upload diploma</button>
+              <button type="button" class="btn btn-secondary" data-ps-rm-doc="diploma_doc" data-ps-status-id="doc-status-diploma" data-ps-input-id="file-diploma">Remove</button>
             </div>
-            <input type="file" id="file-diploma" accept=".pdf,.png,.jpg,.jpeg" hidden onchange="handleDocUpload(this.files[0], 'diploma_doc', 'doc-status-diploma')">
+            <input type="file" id="file-diploma" accept=".pdf,.png,.jpg,.jpeg" hidden data-ps-doc-key="diploma_doc" data-ps-status-id="doc-status-diploma">
           </div><div class="doc-upload-box">
             <div class="doc-info">
               <div class="doc-icon">&#128196;</div>
@@ -863,10 +863,10 @@ body {
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-edu10').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('edu10_doc', 'doc-status-edu10', 'file-edu10')" title="Remove document">&times;</button>
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-edu10">Upload File</button>
+              <button type="button" class="btn btn-danger" data-ps-rm-doc="edu10_doc" data-ps-status-id="doc-status-edu10" data-ps-input-id="file-edu10" title="Remove document">&times;</button>
             </div>
-            <input type="file" id="file-edu10" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'edu10_doc', 'doc-status-edu10')">
+            <input type="file" id="file-edu10" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" data-ps-doc-key="edu10_doc" data-ps-status-id="doc-status-edu10">
           </div>
 <div class="doc-upload-box">
             <div class="doc-info">
@@ -877,10 +877,10 @@ body {
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-edu12').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('edu12_doc', 'doc-status-edu12', 'file-edu12')" title="Remove document">&times;</button>
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-edu12">Upload File</button>
+              <button type="button" class="btn btn-danger" data-ps-rm-doc="edu12_doc" data-ps-status-id="doc-status-edu12" data-ps-input-id="file-edu12" title="Remove document">&times;</button>
             </div>
-            <input type="file" id="file-edu12" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'edu12_doc', 'doc-status-edu12')">
+            <input type="file" id="file-edu12" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" data-ps-doc-key="edu12_doc" data-ps-status-id="doc-status-edu12">
           </div>
 <div class="doc-upload-box">
             <div class="doc-info">
@@ -891,10 +891,10 @@ body {
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduGrad').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('eduGrad_doc', 'doc-status-eduGrad', 'file-eduGrad')" title="Remove document">&times;</button>
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-eduGrad">Upload File</button>
+              <button type="button" class="btn btn-danger" data-ps-rm-doc="eduGrad_doc" data-ps-status-id="doc-status-eduGrad" data-ps-input-id="file-eduGrad" title="Remove document">&times;</button>
             </div>
-            <input type="file" id="file-eduGrad" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduGrad_doc', 'doc-status-eduGrad')">
+            <input type="file" id="file-eduGrad" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" data-ps-doc-key="eduGrad_doc" data-ps-status-id="doc-status-eduGrad">
           </div>
 <div class="doc-upload-box">
             <div class="doc-info">
@@ -905,10 +905,10 @@ body {
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduPG').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('eduPG_doc', 'doc-status-eduPG', 'file-eduPG')">&times;</button>
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-eduPG">Upload File</button>
+              <button type="button" class="btn btn-danger" data-ps-rm-doc="eduPG_doc" data-ps-status-id="doc-status-eduPG" data-ps-input-id="file-eduPG">&times;</button>
             </div>
-            <input type="file" id="file-eduPG" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduPG_doc', 'doc-status-eduPG')">
+            <input type="file" id="file-eduPG" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" data-ps-doc-key="eduPG_doc" data-ps-status-id="doc-status-eduPG">
           </div>
 <div class="doc-upload-box">
             <div class="doc-info">
@@ -919,10 +919,10 @@ body {
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-eduPhD').click()">Upload File</button>
-              <button type="button" class="btn btn-danger" onclick="removeDoc('eduPhD_doc', 'doc-status-eduPhD', 'file-eduPhD')">&times;</button>
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-eduPhD">Upload File</button>
+              <button type="button" class="btn btn-danger" data-ps-rm-doc="eduPhD_doc" data-ps-status-id="doc-status-eduPhD" data-ps-input-id="file-eduPhD">&times;</button>
             </div>
-            <input type="file" id="file-eduPhD" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" onchange="handleDocUpload(this.files[0], 'eduPhD_doc', 'doc-status-eduPhD')">
+            <input type="file" id="file-eduPhD" accept=".pdf,.png,.jpg,.jpeg" style="display:none;" data-ps-doc-key="eduPhD_doc" data-ps-status-id="doc-status-eduPhD">
           </div></div><div style="margin-bottom:22px; padding:16px; background:#F6F9FC; border:1px solid #E3E8EE; border-radius:14px;">
           <div style="font-weight:600; font-size:14px; color:#0A2540; margin-bottom:4px;">Identity &amp; Verification Documents (Optional, Local Device Vault)</div>
           <p style="font-size:12.5px; color:#5F7089; margin:0 0 12px;">Stored locally in your browser's IndexedDB for portals/exams that request IDs. </p>
@@ -936,8 +936,8 @@ body {
                   <div class="doc-meta-status" id="doc-status-collegeId">Not uploaded (optional)</div>
                 </div>
               </div>
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-collegeId').click()">Upload ID</button>
-              <input type="file" id="file-collegeId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleDocUpload(this.files[0], 'collegeId_doc', 'doc-status-collegeId')">
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-collegeId">Upload ID</button>
+              <input type="file" id="file-collegeId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" data-ps-doc-key="collegeId_doc" data-ps-status-id="doc-status-collegeId">
             </div>
 
             <div class="doc-upload-box" style="background:#fff;">
@@ -948,8 +948,8 @@ body {
                   <div class="doc-meta-status" id="doc-status-govtId">Not uploaded (optional, stored locally only)</div>
                 </div>
               </div>
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-govtId').click()">Upload Govt ID</button>
-              <input type="file" id="file-govtId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleDocUpload(this.files[0], 'govtId_doc', 'doc-status-govtId')">
+              <button type="button" class="btn btn-secondary" data-ps-trigger="file-govtId">Upload Govt ID</button>
+              <input type="file" id="file-govtId" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" data-ps-doc-key="govtId_doc" data-ps-status-id="doc-status-govtId">
             </div>
           </div>
         </div>
@@ -970,9 +970,9 @@ body {
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-secondary" id="master-resume-upload-btn" onclick="document.getElementById('file-masterResume').click()">Upload master resume</button>
+              <button type="button" class="btn btn-secondary" id="master-resume-upload-btn" data-ps-trigger="file-masterResume">Upload master resume</button>
             </div>
-            <input type="file" id="file-masterResume" accept=".pdf,.docx" style="display:none;" onchange="handleDocUpload(this.files[0], 'masterResume_doc', 'doc-status-masterResume'); handleResumeFile(this.files[0]);">
+            <input type="file" id="file-masterResume" accept=".pdf,.docx" style="display:none;" data-ps-doc-key="masterResume_doc" data-ps-status-id="doc-status-masterResume" data-ps-resume-hook="1">
 
           </div>
         </div>
@@ -1011,7 +1011,7 @@ body {
               <input type="checkbox" value="Remote" style="width:auto; margin:0;" class="loc-chip-cb"> Remote
             </label>
             <label style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #F4F2FF; border: 1px solid #DDD6FE; border-radius: 20px; cursor: pointer; font-size: 13px; color:#635BFF; font-weight: 600;">
-              <input type="checkbox" value="__OTHER__" id="loc-chip-other" style="width:auto; margin:0;" onchange="toggleOtherLocationInput(this.checked)"> Other
+              <input type="checkbox" value="__OTHER__" id="loc-chip-other" style="width:auto; margin:0;" > Other
             </label>
           </div>
           <div class="form-row" style="margin-top: 12px;">
@@ -1036,16 +1036,16 @@ body {
 <div class="form-row">
           <div class="form-group">
             <label for="f-currentSalary">Current Annual CTC / Salary</label>
-            <input type="text" id="f-currentSalary" placeholder="e.g. 800000 or 8 LPA (0 if Fresher)" oninput="syncSalaryPair('current', 'simple')">
+            <input type="text" id="f-currentSalary" placeholder="e.g. 800000 or 8 LPA (0 if Fresher)" >
           </div>
           <div class="form-group">
             <label for="f-expectedSalary">Expected Annual CTC / Salary</label>
-            <input type="text" id="f-expectedSalary" placeholder="e.g. 1200000 or 12 LPA" oninput="syncSalaryPair('expected', 'simple')">
+            <input type="text" id="f-expectedSalary" placeholder="e.g. 1200000 or 12 LPA" >
           </div>
         </div>
         <div class="form-group" id="group-noticePeriod">
             <label for="f-noticePeriod">Notice Period (Days)</label>
-            <select id="f-noticePeriod" onchange="syncNoticePair('select')">
+            <select id="f-noticePeriod" >
               <option value="0">Immediate / 0 Days</option>
               <option value="15">15 Days</option>
               <option value="30">30 Days</option>
@@ -1159,11 +1159,11 @@ body {
             <div style="font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--primary); text-transform: uppercase;">
               Custom Application Snippets
             </div>
-            <button type="button" class="btn btn-secondary" onclick="addCustomSnippet()" style="font-size: 10px; padding: 4px 10px;">
+            <button type="button" class="btn btn-secondary" data-ps-act="addSnippet" style="font-size: 10px; padding: 4px 10px;">
               + Add Snippet
             </button>
           </div>
-          <button type="button" class="btn btn-secondary" onclick="importApprovedApplicationAnswers()">Import approved extension answers</button>
+          <button type="button" class="btn btn-secondary" data-ps-act="importAnswers">Import approved extension answers</button>
           <p id="approved-answer-import-status" role="status"></p>
           <div id="custom-snippets-container" style="display: flex; flex-direction: column; gap: 12px;"></div>
         </div>
@@ -1206,14 +1206,14 @@ body {
           </div>
           <div class="form-group">
             <label for="f-noticePeriodDays">Earliest Availability / Notice Period</label>
-            <input type="text" id="f-noticePeriodDays" placeholder="e.g. Immediately or 30 days" oninput="syncNoticePair('text')">
+            <input type="text" id="f-noticePeriodDays" placeholder="e.g. Immediately or 30 days" >
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="f-currentFixedSalary">Current Fixed Annual CTC</label>
-            <input type="text" id="f-currentFixedSalary" placeholder="e.g. 800000 (0 if Fresher)" oninput="syncSalaryPair('current', 'fixed')">
+            <input type="text" id="f-currentFixedSalary" placeholder="e.g. 800000 (0 if Fresher)" >
           </div>
           <div class="form-group">
             <label for="f-currentSalaryCurrency">Current Salary Currency</label>
@@ -1229,7 +1229,7 @@ body {
         <div class="form-row">
           <div class="form-group">
             <label for="f-expectedFixedSalary">Expected Annual CTC / Salary</label>
-            <input type="text" id="f-expectedFixedSalary" placeholder="e.g. 1200000" oninput="syncSalaryPair('expected', 'fixed')">
+            <input type="text" id="f-expectedFixedSalary" placeholder="e.g. 1200000" >
           </div>
           <div class="form-group">
             <label for="f-expectedSalaryCurrency">Expected Salary Currency</label>
@@ -1321,10 +1321,10 @@ body {
           <div class="form-group" hidden>
             <label>Saved profiles</label>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-secondary" onclick="createPersona()" style="font-size: 10px;">+ New Persona</button>
-              <button type="button" class="btn btn-secondary" onclick="duplicatePersona()" style="font-size: 10px;">Duplicate</button>
-              <button type="button" class="btn btn-secondary" onclick="renamePersona()" style="font-size: 10px;">Rename</button>
-              <button type="button" class="btn btn-danger" onclick="deletePersona()" style="font-size: 10px;">Delete</button>
+              <button type="button" class="btn btn-secondary" data-ps-act="createPersona" style="font-size: 10px;">+ New Persona</button>
+              <button type="button" class="btn btn-secondary" data-ps-act="dupPersona" style="font-size: 10px;">Duplicate</button>
+              <button type="button" class="btn btn-secondary" data-ps-act="renPersona" style="font-size: 10px;">Rename</button>
+              <button type="button" class="btn btn-danger" data-ps-act="delPersona" style="font-size: 10px;">Delete</button>
             </div>
           </div>
         </div>
@@ -1346,10 +1346,10 @@ body {
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <button type="button" class="jxa-btn-pill jxa-btn-secondary" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <button type="button" class="jxa-btn-pill jxa-btn-secondary" data-ps-act="scrollTop">
           Top &uarr;
         </button>
-        <button type="button" class="jxa-btn-pill jxa-btn-primary" onclick="saveCloudProfile()">
+        <button type="button" class="jxa-btn-pill jxa-btn-primary" data-ps-act="saveCloud">
           Save &amp; Sync Profile
         </button>
       </div>
@@ -1361,1452 +1361,8 @@ body {
   </div>
 </main>
 
-<script>
-// Auth & Navigation
-if (typeof requireAuth === 'function') requireAuth();
-if (typeof renderNav === 'function') renderNav(document.getElementById('main-nav'), 'profile-setup.html');
+<script src="assets/js/pages/profile-setup-1.js?v=1"></script>
 
-// Welcome / Welcome Back Notification
-(function checkWelcomeGreeting() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const welcomeType = urlParams.get('welcome') || sessionStorage.getItem('jxa_welcome_type');
-  if (welcomeType) {
-    sessionStorage.removeItem('jxa_welcome_type');
-    const email = localStorage.getItem('jxa_user_email') || '';
-    const rawName = (localStorage.getItem('jxa_user_name') || email.split('@')[0] || 'User').trim();
-    const cleanName = rawName ? (rawName.charAt(0).toUpperCase() + rawName.slice(1)) : 'User';
-
-    if (welcomeType === 'pro') {
-      if (typeof showToast === 'function') {
-        showToast(`🚀 JobXApply Pro Active! Let's complete your master profile.`, 'success');
-      }
-    } else if (welcomeType === 'new') {
-      if (typeof showToast === 'function') {
-        showToast(`🎉 Welcome to JobXApply, ${cleanName}! Let's build your master profile.`, 'success');
-      }
-    } else if (welcomeType === 'back') {
-      if (typeof showToast === 'function') {
-        showToast(`👋 Welcome back, ${cleanName}! Your profile details are loaded.`, 'success');
-      }
-    }
-    // Pre-fill employmentStatus from onboarding answers if not set yet
-    try {
-      const rawGoals = localStorage.getItem('jxa_onboarding_goals');
-      if (rawGoals) {
-        const goals = JSON.parse(rawGoals);
-        const empEl = document.getElementById('f-employmentStatus');
-        if (empEl && !empEl.value && goals.experienceLevel) {
-          empEl.value = goals.experienceLevel === 'Fresher' ? 'Fresher' : 'Experienced';
-          if (typeof toggleEmploymentFields === 'function') toggleEmploymentFields();
-        }
-      }
-    } catch (e) {}
-    if (urlParams.has('welcome')) {
-      const cleanUrl = window.location.pathname + window.location.search.replace(/[?&]welcome=[^&]+/, '').replace(/^&/, '?');
-      window.history.replaceState({}, document.title, cleanUrl || window.location.pathname);
-    }
-  }
-})();
-
-// Section IDs for Navigation
-const SECTION_IDS = [
-  'section-basics',
-  'section-academic',
-  'section-certifications',
-  'section-skills',
-  'section-experience',
-  'section-vault',
-  'section-screening',
-  'section-security'
-];
-
-function scrollToSection(e, sectionId) {
-  if (e && e.preventDefault) e.preventDefault();
-  const el = document.getElementById(sectionId);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
-
-// Collapsible Toggle Helper
-function toggleCollapsible(bodyId, btn) {
-  const body = document.getElementById(bodyId);
-  if (!body) return;
-  const isOpen = body.classList.toggle('open');
-  const arrow = btn.querySelector('.collapsible-arrow');
-  if (arrow) arrow.innerHTML = isOpen ? '&#9652;' : '&#9662;';
-}
-
-// ── Skills Tag Management (Naukri style) ────────────────────────────────────
-let currentSkills = [];
-
-function renderSkillChips() {
-  const container = document.getElementById('skill-chips-container');
-  const hiddenInput = document.getElementById('f-skills');
-  if (!container) return;
-  container.innerHTML = '';
-
-  if (currentSkills.length === 0) {
-    container.innerHTML = '<span style="font-family:var(--mono); font-size:11px; color:var(--dim); padding:4px 0;">No skills added yet. Add from below or type above.</span>';
-    if (hiddenInput) hiddenInput.value = '';
-    return;
-  }
-
-  currentSkills.forEach((skill, idx) => {
-    const chip = document.createElement('span');
-    chip.className = 'skill-chip';
-    chip.innerHTML = `${escapeHtml(skill)} <button type="button" class="skill-chip-del" onclick="removeSkillTag(${idx})" title="Remove ${escapeHtml(skill)}">&times;</button>`;
-    container.appendChild(chip);
-  });
-
-  if (hiddenInput) hiddenInput.value = currentSkills.join(', ');
-}
-
-function addSkillTag(skillName) {
-  if (!skillName) return;
-  const clean = skillName.trim();
-  if (!clean) return;
-  if (!currentSkills.some(s => s.toLowerCase() === clean.toLowerCase())) {
-    currentSkills.push(clean);
-    renderSkillChips();
-    triggerAutoSave();
-  }
-}
-
-function addSkillFromInput() {
-  const input = document.getElementById('new-skill-input');
-  if (!input) return;
-  const val = input.value.trim();
-  if (val) {
-    // Check if comma-separated
-    val.split(',').map(s => s.trim()).filter(Boolean).forEach(s => addSkillTag(s));
-    input.value = '';
-  }
-}
-
-function removeSkillTag(idx) {
-  currentSkills.splice(idx, 1);
-  renderSkillChips();
-  triggerAutoSave();
-}
-
-// ── Certifications Dynamic Management ───────────────────────────────────────
-let currentCertifications = [];
-
-function renderCertifications() {
-  const list = document.getElementById('certifications-list');
-  if (!list) return;
-  list.innerHTML = '';
-
-  if (currentCertifications.length === 0) {
-    list.innerHTML = '<div style="font-family:var(--mono); font-size:11px; color:var(--dim); padding:10px 0;">No certifications added yet. Click "+ Add Certification" or upload resume.</div>';
-    return;
-  }
-
-  currentCertifications.forEach((cert, idx) => {
-    const card = document.createElement('div');
-    card.className = 'cert-card';
-    card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--primary); text-transform:uppercase;">
-          Certification #${idx + 1}
-        </span>
-        <button type="button" class="btn btn-danger" onclick="removeCertificationCard(${idx})" style="padding:3px 10px; font-size:10px;">Remove</button>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Certification / License Name *</label>
-          <input type="text" value="${escapeHtml(cert.name || '')}" placeholder="e.g. Oracle Cloud Infrastructure (OCI) Foundations Associate" onchange="updateCertField(${idx}, 'name', this.value)">
-        </div>
-        <div class="form-group">
-          <label>Issuing Organization</label>
-          <input type="text" value="${escapeHtml(cert.issuer || '')}" placeholder="e.g. Oracle, AWS, Microsoft, Cisco" onchange="updateCertField(${idx}, 'issuer', this.value)">
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Issue Date</label>
-          <input type="text" value="${escapeHtml(cert.issueDate || '')}" placeholder="e.g. May 2024 or 2024-05" onchange="updateCertField(${idx}, 'issueDate', this.value)">
-        </div>
-        <div class="form-group">
-          <label>Expiry Date</label>
-          <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center;">
-            <input type="text" value="${escapeHtml(cert.expiryDate || '')}" placeholder="e.g. May 2027 or Never" onchange="updateCertField(${idx}, 'expiryDate', this.value)">
-            <label style="display:flex; align-items:center; gap:4px; font-size:10px; cursor:pointer; text-transform:none;">
-              <input type="checkbox" ${cert.noExpiry ? 'checked' : ''} onchange="updateCertField(${idx}, 'noExpiry', this.checked)"> No Expiry
-            </label>
-          </div>
-        </div>
-      </div>
-      <div class="form-group full">
-        <label>Credential ID / Verification URL</label>
-        <input type="text" value="${escapeHtml(cert.credentialId || '')}" placeholder="e.g. Verification URL or Certificate ID" onchange="updateCertField(${idx}, 'credentialId', this.value)">
-      </div>
-    `;
-    list.appendChild(card);
-  });
-}
-
-function addCertificationCard(initData = {}) {
-  currentCertifications.push({
-    id: 'cert_' + Date.now() + Math.random().toString(36).substr(2, 4),
-    name: initData.name || '',
-    issuer: initData.issuer || guessCertificateIssuer(initData.name || ''),
-    issueDate: initData.issueDate || '',
-    expiryDate: initData.expiryDate || '',
-    noExpiry: initData.noExpiry !== undefined ? initData.noExpiry : true,
-    credentialId: initData.credentialId || ''
-  });
-  renderCertifications();
-  triggerAutoSave();
-}
-
-function updateCertField(idx, field, val) {
-  if (currentCertifications[idx]) {
-    currentCertifications[idx][field] = val;
-    triggerAutoSave();
-  }
-}
-
-function removeCertificationCard(idx) {
-  currentCertifications.splice(idx, 1);
-  renderCertifications();
-  triggerAutoSave();
-}
-
-function guessCertificateIssuer(certName) {
-  if (!certName) return '';
-  const low = certName.toLowerCase();
-  if (low.includes('oracle') || low.includes('oci')) return 'Oracle';
-  if (low.includes('aws') || low.includes('amazon')) return 'Amazon Web Services (AWS)';
-  if (low.includes('azure') || low.includes('microsoft')) return 'Microsoft';
-  if (low.includes('google') || low.includes('gcp')) return 'Google Cloud';
-  if (low.includes('cisco') || low.includes('ccna')) return 'Cisco';
-  if (low.includes('kubernetes') || low.includes('ckad') || low.includes('cka')) return 'Linux Foundation / CNCF';
-  if (low.includes('meta')) return 'Meta';
-  return '';
-}
-
-// ── In-Section Document Uploads Handling ─────────────────────────────────────
-let uploadedDocs = {};
-
-function handleDocUpload(file, docKey, statusElId) {
-  if (!file) return;
-  if (docKey === "profilePhoto_doc" && (!["image/jpeg", "image/png"].includes(file.type) || !file.size || file.size > 1572864)) {
-    showToast("Choose a JPEG or PNG photo up to 1.5 MB.", "error");
-    return;
-  }
-  const uploadPersona = currentPersonaId;
-  const statusEl = document.getElementById(statusElId);
-  if (docKey === 'diploma_doc' && (!/\.(pdf|png|jpe?g)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024)) {
-    showToast('Choose a nonempty PDF, PNG or JPEG of 10 MB or less.', 'error');
-    return;
-  }
-  if (docKey === 'masterResume_doc' && (!/\.(pdf|docx)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024)) {
-    showToast('Choose a nonempty PDF or DOCX of 10 MB or less.', 'error');
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    if (currentPersonaId !== uploadPersona) return;
-    const binaryData = e.target.result;
-    const meta = {
-      name: file.name,
-      size: (file.size / 1024).toFixed(1) + ' KB',
-      bytes: file.size,
-      type: file.type,
-      storage: 'indexeddb',
-      updatedAt: Date.now()
-    };
-    if (docKey === "profilePhoto_doc") meta.localFileId = crypto.randomUUID();
-    // Keep binary data inline for files <= 1.5MB so extension autofill can attach them directly
-    if (docKey !== 'profilePhoto_doc' && file.size <= 1572864 && typeof binaryData === 'string') {
-      meta.data = binaryData;
-    }
-    uploadedDocs[docKey] = meta;
-
-    // Decouple full binary into IndexedDB
-    if (window.CareerBridgeDocsDB && window.CareerBridgeDocsDB.saveDocBinary) {
-      try {
-        await window.CareerBridgeDocsDB.saveDocBinary(meta.localFileId || docKey, {
-          ...meta,
-          docKey: docKey,
-          data: binaryData
-        });
-      } catch (idbErr) {
-        console.warn("Could not save document binary to IndexedDB:", idbErr);
-      }
-    }
-
-    if (currentPersonaId !== uploadPersona) return;
-    if (statusEl) {
-      statusEl.innerHTML = `<span style="color:var(--success); font-weight:700;">&#10003; ${escapeHtml(file.name)}</span> <span style="color:var(--dim); font-size:10px;">(${(file.size / 1024).toFixed(1)} KB)</span>`;
-    }
-    if (docKey === 'profilePhoto_doc') refreshProfilePhoto();
-    triggerAutoSave();
-    updateProfileCompleteness();
-    showToast(`Uploaded ${file.name}`, 'success');
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeDoc(docKey, statusElId, inputElId) {
-  const localFileId = uploadedDocs[docKey]?.localFileId;
-  delete uploadedDocs[docKey];
-  if (window.CareerBridgeDocsDB && window.CareerBridgeDocsDB.deleteDocBinary) {
-    window.CareerBridgeDocsDB.deleteDocBinary(localFileId || docKey).catch(() => {});
-  }
-  const statusEl = document.getElementById(statusElId);
-  const inputEl = document.getElementById(inputElId);
-  if (statusEl) statusEl.textContent = 'No document uploaded yet';
-  if (docKey === 'profilePhoto_doc') refreshProfilePhoto();
-  if (inputEl) inputEl.value = '';
-  triggerAutoSave();
-  updateProfileCompleteness();
-}
-
-async function refreshProfilePhoto() {
-  const image = document.getElementById("profile-photo-preview");
-  image.hidden = true;
-  image.removeAttribute("src");
-  const ref = uploadedDocs.profilePhoto_doc?.localFileId;
-  if (!ref || !window.CareerBridgeDocsDB) return;
-  try {
-    const file = await window.CareerBridgeDocsDB.getDocBinary(ref);
-    if (uploadedDocs.profilePhoto_doc?.localFileId === ref &&
-        /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(file?.data || "")) {
-      image.src = file.data;
-      image.hidden = false;
-    }
-  } catch (_) {}
-}
-
-function updateDocDisplay(docKey, statusElId) {
-  const statusEl = document.getElementById(statusElId);
-  if (!statusEl) return;
-  if (docKey === 'profilePhoto_doc') refreshProfilePhoto();
-  const doc = uploadedDocs[docKey];
-  if (doc && doc.name) {
-    statusEl.innerHTML = `<span style="color:var(--success); font-weight:700;">&#10003; ${escapeHtml(doc.name)}</span> <span style="color:var(--dim); font-size:10px;">(${doc.size || ''})</span>`;
-  } else {
-    statusEl.textContent = 'No document uploaded yet';
-  }
-}
-
-// ── Custom Snippets Management ──────────────────────────────────────────────
-let currentCustomSnippets = [];
-
-function renderCustomSnippets() {
-  const container = document.getElementById("custom-snippets-container");
-  if (!container) return;
-  container.innerHTML = "";
-
-  if (currentCustomSnippets.length === 0) {
-    container.innerHTML = '<div style="font-family:var(--mono); font-size:11px; color:var(--dim); padding:6px 0;">No custom snippets added yet. Click "+ Add Snippet" to add one.</div>';
-    return;
-  }
-
-  currentCustomSnippets.forEach((snip, idx) => {
-    const card = document.createElement("div");
-    card.style.background = "rgba(0,0,0,0.25)";
-    card.style.border = "1px solid var(--glass-border)";
-    card.style.borderRadius = "8px";
-    card.style.padding = "12px";
-    card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <input type="text" value="${escapeHtml(snip.title || '')}" placeholder="Snippet Title (e.g. Relocation Willingness)" onchange="currentCustomSnippets[${idx}].title = this.value; triggerAutoSave();" style="background:transparent; border:none; border-bottom:1px solid #E3E8EE; color:var(--primary); font-family:var(--mono); font-size:11px; font-weight:700; width:65%; outline:none;">
-        <button type="button" class="btn btn-danger" onclick="currentCustomSnippets.splice(${idx}, 1); renderCustomSnippets(); triggerAutoSave();" style="padding:2px 8px; font-size:10px;">Remove</button>
-      </div>
-      <input type="text" value="${escapeHtml(snip.aliases || '')}" placeholder="Match Keywords (comma-separated, e.g. relocate, willing to relocate)" onchange="currentCustomSnippets[${idx}].aliases = this.value; triggerAutoSave();" style="background:#FFFFFF; border:1px solid var(--glass-border); border-radius:4px; color:var(--muted); font-family:var(--mono); font-size:10px; width:100%; padding:6px 8px; margin-bottom:8px; outline:none;">
-      <textarea placeholder="Your pre-written answer..." onchange="currentCustomSnippets[${idx}].body = this.value; triggerAutoSave();" style="min-height:70px; background:#FFFFFF; border:1px solid var(--glass-border); border-radius:4px; color:var(--text); font-family:var(--body); font-size:11px; width:100%; padding:8px; outline:none;">${escapeHtml(snip.body || '')}</textarea>
-    `;
-    container.appendChild(card);
-  });
-}
-
-async function importApprovedApplicationAnswers() {
-  const status = document.getElementById("approved-answer-import-status");
-  const profileId = currentPersonaId;
-  const email = localStorage.getItem("jxa_user_email") || "";
-  if (!email || typeof sendToJobXApplyExtension !== "function") {
-    status.textContent = "Connect the extension with this JobXApply account.";
-    return;
-  }
-  const response = await new Promise(resolve => sendToJobXApplyExtension("jobxapply:readApprovedAnswers", { email, profileId }, resolve));
-  if (profileId !== currentPersonaId || email !== (localStorage.getItem("jxa_user_email") || "")) return;
-  if (!response?.ok) {
-    status.textContent = "Connect and sync the updated extension with this Career Profile.";
-    return;
-  }
-  const known = new Set(currentCustomSnippets.map(item => item.title?.trim().toLowerCase()));
-  let count = 0;
-  for (const item of Array.isArray(response.entries) ? response.entries : []) {
-    const title = String(item.title || "").trim().slice(0, 150);
-    const body = String(item.body || "").trim().slice(0, 120);
-    if (!title || !body || known.has(title.toLowerCase())) continue;
-    known.add(title.toLowerCase());
-    currentCustomSnippets.push({ id: item.id, title, aliases: String(item.aliases || "").slice(0, 150), body });
-    count++;
-  }
-  renderCustomSnippets();
-  if (count) triggerAutoSave();
-  status.textContent = count ? `${count} approved answers imported. Use Save & Sync to sync them.` : "No new approved answers to import.";
-}
-
-function addCustomSnippet() {
-  currentCustomSnippets.push({
-    id: "snip_" + Date.now(),
-    title: "",
-    aliases: "",
-    body: ""
-  });
-  renderCustomSnippets();
-  triggerAutoSave();
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ── Persona & Fields State Engine ───────────────────────────────────────────
-const FIELDS = [
-  'fullName', 'legalName', 'firstName', 'lastName', 'email', 'phoneCode', 'phone', 'dob', 'city', 'state', 'country',
-  'alternativeEmail', 'pincode', 'maritalStatus', 'preferredLocations', 'preferredWorkMode',
-  'employmentStatus', 'currentCompany', 'currentSalary', 'expectedSalary', 'noticePeriod',
-  'servingNoticePeriod', 'lastWorkingDay', 'shiftPreference',
-  'totalExperience', 'headline', 'skills', 'summary', 'linkedin', 'github', 'portfolio', 'twitter', 'leetcode', 'otherProfileUrl',
-  'experience', 'resumeDraft', 'coverLetterDraft', 'otherDocuments', 'handicapped', 'healthIssues',
-  'q_application_source', 'q_interview_availability', 'q_work_schedule', 'q_travel_availability',
-  'q_why_hire', 'q_why_company', 'q_achievement', 'q_challenge',
-  'edu10_school', 'edu10_board', 'edu10_year', 'edu10_cgpa',
-  'edu12_school', 'edu12_board', 'edu12_year', 'edu12_cgpa',
-  'eduGrad_college', 'eduGrad_degree', 'eduGrad_stream', 'eduGrad_year', 'eduGrad_cgpa',
-  'eduPG_college', 'eduPG_degree', 'eduPG_stream', 'eduPG_year', 'eduPG_cgpa',
-  'eduMasters_college', 'eduMasters_degree', 'eduMasters_stream', 'eduMasters_year', 'eduMasters_cgpa',
-  'eduPhD_college', 'eduPhD_degree', 'eduPhD_stream', 'eduPhD_year', 'eduPhD_cgpa',
-  'workAuthStatus', 'requireSponsorship', 'visaType', 'noticePeriodDays', 'willingToRelocate', 'willingToTravel',
-  'earliestStartDate', 'currentFixedSalary', 'currentSalaryCurrency', 'expectedFixedSalary', 'expectedSalaryCurrency',
-  'salaryNegotiable', 'genderIdentity', 'veteranStatus', 'disabilityStatus', 'raceEthnicity', 'legallyAuthorized',
-  'previouslyEmployedHere', 'hasRelativesHere', 'securityClearance'
-];
-
-let allPersonas = { "default": { profileName: "Primary Profile" } };
-let currentPersonaId = "default";
-
-function updatePersonaDropdown() {
-  const sel = document.getElementById("persona-selector");
-  if (!sel) return;
-  sel.innerHTML = "";
-  Object.keys(allPersonas).forEach(id => {
-    const p = allPersonas[id] || {};
-    const opt = document.createElement("option");
-    opt.value = id;
-    opt.textContent = p.profileName || p.targetRole || p.fullName || ("Persona " + id);
-    if (id === currentPersonaId) opt.selected = true;
-    sel.appendChild(opt);
-  });
-}
-
-let careerRecordsEdited = false;
-const careerEditors = new Map();
-
-function collectCareerRows(key) {
-  const fields = JXA_CareerRecords.definitions[key].fields;
-  const list = careerEditors.get(key);
-  return Array.from(list?.children || [], card => {
-    const record = { id: card.dataset.recordId };
-    if (card.dataset.selected === "false") record.selected = false;
-    for (const [field, , , , kind] of fields) {
-      const input = card.querySelector(`[data-record-field="${field}"]`);
-      const value = input.value.trim();
-      record[field] = kind === "boolean" ? input.checked :
-        kind === "lines" || kind === "list" ? value.split(kind === "lines" ? /\r?\n/ : /[,;\n]/).map(item => item.trim()).filter(Boolean) : value;
-    }
-    return record;
-  }).filter(record => fields.some(([field, , , , kind]) => kind !== "boolean" && Boolean(record[field]?.length)));
-}
-
-function populateCareerRows(profile) {
-  const editor = document.getElementById("career-record-editor");
-  editor.replaceChildren();
-  document.getElementById("career-project-editor").replaceChildren();
-  careerEditors.clear();
-  careerRecordsEdited = false;
-  for (const [key, definition] of Object.entries(JXA_CareerRecords.definitions)) {
-    const group = document.createElement("section");
-    const heading = document.createElement("h3");
-    heading.textContent = definition.title;
-    const list = document.createElement("div");
-    careerEditors.set(key, list);
-    const empty = document.createElement("p");
-    empty.textContent = key === "experienceList" ? "Add a job, internship, freelance engagement, or training role if applicable." : "Add academic, independent, or professional projects you can describe.";
-    const add = document.createElement("button");
-    add.type = "button";
-    add.className = "btn btn-outline";
-    add.textContent = `Add ${definition.singular}`;
-    const note = document.createElement("p");
-    note.setAttribute("role", "status");
-    const tenure = document.createElement("p");
-    function updateTenure() {
-      if (key !== "experienceList") return;
-      const result = JXA_CareerRecords.experienceSummary(collectCareerRows(key));
-      const breakdown = Object.entries(result.byType).map(([type, count]) => `${type}: ${count} months`).join(" · ");
-      tenure.textContent = `Dated records cover ${result.months} non-overlapping months.${breakdown ? " " + breakdown + "." : ""}${result.undated ? ` ${result.undated} records need clearer dates.` : ""}`;
-    }
-    function syncEmpty() {
-      empty.hidden = list.childElementCount > 0;
-      add.disabled = list.childElementCount >= JXA_CareerRecords.MAX_RECORDS;
-      updateTenure();
-    }
-    function show(record) {
-      const card = document.createElement("fieldset");
-      card.className = "career-record-card";
-      card.dataset.recordId = record.id;
-      if (record.selected === false) card.dataset.selected = "false";
-      const legend = document.createElement("legend");
-      legend.textContent = record.role || record.organization || record.name || `New ${definition.singular}`;
-      card.append(legend);
-      for (const [key, title, max, , kind] of definition.fields) {
-        const label = document.createElement("label");
-        label.append(document.createTextNode(title));
-        const input = document.createElement(kind === "lines" ? "textarea" : "input");
-        input.dataset.recordField = key;
-        if (kind === "boolean") {
-          input.type = "checkbox";
-          input.checked = Boolean(record[key]);
-        } else {
-          if (kind === "url") input.type = "url";
-          if (kind === "lines") input.rows = 3;
-          input.maxLength = max;
-          input.value = Array.isArray(record[key]) ? record[key].join(kind === "lines" ? "\n" : ", ") : record[key] || "";
-        }
-        input.addEventListener("input", () => { careerRecordsEdited = true; updateTenure(); });
-        input.addEventListener("change", () => { careerRecordsEdited = true; updateTenure(); });
-        label.append(input);
-        if (kind === "lines") label.className = "career-record-wide";
-        card.append(label);
-      }
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "btn btn-outline";
-      remove.textContent = `Remove ${definition.singular}`;
-      remove.addEventListener("click", () => {
-        if (!window.confirm(`Remove this ${definition.singular} from Career Profile?`)) return;
-        careerRecordsEdited = true;
-        card.remove();
-        syncEmpty();
-        add.focus();
-        triggerAutoSave();
-      });
-      card.append(remove);
-      list.append(card);
-      syncEmpty();
-      return card;
-    }
-    for (const record of JXA_CareerRecords.read(profile, key)) show(record);
-    add.addEventListener("click", () => {
-      if (add.disabled) return;
-      show({ id: "record_" + crypto.randomUUID() }).querySelector("input")?.focus();
-      note.textContent = "Enter the details you know. This record will be checked when you save.";
-    });
-    group.append(heading, empty, list, add, note);
-    if (key === "experienceList") group.append(tenure);
-    (key === "experienceList" ? editor : document.getElementById("career-project-editor")).append(group);
-    syncEmpty();
-  }
-  const notes = ["experience", "projects"].map(key => JXA_CareerRecords.legacyNotes(profile, key)).filter(Boolean).join("\n\n");
-  document.getElementById("f-experience").value = notes;
-  document.getElementById("career-legacy").hidden = !notes.trim();
-}
-
-function extractCurrentFormProfile() {
-  const existing = allPersonas[currentPersonaId] || {};
-  const profile = { ...existing };
-  delete profile.encryptedBlob;
-  FIELDS.forEach(f => {
-    const el = document.getElementById('f-' + f);
-    if (el && f !== 'experience') profile[f] = el.value.trim();
-  });
-  profile.eduGrad_pursuing = document.getElementById('f-eduGrad_pursuing')?.checked || false;
-  profile.eduPG_pursuing = document.getElementById('f-eduPG_pursuing')?.checked || false;
-  profile.eduMasters_pursuing = document.getElementById('f-eduPG_pursuing')?.checked || false;
-  profile.eduPhD_pursuing = document.getElementById('f-eduPhD_pursuing')?.checked || false;
-
-  profile.customSnippets = currentCustomSnippets;
-  profile.certifications = currentCertifications;
-  profile.certificationsList = currentCertifications;
-  profile.skillsList = currentSkills;
-  profile.uploadedDocs = uploadedDocs;
-
-  // Preserve structured arrays from existing persona so profile saves never silently drop projects/experienceList
-  const existingPersona = (allPersonas && allPersonas[currentPersonaId]) || {};
-  if (Array.isArray(existingPersona.skillGroups)) {
-    const current = new Set(currentSkills);
-    const groups = existingPersona.skillGroups.map(group => ({
-      ...group, items: (Array.isArray(group.items) ? group.items : []).filter(item => current.has(item))
-    })).filter(group => group.items.length);
-    const grouped = new Set(groups.flatMap(group => group.items));
-    const ungrouped = currentSkills.filter(skill => !grouped.has(skill));
-    if (ungrouped.length) groups.push({ category: "Skills", items: ungrouped });
-    profile.skillGroups = groups;
-  }
-  ['education', 'educationEntries', 'projects', 'projectsList', 'experienceList', 'customSections', 'additionalInformation', 'achievements', 'languages'].forEach(k => {
-    if (existingPersona[k] !== undefined && profile[k] === undefined) {
-      profile[k] = existingPersona[k];
-    }
-  });
-
-  if (careerRecordsEdited || existingPersona.careerRecordsVersion === 1) {
-    profile.careerRecordsVersion = 1;
-    for (const key of Object.keys(JXA_CareerRecords.definitions)) profile[key] = collectCareerRows(key);
-  }
-
-  // Synchronize target roles
-  const activeRoles = [];
-  document.querySelectorAll(".role-chip-cb:checked").forEach(cb => {
-    activeRoles.push(cb.value);
-  });
-  const customRoles = document.getElementById("target-roles-custom").value.split(",").map(role => role.trim()).filter(Boolean);
-  const rolesByName = new Map();
-  for (const role of [...activeRoles, ...customRoles]) if (!rolesByName.has(role.toLowerCase())) rolesByName.set(role.toLowerCase(), role);
-  profile.targetRoles = [...rolesByName.values()].join(", ");
-
-  // Synchronize preferred work locations (chips + Other custom cities)
-  const activeLocs = [];
-  document.querySelectorAll(".loc-chip-cb:checked").forEach(cb => {
-    if (!activeLocs.includes(cb.value)) activeLocs.push(cb.value);
-  });
-  const otherLocChecked = document.getElementById("loc-chip-other")?.checked;
-  const customLocRaw = document.getElementById("f-preferredLocationsCustom")?.value || "";
-  if (otherLocChecked || customLocRaw.trim()) {
-    customLocRaw.split(",").map(s => s.trim()).filter(Boolean).forEach(c => {
-      if (!activeLocs.some(x => x.toLowerCase() === c.toLowerCase())) activeLocs.push(c);
-    });
-  }
-  profile.preferredLocations = activeLocs.join(", ");
-  const hiddenLocEl = document.getElementById("f-preferredLocations");
-  if (hiddenLocEl) hiddenLocEl.value = profile.preferredLocations;
-
-  // Bidirectional salary & notice period compatibility
-  if (!profile.expectedSalary && profile.expectedFixedSalary) profile.expectedSalary = profile.expectedFixedSalary;
-  if (!profile.expectedFixedSalary && profile.expectedSalary) profile.expectedFixedSalary = profile.expectedSalary;
-  if (!profile.currentSalary && profile.currentFixedSalary) profile.currentSalary = profile.currentFixedSalary;
-  if (!profile.currentFixedSalary && profile.currentSalary) profile.currentFixedSalary = profile.currentSalary;
-
-  profile.profileName = allPersonas[currentPersonaId]?.profileName || profile.targetRole || "Primary Profile";
-  return profile;
-}
-
-function toggleOtherLocationInput(show, shouldFocus = true) {
-  const wrap = document.getElementById("preferred-locations-custom-wrap");
-  const input = document.getElementById("f-preferredLocationsCustom");
-  if (wrap) wrap.style.display = show ? "flex" : "none";
-  if (!show && input) {
-    input.value = "";
-    if (typeof triggerAutoSave === "function") triggerAutoSave();
-  } else if (show && shouldFocus && input) {
-    input.focus();
-  }
-}
-
-function syncSalaryPair(kind, source) {
-  const simpleId = kind === 'current' ? 'f-currentSalary' : 'f-expectedSalary';
-  const fixedId = kind === 'current' ? 'f-currentFixedSalary' : 'f-expectedFixedSalary';
-  const simpleEl = document.getElementById(simpleId);
-  const fixedEl = document.getElementById(fixedId);
-  if (!simpleEl || !fixedEl) return;
-  if (source === 'simple') fixedEl.value = simpleEl.value;
-  else simpleEl.value = fixedEl.value;
-}
-
-function syncNoticePair(source) {
-  const selEl = document.getElementById('f-noticePeriod');
-  const txtEl = document.getElementById('f-noticePeriodDays');
-  if (!selEl || !txtEl) return;
-  if (source === 'select') {
-    const days = Number(selEl.value || 0);
-    txtEl.value = days === 0 ? 'Immediate' : `${days} days`;
-  } else {
-    const m = String(txtEl.value || '').match(/\d+/);
-    if (m && ['0', '15', '30', '60', '90'].includes(m[0])) {
-      selEl.value = m[0];
-    }
-  }
-}
-
-function populateFormFields(p) {
-  if (!p) return;
-  populateCareerRows(p);
-  FIELDS.forEach(f => {
-    const el = document.getElementById('f-' + f);
-    if (!el) return;
-    if (f === 'experience') return;
-    el.value = p[f] ?? '';
-  });
-
-  // Checkboxes
-  if (document.getElementById('f-eduGrad_pursuing')) document.getElementById('f-eduGrad_pursuing').checked = Boolean(p.eduGrad_pursuing);
-  if (document.getElementById('f-eduPG_pursuing')) document.getElementById('f-eduPG_pursuing').checked = Boolean(p.eduPG_pursuing);
-  if (document.getElementById('f-eduPhD_pursuing')) document.getElementById('f-eduPhD_pursuing').checked = Boolean(p.eduPhD_pursuing);
-
-  // If PG has data, automatically open collapsible
-  if (p.eduPG_college || p.eduPG_degree || p.eduMasters_college) {
-    const pgBody = document.getElementById('pg-body');
-    if (pgBody) pgBody.classList.add('open');
-  }
-  // If PhD has data, open collapsible
-  if (p.eduPhD_college || p.eduPhD_degree) {
-    const phdBody = document.getElementById('phd-body');
-    if (phdBody) phdBody.classList.add('open');
-  }
-
-  // Skills
-  if (Array.isArray(p.skillsList) && p.skillsList.length > 0) {
-    currentSkills = [...p.skillsList];
-  } else if (p.skills) {
-    currentSkills = Array.isArray(p.skills) ? p.skills.map(s => String(s).trim()).filter(Boolean) : String(p.skills || '').split(',').map(s => s.trim()).filter(Boolean);
-  } else {
-    currentSkills = [];
-  }
-  renderSkillChips();
-
-  // Certifications
-  if (Array.isArray(p.certifications) || Array.isArray(p.certificationsList)) {
-    currentCertifications = [...(Array.isArray(p.certifications) ? p.certifications : p.certificationsList)];
-  } else {
-    currentCertifications = [];
-  }
-  renderCertifications();
-
-  // Uploaded Docs
-  {
-    uploadedDocs = p.uploadedDocs && typeof p.uploadedDocs === 'object' ? { ...p.uploadedDocs } : {};
-    document.getElementById('file-profilePhoto').value = '';
-    updateDocDisplay('edu10_doc', 'doc-status-edu10');
-    updateDocDisplay('edu12_doc', 'doc-status-edu12');
-    updateDocDisplay('diploma_doc', 'doc-status-diploma');
-    updateDocDisplay('eduGrad_doc', 'doc-status-eduGrad');
-    updateDocDisplay('eduPG_doc', 'doc-status-eduPG');
-    updateDocDisplay('eduPhD_doc', 'doc-status-eduPhD');
-    updateDocDisplay('masterResume_doc', 'doc-status-masterResume');
-    updateDocDisplay('profilePhoto_doc', 'doc-status-profilePhoto');
-    updateDocDisplay('collegeId_doc', 'doc-status-collegeId');
-    updateDocDisplay('govtId_doc', 'doc-status-govtId');
-  }
-
-  // Custom Snippets
-  currentCustomSnippets = Array.isArray(p.customSnippets) ? p.customSnippets : [];
-  renderCustomSnippets();
-
-  // Target Roles checkboxes
-  const activeRoles = String(p.targetRoles || "").split(",").map(role => role.trim()).filter(Boolean);
-  const activeRoleNames = new Set(activeRoles.map(role => role.toLowerCase()));
-  const rolePresets = new Set();
-  document.querySelectorAll(".role-chip-cb").forEach(cb => {
-    const name = cb.value.toLowerCase();
-    cb.checked = activeRoleNames.has(name);
-    rolePresets.add(name);
-  });
-  document.getElementById("target-roles-custom").value = activeRoles.filter(role => !rolePresets.has(role.toLowerCase())).join(", ");
-
-  // Preferred Locations checkboxes + Other custom field
-  const rawLocs = Array.isArray(p.preferredLocations)
-    ? p.preferredLocations
-    : String(p.preferredLocations || "").split(",").map(s => s.trim()).filter(Boolean);
-  const chipValues = new Set();
-  document.querySelectorAll(".loc-chip-cb").forEach(cb => {
-    chipValues.add(cb.value.toLowerCase());
-    cb.checked = rawLocs.some(loc => loc.toLowerCase() === cb.value.toLowerCase());
-  });
-  const customLocs = rawLocs.filter(loc => !chipValues.has(loc.toLowerCase()));
-  const customLocEl = document.getElementById("f-preferredLocationsCustom");
-  const otherCbEl = document.getElementById("loc-chip-other");
-  if (customLocEl) customLocEl.value = customLocs.join(", ");
-  if (otherCbEl) {
-    otherCbEl.checked = customLocs.length > 0;
-    toggleOtherLocationInput(customLocs.length > 0, false);
-  }
-
-  // Populate cross-synced salary & notice fields if only one side was stored
-  const expSimple = document.getElementById("f-expectedSalary");
-  const expFixed = document.getElementById("f-expectedFixedSalary");
-  if (expSimple && expFixed) {
-    if (!expSimple.value && expFixed.value) expSimple.value = expFixed.value;
-    if (!expFixed.value && expSimple.value) expFixed.value = expSimple.value;
-  }
-  const curSimple = document.getElementById("f-currentSalary");
-  const curFixed = document.getElementById("f-currentFixedSalary");
-  if (curSimple && curFixed) {
-    if (!curSimple.value && curFixed.value && curFixed.value !== "0") curSimple.value = curFixed.value;
-    if ((!curFixed.value || curFixed.value === "0") && curSimple.value) curFixed.value = curSimple.value;
-  }
-
-  toggleEmploymentFields();
-}
-
-function toggleEmploymentFields() {
-  const statusEl = document.getElementById("f-employmentStatus");
-  if (!statusEl) return;
-  const status = statusEl.value;
-  const grpNotice = document.getElementById("group-noticePeriod");
-  const grpExp = document.getElementById("group-totalExperience");
-  if (status === "Experienced") {
-    if (grpNotice) grpNotice.style.display = "flex";
-    if (grpExp) grpExp.style.display = "flex";
-  } else {
-    if (grpNotice) grpNotice.style.display = "none";
-    if (grpExp) grpExp.style.display = "none";
-    // Keep saved values when the controls are hidden. A career-stage change does not confirm them.
-  }
-}
-
-// ── Auto-Save Engine (Instant & Debounced to LocalStorage) ───────────────────
-let autoSaveTimer = null;
-function triggerAutoSave() {
-  const saveDot = document.getElementById('bottom-save-dot');
-  const saveText = document.getElementById('bottom-save-status');
-
-  if (saveDot) saveDot.style.background = '#F5A623';
-  if (saveText) saveText.textContent = 'Saving changes locally...';
-
-  clearTimeout(autoSaveTimer);
-  autoSaveTimer = setTimeout(() => {
-    autoSaveTimer = null;
-    try {
-      const current = extractCurrentFormProfile();
-      allPersonas[currentPersonaId] = current;
-      localStorage.setItem('jxa_local_profile', JSON.stringify(current));
-      localStorage.setItem('jxa_local_profiles', JSON.stringify(allPersonas));
-      localStorage.setItem('jxa_active_profile_id', currentPersonaId);
-      localStorage.setItem('jxa_profile_cache', JSON.stringify({
-        profile: current,
-        profiles: allPersonas,
-        activeProfileId: currentPersonaId,
-        cachedAt: Date.now()
-      }));
-      let previous = {};
-      try { previous = JSON.parse(localStorage.getItem('jxa_local_state') || '{}'); } catch (_) {}
-      localStorage.setItem('jxa_local_state', JSON.stringify({
-        profile: current, profiles: allPersonas, activeProfileId: currentPersonaId,
-        version: previous.version || 0, origin: 'local', pending: true
-      }));
-
-      if (saveDot) saveDot.style.background = 'var(--success)';
-      if (saveText) saveText.textContent = 'All changes saved locally';
-      updateProfileCompleteness();
-    } catch (err) {
-      console.warn("Auto-save error:", err);
-    }
-  }, 400);
-}
-
-// ── Persona Switching & Management ──────────────────────────────────────────
-function switchActivePersona(newId) {
-  if (!allPersonas[newId]) return;
-  allPersonas[currentPersonaId] = extractCurrentFormProfile();
-  currentPersonaId = newId;
-  localStorage.setItem('jxa_active_profile_id', newId);
-  populateFormFields(allPersonas[newId]);
-  updatePersonaDropdown();
-  showToast(`Switched to ${allPersonas[newId].profileName || newId}`);
-}
-
-function createPersona() {
-  const name = prompt("Enter title for new role persona (e.g. Java Backend Developer):");
-  if (!name || !name.trim()) return;
-  allPersonas[currentPersonaId] = extractCurrentFormProfile();
-  const newId = "persona_" + Date.now();
-  const newProfile = { ...allPersonas[currentPersonaId], profileName: name.trim(), targetRole: name.trim() };
-  allPersonas[newId] = newProfile;
-  currentPersonaId = newId;
-  localStorage.setItem('jxa_active_profile_id', newId);
-  populateFormFields(newProfile);
-  updatePersonaDropdown();
-  showToast(`Created persona: ${name.trim()}`);
-}
-
-function duplicatePersona() {
-  const current = extractCurrentFormProfile();
-  const name = prompt("Enter name for duplicated persona:", (current.profileName || "Profile") + " Copy");
-  if (!name || !name.trim()) return;
-  const newId = "persona_" + Date.now();
-  allPersonas[newId] = { ...current, profileName: name.trim() };
-  currentPersonaId = newId;
-  localStorage.setItem('jxa_active_profile_id', newId);
-  populateFormFields(allPersonas[newId]);
-  updatePersonaDropdown();
-  showToast(`Duplicated persona: ${name.trim()}`);
-}
-
-function renamePersona() {
-  const currentName = allPersonas[currentPersonaId]?.profileName || "Primary Profile";
-  const name = prompt("Rename current persona:", currentName);
-  if (!name || !name.trim()) return;
-  if (!allPersonas[currentPersonaId]) allPersonas[currentPersonaId] = {};
-  allPersonas[currentPersonaId].profileName = name.trim();
-  updatePersonaDropdown();
-  showToast(`Renamed to: ${name.trim()}`);
-}
-
-function deletePersona() {
-  const keys = Object.keys(allPersonas);
-  if (keys.length <= 1) {
-    if (typeof showToast === 'function') showToast("At least one persona profile must remain.", "error");
-    return;
-  }
-  if (!confirm(`Delete persona "${allPersonas[currentPersonaId]?.profileName || currentPersonaId}"?`)) return;
-  delete allPersonas[currentPersonaId];
-  currentPersonaId = Object.keys(allPersonas)[0];
-  localStorage.setItem('jxa_active_profile_id', currentPersonaId);
-  populateFormFields(allPersonas[currentPersonaId]);
-  updatePersonaDropdown();
-  showToast("Persona deleted");
-}
-
-// ── Save & Cloud Sync Execution ─────────────────────────────────────────────
-async function saveCloudProfile() {
-  const currentProfile = extractCurrentFormProfile();
-  const recordErrors = JXA_CareerRecords.validate(currentProfile);
-  if (recordErrors.length) {
-    document.getElementById("career-record-status").textContent = recordErrors[0];
-    document.getElementById("career-record-status").focus();
-    return;
-  }
-  document.getElementById("career-record-status").textContent = "";
-  if (!currentProfile.fullName || !currentProfile.email) {
-    showToast('Full Name and Email are required.', 'error');
-    navigateProfileSection('personal');
-    document.getElementById(currentProfile.fullName ? 'f-email' : 'f-fullName')?.focus();
-    return;
-  }
-
-  const passcodeInput = document.getElementById('f-passcode');
-  if (passcodeInput && passcodeInput.value.trim()) {
-    localStorage.setItem('jxa_passcode', passcodeInput.value.trim());
-  }
-
-  allPersonas[currentPersonaId] = currentProfile;
-
-  const saveDot = document.getElementById('bottom-save-dot');
-  const saveText = document.getElementById('bottom-save-status');
-
-  if (saveDot) saveDot.style.background = '#635BFF';
-  if (saveText) saveText.textContent = 'Saving & syncing with Supabase cloud...';
-
-  clearTimeout(autoSaveTimer);
-  autoSaveTimer = null;
-  const res = await saveProfile(currentProfile);
-
-  if (res.syncedToCloud) {
-    if (saveDot) saveDot.style.background = 'var(--success)';
-    if (saveText) saveText.textContent = '✓ Profile saved & synchronized to Supabase cloud';
-    showToast('Profile saved & synchronized successfully to Supabase cloud!', 'success');
-  } else if (res.status === 409) {
-    if (saveDot) saveDot.style.background = '#AD252D';
-    if (saveText) saveText.textContent = 'Sync conflict. Your edits remain saved on this device.';
-    document.getElementById('profile-conflict-review').hidden = false;
-    showToast('Another session updated the profile. Your local edits were kept.', 'error');
-  } else if (res.offline) {
-    if (saveDot) saveDot.style.background = '#F5A623';
-    if (saveText) saveText.textContent = 'Saved locally (offline mode)';
-    showToast('Profile saved locally (offline mode)', 'info');
-  } else {
-    if (saveDot) saveDot.style.background = '#F5A623';
-    if (saveText) saveText.textContent = 'Saved locally (cloud sync pending)';
-    showToast('Profile saved locally (cloud sync pending)', 'info');
-  }
-
-  updateProfileCompleteness();
-}
-
-document.getElementById("profile-conflict-review").addEventListener("click", async () => {
-  if (!window.confirm("Download a private backup of your current persona drafts and load the latest cloud profile?")) return;
-  const token = getEffectiveAuthToken();
-  if (!token) { showToast("Sign in to review the current cloud profile.", "error"); return; }
-  clearTimeout(autoSaveTimer);
-  autoSaveTimer = null;
-  const draft = { ...allPersonas, [currentPersonaId]: extractCurrentFormProfile() };
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ profiles: draft, activeProfileId: currentPersonaId }, null, 2)], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "jobxapply-profile-conflict-backup.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  const latest = await loadProfile({ preferServer: true });
-  if (!latest || latest.pending || latest.origin === "local" || latest.profile?.encryptedBlob) {
-    showToast("The latest profile could not be loaded. Local edits are still available.", "error");
-    return;
-  }
-  allPersonas = latest.profiles || { default: latest.profile };
-  currentPersonaId = latest.activeProfileId || "default";
-  populateFormFields(allPersonas[currentPersonaId] || {});
-  updatePersonaDropdown();
-  updateProfileCompleteness();
-  document.getElementById("profile-conflict-review").hidden = true;
-  document.getElementById("bottom-save-status").textContent = "Loaded the latest cloud profile. Your earlier edits are in the backup.";
-});
-
-// ── Deterministic Resume Parser (100% Pure Logic / Regex) ───────────────────
-if (window.pdfjsLib) {
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs-3.11.174/pdf.worker.min.js', location.href).href;
-}
-
-const topDropzone = document.getElementById('top-dropzone');
-const topFileInput = document.getElementById('top-resume-input');
-
-if (topDropzone && topFileInput) {
-  topDropzone.addEventListener('click', () => topFileInput.click());
-  topFileInput.addEventListener('change', (e) => handleResumeFile(e.target.files[0]));
-  topDropzone.addEventListener('dragover', (e) => { e.preventDefault(); topDropzone.style.borderColor = '#2FDDC4'; });
-  topDropzone.addEventListener('dragleave', () => { topDropzone.style.borderColor = 'rgba(47, 221, 196, 0.4)'; });
-  topDropzone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    topDropzone.style.borderColor = 'rgba(47, 221, 196, 0.4)';
-    if (e.dataTransfer.files.length) handleResumeFile(e.dataTransfer.files[0]);
-  });
-}
-
-async function handleResumeFile(file) {
-  if (!file) return;
-  const importPersona = currentPersonaId;
-  const status = document.getElementById('top-dropzone-status');
-  if (status) status.textContent = `Analyzing ${file.name}…`;
-  try {
-    if (file.size > JXA_LayoutNormalizer.MAX_FILE_BYTES) throw new Error('Choose a document smaller than 10 MB.');
-    const { text, links } = await JXA_LayoutNormalizer.extractDocumentBytes(file.name, await file.arrayBuffer(), {
-      pdf: window.pdfjsLib, docx: window.mammoth
-    });
-    if (currentPersonaId !== importPersona) throw new Error('The active persona changed. Select the file again for this persona.');
-    parseResume(text, file.name, links);
-  } catch (error) {
-    if (status) status.textContent = error.message;
-    showToast(error.message, 'error');
-  }
-}
-
-function showResumeImportReviewModal(parsedDoc, mergePlan, fileName) {
-  const existingModal = document.getElementById('jxa-import-review-modal');
-  if (existingModal) existingModal.close();
-
-  const modal = document.createElement('dialog');
-  modal.id = 'jxa-import-review-modal';
-  modal.className = 'jxa-card';
-  modal.setAttribute('aria-labelledby', 'jxa-import-title');
-  modal.style.cssText = 'width:min(760px,92vw);max-height:88vh;overflow:auto;color:var(--ink);';
-  modal.innerHTML = `
-    <h2 id="jxa-import-title">Review resume import</h2>
-    <p id="jxa-import-source"></p>
-    <p>Select the fields and records to bring into this profile.</p>
-    <div id="jxa-import-proposals"></div>
-    <p id="jxa-import-status" role="status"></p>
-    <div class="jxa-hd-actions">
-      <button type="button" id="jxa-imp-cancel" class="jxa-btn-pill jxa-btn-secondary" autofocus>Cancel</button>
-      <button type="button" id="jxa-imp-confirm" class="jxa-btn-pill jxa-btn-primary">Import selected</button>
-    </div>`;
-  modal.querySelector('#jxa-import-source').textContent = fileName || 'Resume';
-  const proposals = modal.querySelector('#jxa-import-proposals');
-  const choices = [
-    ...mergePlan.fieldProposals.filter(item => item.action !== 'unchanged').map(item => ({
-      ...item,
-      title: item.field,
-      detail: item.existingValue ? `Current: ${item.existingValue} · Proposed: ${item.proposedValue}` : item.proposedValue
-    })),
-    ...mergePlan.recordProposals.map(item => ({
-      ...item,
-      title: `${item.label}: ${item.title}`,
-      detail: (item.entry.bullets || item.entry.items || []).join(' · ') || item.entry.description || item.entry.grade || ''
-    }))
-  ];
-  for (const choice of choices) {
-    const label = document.createElement('label');
-    label.style.cssText = 'display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair);';
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.checked = choice.selected;
-    choice.checkbox = box;
-    const content = document.createElement('span');
-    const title = document.createElement('strong');
-    title.textContent = choice.title;
-    content.append(title);
-    for (const detail of [choice.detail, choice.evidence?.sourceText && `Source: ${choice.evidence.sourceText}`]) {
-      if (!detail) continue;
-      const line = document.createElement('span');
-      line.style.cssText = 'display:block;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere;';
-      line.textContent = detail;
-      content.append(line);
-    }
-    label.append(box, content);
-    proposals.append(label);
-  }
-  document.body.append(modal);
-  modal.addEventListener('close', () => modal.remove(), { once: true });
-  const cancel = modal.querySelector('#jxa-imp-cancel');
-  const submit = modal.querySelector('#jxa-imp-confirm');
-  const status = modal.querySelector('#jxa-import-status');
-  const reviewPersona = currentPersonaId;
-  const reviewSnapshot = JSON.stringify(extractCurrentFormProfile());
-  if (!choices.length) {
-    status.textContent = 'This resume adds no new information.';
-    submit.disabled = true;
-  }
-  cancel.onclick = () => modal.close();
-  submit.onclick = async () => {
-    const base = extractCurrentFormProfile();
-    if (currentPersonaId !== reviewPersona || JSON.stringify(base) !== reviewSnapshot) {
-      status.textContent = 'The profile changed during review. Close this dialog and reopen the import.';
-      submit.disabled = true;
-      return;
-    }
-    const selected = choices.filter(item => item.checkbox.checked);
-    if (!selected.length) {
-      status.textContent = 'Select at least one field or record.';
-      return;
-    }
-    const fields = new Set(selected.filter(item => !item.id).map(item => item.field));
-    const records = new Set(selected.filter(item => item.id).map(item => item.id));
-    const merged = JXA_ProfileMapper.applyConfirmedMerge(base, mergePlan, fields, records);
-    clearTimeout(autoSaveTimer);
-    allPersonas[currentPersonaId] = merged;
-    populateFormFields(merged);
-    updateProfileCompleteness();
-    submit.disabled = cancel.disabled = true;
-    modal.addEventListener('cancel', event => event.preventDefault(), { once: true });
-    status.textContent = 'Saving the selected information…';
-    try {
-      const result = await saveProfile(merged);
-      showToast(result?.syncedToCloud ? 'Imported and synced.' : 'Imported on this device. Cloud sync is pending.', result?.syncedToCloud ? 'success' : 'info');
-      modal.close();
-    } catch {
-      status.textContent = 'The selected information is in the form. Close this dialog and use Save & Sync to retry.';
-      cancel.disabled = false;
-    }
-  };
-  modal.showModal();
-}
-
-function reviewParsedResume(parsedDoc, fileName) {
-  if (parsedDoc?.classification?.docType !== 'resume') {
-    showToast('This document could not be identified as a resume. Review the file and try again.', 'error');
-    return;
-  }
-  const plan = JXA_ProfileMapper.computeProfileMergePlan(extractCurrentFormProfile(), parsedDoc);
-  showResumeImportReviewModal(parsedDoc, plan, fileName);
-}
-
-function parseResume(text, fileName = '', extractedLinks = []) {
-  if (!window.JXA_ResumeParser || !window.JXA_ProfileMapper) {
-    showToast('Resume import is unavailable. Reload the page and try again.', 'error');
-    return;
-  }
-  const parsedDoc = JXA_ResumeParser.parseResume(text, { destinationHint: 'resume', links: extractedLinks });
-  reviewParsedResume(parsedDoc, fileName);
-}
-
-// ── Profile Completeness Meter ──────────────────────────────────────────────
-function updateProfileCompleteness() {
-  const p = extractCurrentFormProfile();
-
-  const hasBasics = Boolean(p.fullName && (p.email || p.phone));
-  const hasAcademics = Boolean(p.eduGrad_college || p.edu12_school || p.edu10_school || p.educationEntries?.length || p.education?.length);
-  const hasCerts = Boolean(currentCertifications && currentCertifications.length > 0);
-  const hasSkills = Boolean(currentSkills && currentSkills.length > 0);
-  const hasExperience = Boolean(p.summary || JXA_CareerRecords.read(p, 'experienceList').length || JXA_CareerRecords.read(p, 'projectsList').length);
-  const hasVault = Boolean(p.q_why_hire || p.q_why_company || p.q_application_source || p.q_interview_availability || p.q_work_schedule || p.q_travel_availability || (currentCustomSnippets && currentCustomSnippets.length > 0));
-  const hasScreening = Boolean(p.workAuthStatus && p.noticePeriodDays);
-  const hasSecurity = true;
-
-  setStepIndicator('basics', hasBasics);
-  setStepIndicator('academic', hasAcademics);
-  setStepIndicator('certifications', hasCerts);
-  setStepIndicator('skills', hasSkills);
-  setStepIndicator('experience', hasExperience);
-  setStepIndicator('vault', hasVault);
-  setStepIndicator('screening', hasScreening);
-  setStepIndicator('security', hasSecurity);
-
-  const R = (window.JXA_ANALYTICS && typeof window.JXA_ANALYTICS.computeProfileReadiness === 'function')
-    ? window.JXA_ANALYTICS.computeProfileReadiness(p)
-    : { score: Math.round(([hasBasics, hasAcademics, hasCerts, hasSkills, hasExperience, hasVault, hasScreening, hasSecurity].filter(Boolean).length / 8) * 100) };
-  const pct = R.score;
-
-  const bar = document.getElementById('completeness-bar');
-  const txt = document.getElementById('completeness-pct');
-  const badge = document.getElementById('readiness-badge');
-
-  const legend = document.getElementById('profile-coverage-legend');
-  const count = document.getElementById('profile-coverage-count');
-  if (bar && legend && count && Array.isArray(R.items)) {
-    bar.replaceChildren();
-    legend.replaceChildren();
-    count.textContent = `${R.doneCount} of ${R.totalCount} checks`;
-    const colors = ['#635BFF', '#FF8A3D', '#15BE53', '#F2467C', '#9A6BFF', '#32AADC'];
-    for (const [index, item] of R.items.entries()) {
-      const color = colors[index % colors.length];
-      const segment = document.createElement('span');
-      segment.style.flex = String(item.weight);
-      segment.style.setProperty('--check-color', color);
-      segment.classList.toggle('complete', item.done);
-      bar.append(segment);
-
-      const label = document.createElement('span');
-      label.classList.toggle('complete', item.done);
-      label.style.setProperty('--check-color', color);
-      label.append(item.label);
-      const status = document.createElement('b');
-      status.textContent = item.done ? 'Done' : 'Open';
-      label.append(status);
-      legend.append(label);
-    }
-  }
-  if (txt) txt.textContent = pct + '%';
-  const pDonut = document.getElementById('prof-donut-circle');
-  if (pDonut) pDonut.style.strokeDashoffset = (301.59 * (1 - (Math.min(100, Math.max(0, pct)) / 100))).toFixed(2);
-
-  if (badge) {
-    if (pct >= 80) {
-      badge.textContent = 'Autofill Ready (High)';
-      badge.className = 'section-status-badge complete';
-    } else if (pct >= 50) {
-      badge.textContent = 'Partially Complete';
-      badge.className = 'section-status-badge';
-    } else {
-      badge.textContent = 'Setup Needed';
-      badge.className = 'section-status-badge';
-    }
-  }
-}
-
-function setStepIndicator(key, isComplete) {
-  const dot = document.getElementById('dot-' + key);
-  const badge = document.getElementById('badge-' + key);
-  if (dot) {
-    if (isComplete) dot.classList.add('complete');
-    else dot.classList.remove('complete');
-  }
-  if (badge && key !== 'basics') {
-    if (isComplete) {
-      badge.classList.add('complete');
-      badge.textContent = 'Completed';
-    } else {
-      badge.classList.remove('complete');
-      badge.textContent = 'Pending';
-    }
-  }
-}
-
-// ── Initial Document Load & Setup ───────────────────────────────────────────
-document.addEventListener("DOMContentLoaded", async () => {
-  if (typeof window.CareerBridgeSync !== 'undefined' && typeof window.CareerBridgeSync.requireAuth === 'function') {
-    const isAuthed = window.CareerBridgeSync.requireAuth();
-    if (isAuthed === false) return;
-  }
-
-  // Decoupled legacy documents migration
-  if (window.CareerBridgeDocsDB && window.CareerBridgeDocsDB.migrateLegacyLocalStorageDocs) {
-    window.CareerBridgeDocsDB.migrateLegacyLocalStorageDocs().catch(() => {});
-  }
-
-  // 1. Immediately load local profile from localStorage FIRST (Zero data loss guarantee)
-  let loadedProfile = null;
-  const localProfStr = localStorage.getItem('jxa_local_profile');
-  const localProfsStr = localStorage.getItem('jxa_local_profiles');
-  const activeId = localStorage.getItem('jxa_active_profile_id') || 'default';
-
-  if (localProfsStr) {
-    try {
-      allPersonas = JSON.parse(localProfsStr);
-      currentPersonaId = activeId;
-      loadedProfile = allPersonas[currentPersonaId];
-    } catch (e) {}
-  } else if (localProfStr) {
-    try {
-      loadedProfile = JSON.parse(localProfStr);
-      allPersonas = { "default": loadedProfile };
-      currentPersonaId = "default";
-    } catch (e) {}
-  }
-
-  populateCareerRows(loadedProfile || {});
-  if (loadedProfile && Object.keys(loadedProfile).length > 0) {
-    updatePersonaDropdown();
-    populateFormFields(loadedProfile);
-    updateProfileCompleteness();
-  }
-
-  // 2. Fetch server state in background without wiping local state
-  try {
-    const serverState = await loadProfile();
-    if (serverState) {
-      if (serverState.syncStatus === 'conflict') document.getElementById('profile-conflict-review').hidden = false;
-      const localHasData = loadedProfile && Object.values(loadedProfile).filter(v => v && String(v).trim().length > 0).length > 2;
-      const sProf = serverState.profile || (serverState.profiles && serverState.profiles[serverState.activeProfileId]);
-      const serverHasData = sProf && Object.values(sProf).filter(v => v && String(v).trim().length > 0).length > 2;
-
-      if (!serverState.pending && (serverHasData || !localHasData) && !autoSaveTimer) {
-        if (serverState.profiles && Object.keys(serverState.profiles).length) {
-          allPersonas = serverState.profiles;
-          currentPersonaId = serverState.activeProfileId || Object.keys(allPersonas)[0];
-        } else if (serverState.profile) {
-          allPersonas = { "default": serverState.profile };
-          currentPersonaId = "default";
-        }
-        updatePersonaDropdown();
-        if (allPersonas[currentPersonaId]) populateFormFields(allPersonas[currentPersonaId]);
-        updateProfileCompleteness();
-      }
-    }
-  } catch (err) {
-    console.warn("Background server profile sync failed, local data kept intact:", err);
-  }
-  const saveStatus = document.getElementById('bottom-save-status');
-  if (saveStatus?.textContent.trim() === 'Loading profile…') {
-    saveStatus.textContent = loadedProfile ? 'Loaded profile from this device' : 'Changes save locally as you edit';
-  }
-  updateProfileCompleteness();
-
-  const pendingKey = 'jxa_pending_resume_review';
-  const pending = sessionStorage.getItem(pendingKey);
-  sessionStorage.removeItem(pendingKey);
-  if (pending && window.JXA_ProfileMapper) {
-    try {
-      const { email, document, fileName } = JSON.parse(pending);
-      const signedInEmail = localStorage.getItem('jxa_user_email');
-      if (signedInEmail && email === signedInEmail) reviewParsedResume(document, fileName);
-    } catch {
-      showToast('The pending resume review could not be opened.', 'error');
-    }
-  }
-
-  // 3. Attach auto-save to input & change events across entire form
-  const form = document.getElementById('profile-form');
-  if (form) {
-    form.addEventListener('input', triggerAutoSave);
-    form.addEventListener('change', triggerAutoSave);
-  }
-});
-
-// Real-Time Extension Message Listener
-window.addEventListener("jobxapply:populateWebProfile", (e) => {
-  const profile = e.detail?.profile;
-  if (!profile) return;
-  const p = profile.payload ? profile.payload : profile;
-  populateFormFields(p);
-  allPersonas[currentPersonaId] = extractCurrentFormProfile();
-  updateProfileCompleteness();
-  showToast("Profile received and populated from JobXApply extension!", "success");
-});
-</script>
-
-<script>
-(function initProfileV2Router() {
-  const ROUTE_SECTIONS = new Map([
-    ['personal', ['section-basics']],
-    ['education', ['section-academic', 'section-projects']],
-    ['employment', ['section-experience', 'section-skills']],
-    ['credentials', ['section-certifications', 'section-links']],
-    ['documents', ['section-documents']],
-    ['resumes', ['section-resumes']],
-    ['preferences', ['section-preferences', 'section-screening']],
-    ['answers', ['section-vault']],
-    ['account', ['section-security']]
-  ]);
-  const aliases = new Map([
-    ['overview', 'personal'], ['skills', 'employment'], ['projects', 'education'],
-    ['links', 'credentials'], ['authorization', 'preferences']
-  ]);
-
-  window.navigateProfileSection = function(route, updateHash = true) {
-    const resolved = aliases.get(route) || route;
-    const cleanRoute = ROUTE_SECTIONS.has(resolved) ? resolved : 'personal';
-    const shown = ROUTE_SECTIONS.get(cleanRoute);
-    document.querySelectorAll('.profile-section-card').forEach(sec => {
-      sec.classList.toggle('pv2-active', shown.includes(sec.id));
-    });
-    document.querySelectorAll('.pv2-nav-btn').forEach(btn => {
-      const active = btn.dataset.route === cleanRoute;
-      btn.classList.toggle('active', active);
-      if (active) btn.setAttribute('aria-current', 'page');
-      else btn.removeAttribute('aria-current');
-    });
-    if (updateHash && window.location.hash !== '#' + cleanRoute) {
-      try { history.pushState(null, '', '#' + cleanRoute); } catch (_) { window.location.hash = cleanRoute; }
-    }
-    updateOverviewSummary();
-  };
-
-  function updateOverviewSummary() {
-    const name = document.getElementById('f-fullName')?.value?.trim() || 'Complete your profile';
-    const headline = document.getElementById('f-headline')?.value?.trim() || 'Add your headline, education, and skills';
-    const city = document.getElementById('f-city')?.value?.trim() || '';
-    const email = document.getElementById('f-email')?.value?.trim() || '';
-    const college = document.getElementById('f-eduGrad_college')?.value?.trim() || document.getElementById('f-edu12_school')?.value?.trim() || '';
-    const locs = document.getElementById('f-preferredLocations')?.value?.trim() || '';
-
-    const av = document.getElementById('pv2-avatar');
-    if (av) av.textContent = name && name !== 'Complete your profile' ? name.charAt(0).toUpperCase() : 'U';
-    const ovName = document.getElementById('pv2-ov-name');
-    if (ovName) ovName.textContent = name;
-    const ovSub = document.getElementById('pv2-ov-sub');
-    if (ovSub) ovSub.textContent = [headline, city].filter(Boolean).join(' • ');
-
-    const sp = document.getElementById('pv2-sum-personal');
-    if (sp) sp.textContent = email ? email : 'Missing contact email';
-    const se = document.getElementById('pv2-sum-education');
-    if (se) se.textContent = college ? college : 'Add academic record';
-    const ss = document.getElementById('pv2-sum-skills');
-    if (ss && typeof currentSkills !== 'undefined') ss.textContent = currentSkills.length + ' skill(s)';
-    const spr = document.getElementById('pv2-sum-prefs');
-    if (spr) spr.textContent = locs ? locs : 'Set preferred locations';
-  }
-  window.updateOverviewSummary = updateOverviewSummary;
-
-  window.addEventListener('hashchange', () => {
-    const querySection = new URLSearchParams(window.location.search).get('section');
-    const h = (window.location.hash.slice(1) || querySection || 'personal').toLowerCase();
-    window.navigateProfileSection(h, false);
-  });
-
-  function applyProfileDeepLink() {
-    if (window.location.hash) return;
-    const params = new URLSearchParams(window.location.search);
-    const sec = (params.get('section') || '').trim().toLowerCase();
-    const fieldId = (params.get('field') || '').trim();
-    if (sec && (ROUTE_SECTIONS.has(sec) || aliases.has(sec))) {
-      window.navigateProfileSection(sec, false);
-    }
-    if (fieldId) {
-      requestAnimationFrame(() => {
-        const target = document.getElementById(fieldId);
-        if (target) {
-          const cardId = target.closest(".profile-section-card")?.id;
-          const route = [...ROUTE_SECTIONS].find(([, cards]) => cards.includes(cardId))?.[0];
-          if (route) window.navigateProfileSection(route, false);
-          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          if (typeof target.focus === 'function') target.focus({ preventScroll: true });
-          const prevShadow = target.style.boxShadow;
-          const prevBorder = target.style.borderColor;
-          target.style.borderColor = '#635BFF';
-          target.style.boxShadow = '0 0 0 4px rgba(99, 91, 255, 0.28)';
-          setTimeout(() => {
-            target.style.boxShadow = prevShadow;
-            target.style.borderColor = prevBorder;
-          }, 2400);
-        }
-      });
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const params = new URLSearchParams(window.location.search);
-    const qSection = (params.get('section') || '').trim().toLowerCase();
-    const initial = (window.location.hash.slice(1) || qSection || 'personal').toLowerCase();
-    window.navigateProfileSection(initial, false);
-    applyProfileDeepLink();
-    setTimeout(updateOverviewSummary, 400);
-  });
-  document.addEventListener('jobxapply:profile', () => applyProfileDeepLink());
-})();
-</script>
+<script src="assets/js/pages/profile-setup-2.js?v=1"></script>
 </body>
 </html>

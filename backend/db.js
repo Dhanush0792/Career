@@ -465,6 +465,35 @@ async function initializeDatabase(p) {
   await p.query(`CREATE INDEX IF NOT EXISTS idx_user_acq_recorded ON user_acquisition (recorded_at DESC)`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_user_acq_utm ON user_acquisition (utm_source, utm_campaign)`);
 
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS revoked_tokens (
+      token_hash VARCHAR(64) PRIMARY KEY,
+      expires_at BIGINT NOT NULL,
+      revoked_at BIGINT NOT NULL
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_revoked_tokens_exp ON revoked_tokens (expires_at)`);
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS security_rate_limits (
+      bucket_key VARCHAR(255) PRIMARY KEY,
+      hits INT NOT NULL DEFAULT 1,
+      window_reset_at BIGINT NOT NULL,
+      updated_at BIGINT NOT NULL
+    )
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_sec_rate_limits_reset ON security_rate_limits (window_reset_at)`);
+  try {
+    const revRows = await p.query(
+      "SELECT token_hash, expires_at FROM revoked_tokens WHERE expires_at > $1 ORDER BY revoked_at DESC LIMIT 10000",
+      [Date.now()]
+    );
+    _pgRevokedCache.clear();
+    for (const r of revRows.rows) {
+      _pgRevokedCache.set(r.token_hash, Number(r.expires_at));
+    }
+    _revokedTokensHydrated = true;
+  } catch (e) {}
+
   // Safe non-destructive FK migration: preserve statutory payment/refund/receipt records on user deletion
   try {
     for (const tbl of ["payment_orders", "payments", "refunds", "payment_receipts"]) {
@@ -515,6 +544,8 @@ async function initializeDatabase(p) {
       ALTER TABLE security_events ENABLE ROW LEVEL SECURITY;
       ALTER TABLE email_attempts ENABLE ROW LEVEL SECURITY;
       ALTER TABLE user_acquisition ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE revoked_tokens ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE security_rate_limits ENABLE ROW LEVEL SECURITY;
     `);
   } catch (e) {
     // Non-fatal if DB role lacks superuser/owner privileges in dev
@@ -529,7 +560,8 @@ async function initializeDatabase(p) {
         user_legal_acceptances, deleted_user_tombstones,
         platform_config, platform_config_revisions,
         portal_configs, portal_config_revisions,
-        security_events, email_attempts, user_acquisition
+        security_events, email_attempts, user_acquisition,
+        revoked_tokens, security_rate_limits
       FROM anon, authenticated, PUBLIC;
     `);
   } catch (e) {
@@ -584,10 +616,96 @@ function resolvePgSslOption(connStr) {
   return caPem ? { rejectUnauthorized: rejectUnauth, ca: caPem } : { rejectUnauthorized: rejectUnauth };
 }
 
+function sanitizePgErrorMessage(err) {
+  const raw = String((err && err.message) || err || "Database error");
+  return raw.replace(/postgres(?:ql)?:\/\/[^\s'"]+/gi, "postgresql://[redacted]").slice(0, 240);
+}
+
+let _pgProbeInFlight = null;
+let _pgRecoveryTimer = null;
+let _pgRecoveryAttempt = 0;
+let _revokedTokensHydrated = false;
+const _pgRevokedCache = new Map();
+
+function clearPgRecoveryTimer() {
+  if (_pgRecoveryTimer) {
+    clearTimeout(_pgRecoveryTimer);
+    _pgRecoveryTimer = null;
+  }
+}
+
+async function probePgHealth({ timeoutMs = 3000, reason = "probe" } = {}) {
+  if (!pool) return false;
+  if (_pgProbeInFlight) return _pgProbeInFlight;
+
+  _pgProbeInFlight = (async () => {
+    let timer = null;
+    try {
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("PostgreSQL health probe timeout")), timeoutMs);
+        if (typeof timer.unref === "function") timer.unref();
+      });
+      await Promise.race([pool.query("SELECT 1"), timeoutPromise]);
+      if (!pgInitialized) {
+        await initializeDatabase(pool);
+        pgInitialized = true;
+      }
+      const wasDown = !usePg;
+      usePg = true;
+      pgInitError = null;
+      _pgRecoveryAttempt = 0;
+      clearPgRecoveryTimer();
+      if (wasDown) {
+        console.log(`[DB] PostgreSQL recovered (${reason}).`);
+        pool.query(
+          `INSERT INTO security_events (id, event_type, severity, summary, metadata, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [`sec_${Date.now()}_rec`, "db_recovered", "info", `PostgreSQL recovered (${reason})`, JSON.stringify({ reason }), Date.now()]
+        ).catch(() => {});
+      }
+      return true;
+    } catch (err) {
+      pgInitError = sanitizePgErrorMessage(err);
+      if (process.env.NODE_ENV === "production") {
+        usePg = false;
+      }
+      console.error(`[DB] PostgreSQL health probe failed (${reason}):`, pgInitError);
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+      _pgProbeInFlight = null;
+    }
+  })();
+
+  return _pgProbeInFlight;
+}
+
+function schedulePgRecoveryProbe({ immediate = false, reason = "recovery" } = {}) {
+  if (!pool) return;
+  if (immediate && !_pgProbeInFlight) {
+    clearPgRecoveryTimer();
+    probePgHealth({ reason }).then((ok) => {
+      if (!ok) schedulePgRecoveryProbe({ immediate: false, reason });
+    });
+    return;
+  }
+  if (_pgRecoveryTimer) return;
+  const baseMs = Math.min(30000, 2000 * Math.pow(2, Math.min(_pgRecoveryAttempt, 4)));
+  const jitterMs = Math.floor(Math.random() * 500);
+  _pgRecoveryAttempt += 1;
+  _pgRecoveryTimer = setTimeout(() => {
+    _pgRecoveryTimer = null;
+    probePgHealth({ reason }).then((ok) => {
+      if (!ok) schedulePgRecoveryProbe({ immediate: false, reason });
+    });
+  }, baseMs + jitterMs);
+  if (typeof _pgRecoveryTimer.unref === "function") _pgRecoveryTimer.unref();
+}
+
 const DATABASE_URL = process.env.DATABASE_URL;
 if (DATABASE_URL) {
   try {
-    // Default rejectUnauthorized to false to allow Supabase / cloud PostgreSQL cert chains without SELF_SIGNED_CERT_IN_CHAIN errors
+    // Production defaults rejectUnauthorized to true (DB_SSL_REJECT_UNAUTHORIZED !== "false")
     pool = new Pool({
       connectionString: DATABASE_URL,
       ssl: resolvePgSslOption(DATABASE_URL),
@@ -596,11 +714,10 @@ if (DATABASE_URL) {
       connectionTimeoutMillis: 5000
     });
     pool.on("error", (err) => {
-      console.error("[DB] Unexpected PostgreSQL pool error:", err.message);
-      if (process.env.NODE_ENV === "production") {
-        usePg = false;
-        pgInitError = err.message || "Pool error";
-      }
+      const safeMsg = sanitizePgErrorMessage(err);
+      console.error("[DB] Unexpected PostgreSQL pool error:", safeMsg);
+      // Do not permanently disable PG on a transient idle-client error; run a single-flight probe instead.
+      schedulePgRecoveryProbe({ immediate: true, reason: "pool_error" });
     });
     pool.query("SELECT NOW()")
       .then(async () => {
@@ -609,24 +726,27 @@ if (DATABASE_URL) {
           usePg = true;
           pgInitialized = true;
           pgInitError = null;
+          _pgRecoveryAttempt = 0;
           console.log("[DB] Connection established: Supabase PostgreSQL Cloud DB is ACTIVE.");
         } catch (e) {
           usePg = false;
           pgInitialized = false;
-          pgInitError = e.message || "Schema initialization failed";
+          pgInitError = sanitizePgErrorMessage(e);
           console.error("[DB] Database schema initialization failed (fail-closed):", pgInitError);
+          schedulePgRecoveryProbe({ immediate: false, reason: "init_retry" });
         }
       })
       .catch(err => {
         usePg = false;
         pgInitialized = false;
-        pgInitError = err.message || "Connection error";
+        pgInitError = sanitizePgErrorMessage(err);
         console.error("[DB] PostgreSQL connection failed:", pgInitError);
+        schedulePgRecoveryProbe({ immediate: false, reason: "startup_retry" });
       });
   } catch (err) {
     usePg = false;
     pgInitialized = false;
-    pgInitError = err.message || "Construction error";
+    pgInitError = sanitizePgErrorMessage(err);
     console.error("[DB] Failed to construct pg Pool:", pgInitError);
   }
 }
@@ -1758,6 +1878,146 @@ module.exports = {
     return pgInitError;
   },
 
+  probePgHealth,
+  schedulePgRecoveryProbe,
+
+  async pruneExpiredRevokedTokens(limit = 500) {
+    if (!usePg || !pool) return 0;
+    try {
+      const res = await pool.query(
+        `DELETE FROM revoked_tokens WHERE token_hash IN (
+          SELECT token_hash FROM revoked_tokens WHERE expires_at < $1 ORDER BY expires_at ASC LIMIT $2
+        )`,
+        [Date.now(), Math.min(Math.max(1, Number(limit) || 500), 2000)]
+      );
+      return res.rowCount || 0;
+    } catch {
+      return 0;
+    }
+  },
+
+  async recordRevokedToken(tokenHash, expiresAtMs) {
+    if (!tokenHash || typeof tokenHash !== "string") return false;
+    const now = Date.now();
+    const exp = Number(expiresAtMs) || (now + 7 * 24 * 60 * 60 * 1000);
+    if (_pgRevokedCache.size >= 10000) {
+      for (const [k, v] of _pgRevokedCache.entries()) {
+        if (v <= now) _pgRevokedCache.delete(k);
+      }
+      while (_pgRevokedCache.size >= 10000) {
+        const oldest = _pgRevokedCache.keys().next().value;
+        if (oldest === undefined) break;
+        _pgRevokedCache.delete(oldest);
+      }
+    }
+    _pgRevokedCache.set(tokenHash, exp);
+    if (pool) {
+      if (!usePg && process.env.NODE_ENV === "production") {
+        return false;
+      }
+      try {
+        await pool.query(
+          `DELETE FROM revoked_tokens WHERE token_hash IN (
+            SELECT token_hash FROM revoked_tokens WHERE expires_at < $1 ORDER BY expires_at ASC LIMIT 200
+          )`,
+          [now]
+        );
+        await pool.query(
+          `INSERT INTO revoked_tokens (token_hash, expires_at, revoked_at)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (token_hash) DO UPDATE SET expires_at = GREATEST(revoked_tokens.expires_at, EXCLUDED.expires_at)`,
+          [tokenHash, exp, now]
+        );
+        return true;
+      } catch (e) {
+        pgInitError = sanitizePgErrorMessage(e);
+        if (process.env.NODE_ENV === "production") usePg = false;
+        schedulePgRecoveryProbe({ reason: "revocation_error" });
+        return false;
+      }
+    }
+    if (process.env.NODE_ENV === "production") return false;
+    return true;
+  },
+
+  async checkDurableRateLimit(bucketKey, limit, windowMs) {
+    if (!usePg || !pool || !bucketKey) return null;
+    const now = Date.now();
+    const nextReset = now + Number(windowMs || 60000);
+    try {
+      const res = await pool.query(
+        `INSERT INTO security_rate_limits (bucket_key, hits, window_reset_at, updated_at)
+         VALUES ($1, 1, $2, $3)
+         ON CONFLICT (bucket_key) DO UPDATE SET
+           hits = CASE WHEN security_rate_limits.window_reset_at <= $3 THEN 1 ELSE security_rate_limits.hits + 1 END,
+           window_reset_at = CASE WHEN security_rate_limits.window_reset_at <= $3 THEN $2 ELSE security_rate_limits.window_reset_at END,
+           updated_at = $3
+         RETURNING hits, window_reset_at`,
+        [String(bucketKey).slice(0, 250), nextReset, now]
+      );
+      if (Math.random() < 0.02) {
+        pool.query(
+          `DELETE FROM security_rate_limits WHERE bucket_key IN (
+            SELECT bucket_key FROM security_rate_limits WHERE window_reset_at < $1 LIMIT 200
+          )`,
+          [now]
+        ).catch(() => {});
+      }
+      const hits = Number(res.rows[0]?.hits || 0);
+      return {
+        limited: hits > Number(limit),
+        hits,
+        resetAt: Number(res.rows[0]?.window_reset_at || nextReset)
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  async isTokenHashRevoked(tokenHash) {
+    if (!tokenHash || typeof tokenHash !== "string") return false;
+    const now = Date.now();
+    if (_pgRevokedCache.has(tokenHash)) {
+      const exp = _pgRevokedCache.get(tokenHash);
+      if (exp > now) return true;
+      _pgRevokedCache.delete(tokenHash);
+    }
+    if (_revokedTokensHydrated && _pgRevokedCache.size < 10000) {
+      return false;
+    }
+    if (usePg && pool) {
+      try {
+        const res = await pool.query(
+          "SELECT expires_at FROM revoked_tokens WHERE token_hash = $1 AND expires_at > $2 LIMIT 1",
+          [tokenHash, now]
+        );
+        if (res.rows.length > 0) {
+          _pgRevokedCache.set(tokenHash, Number(res.rows[0].expires_at));
+          return true;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  },
+
+  async loadActiveRevokedTokens(limit = 10000) {
+    if (usePg && pool) {
+      try {
+        const res = await pool.query(
+          "SELECT token_hash, expires_at FROM revoked_tokens WHERE expires_at > $1 ORDER BY revoked_at DESC LIMIT $2",
+          [Date.now(), Math.min(limit, 10000)]
+        );
+        return res.rows.map(r => ({ tokenHash: r.token_hash, expiresAt: Number(r.expires_at) }));
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  },
+
   assertPaymentPersistenceAvailable() {
     if (!this.isPgAvailable() && (process.env.NODE_ENV === "production" || process.env.REQUIRE_PG_FOR_PAYMENTS === "true")) {
       const err = new Error("PostgreSQL database is unavailable. Financial operations are disabled (fail-closed).");
@@ -1770,18 +2030,30 @@ module.exports = {
     this.assertPaymentPersistenceAvailable();
 
     if (usePg && pool) {
-      const client = await pool.connect();
+      let client = null;
+      let connFailed = false;
       try {
+        client = await pool.connect();
         await client.query("BEGIN");
         const tx = createPgPaymentTx(client);
         const result = await fn(tx);
         await client.query("COMMIT");
         return result;
       } catch (err) {
-        try { await client.query("ROLLBACK"); } catch (rbErr) {}
+        const msg = String((err && err.message) || "");
+        const code = String((err && err.code) || "");
+        connFailed = /^(08|57P)/.test(code) || /ECONNREFUSED|ETIMEDOUT|Connection terminated|socket hang up/i.test(msg);
+        if (client) {
+          try { await client.query("ROLLBACK"); } catch (rbErr) {}
+        }
+        if (connFailed) {
+          schedulePgRecoveryProbe({ immediate: true, reason: "tx_conn_error" });
+        }
         throw err;
       } finally {
-        client.release();
+        if (client) {
+          client.release(connFailed);
+        }
       }
     }
 

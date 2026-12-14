@@ -219,26 +219,6 @@ main{min-height:60vh}
 <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div></div>
 <div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 
-<script>
-addEventListener("scroll",function(){document.getElementById("hd").classList.toggle("s",scrollY>8)},{passive:true});
-
-  var $=function(s){return document.querySelector(s)},RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  var P=[["LinkedIn Easy Apply","Job board","Multi-step wizard"],["Naukri","Job board","Multi-step wizard"],["Indeed","Job board","Dedicated map"],["Glassdoor","Job board","Dedicated map"],["Internshala","Job board","Dedicated map"],["Wellfound","Job board","Dedicated map"],["Workday","ATS","Application flow"],["Greenhouse","ATS","Application flow"],["Lever","ATS","Dedicated map"],["iCIMS","ATS","Dedicated map"],["SmartRecruiters","ATS","Dedicated map"],["Ashby","ATS","Dedicated map"],["Rippling","ATS","Dedicated map"],["BambooHR","ATS","Dedicated map"],["Taleo","ATS","Dedicated map"]],fl="";
-  function d(){var q=$("#pq").value.toLowerCase(),r=P.filter(function(p){return(!fl||p[1]==fl)&&p[0].toLowerCase().indexOf(q)>-1});$("#pg").innerHTML=r.map(function(p,k){return '<div class="pi"><div class="pv t'+(k%3)+'"><i></i><i></i><i></i></div><div class="pbd"><b>'+p[0]+"</b><span>"+p[1]+"</span><em>"+p[2]+"</em></div></div>"}).join("")||'<div class="pi"><div class="pbd"><b>No match</b><span>Heuristic detection may still work on that page.</span></div></div>'}
-  $("#pq").oninput=d;[].forEach.call(document.querySelectorAll(".fc"),function(b){b.onclick=function(){fl=b.dataset.f;[].forEach.call(document.querySelectorAll(".fc"),function(x){x.setAttribute("aria-pressed",x==b)});d()}});d();function mkBurst(host,names,pick){var cv=host.querySelector("canvas"),x=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2),W=0,H=0,N=190,Ls=[],mx=-1,my=-1,labs=[],vis=true;
-function hs(i){var q=Math.sin(i*127.1+311.7)*43758.5453;return q-Math.floor(q)}
-function col(t){var a=[255,138,61],b=[242,70,124],c=[122,60,255],f=t<.5?[a,b,t*2]:[b,c,t*2-1];return f[0].map(function(v,i){return Math.round(v+(f[1][i]-v)*f[2])})}
-function build(){W=host.clientWidth;H=host.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);Ls=[];labs.forEach(function(l){l.remove()});labs=[];var step=(N-1)/(names.length+1),pk={};names.forEach(function(n,k){pk[Math.round(step*(k+1))]=k});
-for(var i=0;i<N;i++){var th=-Math.PI+Math.PI*(.05+.9*i/(N-1)),k=pk[i],len=k!==undefined?H*(k%2?.74:.9):H*(.3+.42*hs(i));len=Math.min(len,(W/2-24)/Math.max(.2,Math.abs(Math.cos(th))));Ls.push({th:th,len:len,c:col(i/(N-1)),k:k,d:0})}
-if(W>=640)names.forEach(function(n,k){var b=document.createElement("button");b.type="button";b.className="bl";b.textContent=n;b.onclick=function(){pick(n)};host.appendChild(b);labs[k]=b})}
-function draw(t){x.clearRect(0,0,W,H);var bx=W/2,by=H+6,pa=Math.atan2(my-by,mx-bx);
-Ls.forEach(function(L,i){var tg=0;if(mx>=0){var d=pa-L.th;tg=d*.5*Math.exp(-d*d/.2)}tg+=RM?0:Math.sin(t*.7+i*.17)*.012;L.d+=(tg-L.d)*.1;var a=L.th+L.d,ex=bx+Math.cos(a)*L.len,ey=by+Math.sin(a)*L.len;
-x.lineWidth=L.k!==undefined?1.7:1;x.strokeStyle="rgba("+L.c.join(",")+","+(L.k!==undefined?.95:.5)+")";x.beginPath();x.moveTo(bx+Math.cos(a)*L.len*.14,by+Math.sin(a)*L.len*.14);x.lineTo(ex,ey);x.stroke();
-if(L.k!==undefined){x.fillStyle="rgb("+L.c.join(",")+")";x.beginPath();x.arc(ex,ey,3.2,0,6.283);x.fill();var b=labs[L.k];if(b){b.style.left=Math.max(60,Math.min(W-60,ex+Math.cos(a)*18))+"px";b.style.top=Math.max(16,ey+Math.sin(a)*18)+"px"}}})}
-host.addEventListener("pointermove",function(e){var r=host.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});host.addEventListener("pointerleave",function(){mx=-1});
-new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(host);build();addEventListener("resize",function(){if(document.body.contains(host)){build();draw(0)}});
-if(RM)draw(0);else(function lp(t){if(!document.body.contains(host))return;requestAnimationFrame(lp);if(vis)draw(t/1000)})(0)}
-mkBurst(document.getElementById("bst"),P.map(function(p){return p[0]}),function(n){document.getElementById("pq").value=n;document.getElementById("pq").dispatchEvent(new Event("input"));});
-</script>
+<script src="assets/js/pages/portals.js?v=1"></script>
 </body>
 </html>

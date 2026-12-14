@@ -7,6 +7,8 @@
 - [Browser extension](https://jobxapply.netlify.app/extension-landing.html)
 - [Supported portal directory](https://jobxapply.netlify.app/portals.html)
 - [ATS Checker](https://jobxapply.netlify.app/ats-checker.html)
+- [Salary Calculator](https://jobxapply.netlify.app/salary-calculator.html)
+- [Government Exam Photo Resizer](https://jobxapply.netlify.app/gov-resizer.html)
 - [Pricing and plan limits](https://jobxapply.netlify.app/pricing.html)
 - [Privacy and terms](https://jobxapply.netlify.app/privacy-terms.html)
 - [Support](https://jobxapply.netlify.app/contact.html)

@@ -225,6 +225,18 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 }
 
 function triggerSessionLogout(reason = 'logged_out', navigate = true) {
+  // 0. Revoke current token on backend before clearing local storage (INFRA-01)
+  try {
+    const activeToken = typeof localStorage !== 'undefined' ? (localStorage.getItem('jxa_token') || '') : '';
+    if (activeToken && typeof fetch === 'function' && typeof SYNC_API !== 'undefined' && reason === 'logged_out') {
+      fetch(`${SYNC_API}/auth/logout`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${activeToken}` },
+        keepalive: true
+      }).catch(() => {});
+    }
+  } catch (_) {}
+
   // 1. Close SSE connection if active
   if (_activeSSE && typeof _activeSSE.close === 'function') {
     try { _activeSSE.close(); } catch(e) {}
@@ -236,7 +248,7 @@ function triggerSessionLogout(reason = 'logged_out', navigate = true) {
     const clearAuthKeys = (store) => {
       if (!store) return;
       Object.keys(store).forEach((k) => {
-        if (k.startsWith('jxa_') || (k.startsWith('sb-') && k.endsWith('-auth-token'))) {
+        if (k.startsWith('jxa_') || k === 'sb_access_token' || (k.startsWith('sb-') && k.endsWith('-auth-token'))) {
           if (store === sessionStorage && k === 'jxa_logged_out') return;
           store.removeItem(k);
         }
@@ -1776,7 +1788,7 @@ function renderNav(container, activePage) {
               <a href="contact.html" class="jxa-dropdown-item" role="menuitem">Help &amp; Support</a>
               <a href="privacy-terms.html" class="jxa-dropdown-item" role="menuitem">Privacy &amp; Terms</a>
               <div class="jxa-dropdown-divider"></div>
-              <button type="button" class="jxa-dropdown-item" role="menuitem" style="color:#DC2626;" onclick="logout()">Sign out</button>
+              <button type="button" class="jxa-dropdown-item" role="menuitem" style="color:#DC2626;" data-jxa-logout="1">Sign out</button>
             </div>
           </div>
         </div>
@@ -1972,8 +1984,8 @@ function renderNav(container, activePage) {
     </button>`;
 
   const btnHtml = token
-    ? `<div class="nav__actions">${adminBadge}<button class="nav__logout" onclick="logout()">Log Out</button>${hamburgerBtn}</div>`
-    : `<div class="nav__actions">${adminBadge}<button class="nav__login-btn" onclick="window.location.href='auth.html'">Sign In</button>${hamburgerBtn}</div>`;
+    ? `<div class="nav__actions">${adminBadge}<button class="nav__logout" data-jxa-logout="1">Log Out</button>${hamburgerBtn}</div>`
+    : `<div class="nav__actions">${adminBadge}<button class="nav__login-btn" data-jxa-signin="1">Sign In</button>${hamburgerBtn}</div>`;
 
   container.innerHTML = `
     <div class="nav__inner">
@@ -2079,9 +2091,21 @@ function renderAdminNav(container, activePage) {
       <div class="nav__links">${links}</div>
       <div style="display:flex;gap:12px;align-items:center;">
         <a href="../dashboard.html" class="nav__link" style="color:rgba(244,247,255,0.45);">← App</a>
-        <button class="nav__logout" onclick="logout()" style="border-color:rgba(245,166,35,0.3);color:rgba(245,166,35,0.7);">LOGOUT</button>
+        <button class="nav__logout" data-jxa-logout="1" style="border-color:rgba(245,166,35,0.3);color:rgba(245,166,35,0.7);">LOGOUT</button>
       </div>
     </div>`;
+}
+
+if (typeof document !== 'undefined' && !window.__jxaShellNavBound) {
+  window.__jxaShellNavBound = true;
+  document.addEventListener('click', (e) => {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest('[data-jxa-logout]')) {
+      logout();
+    } else if (e.target.closest('[data-jxa-signin]')) {
+      window.location.href = 'auth.html';
+    }
+  });
 }
 
 // ─── Toast ────────────────────────────────────────────────────────────────

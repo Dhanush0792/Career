@@ -353,10 +353,10 @@ body.jxa-workspace {
     </div>
   </header>
   <div class="jxa-seg" id="settings-cat-tabs" role="tablist" aria-label="Settings categories" style="margin-bottom:16px;">
-    <button type="button" role="tab" aria-selected="true" class="on" onclick="filterSettingsCards('all', this)">All Settings</button>
-    <button type="button" role="tab" aria-selected="false" onclick="filterSettingsCards('plan', this)">Subscription &amp; Quotas</button>
-    <button type="button" role="tab" aria-selected="false" onclick="filterSettingsCards('sync', this)">Sync &amp; Encryption</button>
-    <button type="button" role="tab" aria-selected="false" onclick="filterSettingsCards('privacy', this)">Privacy &amp; Danger Zone</button>
+    <button type="button" role="tab" aria-selected="true" class="on" data-filter-cards="all">All Settings</button>
+    <button type="button" role="tab" aria-selected="false" data-filter-cards="plan">Subscription &amp; Quotas</button>
+    <button type="button" role="tab" aria-selected="false" data-filter-cards="sync">Sync &amp; Encryption</button>
+    <button type="button" role="tab" aria-selected="false" data-filter-cards="privacy">Privacy &amp; Danger Zone</button>
   </div>
 
   <div class="settings-grid">
@@ -485,17 +485,17 @@ body.jxa-workspace {
           <div class="key-box">
             <span class="key-text" id="disp-passcode">••••••••</span>
           </div>
-          <button class="btn-sm btn-sm-ghost" onclick="togglePasscodeVisibility()" id="btn-toggle-key">Show</button>
-          <button class="btn-sm btn-sm-ghost" onclick="copyPasscodeToClipboard()">Copy</button>
-          <button class="btn-sm btn-sm-primary" onclick="document.getElementById('passcode-form').style.display = 'flex'">Change Key</button>
+          <button class="btn-sm btn-sm-ghost" data-settings-act="togglePasscode" id="btn-toggle-key">Show</button>
+          <button class="btn-sm btn-sm-ghost" data-settings-act="copyPasscode">Copy</button>
+          <button class="btn-sm btn-sm-primary" data-settings-act="showPasscodeForm">Change Key</button>
         </div>
       </div>
 
       <div class="passcode-form" id="passcode-form">
         <input type="password" class="passcode-input" id="new-passcode" placeholder="Enter New Master Key">
         <input type="password" class="passcode-input" id="confirm-passcode" placeholder="Confirm Key">
-        <button class="btn-sm btn-sm-primary" onclick="savePasscode()">Save &amp; Re-Encrypt</button>
-        <button class="btn-sm btn-sm-ghost" onclick="document.getElementById('passcode-form').style.display = 'none'">Cancel</button>
+        <button class="btn-sm btn-sm-primary" data-settings-act="savePasscode">Save &amp; Re-Encrypt</button>
+        <button class="btn-sm btn-sm-ghost" data-settings-act="hidePasscodeForm">Cancel</button>
       </div>
     </div>
 
@@ -511,7 +511,7 @@ body.jxa-workspace {
           <div class="item-label">Master Profile (JSON)</div>
           <div class="item-sub">Complete resume data &amp; answers</div>
         </div>
-        <button class="btn-sm btn-sm-ghost" onclick="exportProfile()">Export JSON</button>
+        <button class="btn-sm btn-sm-ghost" data-settings-act="exportProfile">Export JSON</button>
       </div>
 
       <div class="item-row">
@@ -519,7 +519,7 @@ body.jxa-workspace {
           <div class="item-label">Application Pipeline (CSV)</div>
           <div class="item-sub">Spreadsheet compatible tracking log</div>
         </div>
-        <button class="btn-sm btn-sm-ghost" onclick="exportApps()">Export CSV</button>
+        <button class="btn-sm btn-sm-ghost" data-settings-act="exportApps">Export CSV</button>
       </div>
     </div>
 
@@ -565,7 +565,7 @@ body.jxa-workspace {
           <div class="item-sub">Privacy-safe, non-PII product analytics. You may withdraw consent at any time.</div>
         </div>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600;color:#0A2540;">
-          <input type="checkbox" id="chk-settings-analytics" onchange="toggleAnalyticsConsent(this)">
+          <input type="checkbox" id="chk-settings-analytics" >
           <span id="lbl-settings-analytics">Loading...</span>
         </label>
       </div>
@@ -574,7 +574,7 @@ body.jxa-workspace {
           <div class="item-label">Browser Extension Connection</div>
           <div class="item-sub">Clear local extension sync keys on this browser.</div>
         </div>
-        <button class="btn-sm btn-sm-ghost" onclick="disconnectExtensionSession()">Disconnect Extension</button>
+        <button class="btn-sm btn-sm-ghost" data-settings-act="disconnectExt">Disconnect Extension</button>
       </div>
     </div>
 
@@ -590,7 +590,7 @@ body.jxa-workspace {
           <div class="item-label">Clear Application History</div>
           <div class="item-sub">Deletes all logged job tracking records</div>
         </div>
-        <button class="btn-sm btn-sm-danger" onclick="clearApps()">Clear Jobs</button>
+        <button class="btn-sm btn-sm-danger" data-settings-act="clearApps">Clear Jobs</button>
       </div>
 
       <div class="item-row">
@@ -598,7 +598,7 @@ body.jxa-workspace {
           <div class="item-label">Reset Local Device Cache</div>
           <div class="item-sub">Clears unsynced offline state</div>
         </div>
-        <button class="btn-sm btn-sm-danger" onclick="resetProfile()">Reset Cache</button>
+        <button class="btn-sm btn-sm-danger" data-settings-act="resetProfile">Reset Cache</button>
       </div>
 
       <div class="item-row">
@@ -606,513 +606,22 @@ body.jxa-workspace {
           <div class="item-label">Sign Out &amp; Clear Storage</div>
           <div class="item-sub">Removes all local authentication keys</div>
         </div>
-        <button class="btn-sm btn-sm-danger" onclick="factoryReset()">Erase &amp; Logout</button>
+        <button class="btn-sm btn-sm-danger" data-settings-act="factoryReset">Erase &amp; Logout</button>
       </div>
       <div class="item-row" style="border-top:1px solid #FECACA;margin-top:8px;padding-top:14px;">
         <div>
           <div class="item-label" style="color:#DC2626;">Delete Account Permanently</div>
           <div class="item-sub">Permanently deletes your account, profile, resumes, tracker, and feedback. Payment records are anonymized for statutory retention.</div>
         </div>
-        <button class="btn-sm btn-sm-danger" onclick="deleteAccountPermanently()">Delete Account</button>
+        <button class="btn-sm btn-sm-danger" data-settings-act="deleteAccount">Delete Account</button>
       </div>
     </div>
   </div>
 </main>
-<script>
-function filterSettingsCards(cat, btn) {
-  document.querySelectorAll('#settings-cat-tabs button').forEach(b => {
-    b.classList.remove('on');
-    b.setAttribute('aria-selected', 'false');
-  });
-  if (btn) { btn.classList.add('on'); btn.setAttribute('aria-selected', 'true'); }
-  document.querySelectorAll('.settings-card').forEach(card => {
-    const txt = (card.textContent || '').toLowerCase();
-    let show = cat === 'all';
-    if (!show && cat === 'plan') show = txt.includes('subscription') || txt.includes('quota') || txt.includes('usage');
-    if (!show && cat === 'sync') show = txt.includes('sync') || txt.includes('passcode') || txt.includes('encryption') || txt.includes('extension');
-    if (!show && cat === 'privacy') show = txt.includes('export') || txt.includes('delete') || txt.includes('danger') || txt.includes('privacy');
-    card.style.display = show ? '' : 'none';
-  });
-}
-</script>
+<script src="assets/js/pages/settings-1.js?v=1"></script>
 
 <div class="toast-container" id="toast-container"></div>
 
-<script>
-if(typeof requireAuth === 'function') requireAuth();
-if(typeof renderNav === 'function') renderNav(document.getElementById('main-nav'), 'settings.html');
-
-function showToast(msg, type='success') {
-  const container = document.getElementById('toast-container');
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.innerHTML = `<span style="color:${type==='error'?'#FF8A3D':'#15BE53'}">•</span> ${msg}`;
-  container.appendChild(toast);
-  setTimeout(() => toast.remove(), 3000);
-}
-
-function updateQuotaBar(valId, barId, metric, defaultLimit) {
-  const valEl = document.getElementById(valId);
-  const barEl = document.getElementById(barId);
-  if (!valEl || !barEl) return;
-
-  if (!metric || metric.unlimited) {
-    valEl.textContent = 'Unlimited';
-    barEl.style.width = '100%';
-    barEl.className = 'quota-bar-fill ok';
-    return;
-  }
-
-  const used = Number(metric.used || 0);
-  const limit = Number(metric.limit ?? defaultLimit ?? 1);
-  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-  valEl.textContent = `${used} / ${limit}`;
-  barEl.style.width = `${pct}%`;
-  barEl.className = 'quota-bar-fill ' + (pct >= 85 ? 'or' : (pct >= 50 ? '' : 'ok'));
-}
-
-function renderSubscriptionCard(tierVal, subMeta) {
-  const tier = String(tierVal || 'free').toLowerCase();
-  const isPro = tier === 'pro' || tier === 'paid' || tier === 'premium';
-
-  const nameEl = document.getElementById('sub-plan-name');
-  const descEl = document.getElementById('sub-plan-desc');
-  const badgeEl = document.getElementById('sub-plan-badge');
-  const freeView = document.getElementById('sub-free-view');
-  const proView = document.getElementById('sub-pro-view');
-
-  if (isPro) {
-    if (nameEl) nameEl.textContent = 'JobXApply Pro Plan';
-    if (descEl) descEl.textContent = 'Full access to unlimited autofill, all 50+ portal maps, and PDF exports.';
-    if (badgeEl) {
-      badgeEl.textContent = 'PRO • ACTIVE';
-      badgeEl.className = 'sub-badge pro';
-    }
-    if (freeView) freeView.style.display = 'none';
-    if (proView) proView.style.display = 'block';
-
-    updateQuotaBar('quota-autofills-val', 'quota-autofills-bar', { unlimited: true });
-    updateQuotaBar('quota-resume-val', 'quota-resume-bar', { unlimited: true });
-    updateQuotaBar('quota-cl-val', 'quota-cl-bar', { unlimited: true });
-    updateQuotaBar('quota-tracker-val', 'quota-tracker-bar', { unlimited: true });
-
-    const expiresAt = subMeta?.expiresAt ? Number(subMeta.expiresAt) : null;
-    let daysLeft = typeof subMeta?.daysRemaining === 'number' ? subMeta.daysRemaining : null;
-    if (expiresAt) {
-      daysLeft = Math.max(0, Math.ceil((expiresAt - Date.now()) / 86400000));
-    }
-
-    const daysEl = document.getElementById('sub-days-left');
-    const renewDateEl = document.getElementById('sub-renew-date');
-    const barEl = document.getElementById('sub-renew-bar');
-    const refEl = document.getElementById('sub-payment-ref');
-
-    if (daysEl) {
-      daysEl.textContent = daysLeft == null ? 'Expiry unavailable' : daysLeft === 1 ? '1 day remaining' : `${daysLeft} days remaining`;
-      daysEl.style.color = daysLeft <= 5 ? '#FF8A3D' : '#15BE53';
-    }
-    if (renewDateEl) {
-      renewDateEl.textContent = expiresAt
-        ? `Expires on ${new Date(expiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
-        : 'Active Pro Membership';
-    }
-    if (barEl) {
-      const pct = Math.min(100, Math.max(0, Math.round((daysLeft / 30) * 100)));
-      barEl.style.width = `${pct}%`;
-    }
-    if (refEl) {
-      refEl.textContent = subMeta?.lastPaymentId
-        ? `Last Payment ID: ${subMeta.lastPaymentId}`
-        : 'Verified Pro Access';
-    }
-  } else {
-    if (nameEl) nameEl.textContent = 'JobXApply Free Plan';
-    if (descEl) descEl.textContent = 'Basic autofill and application tracking are unlimited.';
-    if (badgeEl) {
-      badgeEl.textContent = 'FREE TIER';
-      badgeEl.className = 'sub-badge free';
-    }
-    if (freeView) freeView.style.display = 'block';
-    if (proView) proView.style.display = 'none';
-  }
-}
-
-function triggerRazorpayUpgrade(btnEl) {
-  if (typeof JobXApplyCheckout === 'undefined') {
-    return showToast('Payment module not loaded.', 'error');
-  }
-  JobXApplyPaywall.show({
-    title: btnEl?.id === 'btn-settings-renew' ? 'Extend Pro access' : 'Review your upgrade',
-    message: 'Get full ATS results, all résumé templates and tailored exports.',
-    onSuccess: (verifyData) => {
-      renderSubscriptionCard('pro', verifyData.subscription);
-      showToast('Payment verified. Your Pro access is active.');
-    }
-  });
-}
-
-function triggerPaymentRecovery(btnEl) {
-  if (typeof JobXApplyCheckout === 'undefined') return;
-  const origText = btnEl ? btnEl.textContent : '';
-  if (btnEl) {
-    btnEl.disabled = true;
-    btnEl.textContent = 'Checking...';
-  }
-  JobXApplyCheckout.recoverPendingPayment(null, {
-    onSuccess: (data) => {
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
-      renderSubscriptionCard(data.tier, data.subscription);
-      showToast('Payment recovered and Pro entitlement activated!');
-    },
-    onError: (msg) => {
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
-      showToast(msg, 'error');
-    }
-  });
-}
-
-async function loadSettings() {
-  const email = localStorage.getItem('jxa_user_email') || '';
-  document.getElementById('disp-email').textContent = email || 'Authenticated User';
-  document.getElementById('disp-passcode').textContent = '••••••••';
-
-  let cachedTier = localStorage.getItem('jxa_tier') || 'free';
-  let cachedSub = null;
-  try {
-    const rawSub = localStorage.getItem('jxa_subscription');
-    if (rawSub) cachedSub = JSON.parse(rawSub);
-    const rawState = localStorage.getItem('jxa_local_state');
-    if (rawState) {
-      const parsed = JSON.parse(rawState);
-      if (parsed.tier) cachedTier = parsed.tier;
-      if (parsed.subscription && !cachedSub) cachedSub = parsed.subscription;
-    }
-  } catch (e) {}
-  renderSubscriptionCard(cachedTier, cachedSub);
-
-  const upgradeBtn = document.getElementById('btn-settings-upgrade');
-  if (upgradeBtn) upgradeBtn.addEventListener('click', () => triggerRazorpayUpgrade(upgradeBtn));
-  const recoverBtn = document.getElementById('btn-settings-recover');
-  if (recoverBtn) recoverBtn.addEventListener('click', () => triggerPaymentRecovery(recoverBtn));
-  const renewBtn = document.getElementById('btn-settings-renew');
-  if (renewBtn) renewBtn.addEventListener('click', () => triggerRazorpayUpgrade(renewBtn));
-
-  try {
-    const token = (typeof getEffectiveAuthToken === 'function' ? getEffectiveAuthToken() : '') || localStorage.getItem('jxa_token') || '';
-    const apiBase = (typeof SYNC_API !== 'undefined' && SYNC_API) ? SYNC_API : '';
-    if (token && apiBase) {
-      const res = await fetch(`${apiBase}/subscription`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const serverTier = data.tier || (data.subscription && data.subscription.tier) || 'free';
-        localStorage.setItem('jxa_tier', serverTier);
-        if (data.subscription) {
-          localStorage.setItem('jxa_subscription', JSON.stringify(data.subscription));
-        }
-        renderSubscriptionCard(serverTier, data.subscription || cachedSub);
-        renderUsageAndHistory(data);
-        const dispSync = document.getElementById('disp-sync');
-        if (dispSync) dispSync.textContent = 'Account service reachable';
-      } else {
-        const dispSync = document.getElementById('disp-sync');
-        if (dispSync) dispSync.textContent = 'Account service unavailable';
-      }
-    }
-  } catch (err) {
-    const sync = document.getElementById('disp-sync');
-    if (sync) sync.textContent = 'Account service unavailable';
-    console.warn('Settings sync notice:', err);
-  }
-}
-
-function renderUsageAndHistory(data) {
-  const usageLine = document.getElementById('sub-free-usage-line');
-  if (data && data.usage) {
-    const u = data.usage;
-    const af = u.autofills || {};
-    const re = u.resumeExports || {};
-    const ce = u.coverLetterExports || {};
-    const tr = u.tracker || {};
-    if (usageLine) {
-      usageLine.textContent = `Autofills: ${af.unlimited !== false ? "Unlimited" : ((af.used || 0) + "/" + af.limit)} • Resume Exports: ${re.used || 0}/${re.limit ?? "∞"} • Cover Letters: ${ce.used || 0}/${ce.limit ?? "∞"}`;
-    }
-    updateQuotaBar('quota-autofills-val', 'quota-autofills-bar', af.unlimited === false ? af : { unlimited: true });
-    updateQuotaBar('quota-resume-val', 'quota-resume-bar', re, 5);
-    updateQuotaBar('quota-cl-val', 'quota-cl-bar', ce, 5);
-    updateQuotaBar('quota-tracker-val', 'quota-tracker-bar', tr.unlimited === false ? tr : { unlimited: true });
-  }
-  const histEl = document.getElementById('sub-history-list');
-  if (!histEl) return;
-  const receipts = Array.isArray(data && data.receipts) ? data.receipts : [];
-  const payments = Array.isArray(data && data.payments) ? data.payments : [];
-  if (!payments.length) {
-    histEl.textContent = 'No payments recorded on this account yet.';
-    return;
-  }
-  const rcByPay = new Map(receipts.map(r => [r.razorpayPaymentId, r]));
-  histEl.innerHTML = '';
-  payments.forEach(p => {
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #E3E8EE;flex-wrap:wrap;';
-    const dt = p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-    const amt = `₹${(Number(p.amount || 0) / 100).toFixed(0)} ${p.currency || 'INR'}`;
-    const envTag = p.environment === 'test' ? ' [TEST]' : '';
-    const left = document.createElement('div');
-    const titleDiv = document.createElement('div');
-    titleDiv.style.cssText = 'color:#0A2540;font-weight:600;';
-    titleDiv.textContent = `Pro 30-Day Pass • ${amt}${envTag}`;
-    const metaDiv = document.createElement('div');
-    metaDiv.style.cssText = 'font-family:var(--jxa-font-mono);font-size:11px;color:#5F7089;';
-    metaDiv.textContent = `${dt} • ${p.paymentId} • ${p.entitlementStatus || p.status}`;
-    left.append(titleDiv, metaDiv);
-    row.appendChild(left);
-    const rc = rcByPay.get(p.paymentId) || {
-      receiptId: p.receiptId || ('RCPT-' + String(p.paymentId).slice(-6).toUpperCase()),
-      userId: 'me',
-      razorpayPaymentId: p.paymentId,
-      razorpayOrderId: p.orderId,
-      environment: p.environment || 'live',
-      planName: 'JobXApply Pro (30-Day Prepaid Pass)',
-      amount: p.amount,
-      currency: p.currency || 'INR',
-      createdAt: p.createdAt,
-      validityEnd: p.createdAt ? p.createdAt + 30 * 86400000 : null
-    };
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn-sm btn-sm-ghost';
-    btn.textContent = 'View Receipt';
-    btn.addEventListener('click', () => {
-      const openRcpt = () => window.JobXApplyReceipt && window.JobXApplyReceipt.show(rc, { instant: true });
-      if (window.JobXApplyReceipt) openRcpt();
-      else {
-        const s = document.createElement('script');
-        s.src = 'payment-receipt.js';
-        s.onload = openRcpt;
-        document.head.appendChild(s);
-      }
-    });
-    row.appendChild(btn);
-    histEl.appendChild(row);
-  });
-}
-
-async function savePasscode() {
-  const p1 = document.getElementById('new-passcode').value;
-  const p2 = document.getElementById('confirm-passcode').value;
-  if(!p1) return showToast('Key cannot be empty', 'error');
-  if(p1 !== p2) return showToast('Keys do not match', 'error');
-  
-  showToast('Updating Sync Key & re-encrypting data...');
-  localStorage.setItem('jxa_passcode', p1);
-  
-  try {
-    const state = await loadProfile();
-    const activeProfile = state?.profile || {};
-    const res = await saveProfile(activeProfile);
-    if (res?.ok) {
-      showToast('Sync Key updated successfully');
-      window.dispatchEvent(new CustomEvent("jobxapply:authReady", {
-        detail: { paired: true, email: localStorage.getItem('jxa_user_email') || "" }
-      }));
-    }
-  } catch (err) {
-    showToast('Key saved locally.', 'warn');
-  }
-  
-  document.getElementById('passcode-form').style.display = 'none';
-  document.getElementById('new-passcode').value = '';
-  document.getElementById('confirm-passcode').value = '';
-}
-
-async function exportProfile() {
-  showToast('Exporting data...');
-  try {
-    const token = localStorage.getItem('jxa_token') || '';
-    const res = await fetch(`${SYNC_API}/profile/export`, { headers: { 'Authorization': 'Bearer ' + token } });
-    if (!res.ok) throw new Error('Export fallback');
-    const data = await res.blob();
-    const url = URL.createObjectURL(data);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'jobxapply_backup.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Backup saved successfully');
-  } catch (err) {
-    const local = localStorage.getItem('jxa_local_profile') || '{}';
-    const blob = new Blob([local], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'jobxapply_profile_local.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Local backup saved');
-  }
-}
-
-function exportApps() {
-  const data = localStorage.getItem('jxa_applications') || '[]';
-  const apps = JSON.parse(data);
-  if(apps.length === 0) return showToast('No tracked applications to export', 'error');
-  
-  const headers = ['Company', 'Role', 'Status', 'Date Applied'];
-  const rows = apps.map(a => `"${a.company}","${a.role}","${a.status}","${a.dateApplied}"`);
-  const csv = [headers.join(','), ...rows].join('\n');
-  
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'jobxapply_tracker.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('Jobs CSV saved');
-}
-
-function clearApps() {
-  if(confirm('Clear all tracked applications? This cannot be undone.')) {
-    localStorage.removeItem('jxa_applications');
-    showToast('Job list cleared');
-  }
-}
-
-function resetProfile() {
-  if(confirm('Clear local profile cache? You will lose unsynced changes.')) {
-    localStorage.removeItem('jxa_local_profile');
-    showToast('Profile cache cleared');
-  }
-}
-
-function factoryReset() {
-  if(confirm('Sign out and erase all local data on this browser?')) {
-    localStorage.clear();
-    sessionStorage.clear();
-    window.location.replace('index.html?logged_out=1');
-  }
-}
-
-function togglePasscodeVisibility() {
-  const el = document.getElementById('disp-passcode');
-  const btn = document.getElementById('btn-toggle-key');
-  const passcode = localStorage.getItem('jxa_passcode') || "";
-  if (el.textContent.includes('•')) {
-    el.textContent = passcode || "(Not set)";
-    btn.textContent = 'Hide';
-  } else {
-    el.textContent = '••••••••';
-    btn.textContent = 'Show';
-  }
-}
-
-function copyPasscodeToClipboard() {
-  const passcode = localStorage.getItem('jxa_passcode') || "";
-  if (!passcode) return showToast("No Sync Key set yet.", "error");
-  navigator.clipboard.writeText(passcode).then(() => {
-    showToast("Sync Key copied!");
-  });
-}
-
-async function loadPrivacyConsentState() {
-  const summaryEl = document.getElementById('legal-acceptance-summary');
-  const chkEl = document.getElementById('chk-settings-analytics');
-  const lblEl = document.getElementById('lbl-settings-analytics');
-  const localOptOut = localStorage.getItem('jxa_analytics_opt_out') === '1';
-  if (chkEl) chkEl.checked = !localOptOut;
-  if (lblEl) lblEl.textContent = localOptOut ? 'Opted Out' : 'Allowed';
-
-  try {
-    const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : '/api';
-    const token = (typeof getAuthToken === 'function') ? getAuthToken() : (localStorage.getItem('jxa_token') || '');
-    if (!token) { if (summaryEl) summaryEl.textContent = 'Sign in to view recorded policy acceptance.'; return; }
-    const res = await fetch(`${apiBase}/legal/acceptance`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.ok) {
-      if (summaryEl) {
-        if (data.accepted && data.acceptance) {
-          summaryEl.textContent = `Accepted Terms ${data.acceptance.termsVersion} & Privacy ${data.acceptance.privacyVersion}`;
-        } else {
-          summaryEl.textContent = `Current versions: Terms ${data.requiredTermsVersion || 'latest'}, Privacy ${data.requiredPrivacyVersion || 'latest'} (review needed)`;
-        }
-      }
-      if (data.acceptance && typeof data.acceptance.analyticsOptIn === 'boolean') {
-        const optedIn = data.acceptance.analyticsOptIn;
-        localStorage.setItem('jxa_analytics_opt_out', optedIn ? '0' : '1');
-        if (chkEl) chkEl.checked = optedIn;
-        if (lblEl) lblEl.textContent = optedIn ? 'Allowed' : 'Opted Out';
-      }
-    }
-  } catch (_) { if (summaryEl) summaryEl.textContent = 'Terms of Service & Privacy Policy active (offline fallback).'; }
-  if (summaryEl && summaryEl.textContent.includes('Checking recorded consent')) { summaryEl.textContent = 'Terms of Service & Privacy Policy active.'; }
-}
-
-async function toggleAnalyticsConsent(checkbox) {
-  const optIn = !!(checkbox && checkbox.checked);
-  const lblEl = document.getElementById('lbl-settings-analytics');
-  localStorage.setItem('jxa_analytics_opt_out', optIn ? '0' : '1');
-  if (lblEl) lblEl.textContent = optIn ? 'Allowed' : 'Opted Out';
-  try {
-    const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : '/api';
-    const token = (typeof getAuthToken === 'function') ? getAuthToken() : (localStorage.getItem('jxa_token') || '');
-    if (token) {
-      await fetch(`${apiBase}/legal/consent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ analyticsOptIn: optIn })
-      });
-    }
-    showToast(optIn ? 'Analytics consent enabled.' : 'Analytics consent withdrawn.');
-  } catch (err) {
-    showToast('Saved locally; server sync failed.', 'error');
-  }
-}
-
-function disconnectExtensionSession() {
-  localStorage.removeItem('jxa_passcode');
-  localStorage.removeItem('jxa_sync_passcode');
-  showToast('Local extension sync keys cleared from this browser.');
-}
-
-async function deleteAccountPermanently() {
-  const confirmation = prompt('Type DELETE in all caps to permanently delete your JobXApply account and all personal data:');
-  if (confirmation !== 'DELETE') {
-    showToast('Account deletion cancelled.', 'error');
-    return;
-  }
-  try {
-    const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : '/api';
-    const token = (typeof getAuthToken === 'function') ? getAuthToken() : (localStorage.getItem('jxa_token') || '');
-    const res = await fetch(`${apiBase}/profile`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Confirm-Delete': 'DELETE',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-      },
-      body: JSON.stringify({ confirm: 'DELETE' })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || 'Account deletion failed.');
-    }
-    localStorage.clear();
-    sessionStorage.clear();
-    window.location.replace('index.html?deleted=1');
-  } catch (err) {
-    showToast(err.message || 'Could not delete account.', 'error');
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  loadSettings();
-  loadPrivacyConsentState();
-});
-</script>
+<script src="assets/js/pages/settings-2.js?v=1"></script>
 </body>
 </html>

@@ -178,65 +178,7 @@ main{min-height:60vh}
 .dp h4{margin:6px 0 12px;font-size:14px;font-weight:600}.act{list-style:none;margin:0 0 24px;padding:0}.act li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;padding:0 0 16px;font-size:14px;position:relative;animation:cin .45s var(--out) both}.act li::before{content:"";position:absolute;left:3px;top:16px;bottom:0;border-left:1.5px solid var(--hair)}.act li:last-child::before{display:none}.act i{width:8px;height:8px;border-radius:50%;background:var(--ind);margin-top:7px}.act time{color:var(--mut);font-size:12.5px;white-space:nowrap}
 </style>
 <script src="shared-shell.js?v=checkout5"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const signedIn = Boolean(localStorage.getItem('jxa_token'));
-    if (signedIn && typeof renderNav === 'function') {
-      const pubHd = document.getElementById('hd');
-      if (pubHd) pubHd.style.display = 'none';
-      renderNav(document.getElementById('main-nav'), 'pricing.html');
-      document.getElementById('v')?.classList.add('jxa-main');
-    }
-    const apiBase = (typeof SYNC_API !== 'undefined') ? SYNC_API : ((window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1') ? 'http://localhost:8787/api' : 'https://jobxapply-backend.onrender.com/api');
-    fetch(apiBase + '/plans').then(r => r.ok ? r.json() : null).then(data => {
-      if (!data || !data.plans) return;
-      const pro = data.plans.find(p => p.id === 'pro');
-      if (pro) {
-        document.querySelectorAll('.plan.pro .pp').forEach(el => { el.textContent = '₹' + pro.amountInr; });
-      }
-      if (signedIn) {
-        const comparison = document.querySelector('.pt tbody');
-        const plans = ['free', 'pro'].map(id => data.plans.find(plan => plan.id === id));
-        if (!comparison || !plans.every(plan => plan?.limits)) return;
-        const amount = (value, suffix = '') => value == null ? 'Unlimited' : value + suffix;
-        const rows = [
-          limits => amount(limits.autofillsPerMonth, ' per 30 days'),
-          limits => amount(limits.trackerMaxApplications),
-          limits => amount(limits.atsMatchesPerMonth, ' per 30 days'),
-          limits => {
-            const resume = amount(limits.resumeExportsPerMonth);
-            const cover = amount(limits.coverLetterExportsPerMonth);
-            if (limits.resumeExportsPerMonth == null && limits.coverLetterExportsPerMonth == null) return 'Unlimited';
-            return `${resume} resumes and ${cover} letters per 30 days. Tailored limits: ${amount(limits.tailoredResumeExportsPerMonth)} resumes and ${amount(limits.tailoredCoverLetterExportsPerMonth)} letters.`;
-          },
-          limits => amount(limits.savedResumeDraftsMax),
-          limits => `${limits.resumeTemplates.length} resume and ${limits.coverLetterTemplates.length} cover letter`,
-          limits => [limits.latexExport && 'LaTeX export', limits.advancedAnalytics && 'advanced analytics'].filter(Boolean).join(', ') || '—',
-          limits => limits.cloudSync ? 'Included' : '—'
-        ];
-        for (const [index, describe] of rows.entries()) {
-          plans.forEach((plan, column) => {
-            comparison.rows[index].cells[column + 1].textContent = describe(plan.limits);
-          });
-        }
-      }
-    }).catch(() => {});
-
-    document.querySelectorAll('a[href="auth.html?plan=pro"]').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
-        const token = localStorage.getItem('jxa_token');
-        if (!token) return;
-        e.preventDefault();
-        JobXApplyPaywall.show({
-          title: 'Review your upgrade',
-          message: 'Get full ATS results, all résumé templates and tailored exports.',
-          onSuccess: () => location.assign('settings.html#subscription-card')
-        });
-      });
-    });
-  });
-  
-</script>
+<script src="assets/js/pages/pricing-1.js?v=1"></script>
 <script src="claude-nav.js?v=2"></script>
 <style>
 body.jxa-workspace > .ph { padding: 14px 0 22px; }
@@ -334,12 +276,6 @@ body.jxa-workspace #v .sec { max-width: 1360px; }
 <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div></div>
 <div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 
-<script>
-addEventListener("scroll",function(){document.getElementById("hd").classList.toggle("s",scrollY>8)},{passive:true});
-
-  var es=document.getElementById("es"),eo=document.getElementById("eo"),ev=document.getElementById("ev");
-  function upd(){eo.textContent=es.value;ev.textContent=+es.value<=10?"Free covers this: 10 ATS matches a month (and unlimited autofill) are included.":"Above 10 ATS matches a month, Pro gives unlimited ATS matches and document exports for ₹199 per 30 days.";}
-  es.oninput=upd;upd();
-</script>
+<script src="assets/js/pages/pricing-2.js?v=1"></script>
 </body>
 </html>

@@ -756,6 +756,17 @@ function isRateLimited(key, limit, windowMs, trackerMap) {
   return false;
 }
 
+async function isCriticalRateLimited(bucketKey, limit, windowMs, fallbackMap) {
+  if (isRateLimited(bucketKey, limit, windowMs, fallbackMap)) {
+    return true;
+  }
+  if (typeof db.checkDurableRateLimit === "function") {
+    const res = await db.checkDurableRateLimit(bucketKey, limit, windowMs);
+    if (res && res.limited) return true;
+  }
+  return false;
+}
+
 function getClientIp(req) {
   if (process.env.TRUST_PROXY === "true") {
     const xfwd = req.headers["x-forwarded-for"];
@@ -844,8 +855,94 @@ function writeCorsHeaders(req, res) {
   res.setHeader("Vary", "Origin");
 }
 
-const SUPABASE_VERIFY_URL = "https://fbyjrfrejgzcpqtdwudu.supabase.co/auth/v1/user";
+const SUPABASE_VERIFY_URL = `${(process.env.SUPABASE_URL || "https://fbyjrfrejgzcpqtdwudu.supabase.co").replace(/\/+$/, "")}/auth/v1/user`;
+const SUPABASE_JWKS_URL = `${(process.env.SUPABASE_URL || "https://fbyjrfrejgzcpqtdwudu.supabase.co").replace(/\/+$/, "")}/auth/v1/.well-known/jwks.json`;
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZieWpyZnJlamd6Y3BxdGR3dWR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODk0NTIsImV4cCI6MjEwMjM2NTQ1Mn0.L_21DGKOHU4HQ05IY9MqvDwklh2knTkjMObHmDIB0Ic";
+
+const _jwksCache = { keysByKid: new Map(), fetchedAt: 0, lastForceRefreshAt: 0, inFlight: null };
+
+async function getSupabasePublicKeyForKid(kid, expectedAlg) {
+  if (!kid || !["RS256", "ES256"].includes(expectedAlg)) return null;
+  const now = Date.now();
+  const ttlMs = 15 * 60 * 1000;
+  let cached = _jwksCache.keysByKid.get(kid);
+  const expired = (now - _jwksCache.fetchedAt) > ttlMs;
+  const needsRefresh = (!cached && (now - _jwksCache.lastForceRefreshAt) > 60000) || expired;
+
+  if (needsRefresh) {
+    if (!cached) _jwksCache.lastForceRefreshAt = now;
+    if (!_jwksCache.inFlight) {
+      _jwksCache.inFlight = new Promise((resolve) => {
+        try {
+          const req = https.get(SUPABASE_JWKS_URL, { timeout: 4000 }, (res) => {
+            let raw = "";
+            res.on("data", (c) => { raw += c; if (raw.length > 256 * 1024) res.destroy(); });
+            res.on("end", () => {
+              try {
+                if (res.statusCode !== 200) return resolve(false);
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed?.keys)) return resolve(false);
+                const nextMap = new Map();
+                for (const jwk of parsed.keys.slice(0, 32)) {
+                  if (!jwk || !jwk.kid) continue;
+                  const jwkAlg = jwk.alg || (jwk.kty === "EC" ? "ES256" : (jwk.kty === "RSA" ? "RS256" : null));
+                  if (!["RS256", "ES256"].includes(jwkAlg)) continue;
+                  try {
+                    const keyObj = crypto.createPublicKey({ key: jwk, format: "jwk" });
+                    nextMap.set(String(jwk.kid), { keyObj, alg: jwkAlg });
+                  } catch {}
+                }
+                if (nextMap.size > 0) {
+                  _jwksCache.keysByKid = nextMap;
+                  _jwksCache.fetchedAt = Date.now();
+                }
+                resolve(true);
+              } catch { resolve(false); }
+            });
+          });
+          req.on("error", () => resolve(false));
+          req.on("timeout", () => { req.destroy(); resolve(false); });
+        } catch { resolve(false); }
+      }).finally(() => { _jwksCache.inFlight = null; });
+    }
+    await _jwksCache.inFlight;
+    cached = _jwksCache.keysByKid.get(kid);
+  }
+  if (!cached || cached.alg !== expectedAlg) return null;
+  return cached;
+}
+
+async function verifyJwtLocally(token) {
+  const full = jwt.decode(token, { complete: true });
+  if (!full || !full.header || !full.payload) return { decoded: null, hardReject: false };
+  const alg = String(full.header.alg || "");
+  if (!["HS256", "RS256", "ES256"].includes(alg)) {
+    return { decoded: null, hardReject: true, reason: "disallowed_alg" };
+  }
+  if (alg === "HS256") {
+    const jwtSecret = process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET || auth.JWT_SECRET;
+    try {
+      const decoded = jwt.verify(token, jwtSecret, { algorithms: ["HS256"] });
+      return { decoded, hardReject: false };
+    } catch (err) {
+      if (err && (err.name === "TokenExpiredError" || err.name === "NotBeforeError")) {
+        return { decoded: null, hardReject: true, reason: err.name };
+      }
+      return { decoded: null, hardReject: false, err };
+    }
+  }
+  // Asymmetric RS256 / ES256 via pinned Supabase JWKS
+  const keyEntry = await getSupabasePublicKeyForKid(full.header.kid, alg);
+  if (!keyEntry) {
+    return { decoded: null, hardReject: false };
+  }
+  try {
+    const decoded = jwt.verify(token, keyEntry.keyObj, { algorithms: [keyEntry.alg] });
+    return { decoded, hardReject: false };
+  } catch (err) {
+    return { decoded: null, hardReject: true, reason: err?.name || "jwks_verify_failed" };
+  }
+}
 
 function verifySupabaseTokenRemote(token) {
   return new Promise((resolve) => {
@@ -891,10 +988,15 @@ async function getRequestUser(req) {
     return null;
   }
 
-  // Check if token has been revoked (SEC-12)
-  if (auth.isTokenRevoked && auth.isTokenRevoked(token)) {
+  // Check if token has been revoked (SEC-12 / INFRA-01)
+  if (typeof auth.isTokenRevokedAsync === "function") {
+    if (await auth.isTokenRevokedAsync(token)) return null;
+  } else if (auth.isTokenRevoked && auth.isTokenRevoked(token)) {
     return null;
   }
+
+  const EXPECTED_SUPABASE_ISSUER = `${(process.env.SUPABASE_URL || "https://fbyjrfrejgzcpqtdwudu.supabase.co").replace(/\/+$/, "")}/auth/v1`;
+  const isAllowedAudience = (aud, expected) => Array.isArray(aud) ? aud.includes(expected) : aud === expected;
 
   const adminEmailsList = (process.env.ADMIN_EMAILS || (process.env.NODE_ENV === "production" ? "" : "admin@jobxapply.app"))
     .split(",")
@@ -902,63 +1004,99 @@ async function getRequestUser(req) {
     .filter(Boolean);
   const ADMIN_EMAILS = new Set(adminEmailsList);
 
-  // 1. Try local / environment JWT verification first (fastest)
-  try {
-    const jwtSecret = process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET || auth.JWT_SECRET;
-    const decoded = jwt.verify(token, jwtSecret, { algorithms: ["HS256"] });
-    if (decoded) {
-      const userId = decoded.sub || decoded.id || decoded.userId;
-      const email = decoded.email;
-      const name = decoded.user_metadata?.full_name || decoded.name || (email ? email.split("@")[0] : "Operative");
-      const isEmailConfirmed = Boolean(
-        decoded.email_confirmed_at ||
-        decoded.confirmed_at ||
-        decoded.app_metadata?.email_confirmed ||
-        decoded.email_verified === true ||
-        decoded.app_metadata?.provider === "google"
-      );
-      if (process.env.NODE_ENV === "production" && (!userId || !email || !isEmailConfirmed)) return null;
-      const isAdminEmail = ADMIN_EMAILS.has((email || "").toLowerCase().trim()) && isEmailConfirmed;
-      const isOAuthToken = Boolean(decoded.sub && (decoded.role === "authenticated" || decoded.app_metadata?.provider));
-      const effectiveRole = isAdminEmail ? "admin" : (isOAuthToken || process.env.NODE_ENV === "production" ? "user" : (decoded.role || "user"));
-      
-      if (userId && await db.isUserDeleted(userId)) {
+  // 1. Try local / environment JWT verification first (HS256 or pinned Supabase JWKS RS256/ES256)
+  const localVerify = await verifyJwtLocally(token);
+  if (localVerify.hardReject) {
+    if (localVerify.reason === "disallowed_alg" || localVerify.reason === "jwks_verify_failed") {
+      db.recordSecurityEvent({
+        eventType: "invalid_jwt_rejected",
+        severity: "warning",
+        summary: `Rejected JWT during verification (${localVerify.reason})`
+      }).catch(() => {});
+    }
+    return null;
+  }
+  const decoded = localVerify.decoded;
+
+  if (decoded) {
+    if (decoded.role === "anon") return null;
+    if (decoded.impersonated === true) {
+      if (decoded.iss && decoded.iss !== "jobxapply") return null;
+      if (decoded.aud && !isAllowedAudience(decoded.aud, "jobxapply-impersonation")) return null;
+    } else {
+      if (decoded.iss && decoded.iss !== EXPECTED_SUPABASE_ISSUER) {
+        db.recordSecurityEvent({
+          eventType: "invalid_jwt_claims",
+          severity: "warning",
+          summary: "Rejected JWT with mismatched issuer"
+        }).catch(() => {});
         return null;
       }
-      let user = userId ? await db.getUserById(userId) : null;
-      if (!user && email && isEmailConfirmed) {
-        user = await db.getUserByEmail(email);
+      if (decoded.aud && !isAllowedAudience(decoded.aud, "authenticated")) {
+        db.recordSecurityEvent({
+          eventType: "invalid_jwt_claims",
+          severity: "warning",
+          summary: "Rejected JWT with mismatched audience"
+        }).catch(() => {});
+        return null;
       }
-      if (!user && (userId || email)) {
-        await db.createUserOnSync({
-          id: userId || ("u_" + Math.random().toString(36).substring(2, 15)),
-          email: email,
-          name: name,
-          role: effectiveRole,
-          tier: isAdminEmail ? "paid" : "free"
-        });
-        user = userId ? await db.getUserById(userId) : await db.getUserByEmail(email);
-      } else if (isAdminEmail && user && user.email?.toLowerCase() === email.toLowerCase() && user.role !== "admin") {
-        await db.updateUserRole(user.id, "admin");
-        user.role = "admin";
-      }
-      if (user) {
-        if (user.status === "suspended") return null;
-        if (user.sessionRevokedAt && !(Number(decoded.iat) * 1000 >= user.sessionRevokedAt)) {
+      if (process.env.NODE_ENV === "production" && process.env.SUPABASE_JWT_SECRET) {
+        if (decoded.iss !== EXPECTED_SUPABASE_ISSUER || !isAllowedAudience(decoded.aud, "authenticated")) {
           return null;
         }
-        // A stale DB role or a changed account email cannot authorize admin access or live checkout.
-        const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
-        user = { ...user, emailVerified: isEmailConfirmed && sameEmail };
-        if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
-        const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
-        const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
-        db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
-        return user;
       }
     }
-  } catch (e) {
-    // Secret mismatch or non-local token; check if it's a Supabase token verified remotely
+
+    const userId = decoded.sub || decoded.id || decoded.userId;
+    const email = decoded.email;
+    const name = decoded.user_metadata?.full_name || decoded.name || (email ? email.split("@")[0] : "Operative");
+    const isEmailConfirmed = Boolean(
+      decoded.email_confirmed_at ||
+      decoded.confirmed_at ||
+      decoded.app_metadata?.email_confirmed ||
+      decoded.email_verified === true ||
+      decoded.app_metadata?.provider === "google"
+    );
+    if (process.env.NODE_ENV === "production" && (!userId || !email || !isEmailConfirmed)) return null;
+    const isAdminEmail = ADMIN_EMAILS.has((email || "").toLowerCase().trim()) && isEmailConfirmed;
+    const isOAuthToken = Boolean(decoded.sub && (decoded.role === "authenticated" || decoded.app_metadata?.provider));
+    const effectiveRole = isAdminEmail ? "admin" : (isOAuthToken || process.env.NODE_ENV === "production" ? "user" : (decoded.role || "user"));
+
+    if (userId && await db.isUserDeleted(userId)) {
+      return null;
+    }
+    let user = userId ? await db.getUserById(userId) : null;
+    if (!user && email && isEmailConfirmed) {
+      user = await db.getUserByEmail(email);
+    }
+    if (!user && (userId || email)) {
+      await db.createUserOnSync({
+        id: userId || ("u_" + Math.random().toString(36).substring(2, 15)),
+        email: email,
+        name: name,
+        role: effectiveRole,
+        tier: isAdminEmail ? "paid" : "free"
+      });
+      user = userId ? await db.getUserById(userId) : await db.getUserByEmail(email);
+    } else if (isAdminEmail && user && user.email?.toLowerCase() === email.toLowerCase() && user.role !== "admin") {
+      await db.updateUserRole(user.id, "admin");
+      user.role = "admin";
+    }
+    if (user) {
+      if (user.status === "suspended") return null;
+      if (user.sessionRevokedAt && !(Number(decoded.iat) * 1000 >= user.sessionRevokedAt)) {
+        return null;
+      }
+      // A stale DB role or a changed account email cannot authorize admin access or live checkout.
+      const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
+      user = { ...user, emailVerified: isEmailConfirmed && sameEmail };
+      if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
+      const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
+      const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
+      db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
+      return user;
+    }
+    return null;
   }
 
   // 2. Authoritative Remote Supabase User Verification (for Supabase OAuth tokens where secret is on Supabase servers)
@@ -1030,6 +1168,15 @@ async function getRequestUser(req) {
 
   // 4. Sync passcode hash check (for non-admin browser extension / automation clients)
   if (typeof token === "string" && /^[a-f0-9]{32,128}$/i.test(token)) {
+    const pcIp = getClientIp(req);
+    if (await isCriticalRateLimited(pcIp + ":passcode-auth", 30, 600000, ipRateLimits)) {
+      db.recordSecurityEvent({
+        eventType: "passcode_rate_limited",
+        severity: "warning",
+        summary: "Excessive passcode authentication attempts blocked"
+      }).catch(() => {});
+      return null;
+    }
     const passcodeUser = await db.getUserByPasscodeHash(token);
     if (passcodeUser && passcodeUser.status !== "suspended" && passcodeUser.role !== "admin") {
       return { ...passcodeUser, emailVerified: false };
@@ -1118,7 +1265,7 @@ function requestBucket(req) {
   req.bucketHash = hash;
   try {
     const claims = jwt.verify(token, process.env.SUPABASE_JWT_SECRET || process.env.JWT_SECRET || auth.JWT_SECRET, { algorithms: ["HS256"] });
-    if (claims.sub && claims.exp) return "account:" + claims.sub;
+    if (claims.role !== "anon" && claims.sub && claims.exp) return "account:" + claims.sub;
   } catch { /* Remote tokens share the anonymous budget until verified. */ }
   return null;
 }
@@ -1182,7 +1329,7 @@ async function handleRequest(req, res) {
     return;
   }
 
-  if (/^\/api\/(?:profile|legal\/accept|resume\/generate|ats\/analyze|cover-letter\/generate)(?:\?|$)/.test(req.url)) {
+  if (/^\/api\/(?:profile|legal\/accept|resume\/generate|resume\/normalize|ats\/analyze|cover-letter\/generate)(?:\?|$)/.test(req.url)) {
     return runWorkspaceRequest(req, res);
   }
   return routeRequest(req, res);
@@ -1340,6 +1487,13 @@ async function routeRequest(req, res) {
     } catch (err) {
       const code = err.statusCode || 500;
       console.warn(`[WEBHOOK_ERROR] status=${code} msg=${err.message}`);
+      if (code === 400 || code === 401 || code === 403 || code >= 500) {
+        db.recordSecurityEvent({
+          eventType: "webhook_failure",
+          severity: code >= 500 ? "high" : "warning",
+          summary: `Webhook error status=${code}`
+        }).catch(() => {});
+      }
       return sendJson(res, code, { ok: false, error: err.message || "Webhook processing failed" });
     }
   }
@@ -1372,6 +1526,50 @@ async function routeRequest(req, res) {
     return;
   }
 
+  // POST /api/auth/logout -- revokes presented token and clears session (SEC-12 / SEC-02 / INFRA-01)
+  // Positioned before generic PG gate so browser cookie clears even if PG revocation cannot persist, returning honest 503.
+  if (req.method === "POST" && urlObj.pathname === "/api/auth/logout") {
+    let token = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.substring(7).trim();
+    } else if (req.headers.cookie) {
+      const match = req.headers.cookie.match(/(?:^|;\s*)token=([^;]+)/);
+      if (match) { try { token = decodeURIComponent(match[1]).trim(); } catch { token = null; } }
+    }
+    const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
+    res.setHeader("Set-Cookie", `token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}`);
+
+    let tokenRevoked = !token;
+    if (token && typeof auth.revokeToken === "function") {
+      auth.revokeToken(token);
+      if (typeof db.recordRevokedToken === "function") {
+        const dec = jwt.decode(token);
+        const expMs = (dec && typeof dec.exp === "number") ? dec.exp * 1000 : Date.now() + 7 * 24 * 60 * 60 * 1000;
+        const hash = crypto.createHash("sha256").update(token).digest("hex");
+        tokenRevoked = Boolean(await db.recordRevokedToken(hash, expMs));
+      } else {
+        tokenRevoked = true;
+      }
+    }
+    if (token && !tokenRevoked) {
+      return sendJson(res, 503, {
+        ok: false,
+        browserSessionCleared: true,
+        tokenRevoked: false,
+        code: "REVOCATION_PERSISTENCE_FAILED",
+        error: "Browser session cleared locally, but credential revocation could not be persisted. Retry shortly."
+      });
+    }
+    sendJson(res, 200, {
+      ok: true,
+      browserSessionCleared: true,
+      tokenRevoked,
+      message: "Logged out successfully"
+    });
+    return;
+  }
+
   // F-04: Production fail-closed guard — never fall back to JSON/in-memory stores when PG is unavailable
   if (process.env.NODE_ENV === "production" && !db.isPgAvailable() && urlObj.pathname.startsWith("/api/")) {
     sendJson(res, 503, { ok: false, code: "DB_UNAVAILABLE", error: "Service temporarily unavailable. Please try again shortly." });
@@ -1400,9 +1598,9 @@ async function routeRequest(req, res) {
   }
 
   // Authentication routes
-  // Google-only public authentication: disable legacy email/password register, login, forgot-password, reset-password
+  // Legacy password endpoints (already disabled; durable rate limit prevents flood across restarts)
   if (req.method === "POST" && (urlObj.pathname === "/api/auth/register" || urlObj.pathname === "/api/auth/login" || urlObj.pathname === "/api/auth/forgot-password" || urlObj.pathname === "/api/auth/reset-password")) {
-    if (isRateLimited(clientIp + ":auth", 10, 60000, ipRateLimits)) {
+    if (await isCriticalRateLimited(clientIp + ":auth", 10, 60000, ipRateLimits)) {
       writeCorsHeaders(req, res);
       sendJson(res, 429, { ok: false, error: "Too many authentication attempts. Please wait a minute." });
       return;
@@ -1422,25 +1620,6 @@ async function routeRequest(req, res) {
       ok: false,
       error: "Password-based admin authentication is disabled. Sign in with your authorized Google account."
     });
-    return;
-  }
-
-  // POST /api/auth/logout -- revokes presented token and clears session (SEC-12)
-  if (req.method === "POST" && urlObj.pathname === "/api/auth/logout") {
-    let token = null;
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      token = authHeader.substring(7).trim();
-    } else if (req.headers.cookie) {
-      const match = req.headers.cookie.match(/(?:^|;\s*)token=([^;]+)/);
-      if (match) { try { token = decodeURIComponent(match[1]).trim(); } catch { return null; } }
-    }
-    if (token && typeof auth.revokeToken === "function") {
-      auth.revokeToken(token);
-    }
-    const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
-    res.setHeader("Set-Cookie", `token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}`);
-    sendJson(res, 200, { ok: true, message: "Logged out successfully" });
     return;
   }
 
@@ -1749,6 +1928,9 @@ async function routeRequest(req, res) {
       sendJson(res, 401, { ok: false, error: "Authentication required" });
       return;
     }
+    if (await isCriticalRateLimited(activeUser.id + ":delete-profile", 5, 3600000, userRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many account deletion requests. Please wait." });
+    }
     // Require explicit confirmation header or body
     let confirmOk = String(req.headers["x-confirm-delete"] || "").trim().toUpperCase() === "DELETE";
     if (!confirmOk) {
@@ -1830,8 +2012,7 @@ async function routeRequest(req, res) {
       "/api/ats/analyze",
       "/api/resume/generate",
       "/api/cover-letter/generate",
-      "/api/status",
-      "/api/config"
+      "/api/status"
     ];
     if (!publicEndpoints.includes(urlObj.pathname)) {
       sendJson(res, 401, { ok: false, error: "Unauthorized access: Invalid or missing token" });
@@ -2439,9 +2620,10 @@ async function routeRequest(req, res) {
       return;
     }
     const ticket = require("crypto").randomBytes(32).toString("hex");
-    sseTickets.set(ticket, { userId: activeUser.id, expiresAt: Date.now() + 30000 });
+    boundedMapSet(sseTickets, ticket, { userId: activeUser.id, issuedAt: Date.now(), expiresAt: Date.now() + 30000 });
     // Clean up ticket after 35s regardless
-    setTimeout(() => sseTickets.delete(ticket), 35000);
+    const tCleanup = setTimeout(() => sseTickets.delete(ticket), 35000);
+    if (typeof tCleanup.unref === "function") tCleanup.unref();
     sendJson(res, 200, { ok: true, ticket });
     return;
   }
@@ -2455,7 +2637,12 @@ async function routeRequest(req, res) {
       const entry = sseTickets.get(ticket);
       if (entry && Date.now() < entry.expiresAt) {
         sseTickets.delete(ticket); // consume immediately — one-time use
-        sseUser = await db.getUserById(entry.userId);
+        if (!(await db.isUserDeleted(entry.userId))) {
+          const cand = await db.getUserById(entry.userId);
+          if (cand && (!cand.sessionRevokedAt || entry.issuedAt >= cand.sessionRevokedAt)) {
+            sseUser = cand;
+          }
+        }
       }
     }
 
@@ -2516,10 +2703,16 @@ async function routeRequest(req, res) {
       sendJson(res, 403, { ok: false, code: "ADMIN_REQUIRED", error: "Forbidden: Admin privileges required" });
       return;
     }
-    // Rate limit admin reads to prevent enumeration scraping
+    // Rate limit admin reads and durable rate limit admin mutations
     if (isRateLimited(activeUser.id, 120, 60000, userRateLimits)) {
       sendJson(res, 429, { ok: false, error: "Too many admin requests. Please slow down." });
       return;
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      if (await isCriticalRateLimited(activeUser.id + ":admin-write", 60, 60000, userRateLimits)) {
+        sendJson(res, 429, { ok: false, error: "Too many administrative mutation requests. Please slow down." });
+        return;
+      }
     }
     if (!global.__adminReadCache) global.__adminReadCache = new Map();
     const skipAdminCache = urlObj.pathname === "/api/admin/session" || urlObj.pathname.startsWith("/api/admin/users") || urlObj.pathname === "/api/admin/exports" || urlObj.pathname === "/api/admin/database/backup" || urlObj.pathname === "/api/admin/system/health";
@@ -3167,6 +3360,8 @@ async function routeRequest(req, res) {
         email: targetUser.email,
         name: targetUser.name,
         role: "user",
+        iss: "jobxapply",
+        aud: "jobxapply-impersonation",
         impersonated: true,
         impersonatedBy: activeUser ? activeUser.id : "admin"
       },
@@ -4126,11 +4321,23 @@ async function routeRequest(req, res) {
         });
       }
     }
+    if (isRateLimited(activeUser.id + ":resume-normalize", 120, 3600000, userRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many normalization requests. Please wait before retrying." });
+    }
+    let body;
     try {
-      const body = await readBody(req, 128 * 1024);
+      body = await readBody(req, 128 * 1024);
+    } catch (e) {
+      return sendJson(res, 413, { ok: false, error: "Request body too large" });
+    }
+    try {
       const payload = JSON.parse(body || "{}");
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return sendJson(res, 400, { ok: false, error: "Normalization payload must be a JSON object." });
+      }
       const rawState = await db.getProfile(activeUser.id);
-      const savedProfile = (rawState && (rawState.profile || (rawState.profiles && (rawState.profiles[rawState.activeProfile] || Object.values(rawState.profiles)[0])))) || {};
+      const activeKey = rawState?.activeProfileId || rawState?.activeProfile;
+      const savedProfile = (rawState && (rawState.profile || (rawState.profiles && (rawState.profiles[activeKey] || Object.values(rawState.profiles)[0])))) || {};
       const normalized = resumeEngine.normalizeProfileToResume(
         payload.useProfile === false ? (payload.data || {}) : savedProfile,
         payload.draft || payload.data || {},
@@ -4144,7 +4351,7 @@ async function routeRequest(req, res) {
       const tpl = resumeEngine.routeTemplate({ explicitTemplateId: normalized.templateId });
       const relevance = resumeEngine.analyzeTargetRoleRelevance(normalized, payload.targetRole || normalized.professional.targetRole, payload.jdText || "", payload.mode || "comprehensive");
       const validation = resumeEngine.validateNormalizedResume(normalized);
-      const html = !isPreviewOnly && ["html", "bundle"].includes(fmt) ? resumeEngine.renderResumeHtml(normalized, tpl.id) : "";
+      const html = payload.includeHtml === false ? "" : resumeEngine.renderResumeHtml(normalized, tpl.id);
       return sendJson(res, 200, {
         ok: true,
         profileRevision: rawState?.updatedAt || rawState?.version || 0,
@@ -4155,7 +4362,7 @@ async function routeRequest(req, res) {
         html
       });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: e.message || "Normalization failed" });
+      return sendJson(res, 400, { ok: false, error: e instanceof SyntaxError ? "Invalid JSON payload" : (e.message || "Normalization failed") });
     }
   }
 
@@ -4536,8 +4743,8 @@ async function routeRequest(req, res) {
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, error: "Authentication required" });
     }
-    if (isRateLimited(activeUser.id + ":create-order", 10, 3600000, userRateLimits) ||
-        isRateLimited(clientIp + ":create-order-ip", 20, 3600000, ipRateLimits)) {
+    if (await isCriticalRateLimited(activeUser.id + ":create-order", 10, 3600000, userRateLimits) ||
+        await isCriticalRateLimited(clientIp + ":create-order-ip", 20, 3600000, ipRateLimits)) {
       return sendJson(res, 429, { ok: false, error: "Too many checkout order attempts. Please wait before trying again." });
     }
     try {
@@ -4590,7 +4797,7 @@ async function routeRequest(req, res) {
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, error: "Authentication required" });
     }
-    if (isRateLimited(activeUser.id + ":verify-payment", 20, 60000, userRateLimits)) {
+    if (await isCriticalRateLimited(activeUser.id + ":verify-payment", 20, 60000, userRateLimits)) {
       return sendJson(res, 429, { ok: false, error: "Too many verification attempts. Retry in a minute." });
     }
     try {
@@ -4627,8 +4834,8 @@ async function routeRequest(req, res) {
     if (!activeUser) {
       return sendJson(res, 401, { ok: false, error: "Authentication required" });
     }
-    if (isRateLimited(activeUser.id + ":reconcile", 10, 3600000, userRateLimits) ||
-        isRateLimited(clientIp + ":reconcile-ip", 20, 3600000, ipRateLimits)) {
+    if (await isCriticalRateLimited(activeUser.id + ":reconcile", 10, 3600000, userRateLimits) ||
+        await isCriticalRateLimited(clientIp + ":reconcile-ip", 20, 3600000, ipRateLimits)) {
       return sendJson(res, 429, { ok: false, error: "Too many payment reconciliation requests. Please wait." });
     }
     try {

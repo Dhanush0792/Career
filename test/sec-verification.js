@@ -93,20 +93,20 @@ async function run() {
     assert(server.includes('email_confirmed_at'), 'email_confirmed_at must be checked');
   });
 
-  // --- SEC-05: safeUrl in tracker.html ---
-  test('SEC-05: tracker.html safeUrl rejects javascript: and data: URLs', () => {
-    const tracker = fs.readFileSync('frontend/tracker.html', 'utf8');
-    assert(tracker.includes('function safeUrl(url)'), 'safeUrl function missing in tracker.html');
-    assert(tracker.includes('rel="noopener noreferrer"'), 'rel="noopener noreferrer" missing in tracker.html');
+  // --- SEC-05: safeHref in tracker.html / tracker.js ---
+  test('SEC-05: tracker.html safeHref rejects javascript: and data: URLs', () => {
+    const tracker = fs.readFileSync('frontend/tracker.html', 'utf8') + '\n' + fs.readFileSync('frontend/assets/js/pages/tracker.js', 'utf8');
+    assert(tracker.includes('safeHref(item.raw.url)'), 'safeHref call missing in tracker');
+    assert(tracker.includes('const safeHref ='), 'safeHref helper missing in tracker');
+    assert(tracker.includes('rel="noopener noreferrer"'), 'rel="noopener noreferrer" missing in tracker');
 
-    // Simulate safeUrl logic
-    function safeUrl(url) {
+    function safeHref(url) {
       if (!url || typeof url !== 'string') return '';
       const trimmed = url.trim();
       try {
         const parsed = new URL(trimmed);
         if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-          return trimmed;
+          return parsed.href;
         }
       } catch (e) {
         if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(trimmed)) {
@@ -116,17 +116,19 @@ async function run() {
       return '';
     }
 
-    assert.strictEqual(safeUrl('javascript:alert(1)'), '');
-    assert.strictEqual(safeUrl('data:text/html,<script>alert(1)</script>'), '');
-    assert.strictEqual(safeUrl('https://stripe.com/jobs'), 'https://stripe.com/jobs');
-    assert.strictEqual(safeUrl('google.com/careers'), 'https://google.com/careers');
+    assert.strictEqual(safeHref('javascript:alert(1)'), '');
+    assert.strictEqual(safeHref('data:text/html,<script>alert(1)</script>'), '');
+    assert.strictEqual(safeHref('https://stripe.com/jobs'), 'https://stripe.com/jobs');
+    assert.strictEqual(safeHref('google.com/careers'), 'https://google.com/careers');
   });
 
-  // --- SEC-06: escHtml in resume-engine.js / resume-builder.html ---
-  test('SEC-06: resume-builder.html & resume-engine.js escHtml escapes HTML entities', () => {
-    const resume = fs.readFileSync('frontend/resume-builder.html', 'utf8');
+  // --- SEC-06: escHtml in resume-engine.js / resume-builder ---
+  test('SEC-06: resume-builder & resume-engine.js escHtml escapes HTML entities', () => {
+    const resume = fs.readFileSync('frontend/resume-builder.html', 'utf8') + '\n' +
+      fs.readFileSync('frontend/assets/js/pages/resume-builder-2.js', 'utf8') + '\n' +
+      fs.readFileSync('frontend/assets/js/pages/resume-builder-3.js', 'utf8');
     const engine = fs.readFileSync('frontend/assets/js/resume-engine.js', 'utf8');
-    assert(engine.includes('function escHtml(str)') && resume.includes('Engine.escHtml'), 'escHtml missing in resume-engine.js or resume-builder.html');
+    assert(engine.includes('function escHtml(str)') && resume.includes('Engine.escHtml'), 'escHtml missing in resume-engine.js or resume-builder');
 
     function escHtml(str) {
       if (str === null || str === undefined) return '';
@@ -210,7 +212,66 @@ async function run() {
 
     const server = fs.readFileSync('backend/sync-server.js', 'utf8');
     assert(server.includes('/api/auth/logout'), 'missing /api/auth/logout route in sync-server.js');
-    assert(server.includes('auth.isTokenRevoked'), 'missing isTokenRevoked check in sync-server.js');
+    assert(server.includes('isTokenRevoked'), 'missing isTokenRevoked check in sync-server.js');
+  });
+
+  // --- SEC-13: OAuth callback credential & query isolation ---
+  test('SEC-13: auth-callback removes shareAuth CustomEvent and query access_token fallback', () => {
+    const cbHtml = fs.readFileSync('frontend/auth-callback.html', 'utf8');
+    const cbJs = fs.readFileSync('frontend/assets/js/auth-callback.js', 'utf8');
+    assert(!cbHtml.includes('jobxapply:shareAuth') && !cbJs.includes('jobxapply:shareAuth'), 'residual jobxapply:shareAuth event found');
+    assert(!cbJs.includes("searchParams.get(\"access_token\")") && !cbJs.includes("searchParams.get('access_token')"), 'query access_token fallback still present');
+    assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(cbHtml), 'auth-callback.html must not contain inline scripts');
+  });
+
+  // --- SEC-14: Extension inert JSON-LD extraction & safe openUpgrade ---
+  test('SEC-14: extension uses inert text-only JSON-LD extraction and restricts openUpgrade URLs', () => {
+    const contentJs = fs.readFileSync('extension/content.js', 'utf8');
+    const bgJs = fs.readFileSync('extension/background.js', 'utf8');
+    assert(!contentJs.includes('tmp.innerHTML'), 'unsafe tmp.innerHTML sink still present in content.js');
+    assert(contentJs.includes('stripHtmlToText'), 'inert stripHtmlToText extractor missing in content.js');
+    assert(bgJs.includes('"jobxapply:openUpgrade"') && bgJs.includes('https://jobxapply.netlify.app'), 'openUpgrade restriction missing in background.js');
+  });
+
+  // --- SEC-15: Bounded PostgreSQL recovery probe ---
+  test('SEC-15: db.js implements bounded probePgHealth recovery instead of permanent disablement', () => {
+    const dbSource = fs.readFileSync('backend/db.js', 'utf8');
+    assert(dbSource.includes('probePgHealth') && dbSource.includes('schedulePgRecoveryProbe'), 'bounded PG recovery probe missing');
+    assert(dbSource.includes('revoked_tokens'), 'durable revoked_tokens table missing');
+  });
+
+  // --- SEC-16: Strict CSP without script-src unsafe-inline ---
+  test('SEC-16: netlify.toml removes script-src unsafe-inline and frontend has 0 inline scripts/handlers', () => {
+    const toml = fs.readFileSync('netlify.toml', 'utf8');
+    const scriptSrcMatches = [...toml.matchAll(/script-src\s+([^;]+)/gi)].map(m => m[1]);
+    assert(scriptSrcMatches.length > 0 && scriptSrcMatches.every(v => !v.includes("'unsafe-inline'")), 'script-src in netlify.toml must not contain unsafe-inline');
+    const path = require('path');
+    function walk(dir) {
+      let out = [];
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) out = out.concat(walk(p));
+        else if (e.name.endsWith('.html')) out.push(p);
+      }
+      return out;
+    }
+    for (const f of walk('frontend')) {
+      const s = fs.readFileSync(f, 'utf8');
+      const scripts = [...s.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !/application\/ld\+json/i.test(m[1]));
+      assert.strictEqual(scripts.length, 0, `Inline script remains in ${f}`);
+      const handlers = [...s.replace(/<script[\s\S]*?<\/script>/gi, '').matchAll(/<[^>]*\s(on(?:click|change|input|submit|keydown|keyup|keypress|scroll|focus|blur|load|error))\s*=/gi)];
+      assert.strictEqual(handlers.length, 0, `Inline event handler remains in ${f}`);
+    }
+  });
+
+  // --- SEC-17: JWKS support, fail-closed logout & idempotent 26-table migration ---
+  test('SEC-17: sync-server supports RS256/ES256 JWKS, honest logout 503, and 01_enable_rls creates security tables before RLS', () => {
+    const srv = fs.readFileSync('backend/sync-server.js', 'utf8');
+    const dbSrc = fs.readFileSync('backend/db.js', 'utf8');
+    const sql = fs.readFileSync('backend/migrations/01_enable_rls.sql', 'utf8');
+    assert(srv.includes('getSupabasePublicKeyForKid') && srv.includes('REVOCATION_PERSISTENCE_FAILED'), 'JWKS verification or honest logout 503 missing');
+    assert(dbSrc.includes('checkDurableRateLimit') && dbSrc.includes('security_rate_limits'), 'durable high-risk PG rate limit missing');
+    assert(sql.includes('CREATE TABLE IF NOT EXISTS revoked_tokens') && sql.includes('CREATE TABLE IF NOT EXISTS security_rate_limits'), 'migration missing CREATE TABLE before RLS');
   });
 
   console.log('\n======================================================');

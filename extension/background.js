@@ -410,7 +410,8 @@ const EXTENSION_PAGE_ONLY_TYPES = new Set([
   "jobxapply:captureTab",
   "jobxapply:logApplication",
   "jobxapply:deleteCustomMap",
-  "jobxapply:reportMapIssue"
+  "jobxapply:reportMapIssue",
+  "jobxapply:openUpgrade"
 ]);
 
 function handleSaveAuth(token, email, sendResponse) {
@@ -849,7 +850,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (message?.type === "jobxapply:openUpgrade") {
-    chrome.tabs.create({ url: message.url || "https://jobxapply.netlify.app/pricing.html?source=extension" });
+    const fallbackUpgradeUrl = "https://jobxapply.netlify.app/pricing.html?source=extension";
+    let targetUrl = fallbackUpgradeUrl;
+    if (typeof message.url === "string" && message.url.trim()) {
+      try {
+        const parsed = new URL(message.url.trim());
+        if (parsed.protocol === "https:" && parsed.origin === "https://jobxapply.netlify.app" && !parsed.username && !parsed.password) {
+          targetUrl = parsed.href;
+        }
+      } catch (_) {}
+    }
+    chrome.tabs.create({ url: targetUrl });
     sendResponse({ ok: true });
     return true;
   }

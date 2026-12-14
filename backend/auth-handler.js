@@ -258,14 +258,18 @@ async function resetPassword(req, res, bodyData) {
   return sendJson(res, 400, { ok: false, error: "Password reset is deprecated. Please sign in using Google Sign-In." });
 }
 
-// Bounded in-memory token revocation cache (SEC-12 / F-17)
+// Bounded in-memory L1 + durable PG token revocation cache (SEC-12 / F-17 / INFRA-01)
 const MAX_REVOKED_TOKENS = 10000;
-const revokedTokens = new Map(); // token -> expiresAtMs
+const revokedTokens = new Map(); // sha256(token) -> expiresAtMs
+
+function hashToken(token) {
+  return crypto.createHash("sha256").update(String(token || "")).digest("hex");
+}
 
 function pruneRevokedTokens() {
   const now = Date.now();
-  for (const [tok, exp] of revokedTokens.entries()) {
-    if (exp && now > exp) revokedTokens.delete(tok);
+  for (const [tokHash, exp] of revokedTokens.entries()) {
+    if (exp && now > exp) revokedTokens.delete(tokHash);
   }
   while (revokedTokens.size >= MAX_REVOKED_TOKENS) {
     const oldest = revokedTokens.keys().next().value;
@@ -277,6 +281,7 @@ function pruneRevokedTokens() {
 function revokeToken(token) {
   if (token && typeof token === "string") {
     const clean = token.trim();
+    if (!clean) return false;
     let expMs = Date.now() + 7 * 24 * 60 * 60 * 1000;
     try {
       const decoded = jwt.decode(clean);
@@ -284,8 +289,12 @@ function revokeToken(token) {
         expMs = decoded.exp * 1000;
       }
     } catch (e) {}
+    const h = hashToken(clean);
     pruneRevokedTokens();
-    revokedTokens.set(clean, expMs);
+    revokedTokens.set(h, expMs);
+    if (typeof db.recordRevokedToken === "function") {
+      db.recordRevokedToken(h, expMs).catch(() => {});
+    }
     return true;
   }
   return false;
@@ -294,13 +303,32 @@ function revokeToken(token) {
 function isTokenRevoked(token) {
   if (!token || typeof token !== "string") return false;
   const clean = token.trim();
-  if (!revokedTokens.has(clean)) return false;
-  const expMs = revokedTokens.get(clean);
+  if (!clean) return false;
+  const h = hashToken(clean);
+  if (!revokedTokens.has(h)) return false;
+  const expMs = revokedTokens.get(h);
   if (expMs && Date.now() > expMs) {
-    revokedTokens.delete(clean);
+    revokedTokens.delete(h);
     return false;
   }
   return true;
+}
+
+async function isTokenRevokedAsync(token) {
+  if (isTokenRevoked(token)) return true;
+  if (!token || typeof token !== "string") return false;
+  const clean = token.trim();
+  if (!clean) return false;
+  const h = hashToken(clean);
+  if (typeof db.isTokenHashRevoked === "function") {
+    const pgRevoked = await db.isTokenHashRevoked(h);
+    if (pgRevoked) {
+      pruneRevokedTokens();
+      revokedTokens.set(h, Date.now() + 3600000);
+      return true;
+    }
+  }
+  return false;
 }
 
 // Middleware helper
@@ -311,7 +339,9 @@ function verifyToken(req) {
     token = authHeader.substring(7).trim();
   } else if (req.headers && req.headers.cookie) {
     const match = req.headers.cookie.match(/(?:^|;\s*)token=([^;]+)/);
-    if (match) token = decodeURIComponent(match[1]).trim();
+    if (match) {
+      try { token = decodeURIComponent(match[1]).trim(); } catch { return null; }
+    }
   }
   if (!token) {
     return null;
@@ -320,7 +350,10 @@ function verifyToken(req) {
     return null;
   }
   try {
-    return jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
+    if (decoded && decoded.iss && decoded.iss !== "jobxapply") return null;
+    if (decoded && decoded.aud && decoded.aud !== "jobxapply") return null;
+    return decoded;
   } catch (e) {
     return null;
   }
@@ -336,6 +369,7 @@ module.exports = {
   verifyToken,
   revokeToken,
   isTokenRevoked,
+  isTokenRevokedAsync,
   revokedTokens,
   JWT_SECRET
 };

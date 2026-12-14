@@ -288,6 +288,11 @@ async function run() {
       usageAfter.status === 200 && usageBefore.json?.usage?.resumeExports?.used === usageAfter.json?.usage?.resumeExports?.used,
       `POST /api/resume/normalize reads authoritative saved profile without deducting export quota (HTTP ${normApi.status}${normApi.json?.error ? `: ${normApi.json.error}` : ""})`);
 
+    const normUnauth = await reqRaw(PORT, "POST", "/resume/normalize", { templateId: "F01" });
+    assert(normUnauth.status === 401, "POST /api/resume/normalize rejects unauthenticated requests (401)");
+    const normBadArr = await reqRaw(PORT, "POST", "/resume/normalize", [], tok);
+    assert(normBadArr.status === 400, "POST /api/resume/normalize rejects non-object array payload (400)");
+
     const staleProfile = await reqRaw(PORT, "POST", "/profile", { profile: { ...cleanSavedProfile, fullName: "Stale client" }, expectedVersion: 0 }, tok);
     const unchangedProfile = await reqRaw(PORT, "GET", "/profile", null, tok);
     assert(staleProfile.status === 409 && unchangedProfile.json?.profile?.fullName === cleanSavedProfile.fullName,
