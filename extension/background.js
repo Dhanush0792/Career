@@ -415,18 +415,42 @@ const EXTENSION_PAGE_ONLY_TYPES = new Set([
 ]);
 
 function handleSaveAuth(token, email, sendResponse) {
-  chrome.storage.local.set({
-    jobxapplyToken: typeof token === "string" ? token : "",
-    jobxapplyEmail: typeof email === "string" ? email : "",
-    jobxapplyProfile: {},
-    jobxapplyProfiles: {},
-    jobxapplyState: null
-  }, () => {
-    fetchAuthoritativeEntitlement().catch(() => {});
-    syncProfileFromServer("").catch((err) => {
-      console.error("Auto-sync profile failed after saveAuth:", err);
-    });
-    sendResponse({ ok: true });
+  const cleanToken = typeof token === "string" ? token.trim() : "";
+  const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  chrome.storage.local.get(["jobxapplyEmail"], (existing) => {
+    const prevEmail = typeof existing?.jobxapplyEmail === "string" ? existing.jobxapplyEmail.trim().toLowerCase() : "";
+    const isLogout = !cleanToken;
+    const isAccountSwitch = Boolean(prevEmail && cleanEmail && prevEmail !== cleanEmail);
+
+    const finalize = () => {
+      chrome.storage.local.set({
+        jobxapplyToken: cleanToken,
+        jobxapplyEmail: typeof email === "string" ? email : "",
+        jobxapplyProfile: {},
+        jobxapplyProfiles: {},
+        jobxapplyState: null
+      }, () => {
+        if (cleanToken) {
+          fetchAuthoritativeEntitlement().catch(() => {});
+          syncProfileFromServer("").catch((err) => {
+            console.error("Auto-sync profile failed after saveAuth:", err);
+          });
+        }
+        sendResponse({ ok: true });
+      });
+    };
+
+    if (isLogout || isAccountSwitch) {
+      chrome.storage.local.remove([
+        "jobxapplyApplications",
+        "jobxapplyPasscode",
+        "jobxapplyEntitlement",
+        "jobxapplyCustomMaps",
+        "jobxapplyActiveProfileId"
+      ], finalize);
+    } else {
+      finalize();
+    }
   });
 }
 

@@ -54,16 +54,16 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous"></script>
 <script src="shared-shell.js?v=8"></script>
-<script src="assets/js/parsing/skill-taxonomy.js?v=2"></script>
+<script src="assets/js/parsing/skill-taxonomy.js?v=3"></script>
 <script src="assets/js/parsing/layout-normalizer.js?v=2"></script>
-<script src="assets/js/parsing/section-classifier.js?v=3"></script>
-<script src="assets/js/parsing/resume-parser.js?v=3"></script>
-<script src="assets/js/parsing/jd-parser.js?v=3"></script>
+<script src="assets/js/parsing/section-classifier.js?v=4"></script>
+<script src="assets/js/parsing/resume-parser.js?v=4"></script>
+<script src="assets/js/parsing/jd-parser.js?v=4"></script>
 <script src="assets/js/parsing/profile-mapper.js"></script>
 <script src="assets/js/resume-roles.js"></script>
 <script src="assets/js/resume-readiness.js?v=2"></script>
-<script src="assets/js/resume-intelligence.js?v=3"></script>
-<script src="assets/js/parsing/ats-assessment.js?v=1"></script>
+<script src="assets/js/resume-intelligence.js?v=5"></script>
+<script src="assets/js/parsing/ats-assessment.js?v=2"></script>
 <style>
 body {
   padding-top: 0;
@@ -892,6 +892,10 @@ body .results-panel {
 @media (prefers-reduced-motion: reduce) {
   #ats-score-arc, .ats-radar-values { animation: none; transition: none; }
 }
+
+.ats-evidence-button { display: inline-flex; align-items: center; min-height: 40px; padding: 7px 12px; margin-top: 6px; border: 1px solid #CFC9F7; border-radius: 8px; background: #EDEBFF; color: #4138BD; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.ats-evidence-button:hover { background: #E4DFFF; }
+.ats-evidence-button:focus-visible { outline: 2px solid #5249F0; outline-offset: 2px; }
 </style>
 </head>
 <body class="jxa-workspace ats-page">
@@ -1141,7 +1145,7 @@ body .results-panel {
   </div>
 </main>
 
-<script src="assets/js/pages/ats-checker.js?v=1"></script>
+<script src="assets/js/pages/ats-checker.js?v=2"></script>
 <footer class="pub-ft" id="pub-ft" style="display:none;"><div class="c"><div class="fg">
   <div><a class="brand" href="index.html" style="margin:0 0 12px"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a><span style="color:#33465C">Application infrastructure for students and freshers in India.</span></div>
   <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker.html">Tracker</a><a href="portals.html">Portals</a></div>

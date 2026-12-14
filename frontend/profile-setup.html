@@ -282,6 +282,12 @@ body {
   .career-record-card label { display: grid; gap: 5px; color: #0A2540; }
   .career-record-card :is(textarea, input:not([type=checkbox])) { width: 100%; min-width: 0; }
   .career-record-card .career-record-wide { grid-column: 1 / -1; }
+  .career-record-card .career-record-checkbox { display: flex; align-items: center; gap: 9px; min-height: 40px; justify-self: start; }
+  .career-record-card .career-record-checkbox input { width: 18px !important; height: 18px !important; min-height: 0 !important; margin: 0; padding: 0; accent-color: #5249F0; flex: none; }
+  .career-record-card .career-record-remove { justify-self: end; align-self: end; padding: 6px 12px; min-height: 40px; border: 1px solid #E8BCC1; border-radius: 8px; color: #A12734; background: #FFF5F6; font: inherit; font-weight: 600; cursor: pointer; }
+  .career-record-card .career-record-remove:hover { background: #FBE7EA; }
+  .career-record-card :is(.career-record-remove, .career-record-checkbox input):focus-visible { outline: 2px solid #5249F0; outline-offset: 2px; }
+  @media(max-width: 660px) { .career-record-card .career-record-remove { justify-self: start; } }
   #career-record-status { color: #AD252D; }
   @media(max-width: 660px) { .career-record-card { grid-template-columns: minmax(0,1fr); } }
 </style>
@@ -1361,7 +1367,7 @@ body {
   </div>
 </main>
 
-<script src="assets/js/pages/profile-setup-1.js?v=1"></script>
+<script src="assets/js/pages/profile-setup-1.js?v=2"></script>
 
 <script src="assets/js/pages/profile-setup-2.js?v=1"></script>
 </body>

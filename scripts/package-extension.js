@@ -28,6 +28,7 @@ const ALLOWLIST_FILES = [
   "jd-matcher.js",
   "profile-match.js",
   "cover-letter-engine.js",
+  "cover-letter-content.js",
   "resume-pdf-builder.js",
   "targeted-resume-client.js",
   "workspace-page.js",
@@ -80,6 +81,11 @@ function main() {
     if (!fs.readFileSync(canonical).equals(fs.readFileSync(bundled))) {
       throw new Error(`Refresh extension/assets/match/${filename} from the canonical parser before packaging.`);
     }
+  }
+
+  if (!fs.readFileSync(path.join(ROOT, "frontend", "assets", "js", "cover-letter-content.js"))
+    .equals(fs.readFileSync(path.join(STAGE_DIR, "cover-letter-content.js")))) {
+    throw new Error("Refresh extension/cover-letter-content.js from the website engine before packaging.");
   }
 
   // Verify production manifest invariants

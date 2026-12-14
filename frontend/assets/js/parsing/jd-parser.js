@@ -15,7 +15,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (Layout, Classifier, Taxonomy) {
   "use strict";
 
-  const REQUIRED_CUE_RE = /\b(?:must\s+have|required|mandatory|essential|minimum\s+requirement|candidates\s+must\s+possess|proficiency\s+required|is\s+required|are\s+required|strictly\s+required)\b/i;
+  const REQUIRED_CUE_RE = /\b(?:must\s+(?:have|be|join|reside|live|possess|hold|demonstrate|know|complete)|required|mandatory|essential|minimum\s+requirement|candidates\s+must\s+possess|proficiency\s+required|is\s+required|are\s+required|strictly\s+required)\b/i;
   const PREFERRED_CUE_RE = /\b(?:preferred|desirable|nice\s+to\s+have|advantageous|bonus|added\s+advantage|familiarity\s+is\s+a\s+plus|good\s+to\s+have|plus)\b/i;
   const NEGATION_CUE_RE = /\b(?:no\s+prior\s+experience|freshers\s+are\s+welcome|not\s+mandatory|not\s+required|no\s+degree\s+requirement|without\s+prior\s+experience|optional)\b/i;
 
@@ -149,6 +149,63 @@
     return { raw: compM[0].trim() };
   }
 
+  const proficiency = /^(?:(advanced|expert|intermediate|basic|beginner)(?:[ -]level)?(?:\s+(?:proficiency|knowledge|skills?|familiarity))?(?:\s+(?:of|in|with))?\s+)|\s*\((advanced|expert|intermediate|basic|beginner)\)$/i;
+  const requirementIntro = /^(?:(?:demonstrated|working|strong|hands-on)\s+)?(?:experience|knowledge|proficiency|familiarity|understanding|competency|skills?)\s+(?:of|in|with)\s+/i;
+  const nonSkillClause = /^(?:(?:we|you|our|the (?:role|company|candidate|ideal candidate)|candidates?|apply|join|this (?:role|position|job)|equal opportunity|job description|key requirements|please|working at|successful candidates)\b|.*:\s*$)/i;
+  const educationCue = /\b(?:bachelor\w*|master\w*|b\.?(?:tech|sc|des|eng)|b\.(?:a|e)|m\.?(?:tech|sc|des|eng|ba)|ph\.?d|doctorate|associate(?:'s)? degree|degree|high school diploma)\b/i;
+
+  const isExplicitSkillSection = section => /(?:skills|nice to have|must have)/i.test(section.rawHeading);
+
+  function explicitSkills(sentence, section, strength, buckets, evidence) {
+    const body = sentence.trim().replace(/^\d+[.)]\s+/, "").replace(/[.!]$/, "")
+      .replace(/^(?:must have|required skills?\s*:|preferred skills?\s*:)\s*/i, "")
+      .replace(/\s+(?:is |are )?(?:required|preferred|desirable|mandatory)(?:,? not required)?$/i, "")
+      .replace(requirementIntro, "");
+    if (!body || nonSkillClause.test(body) || /\b(?:years? of|visa sponsorship|security clearance|work authori[sz]ation)\b/i.test(body)) return false;
+    const add = (value, qualifier, standalone) => {
+      buckets[strength + "Skills"].add(value);
+      if (standalone) buckets.standaloneSkills[strength].add(value);
+      evidence.push({ field: strength + "Skills", value, sourceText: sentence, sourceSection: section,
+        rule: "explicit-skill-phrase", confidence: "high", proficiency: qualifier });
+    };
+    const read = phrase => {
+      let text = phrase.trim().replace(requirementIntro, "");
+      const qualifiers = [...text.matchAll(new RegExp(proficiency.source, "gi"))];
+      text = text.replace(new RegExp(proficiency.source, "gi"), "").trim();
+      const exact = Taxonomy.extractSkillsFromText(text, { isSkillsSection: true }).find(hit => hit.matchedSurface.length === text.length);
+      return { name: exact?.canonical || text, proficiency: qualifiers.at(-1)?.slice(1).find(Boolean)?.toLowerCase() || "" };
+    };
+    let added = false;
+    // Preserve the comma series in "AWS, Azure or GCP" as one alternative group.
+    const alternativeSeries = /\bor\b/i.test(body) && !/\band\b|;/i.test(body);
+    for (const item of (alternativeSeries ? [body] : body.split(/[,;|•](?![^()]*\))/))) {
+      const trimmed = item.trim();
+      if (!trimmed) continue;
+      const exactPhrase = Taxonomy.extractSkillsFromText(trimmed, { isSkillsSection: true }).some(hit => hit.matchedSurface.length === trimmed.length);
+      const compound = /\b(?:health and safety|financial planning and analysis|monitoring and evaluation|research and development|cutting and sewing|teaching and learning|learning and development)\b/i;
+      const units = exactPhrase || compound.test(trimmed) ? [trimmed] : trimmed.split(/\s+and\s+(?![^()]*\))/i);
+      for (const unit of units) {
+        const options = (exactPhrase ? [unit] : unit.split(/,?\s+or\s+|,(?![^()]*\))/i)).map(read)
+          .filter(option => option.name && option.name.length <= 140 && /[\p{L}]/u.test(option.name));
+        if (!options.length) continue;
+        added = true;
+        for (const option of options) add(option.name, option.proficiency, options.length === 1);
+        if (options.length > 1) buckets.alternativeGroups.push({ label: sentence.trim(), options: options.map(o => o.name),
+          proficiencies: options.map(o => o.proficiency), strength });
+      }
+    }
+    return added;
+  }
+
+  function qualificationStrength(sentence, section) {
+    if (isNegatedRequirement(sentence)) return "negated";
+    if (["responsibilities", "benefits", "about_company", "about_role", "eligibility"].includes(section)) return section;
+    if (PREFERRED_CUE_RE.test(sentence)) return "preferred";
+    if (REQUIRED_CUE_RE.test(sentence)) return "required";
+    if (section === "preferred_qualifications") return "preferred";
+    return section === "required_qualifications" ? "required" : "unspecified";
+  }
+
   function classifySentenceSkills(sentence, sectionCanonical, buckets, evidence) {
     const hits = Taxonomy.extractSkillsFromText(sentence, { isSkillsSection: sectionCanonical === "required_qualifications" || sectionCanonical === "preferred_qualifications" });
     if (!hits.length) return;
@@ -194,7 +251,22 @@
     const cleanText = String(rawText || "").replace(/\*\*|__/g, "").replace(/^\s*#{1,6}[ \t]+/gm, "");
     const normalizedText = Layout.reconstructWrappedLines(cleanText, line => Classifier.isSectionHeading(line, "jd"));
     const classification = Classifier.classifyDocumentType(normalizedText, "jd");
-    const sections = Classifier.detectSections(normalizedText, "jd");
+    // Generic line reconstruction can merge consecutive lowercase skill items.
+    const rawSections = Classifier.detectSections(Layout.normalizeUnicodeAndTypography(cleanText), "jd");
+    const sections = Classifier.detectSections(normalizedText, "jd").map((section, index) => {
+      const raw = rawSections[index];
+      if (!isExplicitSkillSection(section) || section.rawHeading !== raw?.rawHeading) return section;
+      // Keep list lines, while joining explicit conjunction continuations and hyphenation.
+      const lines = raw.lines.reduce((result, line) => {
+        const value = line.trim();
+        const previous = result.at(-1);
+        if (previous && /[a-z]-$/i.test(previous) && /^[a-z]/.test(value)) result[result.length - 1] = previous.slice(0, -1) + value;
+        else if (previous && /^(?:and|or)\s/i.test(value)) result[result.length - 1] += " " + value;
+        else result.push(value);
+        return result;
+      }, []);
+      return { ...section, text: lines.join("\n") };
+    });
     const evidence = [];
 
     const { jobTitle, companyName } = extractCompanyAndTitle(normalizedText, portalMeta, evidence);
@@ -221,21 +293,30 @@
         // Split multi-sentence lines cleanly on period+space
         const sentences = ln.split(/;\s+|(?<=[.!?])\s+(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
         for (const sent of sentences) {
-          qualificationClauses.push({ text: sent, section: sec.canonical, strength: isNegatedRequirement(sent) ? "negated" :
-            PREFERRED_CUE_RE.test(sent) || sec.canonical === "preferred_qualifications" ? "preferred" :
-            REQUIRED_CUE_RE.test(sent) || sec.canonical === "required_qualifications" || sec.canonical === "eligibility" ? "required" : "unspecified" });
-          if (sec.canonical === "responsibilities") {
-            responsibilities.push(sent);
-            continue; // Do not auto-convert pure responsibility sentences into mandatory skills without cue
-          }
-          if (sec.canonical === "benefits") {
-            benefits.push(sent);
+          const strength = qualificationStrength(sent, sec.canonical);
+          const explicitList = isExplicitSkillSection(sec);
+          const clause = { text: sent, section: sec.canonical, strength, kind: "" };
+          qualificationClauses.push(clause);
+          if (strength === "responsibilities") { responsibilities.push(sent); continue; }
+          if (strength === "benefits") { benefits.push(sent); continue; }
+          if (["about_company", "about_role", "eligibility"].includes(strength)) continue;
+          if (educationCue.test(sent) && !nonSkillClause.test(sent)) {
+            if (strength === "required" || strength === "preferred") {
+              clause.kind = "education";
+              if (strength === "required") requiredEducation.push(sent);
+            }
             continue;
           }
-          if (/\b(?:bachelor|master|b\.?tech|b\.?e\.?|b\.?sc|mba|degree|graduate)\b/i.test(sent)) {
-            if (!isNegatedRequirement(sent) && !PREFERRED_CUE_RE.test(sent) && sec.canonical !== "preferred_qualifications") requiredEducation.push(sent);
+          if (/\b(?:work authori[sz]ation|visa sponsorship|security clearance|driver.s licen[cs]e|notice period|relocat|night shifts?|weekends?|must (?:be willing to travel|join|reside|live|be based))\b/i.test(sent) &&
+              ["required", "preferred"].includes(strength)) { clause.kind = "condition"; continue; }
+          if (explicitList && ["required", "preferred"].includes(strength) &&
+              !/^experience\s*:/i.test(sent) && !/\b\d+\+?\s+years?\b/i.test(sent)) {
+            if (explicitSkills(sent, sec.canonical, strength, buckets, evidence)) clause.kind = "skill";
+            else if (nonSkillClause.test(sent)) clause.kind = "context";
             continue;
           }
+          if (/^\s*[A-Za-z][A-Za-z -]{0,70}:\s*$/.test(sent)) { clause.kind = "context"; continue; }
+          if (nonSkillClause.test(sent) && !/^(?:candidates?\s+must|you\s+must)\b/i.test(sent)) { clause.kind = "context"; continue; }
           classifySentenceSkills(sent, sec.canonical, buckets, evidence);
         }
       }

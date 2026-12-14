@@ -93,6 +93,12 @@ function parseJwtPayload(token) {
 // 5 consecutive days of inactivity timeout (120 hours / 5 days)
 const INACTIVITY_TIMEOUT_MS = 5 * 24 * 60 * 60 * 1000;
 let _activeSSE = null;
+let _sseConnectingPromise = null;
+let _trackerPullInFlight = null;
+let _trackerLastPullAt = 0;
+let _trackerSyncInFlight = null;
+let _pendingFlushInFlight = null;
+let _saveProfileQueue = Promise.resolve();
 let _lastActivityUpdate = 0;
 let _isRefreshingToken = false;
 let _refreshPromise = null;
@@ -210,7 +216,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   // without firing DOMContentLoaded or re-executing inline scripts.
   // The 'pageshow' event ALWAYS fires on bfcache restoration; if persisted, re-validate authorization.
   window.addEventListener('pageshow', (event) => {
-    requireAuth();
+    if (event.persisted) requireAuth();
   });
 
   // Periodically check inactivity in background (every 60s)
@@ -280,6 +286,14 @@ function triggerSessionLogout(reason = 'logged_out', navigate = true) {
     } catch(e) {}
   }
 
+  // Clear IndexedDB document binaries before navigating away so next user cannot read previous user's files
+  let docsClearPromise = Promise.resolve();
+  try {
+    if (typeof CareerBridgeDocsDB !== 'undefined' && typeof CareerBridgeDocsDB.clearAllDocs === 'function') {
+      docsClearPromise = CareerBridgeDocsDB.clearAllDocs().catch(() => {});
+    }
+  } catch (_) {}
+
   // 5. Navigate using location.replace to eliminate back-button cache retention
   if (navigate && typeof window !== 'undefined') {
     const isInAdmin = window.location.pathname.includes('/admin/');
@@ -287,16 +301,19 @@ function triggerSessionLogout(reason = 'logged_out', navigate = true) {
     if (document.documentElement) {
       document.documentElement.style.display = 'none';
     }
-    if (reason === 'logged_out') {
-      window.location.replace(`${prefix}index.html?logged_out=1`);
-    } else if (reason === 'unauthenticated' || !reason) {
-      const currentTarget = (window.location.pathname || '') + (window.location.search || '');
-      const redirParam = currentTarget ? `?redirect=${encodeURIComponent(currentTarget)}` : '';
-      window.location.replace(`${prefix}auth.html${redirParam}`);
-    } else {
-      const safeReason = encodeURIComponent(reason);
-      window.location.replace(`${prefix}auth.html?reason=${safeReason}`);
-    }
+    const redirectNow = () => {
+      if (reason === 'logged_out') {
+        window.location.replace(`${prefix}index.html?logged_out=1`);
+      } else if (reason === 'unauthenticated' || !reason) {
+        const currentTarget = (window.location.pathname || '') + (window.location.search || '');
+        const redirParam = currentTarget ? `?redirect=${encodeURIComponent(currentTarget)}` : '';
+        window.location.replace(`${prefix}auth.html${redirParam}`);
+      } else {
+        const safeReason = encodeURIComponent(reason);
+        window.location.replace(`${prefix}auth.html?reason=${safeReason}`);
+      }
+    };
+    Promise.race([docsClearPromise, new Promise(r => setTimeout(r, 300))]).then(redirectNow, redirectNow);
   }
 }
 
@@ -476,9 +493,12 @@ function requireAuth() {
           }).catch(() => {});
       }
     }
-    // Background pull tracker data from server on startup
-    pullApplicationsFromServer().catch(() => {});
-    connectSSE().catch(() => {});
+    // Background pull tracker data from server on startup (deduplicated per page load)
+    if (typeof window === 'undefined' || !window._jxaBootSynced) {
+      if (typeof window !== 'undefined') window._jxaBootSynced = true;
+      pullApplicationsFromServer().catch(() => {});
+      connectSSE().catch(() => {});
+    }
 
     // Proactively share authentication session with the extension via externally_connectable channel
     try {
@@ -823,6 +843,17 @@ const CareerBridgeDocsDB = {
     });
   },
 
+  async clearAllDocs() {
+    const db = await openDocsDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_DOCS_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_DOCS_NAME);
+      const req = store.clear();
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  },
+
   async migrateLegacyLocalStorageDocs() {
     if (typeof localStorage === 'undefined') return;
     try {
@@ -1092,7 +1123,44 @@ function getCachedProfileState() {
  * Decouples document binaries via sanitizeProfileForStorage().
  * Returns { ok, syncedToCloud, localOnly, state, status, error }.
  */
-async function saveProfile(profileData) {
+function hasPendingCloudSync() {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    if (localStorage.getItem('jxa_tracker_pending') === '1') return true;
+    const raw = localStorage.getItem('jxa_local_state');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.pending) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function updatePendingSyncTopbarState(explicitState = null, explicitText = null) {
+  if (typeof window === 'undefined' || typeof window.setTopbarSyncState !== 'function') return;
+  if (explicitState) {
+    window.setTopbarSyncState(explicitState, explicitText || explicitState);
+    return;
+  }
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    window.setTopbarSyncState('offline', 'Offline');
+    return;
+  }
+  if (hasPendingCloudSync()) {
+    window.setTopbarSyncState('syncing', 'Sync pending');
+    return;
+  }
+  window.setTopbarSyncState('synced', 'Synced');
+}
+
+function saveProfile(profileData) {
+  const run = () => _saveProfileImpl(profileData);
+  const next = _saveProfileQueue.then(run, run);
+  _saveProfileQueue = next.catch(() => {});
+  return next;
+}
+
+async function _saveProfileImpl(profileData) {
   let activeId = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_active_profile_id')) || "default";
   
   // Cleanse any heavy binary document strings from profileData before storage
@@ -1179,6 +1247,7 @@ async function saveProfile(profileData) {
         try { const parsed = JSON.parse(currentLocal); if (parsed.pending) newer = parsed; } catch (_) {}
       }
       if (newer) {
+        if (serverState.version) newer.version = serverState.version;
         safeSetItem('jxa_local_state', JSON.stringify(newer));
       } else {
         safeSetItem('jxa_local_profile', JSON.stringify(cleanProfile));
@@ -1186,6 +1255,7 @@ async function saveProfile(profileData) {
         safeSetItem('jxa_active_profile_id', activeId);
         safeSetItem('jxa_local_state', JSON.stringify(decryptedServerState));
       }
+      updatePendingSyncTopbarState();
 
       // Notify extension: auth & profile are available via externally_connectable channel
       try {
@@ -1203,6 +1273,11 @@ async function saveProfile(profileData) {
       
       return { ok: true, syncedToCloud: !newer, localOnly: Boolean(newer), state: newer || decryptedServerState };
     }
+    if (res.status === 409) {
+      updatePendingSyncTopbarState('error', 'Sync conflict');
+    } else {
+      updatePendingSyncTopbarState(res.status >= 500 ? 'offline' : null);
+    }
     return { 
       ok: false, 
       syncedToCloud: false, 
@@ -1212,6 +1287,8 @@ async function saveProfile(profileData) {
       state: { profile: cleanProfile, profiles: localProfiles, activeProfileId: activeId } 
     };
   } catch (e) {
+    updatePendingSyncTopbarState(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'syncing',
+      typeof navigator !== 'undefined' && !navigator.onLine ? 'Offline' : 'Sync pending');
     return { ok: true, syncedToCloud: false, offline: true, localOnly: true, state: localDraft };
   }
 }
@@ -1397,74 +1474,90 @@ function calcCompleteness(profile = {}) {
  * Pages can listen: document.addEventListener('jobxapply:profile', e => e.detail)
  */
 async function connectSSE() {
-  try {
-    const token = localStorage.getItem('jxa_token') || "";
-    const passcode = localStorage.getItem('jxa_passcode') || "";
-    if (!token && !passcode) return null;
-
-    // Step 1: Obtain a short-lived one-time SSE ticket via authenticated POST
-    // This ensures the JWT or passcode hash never appears in the URL / access logs
-    const ticketRes = await fetch(`${SYNC_API}/events/ticket`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": token
-          ? `Bearer ${token}`
-          : `Passcode ${await generatePasscodeHash(passcode)}`
-      }
-    });
-    if (!ticketRes.ok) return null;
-    const { ticket } = await ticketRes.json();
-    if (!ticket) return null;
-
-    // Step 2: Open SSE connection with the one-time ticket (safe in URL — 30s expiry, single-use)
-    const url = `${SYNC_API}/events?ticket=${encodeURIComponent(ticket)}`;
-    const source = new EventSource(url);
-    source.addEventListener('profile', async (ev) => {
-      try {
-        const state = JSON.parse(ev.data);
-        const local = JSON.parse(localStorage.getItem('jxa_local_state') || '{}');
-        if (local.pending || Number(local.version || 0) > Number(state.version || 0)) return;
-        if (state.profile && state.profile.encryptedBlob && passcode) {
-          try {
-            const decryptedProfile = await decryptProfileData(state.profile, passcode);
-            state.profile = decryptedProfile;
-          } catch (e) {
-            console.error("Failed to decrypt SSE profile update:", e);
-          }
-        }
-        const activeId = state.activeProfileId || 'default';
-        if (state.profiles && passcode) state.profiles = await decryptAllProfiles(state.profiles, passcode);
-        if (state.profiles?.[activeId]) state.profile = state.profiles[activeId];
-        if (state.profile?.encryptedBlob) return;
-        const after = JSON.parse(localStorage.getItem('jxa_local_state') || '{}');
-        if (after.pending || Number(after.version || 0) > Number(state.version || 0)) return;
-        localStorage.setItem('jxa_active_profile_id', activeId);
-        if (state.profiles) localStorage.setItem('jxa_local_profiles', JSON.stringify(state.profiles));
-        localStorage.setItem('jxa_local_profile', JSON.stringify(state.profile || {}));
-        localStorage.setItem('jxa_local_state', JSON.stringify(state));
-        document.dispatchEvent(new CustomEvent('jobxapply:profile', { detail: { version: state.version, activeProfileId: state.activeProfileId } }));
-      } catch (_) {}
-    });
-    source.addEventListener('tracker', async (ev) => {
-      try {
-        const apps = JSON.parse(ev.data);
-        saveApplications(apps);
-        document.dispatchEvent(new CustomEvent('jobxapply:tracker', { detail: apps }));
-      } catch (_) {}
-    });
-    source.addEventListener('error', () => {
-      document.dispatchEvent(new CustomEvent('jobxapply:offline'));
-      source.close();
-      if (localStorage.getItem('jxa_token') || localStorage.getItem('jxa_passcode')) {
-        setTimeout(connectSSE, 5000); // Auto-reconnect after 5 seconds if authenticated
-      }
-    });
-    _activeSSE = source;
-    return source;
-  } catch (_) {
-    return null;
+  if (_activeSSE && (_activeSSE.readyState === 0 || _activeSSE.readyState === 1)) {
+    return _activeSSE;
   }
+  if (_sseConnectingPromise) {
+    return _sseConnectingPromise;
+  }
+  _sseConnectingPromise = (async () => {
+    try {
+      const token = localStorage.getItem('jxa_token') || "";
+      const passcode = localStorage.getItem('jxa_passcode') || "";
+      if (!token && !passcode) return null;
+
+      // Step 1: Obtain a short-lived one-time SSE ticket via authenticated POST
+      // This ensures the JWT or passcode hash never appears in the URL / access logs
+      const ticketRes = await fetch(`${SYNC_API}/events/ticket`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": token
+            ? `Bearer ${token}`
+            : `Passcode ${await generatePasscodeHash(passcode)}`
+        }
+      });
+      if (!ticketRes.ok) return null;
+      const { ticket } = await ticketRes.json();
+      if (!ticket) return null;
+
+      // Step 2: Open SSE connection with the one-time ticket (safe in URL — 30s expiry, single-use)
+      const url = `${SYNC_API}/events?ticket=${encodeURIComponent(ticket)}`;
+      const source = new EventSource(url);
+      source.addEventListener('profile', async (ev) => {
+        try {
+          const state = JSON.parse(ev.data);
+          const local = JSON.parse(localStorage.getItem('jxa_local_state') || '{}');
+          if (local.pending || Number(local.version || 0) > Number(state.version || 0)) return;
+          if (state.profile && state.profile.encryptedBlob && passcode) {
+            try {
+              const decryptedProfile = await decryptProfileData(state.profile, passcode);
+              state.profile = decryptedProfile;
+            } catch (e) {
+              console.error("Failed to decrypt SSE profile update:", e);
+            }
+          }
+          const activeId = state.activeProfileId || 'default';
+          if (state.profiles && passcode) state.profiles = await decryptAllProfiles(state.profiles, passcode);
+          if (state.profiles?.[activeId]) state.profile = state.profiles[activeId];
+          if (state.profile?.encryptedBlob) return;
+          const after = JSON.parse(localStorage.getItem('jxa_local_state') || '{}');
+          if (after.pending || Number(after.version || 0) > Number(state.version || 0)) return;
+          localStorage.setItem('jxa_active_profile_id', activeId);
+          if (state.profiles) localStorage.setItem('jxa_local_profiles', JSON.stringify(state.profiles));
+          localStorage.setItem('jxa_local_profile', JSON.stringify(state.profile || {}));
+          localStorage.setItem('jxa_local_state', JSON.stringify(state));
+          document.dispatchEvent(new CustomEvent('jobxapply:profile', { detail: { version: state.version, activeProfileId: state.activeProfileId } }));
+        } catch (_) {}
+      });
+      source.addEventListener('tracker', async (ev) => {
+        try {
+          if (localStorage.getItem('jxa_tracker_pending') === '1') return;
+          const apps = JSON.parse(ev.data);
+          saveApplications(apps);
+          document.dispatchEvent(new CustomEvent('jobxapply:tracker', { detail: apps }));
+        } catch (_) {}
+      });
+      source.addEventListener('open', () => {
+        flushPendingCloudSync().catch(() => {});
+      });
+      source.addEventListener('error', () => {
+        document.dispatchEvent(new CustomEvent('jobxapply:offline'));
+        source.close();
+        if (_activeSSE === source) _activeSSE = null;
+        if (localStorage.getItem('jxa_token') || localStorage.getItem('jxa_passcode')) {
+          setTimeout(connectSSE, 5000); // Auto-reconnect after 5 seconds if authenticated
+        }
+      });
+      _activeSSE = source;
+      return source;
+    } catch (_) {
+      return null;
+    } finally {
+      _sseConnectingPromise = null;
+    }
+  })();
+  return _sseConnectingPromise;
 }
 
 // ─── Applications Storage ─────────────────────────────────────────────────
@@ -1479,62 +1572,184 @@ function saveApplications(apps) {
   localStorage.setItem('jxa_applications', JSON.stringify(apps));
 }
 
-async function syncApplications(localApps = null) {
-  const token = localStorage.getItem('jxa_token') || "";
-  if (!token) return;
-
-  const headers = {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`
-  };
-
+function _markTrackerDirty(appId = null, deletedId = null) {
+  if (typeof localStorage === 'undefined') return;
   try {
-    if (localApps === null) {
-      localApps = loadApplications();
+    localStorage.setItem('jxa_tracker_pending', '1');
+    if (appId) {
+      const dirty = new Set(JSON.parse(localStorage.getItem('jxa_tracker_dirty') || '[]'));
+      dirty.add(String(appId));
+      localStorage.setItem('jxa_tracker_dirty', JSON.stringify([...dirty]));
     }
-    const res = await fetch(`${SYNC_API}/tracker`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ applications: localApps })
-    });
-    if (res.status === 403) {
-      const errData = await res.json().catch(() => ({}));
-      if (window.JobXApplyPaywall) {
-        window.JobXApplyPaywall.show({
-          title: 'Plan Allowance Reached',
-          message: errData.error || 'Upgrade to Pro for unlimited access.',
-          featureKey: 'tracker'
-        });
-      }
+    if (deletedId) {
+      const del = new Set(JSON.parse(localStorage.getItem('jxa_tracker_deleted') || '[]'));
+      del.add(String(deletedId));
+      localStorage.setItem('jxa_tracker_deleted', JSON.stringify([...del]));
     }
-  } catch (e) {
-    console.error("Tracker sync failed:", e);
-  }
+  } catch (_) {}
 }
 
-async function pullApplicationsFromServer() {
-  const token = localStorage.getItem('jxa_token') || "";
-  if (!token) return;
+async function syncApplications(localApps = null) {
+  const token = getEffectiveAuthToken();
+  if (!token) return { ok: false, unauthenticated: true };
+
+  if (_trackerSyncInFlight) {
+    return _trackerSyncInFlight;
+  }
+
+  _trackerSyncInFlight = (async () => {
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+    try {
+      let appsToPush = localApps === null ? loadApplications() : localApps;
+      const dirtyIds = new Set(JSON.parse(localStorage.getItem('jxa_tracker_dirty') || '[]'));
+      const deletedIds = new Set(JSON.parse(localStorage.getItem('jxa_tracker_deleted') || '[]'));
+      if (localStorage.getItem('jxa_tracker_pending') === '1' && (dirtyIds.size > 0 || deletedIds.size > 0)) {
+        try {
+          const latestRes = await fetch(`${SYNC_API}/tracker`, { headers: { 'Authorization': `Bearer ${token}` } });
+          if (latestRes.ok) {
+            const latestData = await latestRes.json();
+            if (Array.isArray(latestData.applications)) {
+              const localById = new Map(appsToPush.map(a => [String(a.id), a]));
+              const merged = [];
+              const seen = new Set();
+              // Preserve local dirty/new items first
+              for (const localItem of appsToPush) {
+                const sid = String(localItem.id);
+                if (dirtyIds.has(sid) || !latestData.applications.some(s => String(s.id) === sid)) {
+                  if (!deletedIds.has(sid)) {
+                    merged.push(localItem);
+                    seen.add(sid);
+                  }
+                }
+              }
+              for (const serverItem of latestData.applications) {
+                const sid = String(serverItem.id);
+                if (deletedIds.has(sid) || seen.has(sid)) continue;
+                merged.push(dirtyIds.has(sid) && localById.has(sid) ? localById.get(sid) : serverItem);
+                seen.add(sid);
+              }
+              appsToPush = merged;
+              saveApplications(appsToPush);
+            }
+          }
+        } catch (_) {}
+      }
+
+      const res = await fetch(`${SYNC_API}/tracker`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ applications: appsToPush })
+      });
+      if (res.status === 403) {
+        const errData = await res.json().catch(() => ({}));
+        if (window.JobXApplyPaywall) {
+          window.JobXApplyPaywall.show({
+            title: 'Plan Allowance Reached',
+            message: errData.error || 'Upgrade to Pro for unlimited access.',
+            featureKey: 'tracker'
+          });
+        }
+        return { ok: false, status: 403 };
+      }
+      if (!res.ok) {
+        localStorage.setItem('jxa_tracker_pending', '1');
+        updatePendingSyncTopbarState('offline', 'Sync pending');
+        return { ok: false, pending: true, status: res.status };
+      }
+      localStorage.removeItem('jxa_tracker_pending');
+      localStorage.removeItem('jxa_tracker_dirty');
+      localStorage.removeItem('jxa_tracker_deleted');
+      updatePendingSyncTopbarState();
+      return { ok: true };
+    } catch (e) {
+      localStorage.setItem('jxa_tracker_pending', '1');
+      updatePendingSyncTopbarState(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'syncing',
+        typeof navigator !== 'undefined' && !navigator.onLine ? 'Offline' : 'Sync pending');
+      console.error("Tracker sync failed:", e);
+      return { ok: false, pending: true, error: e.message };
+    } finally {
+      _trackerSyncInFlight = null;
+    }
+  })();
+
+  return _trackerSyncInFlight;
+}
+
+async function pullApplicationsFromServer(options = {}) {
+  const token = getEffectiveAuthToken();
+  if (!token) return loadApplications();
+
+  const now = Date.now();
+  if (!options.force && _trackerPullInFlight) return _trackerPullInFlight;
+  if (!options.force && (now - _trackerLastPullAt < 2000)) return loadApplications();
 
   const headers = {
     'Authorization': `Bearer ${token}`
   };
 
-  try {
-    const res = await fetch(`${SYNC_API}/tracker`, { headers });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.applications)) {
-        saveApplications(data.applications);
-        // Dispatch tracker update event for live UI refreshes
-        document.dispatchEvent(new CustomEvent('jobxapply:tracker', { detail: data.applications }));
-        return data.applications;
+  _trackerPullInFlight = (async () => {
+    try {
+      const res = await fetch(`${SYNC_API}/tracker`, { headers });
+      _trackerLastPullAt = Date.now();
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.applications)) {
+          if (localStorage.getItem('jxa_tracker_pending') === '1') {
+            return loadApplications();
+          }
+          saveApplications(data.applications);
+          // Dispatch tracker update event for live UI refreshes
+          document.dispatchEvent(new CustomEvent('jobxapply:tracker', { detail: data.applications }));
+          return data.applications;
+        }
       }
+    } catch (e) {
+      console.error("Tracker pull failed:", e);
+    } finally {
+      _trackerPullInFlight = null;
     }
-  } catch (e) {
-    console.error("Tracker pull failed:", e);
-  }
-  return loadApplications();
+    return loadApplications();
+  })();
+  return _trackerPullInFlight;
+}
+
+async function flushPendingCloudSync() {
+  if (typeof localStorage === 'undefined') return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+  const token = getEffectiveAuthToken();
+  if (!token) return;
+  if (_pendingFlushInFlight) return _pendingFlushInFlight;
+
+  _pendingFlushInFlight = (async () => {
+    try {
+      const rawState = localStorage.getItem('jxa_local_state');
+      if (rawState) {
+        const parsed = JSON.parse(rawState);
+        if (parsed && parsed.pending && parsed.profile && parsed.profile.fullName && parsed.profile.email) {
+          updatePendingSyncTopbarState('syncing', 'Syncing...');
+          await saveProfile(parsed.profile);
+        }
+      }
+      if (localStorage.getItem('jxa_tracker_pending') === '1') {
+        updatePendingSyncTopbarState('syncing', 'Syncing...');
+        await syncApplications();
+      }
+    } catch (_) {}
+    finally {
+      _pendingFlushInFlight = null;
+      updatePendingSyncTopbarState();
+    }
+  })();
+  return _pendingFlushInFlight;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    flushPendingCloudSync().catch(() => {});
+  });
 }
 
 function addApplication(app) {
@@ -1550,10 +1765,12 @@ function addApplication(app) {
     date: app.date || new Date().toISOString().slice(0, 10),
     followUp: app.followUp || '',
     status: app.status || 'applied',
-    notes: String(app.notes || '').trim()
+    notes: String(app.notes || '').trim(),
+    updatedAt: Date.now()
   };
   apps.unshift(entry);
   saveApplications(apps);
+  _markTrackerDirty(entry.id, null);
   syncApplications(apps).catch(() => {});
   return entry;
 }
@@ -1563,7 +1780,9 @@ function updateApplicationStatus(id, status) {
   const idx = apps.findIndex(a => a.id === id);
   if (idx !== -1) {
     apps[idx].status = status;
+    apps[idx].updatedAt = Date.now();
     saveApplications(apps);
+    _markTrackerDirty(id, null);
     syncApplications(apps).catch(() => {});
     return true;
   }
@@ -1573,6 +1792,7 @@ function updateApplicationStatus(id, status) {
 function deleteApplication(id) {
   const apps = loadApplications().filter(a => a.id !== id);
   saveApplications(apps);
+  _markTrackerDirty(null, id);
   syncApplications(apps).catch(() => {});
 }
 
@@ -1921,8 +2141,8 @@ function renderNav(container, activePage) {
       }
     };
     window.setTopbarSyncState = setTopbarSyncState;
-    document.addEventListener('jobxapply:profile', () => setTopbarSyncState('synced', 'Synced'));
-    document.addEventListener('jobxapply:tracker', () => setTopbarSyncState('synced', 'Synced'));
+    document.addEventListener('jobxapply:profile', () => updatePendingSyncTopbarState());
+    document.addEventListener('jobxapply:tracker', () => updatePendingSyncTopbarState());
     document.addEventListener('jobxapply:offline', () => setTopbarSyncState('offline', 'Offline'));
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -1933,7 +2153,8 @@ function renderNav(container, activePage) {
         .then(r => r.ok ? r.json() : null)
         .then(sub => {
           if (!sub) { setTopbarSyncState('offline', 'Local mode'); return; }
-          setTopbarSyncState('synced', 'Synced');
+          updatePendingSyncTopbarState();
+          flushPendingCloudSync().catch(() => {});
           window._jxaSubscription = sub;
           document.dispatchEvent(new CustomEvent('jobxapply:subscription', { detail: sub }));
           const t = String(sub.tier || 'free').toLowerCase() === 'pro' ? 'Pro' : 'Free';
@@ -4103,6 +4324,15 @@ function clearAccountEntitlementCache() {
     const prevEmail = (localStorage.getItem('jxa_last_entitlement_email') || '').trim().toLowerCase();
     if (prevEmail && currentEmail && prevEmail !== currentEmail) {
       clearAccountEntitlementCache();
+      [
+        'jxa_local_profile', 'jxa_local_profiles', 'jxa_local_state', 'jxa_profile_cache',
+        'jxa_active_profile_id', 'jxa_applications', 'jxa_tracker_pending', 'jxa_tracker_dirty',
+        'jxa_tracker_deleted', 'jxa_passcode', 'jxa_sync_passcode', 'jxa_saved_cover_letters',
+        'jxa_onboarding_goals'
+      ].forEach((k) => localStorage.removeItem(k));
+      if (typeof CareerBridgeDocsDB !== 'undefined' && typeof CareerBridgeDocsDB.clearAllDocs === 'function') {
+        CareerBridgeDocsDB.clearAllDocs().catch(() => {});
+      }
     }
     if (currentEmail) localStorage.setItem('jxa_last_entitlement_email', currentEmail);
   } catch (e) {}

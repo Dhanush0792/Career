@@ -99,32 +99,40 @@
     return "fresher";
   }
   function summaries(model, role, experienceLevel) {
-    const employment = section(model, "experience").find(x => x.role && x.organization);
-    const education = section(model, "education").find(x => x.degree);
-    const project = section(model, "projects").find(x => x.name && x.bullets?.length);
+    const employment = section(model, "experience").find(item => item.role && item.organization);
+    const education = section(model, "education").find(item => item.degree);
+    const project = section(model, "projects").find(item => item.name && item.bullets?.length);
     const skills = skillsFor(model, role);
-    const evidence = [...skills.matching, ...skills.transferable].slice(0, 4);
-    const target = model.professional.targetRole;
-    const work = employment && `Experience as ${employment.role} at ${employment.organization}.`;
-    const studies = education && `${education.pursuing ? "Currently pursuing" : "Education:"} ${education.degree}${education.institution ? " at " + education.institution : ""}.`;
-    const projectText = project && `Project: ${project.name}.`;
-    const skillText = evidence.length && `Skills include ${evidence.join(", ")}.`;
-    const focus = skills.matching.length && `Relevant skills include ${skills.matching.slice(0, 4).join(", ")}.`;
+    const highlights = [...skills.matching, ...skills.transferable].slice(0, 4);
+    const clean = value => String(value || "").trim().replace(/^[•*–-]\s*/, "").replace(/[.!?]+$/, "");
+    const list = items => items.length <= 1 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items.at(-1);
+    const sentence = value => value ? clean(value) + "." : "";
+    const work = employment && clean(employment.role) + " at " + clean(employment.organization);
+    const studies = education && clean(education.degree) +
+      (education.stream && !clean(education.degree).toLowerCase().includes(clean(education.stream).toLowerCase()) ? " in " + clean(education.stream) : "") +
+      (education.institution ? " at " + clean(education.institution) : "");
+    const workDetail = clean(employment?.bullets?.[0]);
+    const projectDetail = clean(project?.bullets?.[0]);
     const early = ["student", "internship", "vocational", "fresher", "early_career"].includes(experienceLevel);
-    if (!work && !studies && !projectText && !skillText) return [];
-    const variants = [
-      ["professional", early ? [studies, projectText, work, skillText] : [work, skillText, studies]],
-      ["concise", [work || studies || projectText, skillText]],
-      [experienceLevel === "career_switcher" ? "career-transition" : "career-objective",
-        [target && `Seeking a role as ${target}.`, focus || skillText, work || projectText || studies]],
-      ...(early && (studies || projectText) ? [["entry-level", [studies, projectText, focus || skillText]]] : []),
-      ...(employment && experienceLevel === "senior" && /\b(?:lead|manager|head|director)\b/i.test(employment.role) &&
-        employment.bullets?.length ? [["leadership", [work, employment.bullets[0], focus]]] : []),
-      ...(skills.matching.length >= 2 && (work || projectText) ? [["specialist-focus", [focus, work || projectText]]] : [])
-    ];
+    const skillsSentence = highlights.length ? "Documented skills include " + list(highlights) : "";
+    const alternatives = [];
+    if (work) {
+      alternatives.push(["professional", [work, workDetail || skillsSentence]]);
+    }
+    if (studies) {
+      const academic = (education.pursuing ? "Currently pursuing " : "Academic background includes ") + studies;
+      alternatives.push([early ? "entry-level" : "education-focus", [academic, project ? "Projects include the " + clean(project.name) + " project" : skillsSentence]]);
+    }
+    if (project) {
+      alternatives.push(["project-focus", ["Contributed to " + clean(project.name), projectDetail]]);
+    }
+    if (highlights.length) {
+      alternatives.push(["specialist-focus", [skillsSentence, work ? "Background includes a role as " + work : ""]]);
+    }
+    if (!alternatives.length) return [];
     const seen = new Set();
-    return variants.map(([style, parts]) => ({style, text: parts.filter(Boolean).join(" ")}))
-      .filter(x => x.text && !seen.has(x.text) && seen.add(x.text));
+    return alternatives.map(([style, parts]) => ({ style, text: parts.filter(Boolean).map(sentence).join(" ") }))
+      .filter(item => item.text && !seen.has(item.text) && seen.add(item.text)).slice(0, 4);
   }
   function assess(model, role, level, options) {
     return readiness.assess(model, role, level, options);

@@ -424,7 +424,7 @@ function renderAssessment(result, jd) {
     } else {
       const review = node('button', 'Review qualification evidence');
       review.type = 'button';
-      review.className = 'btn btn-outline';
+      review.className = 'ats-evidence-button';
       review.addEventListener('click', () => {
         const area = result.breakdown.find(area => area.rows.some(row => row.label === item.issue));
         const target = area && document.getElementById(`ats-detail-${area.id}`);

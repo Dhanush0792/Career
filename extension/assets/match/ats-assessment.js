@@ -17,16 +17,22 @@
     "Data Structures and Algorithms": ["Data Structures", "Algorithms"],
     "REST API Development": ["REST APIs", "API Testing"],
     "REST APIs": ["REST API Development", "API Testing"],
-    "Software Testing": ["Unit Testing", "Integration Testing", "API Testing"]
+    "Software Testing": ["Unit Testing", "Integration Testing", "API Testing", "API Response Testing"],
+    "API Testing": ["API Response Testing"]
   };
-  const degree = /\b(bachelor\w*|b\.?\s*(?:tech|sc|eng)\b|b\.e\b|master\w*|m\.?\s*(?:tech|sc|eng|ba)\b|doctorate|ph\.?d\b)/i;
-  const disciplines = [
-    /\b(?:computer science(?: and engineering)?|cse)\b/i,
-    /\b(?:information technology|IT(?=\s*(?:,|\/|\bor\b|\band\b|\.|$)))\b/i,
-    /\b(?:electronics\s*(?:and|&)\s*communication(?:s)?(?: engineering)?|ece)\b/i,
-    /\b(?:electrical(?: engineering)?|eee)\b/i, /\bmechanical(?: engineering)?\b/i,
-    /\b(?:business administration|bba)\b/i, /\b(?:finance|accounting|commerce)\b/i
+  const degreePatterns = [
+    [5, /\b(?:doctorate|ph\.?\s*d)\b/i],
+    [4, /\b(?:master\w*|m\.?\s*(?:tech|sc|eng|ba|des|com|ed|ca)|m\.(?:a|e|s)|ma)\b/i],
+    [3, /\b(?:bachelor\w*|b\.?\s*(?:tech|sc|eng|ba|des|com|ed|fa|ca)|b\.(?:e|a)|undergraduate degree)\b/i],
+    [2, /\b(?:associate(?:'s)? degree|diploma)\b/i]
   ];
+  const degree = /\b(?:degree|doctorate|ph\.?d|master\w*|bachelor\w*|[bm]\.?\s*(?:tech|sc|eng|ba|des|com|ed|fa)|b\.e|diploma)\b/i;
+  const disciplineAliases = new Map(Object.entries({
+    cse: "computer science", "computer science and engineering": "computer science",
+    it: "information technology", ece: "electronics and communication engineering",
+    "electronics and communications engineering": "electronics and communication engineering",
+    eee: "electrical and electronics engineering", bba: "business administration"
+  }));
   const missing = new Set(["missing", "partial", "unconfirmed"]);
   const statusPoints = { exact: 1, equivalent: 1, partial: 0.5, unconfirmed: 0, missing: 0 };
   const nonClaims = /\b(?:no\s+(?:experience|knowledge|proficiency)|not\s+(?:familiar|experienced|proficient)|never\s+(?:used|worked)|looking to learn|interested in learning|seeking to learn)\b/i;
@@ -35,38 +41,67 @@
   const take = (value, limit = 280) => String(value || "").trim().slice(0, limit);
   const key = text => String(text || "").toLowerCase().trim();
 
-  function compareSkill(skill, evidence) {
-    const sources = evidence.get(skill) || [];
-    const developedApis = skill === "REST APIs" && evidence.get("REST API Development")?.find(source => !source.limited);
+  const levels = { beginner: 1, basic: 1, intermediate: 2, advanced: 3, expert: 4 };
+  const phraseKey = value => key(value).normalize("NFKC").replace(/[‐‑–—-]/g, " ").replace(/\s+/g, " ");
+  const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  function compareSkill(skill, evidence, proficiency = "") {
+    const sources = evidence.get(phraseKey(skill)) || [];
+    const qualifies = source => {
+      if (levels[proficiency] === 1) return !source.limited || source.level > 0;
+      if (source.limited) return false;
+      return !proficiency || source.level >= levels[proficiency];
+    };
+    const direct = sources.find(qualifies);
+    if (direct) return { status: phraseKey(direct.surface) === phraseKey(skill) ? "exact" : "equivalent", evidence: direct };
+    const developedApis = skill === "REST APIs" && !proficiency && evidence.get(phraseKey("REST API Development"))?.find(qualifies);
     if (developedApis) return { status: "equivalent", evidence: developedApis };
-    const direct = sources.find(source => !source.limited);
-    if (direct) return { status: key(direct.surface) === key(skill) ? "exact" : "equivalent", evidence: direct };
-    const part = sources[0] || (partialSkills[skill] || []).map(name => evidence.get(name)?.[0]).find(Boolean);
-    if (part) return { status: "partial", evidence: part };
-    return { status: "missing" };
+    const part = sources[0] || (partialSkills[skill] || []).map(name => evidence.get(phraseKey(name))?.[0]).find(Boolean);
+    if (part) return { status: "partial", evidence: part, proficiency };
+    return { status: "missing", proficiency };
   }
 
-  function skillEvidence(resume, sections) {
+  function skillEvidence(resume, sections, requested = []) {
     const found = new Map();
+    const phrases = [...new Set(requested)].map(skill => ({
+      skill, pattern: new RegExp("(?<![\\p{L}\\p{N}])" + escapeRegExp(skill.trim()).replace(/[ -]+/g, "[\\s‐‑–—-]+") + "(?![\\p{L}\\p{N}])", "iu")
+    }));
     const record = (text, section) => {
       for (const clause of String(text || "").split(/\r?\n|;|(?<=[.!?])\s+(?=[A-Z])/)) {
         if (nonClaims.test(clause)) continue;
-        for (const hit of Taxonomy.extractSkillsFromText(clause, { isSkillsSection: section === "skills" })) {
-          const around = clause.slice(Math.max(0, hit.index - 45), hit.index + hit.matchedSurface.length + 20);
-          if (/\b(?:no|not using|without|lack of)\s+(?:prior\s+)?$/i.test(clause.slice(Math.max(0, hit.index - 45), hit.index))) continue;
-          const sources = found.get(hit.canonical) || [];
-          const source = { excerpt: take(clause), section, surface: hit.matchedSurface, limited: exposure.test(around) };
+        const hits = Taxonomy.extractSkillsFromText(clause, { isSkillsSection: ["skills", "certifications"].includes(section) });
+        for (const {skill, pattern} of phrases) {
+          if (hits.some(hit => phraseKey(hit.canonical) === phraseKey(skill))) continue;
+          const match = clause.match(pattern);
+          if (!match) continue;
+          // Honor the taxonomy's ambiguity checks for known aliases in prose.
+          if (Taxonomy.extractSkillsFromText(match[0], { isSkillsSection: true }).some(hit => hit.matchedSurface.length === match[0].length)) continue;
+          hits.push({ canonical: skill, matchedSurface: match[0], index: match.index });
+        }
+        for (const hit of hits) {
+          const before = clause.slice(0, hit.index).split(/[,;•]/).at(-1).slice(-65);
+          const after = clause.slice(hit.index + hit.matchedSurface.length);
+          if (/\b(?:no|not using|without|lack of)\s+(?:prior\s+)?$/i.test(before)) continue;
+          const qualifier = before.match(/\b(beginner|basic|intermediate|advanced|expert)(?:[ -]level)?(?:\s+(?:proficiency|skills?|knowledge)(?:\s+(?:of|in))?)?\s*$/i)
+            || after.match(/^\s*[(–—:-]\s*(beginner|basic|intermediate|advanced|expert)\b/i);
+          const level = levels[qualifier?.[1]?.toLowerCase()] || 0;
+          const limited = level === 1 || exposure.test(before) || /^(?:\s+only)?\s+(?:basics|fundamentals)\b/i.test(after);
+          const name = phraseKey(hit.canonical);
+          const sources = found.get(name) || [];
+          const source = { excerpt: take(clause), section, surface: hit.matchedSurface, limited, level, label: hit.canonical };
           if (!sources.some(item => item.excerpt === source.excerpt)) sources.push(source);
-          found.set(hit.canonical, sources);
+          found.set(name, sources);
         }
       }
     };
-    for (const section of sections) if (["skills", "summary", "experience", "projects"].includes(section.canonical)) record(section.text, section.canonical);
+    for (const section of sections) if (["skills", "summary", "experience", "projects", "certifications"].includes(section.canonical)) record(section.text, section.canonical);
     for (const item of resume.experience) for (const bullet of item.bullets) record(bullet, "experience");
     for (const item of resume.projects) for (const bullet of item.bullets) record(bullet, "projects");
+    for (const item of resume.certifications || []) record(typeof item === "string" ? item : item.name || item.title, "certifications");
     return found;
   }
 
+  const requestedSkills = jd => [...jd.requiredSkills, ...jd.preferredSkills, ...jd.unspecifiedSkills];
   function skillRequirements(jd, evidence) {
     const requirements = [];
     for (const strength of ["required", "preferred", "unspecified"]) {
@@ -74,15 +109,16 @@
       for (const skill of standalone) {
         if (strength !== "required" && jd.standaloneSkills.required.includes(skill)) continue;
         if (strength === "unspecified" && jd.standaloneSkills.preferred.includes(skill)) continue;
-        const source = jd.evidence.find(item => item.field === strength + "Skills" && item.value === skill);
-        requirements.push({ strength, label: skill, source: source?.sourceText, ...compareSkill(skill, evidence) });
+        const source = jd.evidence.filter(item => item.field === strength + "Skills" && phraseKey(item.value) === phraseKey(skill))
+          .sort((a, b) => (levels[b.proficiency] || 0) - (levels[a.proficiency] || 0))[0];
+        requirements.push({ strength, label: skill, source: source?.sourceText, ...compareSkill(skill, evidence, source?.proficiency) });
       }
       for (const group of jd.alternativeGroups.filter(item => item.strength === strength)) {
         const stronger = strength === "required" ? [] : jd.standaloneSkills.required;
-        if (group.options.some(skill => standalone.includes(skill) || stronger.includes(skill))) continue;
+        if (group.options.some((skill, index) => !group.proficiencies?.[index] && (standalone.includes(skill) || stronger.includes(skill)))) continue;
         const label = group.options.join(" or ");
         if (requirements.some(item => key(item.label) === key(label))) continue;
-        const options = group.options.map(skill => ({ skill, ...compareSkill(skill, evidence) }));
+        const options = group.options.map((skill, index) => ({ skill, ...compareSkill(skill, evidence, group.proficiencies?.[index]) }));
         const best = [...options].sort((a, b) => statusPoints[b.status] - statusPoints[a.status])[0];
         requirements.push({ strength, label, source: group.label, options, ...best });
       }
@@ -108,7 +144,7 @@
 
   function evaluateExperience(jd, resume, title, now) {
     const dates = now.getUTCFullYear() * 12 + now.getUTCMonth();
-    const clauses = jd.qualificationClauses.filter(item => !["responsibilities", "benefits", "about_company"].includes(item.section));
+    const clauses = jd.qualificationClauses.filter(item => !item.kind && !["responsibilities", "benefits", "about_company", "about_role", "eligibility"].includes(item.section));
     const evaluated = clauses.flatMap(clause => {
       if (clause.strength === "negated" && !/\bno\s+(?:prior\s+)?experience(?:\s+is)?\s+required\b/i.test(clause.text)) return [];
       if (clause.strength === "unspecified" && !/^experience\s*:/i.test(clause.text) && !/\b(?:relevant|must|required|minimum)\b/i.test(clause.text)) return [];
@@ -147,22 +183,61 @@
     return [...new Map(evaluated.map(item => [[item.min, item.max, item.type, item.scope, item.strength].join("|"), item])).values()];
   }
 
+  const disciplineKey = text => {
+    const normalized = phraseKey(text).replace(/&/g, "and").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
+    return disciplineAliases.get(normalized) || normalized;
+  };
+
+  function educationParts(text) {
+    const levels = degreePatterns.filter(([, pattern]) => pattern.test(text)).map(([rank]) => rank);
+    const marker = text.match(/\b(?:in|major(?:ing)? in|discipline:)\s+(.+)/i);
+    const related = /\b(?:related (?:academic )?(?:field|discipline|degree)|equivalent)\b/i.test(text);
+    const field = (marker?.[1] || "").replace(/\s+or (?:above|higher)\b/gi, "")
+      .replace(/\s+(?:and|with)\s+(?:at least |minimum )?\d+.*$/i, "");
+    const disciplines = field.split(/[,;]|\s+or\s+|\s+and\/or\s+|\s+\/\s+/i)
+      .map(item => item.replace(/^\s*(?:or|and)\s+/i, "").replace(/\s+(?:is\s+)?(?:required|preferred|mandatory).*$/i, "")
+        .replace(/\s*\((?:[a-z]{2,5}|or related[^)]*)\)\s*$/i, "").trim())
+      .filter(item => item && !/^(?:(?:an?\s+)?related\b|(?:an?\s+)?equivalent\b)/i.test(item))
+      .map(disciplineKey).filter(Boolean);
+    return { levels, disciplines, related, minimum: /\b(?:at least|minimum|or higher|or above)\b/i.test(text) };
+  }
+
   function evaluateEducation(jd, resume) {
-    return jd.requiredEducation.filter(text => degree.test(text)).map(text => {
-      const accepted = disciplines.filter(pattern => pattern.test(text));
-      const higher = /\b(?:master|m\.?\s*(?:tech|sc|eng|ba)\b|ph\.?d|doctorate)/i;
-      const acceptsBachelor = /\b(?:bachelor|b\.?\s*(?:tech|sc|eng)\b|b\.e\b)/i.test(text);
-      const hasDegree = item => degree.test(item.degree) && (acceptsBachelor || !higher.test(text) || higher.test(item.degree));
-      const credential = resume.education.find(item => !item.pursuing && hasDegree(item) && (!accepted.length || accepted.some(pattern => pattern.test(item.degree + " " + (item.stream || "")))));
-      const equivalent = /\b(?:equivalent|related (?:discipline|field))\b/i.test(text);
-      return { label: take(text), status: credential ? "equivalent" : equivalent ? "unconfirmed" : "missing",
-        evidence: credential ? { section: "education", excerpt: take(credential.degree + (credential.stream && !key(credential.degree).includes(key(credential.stream)) ? " — " + credential.stream : "")) } : null };
+    const clauses = jd.qualificationClauses.filter(item => item.kind === "education");
+    return clauses.map(({text, strength}) => {
+      const alternatives = text.split(/\s+or\s+(?=(?:an?\s+)?(?:bachelor|master|associate|doctorate|[bm]\.(?:tech|sc|des)|ph\.?d)\b)/i)
+        .map(educationParts);
+      const accepted = [...new Set(alternatives.flatMap(option => option.disciplines))];
+      const related = alternatives.some(option => option.related);
+      const records = resume.education.filter(item => item.degree && !item.pursuing).map(item => {
+        const rank = degreePatterns.find(([, pattern]) => pattern.test(item.degree))?.[0];
+        const inlineField = item.degree.match(/\bin\s+(.+)/i)?.[1];
+        const trailing = inlineField || degreePatterns.reduce((value, [, pattern]) => value.replace(pattern, ""), item.degree)
+          .replace(/^\s*(?:degree|of (?:science|arts|design|engineering|technology|commerce|education))?\s*(?:in|,|[-–—])?\s*/i, "");
+        const fields = [...new Set([item.stream, trailing].filter(Boolean).map(disciplineKey))];
+        return alternatives.map(option => {
+          const level = Boolean(rank && (option.levels.length ? option.levels.some(wanted => rank === wanted || option.minimum && rank > wanted) : rank >= 3));
+          const discipline = option.disciplines.length ? fields.some(field => option.disciplines.includes(field)) : !option.related;
+          return { item, level, discipline, fields };
+        });
+      }).flat();
+      const full = records.find(record => record.level && record.discipline);
+      const closest = full || records.find(record => record.level) || records.find(record => record.discipline) || records[0];
+      const levelStatus = closest?.level ? "met" : "missing";
+      const disciplineStatus = closest?.discipline ? (accepted.length ? "met" : "not specified") :
+        related || closest?.level && !closest.fields.length ? "unconfirmed" : "missing";
+      const reason = "Degree level " + levelStatus + ". Discipline " + disciplineStatus +
+        (accepted.length ? " (accepted: " + accepted.join(", ") + ")" : "") + ".";
+      const excerpt = closest && [closest.item.degree, closest.item.stream && !key(closest.item.degree).includes(key(closest.item.stream)) ? closest.item.stream : ""].filter(Boolean).join(" — ");
+      return { label: take(text), strength, status: full ? "equivalent" : disciplineStatus === "unconfirmed" ? "unconfirmed" : "missing",
+        levelStatus, disciplineStatus, reason, source: reason,
+        evidence: excerpt ? { section: "education", excerpt: take(excerpt + ". " + reason) } : { section: "education", excerpt: reason } };
     });
   }
 
   function evaluateOther(jd, resume) {
-    return jd.qualificationClauses.filter(item => item.strength === "required" &&
-      /\b(?:work authori[sz]ation|visa sponsorship|security clearance|driver.s licen[cs]e|certified|certification|weekend|night shifts?|relocat)/i.test(item.text))
+    return jd.qualificationClauses.filter(item => ["required", "eligibility"].includes(item.strength) && item.kind !== "skill" &&
+      /\b(?:work authori[sz]ation|visa sponsorship|security clearance|driver.s licen[cs]e|certified|certification|weekend|night shifts?|relocat|notice period|must (?:currently )?(?:reside|live|be based))/i.test(item.text))
       .map(item => {
         const cert = resume.certifications.find(record => {
           const title = typeof record === "string" ? record : record.name || record.title;
@@ -220,9 +295,9 @@
     const normalizedTitle = jd.jobTitle.replace(/\s*\([^)]*\)\s*$/, "");
     const role = Intelligence.resolve(title.replace(/\s*\([^)]*\)\s*$/, ""));
     const sections = Sections.detectSections(resume.normalizedText, "resume");
-    const evidence = skillEvidence(resume, sections);
+    const evidence = skillEvidence(resume, sections, requestedSkills(jd));
     const unscoredClauses = [...new Set(jd.qualificationClauses.filter(item =>
-      ["required", "preferred"].includes(item.strength) && !degree.test(item.text) &&
+      ["required", "preferred", "eligibility"].includes(item.strength) && !item.kind && !degree.test(item.text) &&
       !/\byears?\b/i.test(item.text) && !Taxonomy.extractSkillsFromText(item.text).length
     ).map(item => take(item.text)))];
     const skillRows = skillRequirements(jd, evidence);
@@ -238,8 +313,8 @@
     const groups = {
       required: skillRows.filter(item => item.strength === "required"),
       experience: experience.filter(item => item.strength !== "preferred"),
-      alignment, preferred: [...skillRows.filter(item => item.strength === "preferred"), ...experience.filter(item => item.strength === "preferred")],
-      education, other
+      alignment, preferred: [...skillRows.filter(item => item.strength === "preferred"), ...experience.filter(item => item.strength === "preferred"), ...education.filter(item => item.strength === "preferred")],
+      education: education.filter(item => item.strength !== "preferred"), other
     };
     const breakdown = Object.entries(groups).map(([id, rows]) => {
       const value = row => row.months !== undefined && row.status !== "exact"
@@ -250,11 +325,11 @@
     const applicable = breakdown.filter(item => item.percent !== null);
     const coverage = applicable.reduce((sum, row) => sum + row.weight, 0);
     const score = coverage ? Math.round(applicable.reduce((sum, row) => sum + row.percent * row.weight, 0) / coverage) : null;
-    const gaps = [...groups.experience, ...education, ...other, ...groups.required].filter(item => missing.has(item.status));
+    const gaps = [...groups.experience, ...groups.education, ...other, ...groups.required].filter(item => missing.has(item.status));
     const readiness = assessDocument(resume, sections, layout, fileType);
     const summaries = summaryOptions(resume, evidence, role);
     const summarySkills = [...evidence].filter(([, sources]) => sources.some(item => item.section === "summary"));
-    const summaryOnly = summarySkills.filter(([, sources]) => sources.every(item => item.section === "summary")).map(([skill]) => skill);
+    const summaryOnly = summarySkills.filter(([, sources]) => sources.every(item => item.section === "summary")).map(([, sources]) => sources[0].label);
     const clauses = resume.summary.split(/(?<=[.!?])\s+/).map(text => key(text).replace(/[^a-z0-9 ]/g, "")).filter(Boolean);
     const summaryChecks = [];
     if (summaryOnly.length) summaryChecks.push("Summary-only skill claims to corroborate where possible: " + summaryOnly.join(", ") + ".");
@@ -268,15 +343,15 @@
     }));
     if (!resume.summary) recommendations.push({ issue: "No distinct summary", evidence: "No summary section was extracted.", severity: "Resume writing", action: "Use the documented experience, projects or education to write a short summary." });
     const transferables = [...evidence.entries()].filter(([skill, sources]) =>
-      sources.some(source => !source.limited) && !skillRows.some(row => row.label === skill || row.options?.some(option => option.skill === skill)))
-      .map(([skill, sources]) => ({ label: skill, evidence: sources.find(source => !source.limited) }));
+      sources.some(source => !source.limited) && !skillRows.some(row => phraseKey(row.label) === skill || row.options?.some(option => phraseKey(option.skill) === skill)))
+      .map(([skill, sources]) => ({ label: sources[0].label || skill, evidence: sources.find(source => !source.limited) }));
     return { score, breakdown, coverage, gaps, readiness, recommendations, skillRows, transferables, experience, education, other, unscoredClauses,
       originalTitle: jd.jobTitle, normalizedRole: role?.title || titleOverride || normalizedTitle, titleOverride,
       summaries, summaryChecks, summary: take(resume.summary, 1600) };
   }
   function assessQualifications(candidate, jd, title, now = new Date()) {
     const sections = [{ canonical: "skills", text: candidate.skills.join("\n") }];
-    const evidence = skillEvidence(candidate, sections);
+    const evidence = skillEvidence(candidate, sections, requestedSkills(jd));
     return {
       skills: skillRequirements(jd, evidence),
       experience: evaluateExperience(jd, candidate, title || jd.jobTitle, now),

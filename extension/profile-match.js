@@ -22,6 +22,7 @@ function profileEvidence(profile, now) {
     }));
   return {
     skills: claims(profile.skills),
+    certifications: [...list(profile.certificationsList), ...list(profile.certifications)],
     experience: (list(profile.experienceList).length ? profile.experienceList : list(profile.experience))
       .filter(row => row && text(row.role || row.title || row.jobTitle))
       .map(row => ({
@@ -75,7 +76,7 @@ function workConditions(profile, jd) {
     if (["benefits", "about_company", "responsibilities"].includes(clause.section)) continue;
     const label = clause.text;
     const preferred = clause.strength === "preferred";
-    const required = clause.strength === "required" || clause.strength === "negated";
+    const required = ["required", "eligibility", "negated"].includes(clause.strength);
     if (!preferred && !required) continue;
     const add = (category, status, evidence = "") => rows.push(row(preferred ? "preferred" : category, label, status, evidence, !preferred));
     const days = /\b(?:within|maximum(?: of)?|at most|no more than|up to)\s+(\d+)\s+days\b/i.exec(label);
@@ -137,7 +138,7 @@ export function assessProfileMatch(job, profile, now = new Date()) {
         globalThis.JXA_SkillTaxonomy?.extractSkillsFromText(item.label).length ? "unknown" :
         item.status === "partial" ? "conflict" : sharedStatus(item.status),
       item.records.length ? `${item.months} months of dated role experience found` : "", item.strength !== "preferred")),
-    ...assessment.education.map(item => row("education", item.label, sharedStatus(item.status), item.evidence?.excerpt, true)),
+    ...assessment.education.map(item => row(item.strength === "preferred" ? "preferred" : "education", item.label, sharedStatus(item.status), item.evidence?.excerpt, item.strength !== "preferred")),
     ...workConditions(profile, jd)
   ];
   const unique = [...new Map(rows.map(item => [`${item.category}:${key(item.label)}`, item])).values()];

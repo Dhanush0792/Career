@@ -511,6 +511,7 @@ function populateCareerRows(profile) {
         if (kind === "boolean") {
           input.type = "checkbox";
           input.checked = Boolean(record[key]);
+          label.classList.add("career-record-checkbox");
         } else {
           if (kind === "url") input.type = "url";
           if (kind === "lines") input.rows = 3;
@@ -525,7 +526,7 @@ function populateCareerRows(profile) {
       }
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "btn btn-outline";
+      remove.className = "career-record-remove";
       remove.textContent = `Remove ${definition.singular}`;
       remove.addEventListener("click", () => {
         if (!window.confirm(`Remove this ${definition.singular} from Career Profile?`)) return;
@@ -797,8 +798,50 @@ function toggleEmploymentFields() {
   }
 }
 
-// ── Auto-Save Engine (Instant & Debounced to LocalStorage) ───────────────────
+// ── Auto-Save Engine (Instant Local + Background Cloud Sync) ─────────────────
 let autoSaveTimer = null;
+let cloudAutoSyncTimer = null;
+let backgroundSyncInFlight = false;
+
+async function syncPendingProfileInBackground() {
+  if (backgroundSyncInFlight || typeof saveProfile !== 'function') return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    if (typeof window.setTopbarSyncState === 'function') window.setTopbarSyncState('offline', 'Offline');
+    return;
+  }
+  const current = extractCurrentFormProfile();
+  if (!current.fullName || !current.email) return;
+  if (typeof JXA_CareerRecords !== 'undefined' && JXA_CareerRecords.validate(current).length) return;
+
+  const saveDot = document.getElementById('bottom-save-dot');
+  const saveText = document.getElementById('bottom-save-status');
+  backgroundSyncInFlight = true;
+  if (saveDot) saveDot.style.background = '#635BFF';
+  if (saveText) saveText.textContent = 'Syncing changes to Supabase cloud...';
+  if (typeof window.setTopbarSyncState === 'function') window.setTopbarSyncState('syncing', 'Syncing...');
+
+  try {
+    const res = await saveProfile(current);
+    if (res.syncedToCloud) {
+      if (saveDot) saveDot.style.background = 'var(--success)';
+      if (saveText) saveText.textContent = '✓ All changes synced to Supabase cloud';
+    } else if (res.status === 409) {
+      if (saveDot) saveDot.style.background = '#AD252D';
+      if (saveText) saveText.textContent = 'Sync conflict. Your edits remain saved on this device.';
+      const conflictBtn = document.getElementById('profile-conflict-review');
+      if (conflictBtn) conflictBtn.hidden = false;
+    } else if (res.offline) {
+      if (saveDot) saveDot.style.background = '#F5A623';
+      if (saveText) saveText.textContent = 'Saved locally (offline — will auto-sync when online)';
+    } else {
+      if (saveDot) saveDot.style.background = '#F5A623';
+      if (saveText) saveText.textContent = 'Saved locally (cloud sync pending)';
+    }
+  } finally {
+    backgroundSyncInFlight = false;
+  }
+}
+
 function triggerAutoSave() {
   const saveDot = document.getElementById('bottom-save-dot');
   const saveText = document.getElementById('bottom-save-status');
@@ -807,6 +850,8 @@ function triggerAutoSave() {
   if (saveText) saveText.textContent = 'Saving changes locally...';
 
   clearTimeout(autoSaveTimer);
+  clearTimeout(cloudAutoSyncTimer);
+  cloudAutoSyncTimer = null;
   autoSaveTimer = setTimeout(() => {
     autoSaveTimer = null;
     try {
@@ -828,9 +873,21 @@ function triggerAutoSave() {
         version: previous.version || 0, origin: 'local', pending: true
       }));
 
-      if (saveDot) saveDot.style.background = 'var(--success)';
-      if (saveText) saveText.textContent = 'All changes saved locally';
+      const canAutoCloud = Boolean(current.fullName && current.email &&
+        !(typeof JXA_CareerRecords !== 'undefined' && JXA_CareerRecords.validate(current).length));
+      if (saveDot) saveDot.style.background = '#F5A623';
+      if (saveText) saveText.textContent = canAutoCloud ? 'Saved locally (pending cloud sync)' : 'All changes saved locally';
+      if (typeof window.setTopbarSyncState === 'function') {
+        window.setTopbarSyncState(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'syncing',
+          typeof navigator !== 'undefined' && !navigator.onLine ? 'Offline' : 'Sync pending');
+      }
       updateProfileCompleteness();
+      if (canAutoCloud) {
+        cloudAutoSyncTimer = setTimeout(() => {
+          cloudAutoSyncTimer = null;
+          syncPendingProfileInBackground().catch(() => {});
+        }, 1400);
+      }
     } catch (err) {
       console.warn("Auto-save error:", err);
     }
@@ -932,6 +989,8 @@ async function saveCloudProfile() {
 
   clearTimeout(autoSaveTimer);
   autoSaveTimer = null;
+  clearTimeout(cloudAutoSyncTimer);
+  cloudAutoSyncTimer = null;
   const res = await saveProfile(currentProfile);
 
   if (res.syncedToCloud) {

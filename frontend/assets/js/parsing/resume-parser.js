@@ -22,8 +22,8 @@
 
   const DEGREE_PATTERNS = [
     { level: "PhD", re: /\b(?:Ph\.?D\.?|Doctor\s+of\s+Philosophy|Doctorate)\b/i },
-    { level: "Masters", re: /\b(?:M\.?Tech\.?|M\.?E\.?|M\.?S\.?|M\.?Sc\.?|MCA|MBA|Master\s+of\s+(?:Technology|Engineering|Science|Computer\s+Applications|Business\s+Administration|Arts|Commerce))\b/i },
-    { level: "Graduation", re: /\b(?:B\.?Tech\.?|B\.?E\.?|B\.?Sc\.?|B\.?Com\.?|B\.?A\.?|BCA|BBA|Bachelor\s+of\s+(?:Technology|Engineering|Science|Commerce|Arts|Computer\s+Applications|Business\s+Administration))\b/i },
+    { level: "Masters", re: /\b(?:M\.?Tech\.?|M\.?E\.?|M\.?S\.?|M\.?Sc\.?|MCA|MBA|M\.?Des\.?|M\.?Com\.?|M\.?Ed\.?|Master\s+of\s+(?:Technology|Engineering|Science|Computer\s+Applications|Business\s+Administration|Arts|Commerce|Design|Education))\b/i },
+    { level: "Graduation", re: /\b(?:B\.?Tech\.?|B\.?E\.?|B\.?Sc\.?|B\.?Com\.?|B\.?A\.?|BCA|BBA|B\.?Des\.?|B\.?FA\.?|B\.?Ed\.?|Bachelor\s+of\s+(?:Technology|Engineering|Science|Commerce|Arts|Computer\s+Applications|Business\s+Administration|Design|Fine\s+Arts|Education)|Associate(?:'s)?\s+Degree)\b/i },
     { level: "Diploma", re: /\b(?:Diploma|Polytechnic|PG\s+Diploma)\b/i },
     { level: "Class 12", re: /\b(?:Intermediate|Higher\s+Secondary|Senior\s+Secondary|Class\s*XII|Class\s*12|12th|HSC|PUC|Pre-University)\b/i },
     { level: "Class 10", re: /\b(?:SSC|SSLC|Matriculation|Secondary\s+School|Class\s*X\b|Class\s*10|10th)\b/i }

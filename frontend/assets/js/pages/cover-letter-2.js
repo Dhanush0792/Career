@@ -23,116 +23,6 @@ let userProfile = {};
 let generatedLatex = '';
 let autoSaveTimeout = null;
 
-// Role Library same as Resume Builder
-const ROLE_SUMMARIES = {
-  sde: {
-    student: {
-      summary: "Proactive Computer Science student with strong fundamentals in data structures, algorithms, and full-stack software development. Proficient in designing responsive web applications and writing clean, scalable, object-oriented code. Seeking an entry-level Software Development Engineer role to build high-performance systems."
-    },
-    fresher: {
-      summary: "Goal-driven Computer Science graduate equipped with robust programming capabilities in modern frameworks and backend API design. Demonstrated competence through academic capstone projects, clean architecture practices, and unit testing. Seeking an entry-level SDE role to engineer resilient software solutions."
-    },
-    experienced: {
-      summary: "Results-oriented Software Development Engineer with extensive experience architecting distributed systems, scalable microservices, and high-throughput APIs. Proven track record of optimizing database performance, improving latency by 35%, and leading Agile engineering sprints to deliver mission-critical software."
-    }
-  },
-  junior_developer: {
-    student: {
-      summary: "Enthusiastic developer student skilled in modern web technologies including JavaScript, HTML5, CSS3, and Git version control. Experienced in collaborating on team coding projects, translating wireframes into functional interfaces, and debugging fullstack code. Eager to contribute to rapid development cycles."
-    },
-    fresher: {
-      summary: "Adaptable Junior Developer with foundational expertise in frontend and backend software development and relational databases. Quick learner adept at code reviews, continuous integration pipelines, and component-driven development. Dedicated to delivering clean, maintainable code within engineering teams."
-    },
-    experienced: {
-      summary: "Dynamic Junior Developer with demonstrated hands-on experience building production features, resolving critical bugs, and integrating third-party RESTful APIs. Adept at cross-functional teamwork, Agile development, and implementing responsive UI components with high test coverage."
-    }
-  },
-  java_python_c_cpp: {
-    student: {
-      summary: "Analytical engineering student focused on low-level systems programming, object-oriented software engineering, and multithreaded design. Highly proficient in Java, Python, and C/C++ with experience creating high-efficiency algorithms and data pipelines. Seeking a core software developer opportunity."
-    },
-    fresher: {
-      summary: "Motivated software engineering graduate with specialized proficiency in Java, Python, and C++ application design. Solid understanding of memory management, database connectivity, and backend system optimization. Eager to engineer high-reliability, enterprise-grade software products."
-    },
-    experienced: {
-      summary: "Senior backend developer specializing in core Java, Python microservices, and high-concurrency C/C++ systems engineering. Proven success in reducing memory footprints, architecting fault-tolerant backend infrastructure, and integrating cloud computing pipelines for enterprise scale."
-    }
-  },
-  content_manager: {
-    student: {
-      summary: "Creative communications and marketing student skilled in content strategy, digital copy writing, and multi-channel publication. Experienced in leveraging analytics to refine brand voice, optimize user engagement, and produce compelling multimedia assets across social platforms."
-    },
-    fresher: {
-      summary: "Resourceful Content Manager graduate with strong expertise in editorial planning, SEO content optimization, and digital campaign execution. Proven ability to produce data-backed narratives, improve organic search reach, and maintain unified brand messaging across digital touchpoints."
-    },
-    experienced: {
-      summary: "Strategic Content Manager with extensive background orchestrating comprehensive editorial calendars, enterprise CMS workflows, and high-converting marketing campaigns. Track record of growing organic search traffic by 40% and aligning content outputs with company revenue targets."
-    }
-  },
-  video_editor: {
-    student: {
-      summary: "Visual storytelling student proficient in Adobe Premiere Pro, After Effects, DaVinci Resolve, and audio mastering. Skilled in creating dynamic short-form videos, pacing narratives, and applying color grading to maximize digital viewer retention across modern platforms."
-    },
-    fresher: {
-      summary: "Creative Video Editor and motion designer skilled in end-to-end post-production, sound design, and promotional video creation. Highly proficient in pacing, visual effects, and exporting multi-platform assets that drive high viewer engagement metrics."
-    },
-    experienced: {
-      summary: "Accomplished Video Editor with extensive experience delivering commercial-grade video campaigns, high-retention social content, and advanced motion graphics. Proven ability to lead post-production pipelines, manage visual asset libraries, and enhance brand identity through compelling visual media."
-    }
-  },
-  senior_developer: {
-    student: {
-      summary: "Advanced graduate researcher in computer systems and software architecture, skilled in distributed cloud computing and scalable algorithms. Experienced in leading open-source projects, mentoring junior developers, and designing fault-tolerant prototypes for complex engineering domains."
-    },
-    fresher: {
-      summary: "High-achieving computer science master's graduate with in-depth knowledge of distributed computing, cloud microservices, and system reliability engineering. Eager to take ownership of end-to-end feature delivery, architectural reviews, and high-impact technology implementations."
-    },
-    experienced: {
-      summary: "Strategic Senior Developer and Technical Architect with proven history of leading engineering squads, spearheading cloud migrations, and establishing scalable engineering standards. Expert in reducing cloud infrastructure costs, designing decoupled microservices, and mentoring engineering teams."
-    }
-  },
-  marketing: {
-    student: {
-      summary: "Data-informed business marketing student skilled in digital advertising, social media analytics, and campaign funnel optimization. Experienced in conducting customer market research, A/B testing ad creatives, and crafting targeted email marketing sequences to boost conversion rates."
-    },
-    fresher: {
-      summary: "Proactive Marketing graduate with strong analytical skills in Google Analytics, paid search, SEO strategy, and inbound lead generation. Adept at building customer acquisition funnels, managing campaign budgets, and translating performance data into actionable growth strategies."
-    },
-    experienced: {
-      summary: "Performance Marketing Specialist with proven background driving multi-channel growth, customer acquisition, and ROI optimization. Track record of scaling digital marketing budgets, increasing customer lifetime value by 25%, and launching viral brand awareness campaigns."
-    }
-  },
-  customer_care: {
-    student: {
-      summary: "Empathetic student communicator with exceptional interpersonal skills, active listening capabilities, and conflict resolution techniques. Passionate about delivering memorable customer experiences, managing ticketing workflows, and solving user queries with high accuracy and speed."
-    },
-    fresher: {
-      summary: "Customer-first graduate equipped with strong verbal and written communication skills and CRM software proficiency. Skilled in handling complex customer inquiries, providing proactive troubleshooting, and maintaining top-tier customer satisfaction ratings."
-    },
-    experienced: {
-      summary: "Dedicated Customer Care Specialist and Team Lead with deep experience managing support operations, reducing ticket resolution time by 30%, and coaching support agents. Expert in escalation management, CRM workflows, and driving long-term customer retention."
-    }
-  },
-  business_executive: {
-    student: {
-      summary: "Strategic management student focused on corporate finance, sales pipeline development, and market penetration models. Skilled in analyzing competitive landscapes, drafting client pitch decks, and identifying operational cost-saving opportunities."
-    },
-    fresher: {
-      summary: "Ambitious Business graduate with strong competencies in business analytics, B2B client communications, and strategic planning. Eager to drive revenue growth, cultivate strategic client relationships, and optimize daily operational execution."
-    },
-    experienced: {
-      summary: "Results-driven Business Operations Executive with background leading revenue strategy, corporate partnerships, and operational scaling. Proven track record of closing high-value client contracts, streamlining internal processes, and exceeding annual growth targets."
-    }
-  }
-};
-
-const PREDEFINED_SUMMARIES = {
-  technical: "I would welcome the chance to discuss how my skills could contribute to the technical work of your team.",
-  executive: "I would value a discussion about the team's priorities and where I could contribute.",
-  narrative: "I would welcome a conversation about what drew me to this opportunity and how my background relates to the work.",
-  pivot: "I would welcome a chance to explain how my existing skills could transfer to this role."
-};
-
 function addLog(text, cls = '') {
   const line = document.createElement('div');
   line.className = 'console-line ' + cls;
@@ -203,20 +93,6 @@ document.getElementById('opt-enclosure').addEventListener('change', (e) => {
     if (cl.latexCode) {
       generatedLatex = cl.latexCode;
       latexPreview.textContent = cl.latexCode;
-    }
-    
-    // Rerender pre-defined summaries list if custom_role is populated
-    if (cl.customRoleSummary) {
-      PREDEFINED_SUMMARIES["custom_role"] = cl.customRoleSummary;
-      const displayRole = String(cl.role || "Preset").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      document.getElementById('summary-select').innerHTML = `
-        <option value="">-- Choose pre-defined summaries --</option>
-        <option value="custom_role" ${cl.summarySelect === 'custom_role' ? 'selected' : ''}>${displayRole} Summary Preset</option>
-        <option value="technical" ${cl.summarySelect === 'technical' ? 'selected' : ''}>Technical Focus (React, Node, Cloud architecture)</option>
-        <option value="executive" ${cl.summarySelect === 'executive' ? 'selected' : ''}>Managerial & Executive Focus (Metrics, strategy, scaling)</option>
-        <option value="narrative" ${cl.summarySelect === 'narrative' ? 'selected' : ''}>Storyteller Hook (Self-taught journey, user-centric engineering)</option>
-        <option value="pivot" ${cl.summarySelect === 'pivot' ? 'selected' : ''}>Career Transition (Transferable skills, adaptability)</option>
-      `;
     }
     
     updateAtsScore();
@@ -292,7 +168,7 @@ function showCoverLetterIntake() {
   const roleVal = document.getElementById("role-input")?.value || userProfile?.targetRole || "";
   const expVal = document.getElementById("cl-experience-level")?.value || "Fresher";
   const tmplVal = "auto";
-  const pitchVal = document.getElementById("summary-select")?.value || "technical";
+  const pitchVal = document.getElementById("summary-select")?.value || "custom_role";
   const jdVal = document.getElementById("jd-input")?.value || "";
 
   if (document.getElementById("intake-cl-company")) document.getElementById("intake-cl-company").value = companyVal;
@@ -369,7 +245,7 @@ function syncCoverLetterIntake() {
     }
     rEl.value = role;
     if (document.getElementById("subject-input")) {
-      document.getElementById("subject-input").value = `RE: Application for ${role} role`;
+      document.getElementById("subject-input").value = `Application for ${role}`;
     }
   }
   if (exp && document.getElementById("cl-experience-level")) {
@@ -426,7 +302,7 @@ function triggerAutoSave() {
       jdText: '',
       richText: richPreview.innerHTML,
       latexCode: generatedLatex,
-      customRoleSummary: PREDEFINED_SUMMARIES["custom_role"] || ""
+      customRoleSummary: ""
     };
     
     userProfile.coverLetter = coverLetterData;
@@ -479,9 +355,6 @@ function updateFieldsFromSync(cl) {
   updateVal('enclosure-input', cl.enclosureText);
   updateVal('jd-input', cl.jdText);
   
-  if (cl.customRoleSummary) {
-    PREDEFINED_SUMMARIES["custom_role"] = cl.customRoleSummary;
-  }
   
   updateVal('summary-select', cl.summarySelect);
   
@@ -670,52 +543,25 @@ ${d.enclosureLine ? `Enclosures: ${escapeLatex(d.enclosureLine)}` : ''}
 // Build current letter data payload
 function getCoverLetterPayloadData() {
   const company = document.getElementById('company-input')?.value.trim() || '';
-  const role = document.getElementById('role-input')?.value.trim() || userProfile.targetRole || (userProfile.targetRoles ? userProfile.targetRoles.split(',')[0].trim() : '') || '';
+  const savedTargets = Array.isArray(userProfile.targetRoles) ? userProfile.targetRoles : String(userProfile.targetRoles || '').split(',');
+  const role = document.getElementById('role-input')?.value.trim() || userProfile.targetRole || savedTargets.find(item => typeof item === 'string' && item.trim()) || '';
   const templateId = document.getElementById('template-select')?.value || '01';
   const today = new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  const summaryKey = document.getElementById('summary-select')?.value || '';
-  // Prioritize user's own authentic professional summary, unless they specifically chose a predefined template pitch
-  const profileSummary = userProfile.summary || '';
-  const summaryBody = [profileSummary, summaryKey !== 'custom_role' ? PREDEFINED_SUMMARIES[summaryKey] : '']
-    .filter(Boolean).join(' ');
-
-  // Extract candidate profile details with clean fallbacks
-  const candName = userProfile.fullName || '';
-  const candEmail = userProfile.email || '';
-  const candPhone = userProfile.phone || '';
-  const candLinkedin = userProfile.linkedin || '';
-  const candPortfolio = userProfile.portfolio || userProfile.github || '';
-
-  // Tailor bodyParagraph2 using user's real skills if available
-  let skillsMention = '';
-  if (userProfile.skills) {
-    const skillList = typeof userProfile.skills === 'string' ? userProfile.skills.split(',').map(s => s.trim()).filter(Boolean) : (Array.isArray(userProfile.skills) ? userProfile.skills : []);
-    if (skillList.length > 0) {
-      skillsMention = skillList.slice(0, 5).join(', ');
-    }
-  }
-
-  return {
-    templateId,
-    fullName: candName,
-    email: candEmail,
-    phone: candPhone,
-    linkedinUrl: candLinkedin,
-    portfolioUrl: candPortfolio,
-    date: today,
-    recipientName: document.getElementById('recipient-name')?.value.trim() || 'Hiring Team',
-    recipientTitle: document.getElementById('recipient-title')?.value.trim() || 'Hiring Manager',
+  const input = id => document.getElementById(id)?.value.trim() || '';
+  const letter = JXA_CoverLetterContent.create(userProfile, {
+    role,
     companyName: company,
-    companyAddress: document.getElementById('recipient-address')?.value.trim() || '',
-    subjectLine: document.getElementById('opt-subject')?.checked ? (document.getElementById('subject-input')?.value.trim() || `RE: Application for ${role || 'the open role'}`) : '',
-    salutation: `Dear ${document.getElementById('recipient-name')?.value.trim() || 'Hiring Team'},`,
-    openingParagraph: `I am writing to apply for ${role ? 'the ' + role + ' position' : 'an open position'}${company ? ' at ' + company : ''}.`,
-    bodyParagraph1: summaryBody,
-    bodyParagraph2: skillsMention ? `My skills include ${skillsMention}.` : '',
-    closingParagraph: 'Thank you for considering my application. I would welcome the opportunity to discuss the role with you.',
-    signOff: 'Sincerely,',
-    enclosureLine: document.getElementById('opt-enclosure')?.checked ? document.getElementById('enclosure-input')?.value.trim() : ''
+    recipientName: input('recipient-name'),
+    recipientTitle: input('recipient-title'),
+    recipientAddress: input('recipient-address'),
+    subjectLine: document.getElementById('opt-subject')?.checked ? input('subject-input') || undefined : '',
+    tone: input('summary-select'),
+    experienceLevel: input('cl-experience-level') || userProfile.employmentStatus
+  });
+  return {
+    ...letter, templateId, date: today,
+    enclosureLine: document.getElementById('opt-enclosure')?.checked ? input('enclosure-input') : ''
   };
 }
 
@@ -734,56 +580,16 @@ function updateLivePreview() {
   updateAtsScore();
 }
 
-// Role selection changes: updates summary preset and triggers instant preview
 function handleCoverLetterRoleSelection() {
-  const role = document.getElementById("role-input").value;
-  if (!role) {
-    updateLivePreview();
-    return;
-  }
-  
-  // Update subject line automatically
-  document.getElementById('subject-input').value = `RE: Application for ${role} role`;
-  
-  // Look up library key
-  let libKey = "sde";
-  if (role === "SDE") libKey = "sde";
-  else if (role === "Junior Developer") libKey = "junior_developer";
-  else if (role === "Java/Python/C/C++ Developer") libKey = "java_python_c_cpp";
-  else if (role === "Content Manager") libKey = "content_manager";
-  else if (role === "Video Editor") libKey = "video_editor";
-  else if (role === "Senior Developer") libKey = "senior_developer";
-  else if (role === "Marketing Specialist") libKey = "marketing";
-  else if (role === "Customer Care Executive") libKey = "customer_care";
-  else if (role === "Business Executive") libKey = "business_executive";
-
-  const expLevelEl = document.getElementById("cl-experience-level");
-  const expLevel = expLevelEl ? expLevelEl.value.toLowerCase() : (userProfile.employmentStatus || "Fresher").toLowerCase();
-
-  if (ROLE_SUMMARIES[libKey]) {
-    const selected = ROLE_SUMMARIES[libKey][expLevel] || ROLE_SUMMARIES[libKey]["fresher"] || {};
-    
-    // Inject custom preset summary
-    PREDEFINED_SUMMARIES["custom_role"] = selected.summary || "";
-    document.getElementById('summary-select').innerHTML = `
-      <option value="">-- Choose pre-defined summaries --</option>
-      <option value="custom_role" selected>${role} Summary Preset</option>
-      <option value="technical">Technical Focus (React, Node, Cloud architecture)</option>
-      <option value="executive">Managerial & Executive Focus (Metrics, strategy, scaling)</option>
-      <option value="narrative">Storyteller Hook (Self-taught journey, user-centric engineering)</option>
-      <option value="pivot">Career Transition (Transferable skills, adaptability)</option>
-    `;
-    
-    addLog(`[ROLE_SELECTION] Loaded summary preset for: ${role} (${expLevel})`, 'info');
-  }
-
+  const role = document.getElementById('role-input').value.trim();
+  if (role) document.getElementById('subject-input').value = 'Application for ' + role;
   updateLivePreview();
   triggerAutoSave();
 }
 
 function applyPredefinedSummary() {
   const val = document.getElementById('summary-select').value;
-  if (val && PREDEFINED_SUMMARIES[val]) {
+  if (val) {
     addLog(`[UI_INPUT] Applied pitch summary preset: ${val}`);
   }
   updateLivePreview();
@@ -897,7 +703,7 @@ function buildCoverLetterHtml(data) {
     headerHtml = `<div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:3px solid #0A1630; border-bottom:1px solid #CBD5E1; padding:12px 0; margin-bottom:22px;">
       <div>
         <div style="font-size:18px; font-weight:700; color:#0A1630;">${data.fullName}</div>
-        <div style="font-size:11.5px; color:#475569;">${data.email} · ${data.phone}</div>
+        <div style="font-size:11.5px; color:#475569;">${[data.email, data.phone].filter(Boolean).join(' · ')}</div>
       </div>
       <div style="text-align:right; font-size:11px; color:#64748B;">
         ${data.linkedinUrl ? `<div>${data.linkedinUrl}</div>` : ''}
@@ -918,7 +724,7 @@ function buildCoverLetterHtml(data) {
     headerHtml = `<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:12px; margin-bottom:20px;">
       <div>
         <div style="font-size:17px; font-weight:700; color:#0A1630;">${data.fullName}</div>
-        <div style="font-size:11.5px; color:#64748B;">${data.email} · ${data.phone}</div>
+        <div style="font-size:11.5px; color:#64748B;">${[data.email, data.phone].filter(Boolean).join(' · ')}</div>
       </div>
       <span style="font-size:10.5px; font-weight:600; color:#5B4BFF; background:#EEF2FF; padding:4px 9px; border-radius:999px;">Candidate Application</span>
     </div>`;
@@ -931,7 +737,7 @@ function buildCoverLetterHtml(data) {
   } else {
     headerHtml = `<div style="text-align:right; margin-bottom:20px; border-bottom:1.5px solid #e2e8f0; padding-bottom:12px;">
       <strong style="font-size:16px; letter-spacing:0.02em; color:#0A2540;">${data.fullName}</strong><br>
-      <span style="font-size:12px; color:#475569;">${data.email} | ${data.phone}</span><br>
+      <span style="font-size:12px; color:#475569;">${[data.email, data.phone].filter(Boolean).join(' · ')}</span><br>
       ${data.linkedinUrl ? `<span style="font-size:11px; color:#64748b;">${data.linkedinUrl}</span><br>` : ''}
       ${data.portfolioUrl ? `<span style="font-size:11px; color:#64748b;">${data.portfolioUrl}</span>` : ''}
     </div>`;
@@ -944,20 +750,20 @@ function buildCoverLetterHtml(data) {
     <div style="${fontStyle} ${compact} color:#1a1a1a;">
       ${headerHtml}
       <div style="margin-bottom:12px; font-size:12px; color:#475569;">${data.date}</div>
-      <div style="margin-bottom:16px; font-size:12.5px; color:#1e293b;">
-        <strong>${data.recipientName}</strong><br>
-        ${data.recipientTitle}<br>
-        <strong>${data.companyName}</strong><br>
-        ${data.companyAddress}
-      </div>
+      ${[data.recipientName && `<strong>${data.recipientName}</strong>`, data.recipientTitle,
+          data.companyName && `<strong>${data.companyName}</strong>`, data.companyAddress].some(Boolean)
+        ? `<div style="margin-bottom:16px; font-size:12.5px; color:#1e293b;">${[
+          data.recipientName && `<strong>${data.recipientName}</strong>`, data.recipientTitle,
+          data.companyName && `<strong>${data.companyName}</strong>`, data.companyAddress
+        ].filter(Boolean).join('<br>')}</div>` : ''}
       ${data.subjectLine ? `
         <div style="margin-bottom:14px; font-weight:700; font-size:12.5px; letter-spacing:0.02em; color:#0A2540; border-left:3px solid ${subjectAccent}; padding-left:9px;">
           Subject: ${data.subjectLine}
         </div>` : ''}
       <div style="margin-bottom:12px; font-weight:600; color:#1e293b;">${data.salutation}</div>
       <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.openingParagraph}</p>
-      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph1}</p>
-      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph2}</p>
+      ${data.bodyParagraph1 ? `<p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph1}</p>` : ""}
+      ${data.bodyParagraph2 ? `<p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph2}</p>` : ""}
       <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.closingParagraph}</p>
       <div style="margin-top:20px; margin-bottom:16px; font-size:13px; color:#1e293b;">
         ${data.signOff}<br><br>
@@ -1049,7 +855,7 @@ function changeZoom(delta) {
   if (!container || !sheet) return;
 
   let current = userZoomScale ?? getCoverLetterFitScale(container, sheet);
-  current = Math.max(0.4, Math.min(1.8, Math.round((current + delta) * 20) / 20));
+  current = Math.max(0.15, Math.min(1.8, Math.round((current + delta) * 20) / 20));
   userZoomScale = current;
 
   applyZoom(userZoomScale, container, sheet);
@@ -1067,15 +873,15 @@ function resetZoomToFit() {
 function getCoverLetterFitScale(container, sheet) {
   const style = getComputedStyle(container);
   const width = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  return Math.min(1, Math.max(.25, width / sheet.offsetWidth));
+  const naturalWidth = parseFloat(getComputedStyle(sheet).width);
+  return Math.min(1, Math.max(.15, (width - 2) / naturalWidth));
 }
 
 function applyZoom(scale, container, sheet) {
-  sheet.style.transformOrigin = 'top center';
-  sheet.style.transform = `scale(${scale})`;
-  sheet.style.margin = '0 auto';
-  const scaledExtra = (1123 * (scale - 1));
-  sheet.style.marginBottom = scaledExtra > 0 ? `${scaledExtra + 30}px` : '20px';
+  // CSS zoom changes layout bounds, so the scrollport follows the actual paper size.
+  sheet.style.zoom = String(scale);
+  const frame = sheet.parentElement;
+  frame.style.width = Math.ceil(parseFloat(getComputedStyle(sheet).width) * scale) + 'px';
 
   const zoomDisplay = document.getElementById('cl-zoom-display');
   if (zoomDisplay) {

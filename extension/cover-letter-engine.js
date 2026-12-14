@@ -1,3 +1,5 @@
+import "./cover-letter-content.js";
+
 // extension/cover-letter-engine.js
 // Client-side Cover Letter Engine: Templates, Generator, LaTeX compiler & ATS-optimized Tailoring
 // Standalone, zero-dependency module exporting to window.CoverLetterEngine (and module.exports if Node)
@@ -6,95 +8,6 @@
   'use strict';
 
   // ── 1. Role Summaries & Pitches Library ────────────────────────────────────
-  const ROLE_SUMMARIES = {
-    sde: {
-      student: {
-        summary: "Proactive Computer Science student with strong fundamentals in data structures, algorithms, and full-stack software development. Proficient in designing responsive web applications and writing clean, scalable, object-oriented code. Seeking an entry-level Software Development Engineer role to build high-performance systems."
-      },
-      fresher: {
-        summary: "Goal-driven Computer Science graduate equipped with robust programming capabilities in modern frameworks and backend API design. Demonstrated competence through academic capstone projects, clean architecture practices, and unit testing. Seeking an entry-level SDE role to engineer resilient software solutions."
-      },
-      experienced: {
-        summary: "Results-oriented Software Development Engineer with extensive experience architecting distributed systems, scalable microservices, and high-throughput APIs. Proven track record of optimizing database performance, improving latency by 35%, and leading Agile engineering sprints to deliver mission-critical software."
-      }
-    },
-    junior_developer: {
-      student: {
-        summary: "Enthusiastic developer student skilled in modern web technologies including JavaScript, HTML5, CSS3, and Git version control. Experienced in collaborating on team coding projects, translating wireframes into functional interfaces, and debugging fullstack code. Eager to contribute to rapid development cycles."
-      },
-      fresher: {
-        summary: "Adaptable Junior Developer with foundational expertise in frontend and backend software development and relational databases. Quick learner adept at code reviews, continuous integration pipelines, and component-driven development. Dedicated to delivering clean, maintainable code within engineering teams."
-      },
-      experienced: {
-        summary: "Dynamic Junior Developer with demonstrated hands-on experience building production features, resolving critical bugs, and integrating third-party RESTful APIs. Adept at cross-functional teamwork, Agile development, and implementing responsive UI components with high test coverage."
-      }
-    },
-    java_python_c_cpp: {
-      student: {
-        summary: "Analytical engineering student focused on low-level systems programming, object-oriented software engineering, and multithreaded design. Highly proficient in Java, Python, and C/C++ with experience creating high-efficiency algorithms and data pipelines. Seeking a core software developer opportunity."
-      },
-      fresher: {
-        summary: "Motivated software engineering graduate with specialized proficiency in Java, Python, and C++ application design. Solid understanding of memory management, database connectivity, and backend system optimization. Eager to engineer high-reliability, enterprise-grade software products."
-      },
-      experienced: {
-        summary: "Senior backend developer specializing in core Java, Python microservices, and high-concurrency C/C++ systems engineering. Proven success in reducing memory footprints, architecting fault-tolerant backend infrastructure, and integrating cloud computing pipelines for enterprise scale."
-      }
-    },
-    senior_developer: {
-      student: {
-        summary: "Advanced graduate researcher in computer systems and software architecture, skilled in distributed cloud computing and scalable algorithms. Experienced in leading open-source projects, mentoring junior developers, and designing fault-tolerant prototypes for complex engineering domains."
-      },
-      fresher: {
-        summary: "High-achieving computer science master's graduate with in-depth knowledge of distributed computing, cloud microservices, and system reliability engineering. Eager to take ownership of end-to-end feature delivery, architectural reviews, and high-impact technology implementations."
-      },
-      experienced: {
-        summary: "Strategic Senior Developer and Technical Architect with proven history of leading engineering squads, spearheading cloud migrations, and establishing scalable engineering standards. Expert in reducing cloud infrastructure costs, designing decoupled microservices, and mentoring engineering teams."
-      }
-    },
-    marketing: {
-      student: {
-        summary: "Data-informed business marketing student skilled in digital advertising, social media analytics, and campaign funnel optimization. Experienced in conducting customer market research, A/B testing ad creatives, and crafting targeted email marketing sequences to boost conversion rates."
-      },
-      fresher: {
-        summary: "Proactive Marketing graduate with strong analytical skills in Google Analytics, paid search, SEO strategy, and inbound lead generation. Adept at building customer acquisition funnels, managing campaign budgets, and translating performance data into actionable growth strategies."
-      },
-      experienced: {
-        summary: "Performance Marketing Specialist with proven background driving multi-channel growth, customer acquisition, and ROI optimization. Track record of scaling digital marketing budgets, increasing customer lifetime value by 25%, and launching viral brand awareness campaigns."
-      }
-    },
-    customer_care: {
-      student: {
-        summary: "Empathetic student communicator with exceptional interpersonal skills, active listening capabilities, and conflict resolution techniques. Passionate about delivering memorable customer experiences, managing ticketing workflows, and solving user queries with high accuracy and speed."
-      },
-      fresher: {
-        summary: "Customer-first graduate equipped with strong verbal and written communication skills and CRM software proficiency. Skilled in handling complex customer inquiries, providing proactive troubleshooting, and maintaining top-tier customer satisfaction ratings."
-      },
-      experienced: {
-        summary: "Dedicated Customer Care Specialist and Team Lead with deep experience managing support operations, reducing ticket resolution time by 30%, and coaching support agents. Expert in escalation management, CRM workflows, and driving long-term customer retention."
-      }
-    },
-    business_executive: {
-      student: {
-        summary: "Strategic management student focused on corporate finance, sales pipeline development, and market penetration models. Skilled in analyzing competitive landscapes, drafting client pitch decks, and identifying operational cost-saving opportunities."
-      },
-      fresher: {
-        summary: "Ambitious Business graduate with strong competencies in business analytics, B2B client communications, and strategic planning. Eager to drive revenue growth, cultivate strategic client relationships, and optimize daily operational execution."
-      },
-      experienced: {
-        summary: "Results-driven Business Operations Executive with background leading revenue strategy, corporate partnerships, and operational scaling. Proven track record of closing high-value client contracts, streamlining internal processes, and exceeding annual growth targets."
-      }
-    }
-  };
-
-  // Predefined Narrative Pitch Summaries
-  const PREDEFINED_PITCHES = {
-    technical: "Over the course of my career, I have focused on constructing highly scalable, resilient frontend and fullstack web architectures. My stack centers on modern web technologies, JavaScript/TypeScript, robust API design, and distributed cloud infrastructures. I specialize in optimizing bundle sizes, reducing rendering overhead, and establishing reliable end-to-end architectures. I am excited to apply these core skills to your engineering challenges.",
-    executive: "I offer a proven track record of product strategy, team scaling, and metrics-driven development cycles. By aligning engineering priorities with key customer acquisitions, I have led departments to launch core features that reduced churn by 18% and optimized cloud operational expenditure by $45K annually. I look forward to bringing this leadership to your team.",
-    narrative: "My journey into software engineering started with building developer tools that automated my own workflows, eventually growing into a passionate career solving real-world challenges. I believe that product engineering requires listening closely to users, keeping codebases clean, and shipping early and often. I am motivated to join your collaborative culture.",
-    pivot: "Having spent several years refining my core skills in data analytics and customer strategy, I have pivoted into full-time product engineering. My background gives me a unique advantage: I don't just build code; I understand customer journeys, user data, and how web applications drive user retention. I am eager to apply this unique cross-functional skill set to your team."
-  };
-
-  // ── 2. LaTeX Character Escaping ───────────────────────────────────────────
   function escapeLatex(str) {
     if (!str) return '';
     const cleanStr = String(str).replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, '');
@@ -108,7 +21,6 @@
       .replace(/\n/g, ' ');
   }
 
-  // ── 3. Template Metadata ──────────────────────────────────────────────────
   const TEMPLATE_METADATA = [
     { id: "01", name: "Classic Professional", font: "Palatino / Serif", layout: "Single Column Right-Aligned Header", bestFor: "ATS-heavy formal corporate applications" },
     { id: "02", name: "Minimal Modern", font: "Helvetica / Sans-Serif", layout: "Clean Divider Accent Line", bestFor: "Tech companies, design-forward teams" },
@@ -648,79 +560,11 @@ ${d.enclosureLine ? `Enclosures: ${escapeLatex(d.enclosureLine)}` : ''}
    * @returns {Object} Full data structure ready for rendering or LaTeX compilation
    */
   function buildCoverLetterData(profile = {}, options = {}) {
-    const company = options.companyName || options.company || '[Target Company]';
-    const role = options.role || options.position || profile.jobTitle || profile.targetRole || 'Software Development Engineer';
-    const recipientName = options.recipientName || 'Hiring Team';
-    const recipientTitle = options.recipientTitle || 'Hiring Manager';
-    const recipientAddress = options.recipientAddress || 'Headquarters / Regional Office';
-    const templateId = String(options.templateId || '01');
-
-    const today = options.date || new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
-
-    // Determine Pitch/Summary Body
-    let summaryBody = '';
-    if (options.pitchType && PREDEFINED_PITCHES[options.pitchType]) {
-      summaryBody = PREDEFINED_PITCHES[options.pitchType];
-    } else if (options.summaryBody) {
-      summaryBody = options.summaryBody;
-    } else if (profile.summary || profile.bio) {
-      summaryBody = profile.summary || profile.bio;
-    } else {
-      summaryBody = PREDEFINED_PITCHES.technical;
-    }
-
-    // Role-specific strengths synthesis
-    let strengths = '';
-    if (options.strengths) {
-      strengths = options.strengths;
-    } else if (Array.isArray(profile.skills) && profile.skills.length > 0) {
-      strengths = profile.skills.slice(0, 4).join(', ');
-    } else if (typeof profile.skills === 'string' && profile.skills.trim()) {
-      strengths = profile.skills;
-    } else {
-      strengths = 'scalable software design, modern APIs, and clean engineering architecture';
-    }
-
-    // Body Paragraph 2: Company alignment & JD Keywords incorporation
-    let bodyParagraph2 = options.bodyParagraph2;
-    if (!bodyParagraph2) {
-      if (options.jdKeywords && Array.isArray(options.jdKeywords) && options.jdKeywords.length > 0) {
-        const topKw = options.jdKeywords.slice(0, 4).join(', ');
-        bodyParagraph2 = `What excites me most about ${company} is your technical rigor and collaborative culture. With hands-on proficiency in ${topKw}, I am well positioned to immediately accelerate your product roadmap and contribute to mission-critical engineering initiatives.`;
-      } else {
-        bodyParagraph2 = `What excites me most about ${company} is your dedication to engineering excellence and user-centric problem solving. I am eager to apply my experience in modern frameworks, microservices, and reliable architectures to help scale your operations.`;
-      }
-    }
-
-    const openingParagraph = options.openingParagraph ||
-      `I am writing to express my strong interest in the ${role} position at ${company}. As a professional with a solid track record in ${strengths}, I am confident in my ability to immediately add value to your team.`;
-
-    const closingParagraph = options.closingParagraph ||
-      `I would welcome the opportunity to discuss how my qualifications, engineering mindset, and collaborative approach align with your upcoming goals. Thank you for your time, consideration, and dedication to building high-impact technology.`;
-
-    const subjectLine = options.subjectLine !== undefined
-      ? options.subjectLine
-      : `Application for ${role} - ${profile.fullName || 'Candidate'}`;
-
+    const letter = root.JXA_CoverLetterContent.create(profile, options);
     return {
-      templateId,
-      fullName: profile.fullName || 'Candidate Name',
-      email: profile.email || 'candidate@example.com',
-      phone: profile.phone || '+1 (555) 000-0000',
-      linkedinUrl: profile.linkedin || '',
-      portfolioUrl: profile.portfolio || profile.github || '',
-      date: today,
-      recipientName,
-      recipientTitle,
-      companyName: company,
-      companyAddress: recipientAddress,
-      subjectLine,
-      salutation: options.salutation || `Dear ${recipientName},`,
-      openingParagraph,
-      bodyParagraph1: summaryBody,
-      bodyParagraph2,
-      closingParagraph,
-      signOff: options.signOff || 'Sincerely,',
+      ...letter,
+      templateId: String(options.templateId || options.template || '01'),
+      date: options.date || new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }),
       enclosureLine: options.enclosureLine || ''
     };
   }
@@ -733,38 +577,23 @@ ${d.enclosureLine ? `Enclosures: ${escapeLatex(d.enclosureLine)}` : ''}
    * @returns {string} Plain text letter
    */
   function generateCoverLetter(profile, options = {}) {
-    if (options.verifiedOnly) {
-      const name = profile.fullName || [profile.firstName, profile.lastName].filter(Boolean).join(' ');
-      if (!name || !options.role || !options.companyName) {
-        throw new Error('A saved name, job title and company are required.');
-      }
-      const contact = [profile.email, profile.phone].filter(Boolean).join(' · ');
-      const skills = Array.isArray(options.matchedSkills) ? options.matchedSkills.slice(0, 5) : [];
-      return [
-        name,
-        contact,
-        'Dear Hiring Team,',
-        `I am applying for the ${options.role} position at ${options.companyName}.`,
-        profile.summary || profile.bio,
-        skills.length ? `My experience and skills relevant to this role include ${skills.join(', ')}.` : '',
-        'Thank you for considering my application. I would welcome the opportunity to discuss my background with you.',
-        `Sincerely,\n${name}`
-      ].filter(Boolean).join('\n\n');
+    if (options.verifiedOnly && (!(profile.fullName || profile.firstName || profile.lastName) || !options.role || !options.companyName)) {
+      throw new Error('A saved name, job title and company are required.');
     }
     const d = buildCoverLetterData(profile, options);
     const lines = [];
 
     lines.push(d.fullName);
-    lines.push(`${d.email} | ${d.phone}`);
+    if (d.email || d.phone) lines.push([d.email, d.phone].filter(Boolean).join(' | '));
     if (d.linkedinUrl) lines.push(d.linkedinUrl);
     if (d.portfolioUrl) lines.push(d.portfolioUrl);
     lines.push('');
     lines.push(d.date);
     lines.push('');
-    lines.push(d.recipientName);
-    lines.push(d.recipientTitle);
-    lines.push(d.companyName);
-    lines.push(d.companyAddress);
+    if (d.recipientName) lines.push(d.recipientName);
+    if (d.recipientTitle) lines.push(d.recipientTitle);
+    if (d.companyName) lines.push(d.companyName);
+    if (d.companyAddress) lines.push(d.companyAddress);
     lines.push('');
     if (d.subjectLine) {
       lines.push(`Subject: ${d.subjectLine}`);
@@ -831,8 +660,8 @@ ${d.enclosureLine ? `Enclosures: ${escapeLatex(d.enclosureLine)}` : ''}
         </div>
 
         <div style="margin-bottom: 18px; font-size: 13px; color: #1e293b;">
-          <strong>${escapeHTML(data.recipientName)}</strong><br>
-          ${escapeHTML(data.recipientTitle)}<br>
+          ${data.recipientName ? `<strong>${escapeHTML(data.recipientName)}</strong><br>` : ''}
+          ${data.recipientTitle ? escapeHTML(data.recipientTitle) + '<br>' : ''}
           <strong>${escapeHTML(data.companyName)}</strong><br>
           ${escapeHTML(data.companyAddress)}
         </div>
@@ -885,9 +714,7 @@ ${d.enclosureLine ? `Enclosures: ${escapeLatex(d.enclosureLine)}` : ''}
     escapeLatex,
     escapeHTML,
     TEMPLATES,
-    TEMPLATE_METADATA,
-    ROLE_SUMMARIES,
-    PREDEFINED_PITCHES
+    TEMPLATE_METADATA
   };
 
   if (typeof module !== 'undefined' && module.exports) {
