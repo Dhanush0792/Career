@@ -352,3 +352,9 @@ Fixed overlapping local fixture ports after concurrent suite failures. Concurren
 ### 2026-12-14 — Cover letter evidence and preview
 - Shared deterministic letter generation between website and extension while retaining the existing extension JD and entitlement entry point. Replaced résumé summary copying with ranked saved evidence. Added recipient and URL validation.
 - Fixed fitted paper bounds and print scale, restored ATS evidence button styling, and corrected checkbox sizing and employment removal styling. Targeted content and four-width Edge checks passed. Backend 79/79 and extension 104/104 passed. No deployment or download rebuild.
+
+### 2026-12-15 — Cover letter export, draft sync and resume editing
+- Print into an isolated letter-only surface. Verified one-page PDF for a short fixture and no Studio toolbar or heading.
+- Save cover letter drafts through the existing authenticated, revisioned profile route. Update the matching target, reopen drafts with their editor settings, and distinguish acknowledged cloud saves from local or conflicted drafts. Legacy browser drafts stay on-device until edited and are shown only when their email matches the signed-in account.
+- Keep Edit résumé and Export PDF visible, simplify section navigation, and move infrequent profile actions into More. A disconnected live event stream no longer claims the browser is offline.
+- PASS local backend 80/80 including save/read round-trip; Edge at four widths, fresh-browser draft reopening against a stateful API fixture, deduplication, conflict status, and résumé navigation. Production cloud persistence requires the new backend revision.

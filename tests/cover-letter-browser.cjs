@@ -8,22 +8,40 @@ const profile = {fullName:"Sam Taylor",email:"sam@example.test",phone:"+91 12345
 (async () => {
   const browser = await chromium.launch({channel:"msedge"});
   try {
-    const ctx = await browser.newContext();
     const root = path.resolve("frontend");
-    await ctx.route("**/*", route => {
-      const url = new URL(route.request().url()), file = path.resolve(root,"."+url.pathname);
-      if (url.host === "127.0.0.1:8777" && file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({path:file});
-      if (url.pathname.startsWith("/api/")) return route.fulfill({json:{ok:true, profile, tier:"free", applications:[]}});
-      return route.fulfill({status:200,body:""});
-    });
-    await ctx.addInitScript(profile => {
-      const header = btoa(JSON.stringify({alg:"HS256"}));
-      const claims = btoa(JSON.stringify({sub:"fixture",email:"sam@example.test",exp:Math.floor(Date.now()/1000)+3600}));
-      localStorage.setItem("jxa_token",header+"."+claims+".fixture");
-      localStorage.setItem("jxa_user_email",profile.email);
-      localStorage.setItem("jxa_last_active",String(Date.now()));
-      localStorage.setItem("jxa_local_profile",JSON.stringify(profile));
-    },profile);
+    let cloudProfile = { ...profile }, revision = 1, rejectWrites = false;
+    async function browserContext() {
+      const context = await browser.newContext();
+      await context.route("**/*", route => {
+        const url = new URL(route.request().url()), file = path.resolve(root, "." + url.pathname);
+        if (url.host === "127.0.0.1:8777" && file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({path:file});
+        if (url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("/dompurify@")) return route.continue();
+        if (url.pathname === "/api/profile") {
+          const state = () => ({ profile: cloudProfile, profiles: { default: cloudProfile }, activeProfileId: "default", version: revision, tier: "free", origin: "server" });
+          if (route.request().method() === "POST") {
+            const incoming = route.request().postDataJSON();
+            if (rejectWrites || incoming.expectedVersion !== revision) {
+              return route.fulfill({status:409,json:{ok:false,code:"PROFILE_CONFLICT"}});
+            }
+            cloudProfile = incoming.profiles.default;
+            revision++;
+            return route.fulfill({json:{ok:true,state:state()}});
+          }
+          return route.fulfill({json:state()});
+        }
+        if (url.pathname.startsWith("/api/")) return route.fulfill({json:{ok:true, profile, tier:"free", applications:[]}});
+        return route.fulfill({status:200,body:""});
+      });
+      await context.addInitScript(profile => {
+        const header = btoa(JSON.stringify({alg:"HS256"}));
+        const claims = btoa(JSON.stringify({sub:"fixture",email:"sam@example.test",exp:Math.floor(Date.now()/1000)+3600}));
+        localStorage.setItem("jxa_token",header+"."+claims+".fixture");
+        localStorage.setItem("jxa_user_email",profile.email);
+        localStorage.setItem("jxa_last_active",String(Date.now()));
+      },profile);
+      return context;
+    }
+    const ctx = await browserContext();
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     const errors = [];
@@ -35,6 +53,9 @@ const profile = {fullName:"Sam Taylor",email:"sam@example.test",phone:"+91 12345
       await page.locator('[data-cl-act="generate"]').click();
       const paper = page.locator("#letter-preview-content");
       await page.getByText("I reconciled monthly accounts.",{exact:false}).first().waitFor();
+      await page.waitForFunction(() => document.querySelector("#cl-editor-sync-status")?.textContent.includes("synced to cloud") ||
+        JSON.parse(localStorage.getItem("jxa_local_state") || "{}").profile?.coverLetterDrafts?.length === 1);
+      assert.equal(cloudProfile.coverLetterDrafts.length,1);
       await page.waitForFunction(() => {
         const port = document.querySelector("#tab-rich");
         const sheet = document.querySelector("#letter-preview-content");
@@ -57,11 +78,31 @@ const profile = {fullName:"Sam Taylor",email:"sam@example.test",phone:"+91 12345
       if (width === 390 || width === 1366) await page.locator("#preview-card").screenshot({path:path.join(require("os").tmpdir(),"jxa-cover-letter-"+width+".png")});
       console.log("PASS cover letter fit, zoom, editing and LaTeX",width);
     }
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
     await page.emulateMedia({media:"print"});
     assert.equal(await page.locator(".preview-toolbar").isVisible(),false);
-    assert.equal(await page.locator("#letter-preview-content").evaluate(el=>getComputedStyle(el).zoom),"1");
-    assert((await page.pdf()).subarray(0,4).toString()==="%PDF");
+    assert.equal(await page.getByRole("heading",{name:"Cover Letter Studio"}).isVisible(),false);
+    assert.match(await page.locator("#cl-print-letter").innerText(), /reconciled monthly accounts/);
+    const pdf = await page.pdf();
+    assert(pdf.subarray(0,4).toString()==="%PDF");
+    assert.equal([...pdf.toString("latin1").matchAll(/\/Type\s*\/Page\b/g)].length, 1);
     await page.emulateMedia({media:"screen"});
+    const otherContext = await browserContext();
+    const other = await otherContext.newPage();
+    await other.goto("http://127.0.0.1:8777/cover-letter.html");
+    await other.getByRole("button",{name:"Saved Cover Letters",exact:true}).click();
+    assert.equal(await other.locator(".cl-saved-card").count(),1);
+    await other.getByRole("button",{name:"Edit",exact:true}).click();
+    await other.getByText("I reconciled monthly accounts.",{exact:false}).first().waitFor();
+    rejectWrites = true;
+    await other.locator("#letter-preview-content").press("End");
+    await other.locator("#letter-preview-content").press("X");
+    await other.waitForFunction(() => document.querySelector("#jxa-ws-sync-text")?.textContent === "Sync conflict");
+    await other.evaluate(() => document.dispatchEvent(new Event("jobxapply:offline")));
+    assert.equal(await other.locator("#jxa-ws-sync-text").textContent(),"Sync conflict");
+    rejectWrites = false;
+    await otherContext.close();
+    console.log("PASS cloud draft reopening on a fresh browser, deduplication and conflict status");
     await page.setViewportSize({width:1366,height:768});
     await page.goto("http://127.0.0.1:8777/ats-checker.html");
     await page.locator("#jd-input").fill("Job Title: Fashion Designer\nResponsibilities\nDesign garments and prepare production samples.\nRequired Skills\nGarment draping\nEducation\nBachelor's degree in Fashion Design.");
@@ -81,6 +122,17 @@ const profile = {fullName:"Sam Taylor",email:"sam@example.test",phone:"+91 12345
     const removal = employment.getByRole("button",{name:"Remove employment record"}).first();
     assert.equal(await removal.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 245, 246)");
     console.log("PASS ATS evidence control and employment checkbox and removal styling");
+    await page.goto("http://127.0.0.1:8777/resume-builder.html");
+    await page.getByRole("button",{name:"Create resume",exact:true}).click();
+    await page.getByRole("button",{name:"Edit résumé",exact:true}).click();
+    const sectionMenu = page.locator("#resume-section-menu");
+    assert(await sectionMenu.evaluate(el=>document.activeElement===el));
+    await sectionMenu.selectOption("acc-experience");
+    assert(await page.locator("#acc-experience").evaluate(el=>el.classList.contains("open")));
+    assert(!await page.locator("#acc-basics").evaluate(el=>el.classList.contains("open")));
+    await page.getByRole("button",{name:"More",exact:false}).filter({hasText:"More"}).first().click();
+    assert(await page.getByRole("button",{name:"Fill missing from profile"}).isVisible());
+    console.log("PASS résumé edit shortcut, section selection and profile actions");
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 })().catch(error=>{ console.error(error);process.exitCode=1; });

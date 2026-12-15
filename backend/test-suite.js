@@ -387,6 +387,19 @@ async function runTestSuite() {
       'POST /api/profile saves and syncs updated candidate profile', `status: ${postProf.statusCode}`);
 
     // Data Export GET
+    const coverDraft = { id: "fixture-letter", companyName: "Example Employer", role: "Analyst",
+      richText: "<p>Fictional letter draft</p>", updatedAt: "2026-12-15T10:00:00.000Z" };
+    const draftProfile = { ...postProf.json.state.profile, coverLetter: coverDraft, coverLetterDrafts: [coverDraft] };
+    const draftSaved = await request({ path: '/api/profile', method: 'POST', headers: authHeaders }, {
+      profile: draftProfile, expectedVersion: postProf.json.state.version
+    });
+    const reopenedDraft = await request({ path: '/api/profile', headers: authHeaders });
+    logTest(draftSaved.statusCode === 200 && reopenedDraft.statusCode === 200 &&
+      reopenedDraft.json.profile.coverLetter?.richText === coverDraft.richText &&
+      reopenedDraft.json.profile.coverLetterDrafts?.[0]?.id === coverDraft.id,
+      'Cover letter and saved draft list round-trip through the cloud profile endpoint',
+      `save=${draftSaved.statusCode}, read=${reopenedDraft.statusCode}`);
+
     const exportRes = await request({ path: '/api/profile/export', headers: authHeaders });
     logTest(exportRes.statusCode === 200 && exportRes.json?.user?.email === testEmail,
       'GET /api/profile/export returns complete JSON backup of user profile and applications', `status: ${exportRes.statusCode}`);

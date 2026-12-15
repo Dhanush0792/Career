@@ -1,31 +1,113 @@
-function getSavedClList() {
-  try { return JSON.parse(localStorage.getItem('jxa_saved_cover_letters') || '[]'); } catch (_) { return []; }
+let coverLetterWriteInFlight = 0;
+let activeCoverLetterDraftId = "";
+let coverLetterDraftQueue = Promise.resolve();
+
+const targetKey = draft => [draft.companyName || draft.company, draft.role].map(value =>
+  String(value || "").trim().replace(/\s+/g, " ").toLowerCase()).join("|");
+
+function latestCoverLetterProfile() {
+  try { return JSON.parse(localStorage.getItem("jxa_local_state"))?.profile || userProfile; }
+  catch { return userProfile; }
 }
-function saveCurrentClToList() {
-  const company = document.getElementById('intake-cl-company')?.value?.trim() || document.getElementById('cl-company')?.value?.trim() || 'Target Company';
-  const role = document.getElementById('intake-cl-role')?.value?.trim() || document.getElementById('cl-role')?.value?.trim() || 'Role';
-  const html = document.getElementById('letter-preview-content')?.innerHTML || '';
-  if (!html || html.length < 30) return;
-  const list = getSavedClList();
-  list.unshift({ id: 'cl_' + Date.now(), company, role, html, updatedAt: new Date().toISOString() });
-  localStorage.setItem('jxa_saved_cover_letters', JSON.stringify(list.slice(0, 25)));
+
+function getSavedClList(profile = latestCoverLetterProfile()) {
+  const drafts = Array.isArray(profile.coverLetterDrafts) ? profile.coverLetterDrafts : [];
+  const current = profile.coverLetter;
+  const fallback = !drafts.length && current?.richText && (current.role || current.companyName)
+    ? [{ ...current, id: current.id || "existing", updatedAt: current.updatedAt || "" }] : [];
+  const unique = new Map();
+  for (const item of [...drafts, ...fallback]) {
+    if (item?.id && !unique.has(targetKey(item))) unique.set(targetKey(item), item);
+  }
+  return [...unique.values()];
 }
+
+// Legacy browser history was unscoped. Offer only entries tied to the signed-in
+// profile's displayed email and never upload them until the user edits one.
+function visibleCoverLetterDrafts() {
+  const profile = latestCoverLetterProfile();
+  const drafts = getSavedClList(profile);
+  const email = (localStorage.getItem("jxa_user_email") || "").trim().toLowerCase();
+  if (!email || !window.DOMPurify) return drafts;
+  try {
+    const entries = JSON.parse(localStorage.getItem("jxa_saved_cover_letters") || "[]");
+    const keys = new Set(drafts.map(targetKey));
+    for (const item of entries) {
+      const fragment = DOMPurify.sanitize(item.html || "", { RETURN_DOM_FRAGMENT: true });
+      const emails = fragment.textContent.toLowerCase().match(/[^\s<>·|,]+@[^\s<>·|,]+\.[a-z]{2,}/g) || [];
+      if (!emails.includes(email) || !item.id) continue;
+      const draft = { id: item.id, role: item.role, companyName: item.company, updatedAt: item.updatedAt,
+        richText: DOMPurify.sanitize(item.html), legacyDeviceOnly: true };
+      const key = targetKey(draft);
+      if (keys.has(key)) continue;
+      keys.add(key);
+      drafts.push(draft);
+    }
+  } catch {}
+  return drafts;
+}
+
+function letterStatus(message) {
+  for (const id of ["cl-cloud-status", "cl-editor-sync-status", "cl-gen-status-log"]) {
+    const target = document.getElementById(id);
+    if (target) target.textContent = message;
+  }
+}
+
+function queueCoverLetterWrite(change) {
+  const run = async () => {
+    coverLetterWriteInFlight++;
+    try {
+      const profile = latestCoverLetterProfile();
+      const next = change(profile);
+      if (!next) return;
+      const result = await saveProfile(next);
+      userProfile = result?.state?.profile || next;
+      const message = result?.syncedToCloud ? "Cover letter synced to cloud." :
+        result?.status === 409 ? "Saved on this device. Cloud has a newer profile. Review the sync conflict in Career Profile." :
+        result?.status ? "Saved on this device. Cloud sync was rejected." : "Saved on this device. Waiting for cloud sync.";
+      letterStatus(message);
+      addLog(message);
+      renderSavedClList();
+    } finally { coverLetterWriteInFlight--; }
+  };
+  const next = coverLetterDraftQueue.then(run);
+  coverLetterDraftQueue = next.catch(() => letterStatus("Could not save the cover letter. Please retry."));
+  return coverLetterDraftQueue;
+}
+
+function writeCoverLetterDraft(data) {
+  if (!data.richText) return;
+  return queueCoverLetterWrite(profile => {
+    const drafts = getSavedClList(profile);
+    const matching = drafts.find(item => targetKey(item) === targetKey(data));
+    const active = drafts.find(item => item.id === activeCoverLetterDraftId);
+    const existing = matching || active;
+    if (existing && Object.keys(data).every(field => existing[field] === data[field])) return;
+    const draft = { ...data, id: existing?.id || crypto.randomUUID(), updatedAt: new Date().toISOString() };
+    activeCoverLetterDraftId = draft.id;
+    return { ...profile, coverLetter: draft, coverLetterDrafts: [draft, ...drafts.filter(item =>
+      item.id !== draft.id && targetKey(item) !== targetKey(draft))].slice(0, 25) };
+  });
+}
+
 function renderSavedClList() {
   const host = document.getElementById('cl-saved-list');
   if (!host) return;
-  const list = getSavedClList();
+  const list = visibleCoverLetterDrafts();
   if (!list.length) {
     host.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;color:#64748B;font-size:13.5px;">No saved cover letters yet. Create one to see it here.</div>';
     return;
   }
+  const escaped = value => String(value || "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
   host.innerHTML = list.map((item, idx) => `
     <div class="cl-saved-card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div>
-          <div style="font-weight:700;font-size:15px;color:#0A2540;">${item.role}</div>
-          <div style="font-size:13px;color:#635BFF;font-weight:600;">${item.company}</div>
+          <div style="font-weight:700;font-size:15px;color:#0A2540;">${escaped(item.role)}</div>
+          <div style="font-size:13px;color:#635BFF;font-weight:600;">${escaped(item.companyName)}</div>
         </div>
-        <span class="jxa-badge jxa-badge-neutral">${new Date(item.updatedAt).toLocaleDateString()}</span>
+        <span class="jxa-badge jxa-badge-neutral">${item.legacyDeviceOnly ? "On this device" : item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : ""}</span>
       </div>
       <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;">
         <button type="button" class="jxa-btn jxa-btn-primary jxa-btn-sm" data-cl-load="${idx}">Edit</button>
@@ -36,29 +118,39 @@ function renderSavedClList() {
   `).join('');
 }
 function loadSavedCl(idx) {
-  const item = getSavedClList()[idx];
+  const item = visibleCoverLetterDrafts()[idx];
   if (!item) return;
-  const box = document.getElementById('letter-preview-content');
-  if (box) box.innerHTML = item.html;
+  activeCoverLetterDraftId = item.id;
+  updateFieldsFromSync(item);
   switchClTopTab('create');
   if (typeof showCoverLetterEditor === 'function') showCoverLetterEditor(false);
 }
 function downloadSavedCl(idx) {
-  const item = getSavedClList()[idx];
+  const item = visibleCoverLetterDrafts()[idx];
   if (!item) return;
   const tmp = document.createElement('div');
-  tmp.innerHTML = item.html;
-  const blob = new Blob([tmp.innerText], { type: 'text/plain;charset=utf-8' });
+  tmp.innerHTML = DOMPurify.sanitize(item.richText || '');
+  const blob = new Blob([tmp.textContent], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (item.company + '_' + item.role + '_Cover_Letter.txt').replace(/[^a-zA-Z0-9_-]/g, '_');
+  a.download = (item.companyName + '_' + item.role + '_Cover_Letter.txt').replace(/[^a-zA-Z0-9_-]/g, '_');
   a.click();
 }
 function deleteSavedCl(idx) {
-  const list = getSavedClList();
-  list.splice(idx, 1);
-  localStorage.setItem('jxa_saved_cover_letters', JSON.stringify(list));
-  renderSavedClList();
+  const item = visibleCoverLetterDrafts()[idx];
+  if (!item || !window.confirm("Delete this saved cover letter?")) return;
+  if (item.legacyDeviceOnly) {
+    const entries = JSON.parse(localStorage.getItem("jxa_saved_cover_letters") || "[]");
+    localStorage.setItem("jxa_saved_cover_letters", JSON.stringify(entries.filter(entry => targetKey(entry) !== targetKey(item))));
+    renderSavedClList();
+    return;
+  }
+  return queueCoverLetterWrite(profile => {
+    const rest = getSavedClList(profile).filter(entry => entry.id !== item.id);
+    return { ...profile, coverLetterDrafts: rest,
+      coverLetter: profile.coverLetter?.id === item.id || targetKey(profile.coverLetter || {}) === targetKey(item)
+        ? rest[0] || {} : profile.coverLetter };
+  });
 }
 function switchClTopTab(mode) {
   const tCreate = document.getElementById('cl-tab-create');
@@ -81,17 +173,6 @@ function switchClTopTab(mode) {
     if (app) app.style.display = 'none';
   }
 }
-document.addEventListener('DOMContentLoaded', () => {
-  const origTrigger = window.triggerCoverLetterGeneration;
-  if (typeof origTrigger === 'function') {
-    window.triggerCoverLetterGeneration = async function() {
-      const generated = await origTrigger.apply(this, arguments);
-      if (generated) saveCurrentClToList();
-      return generated;
-    };
-  }
-});
-
 document.addEventListener("DOMContentLoaded", function () {
   ["intake-cl-role", "intake-cl-experience", "intake-cl-pitch"].forEach(function (id) {
     var el = document.getElementById(id);
@@ -108,7 +189,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var acts = {
     showEditorFalse: function () { showCoverLetterEditor(false); },
-    generate: function () { triggerCoverLetterGeneration(); },
+    generate: function () { activeCoverLetterDraftId = ""; triggerCoverLetterGeneration(); },
     showIntake: function () { showCoverLetterIntake(); },
     zoomOut: function () { changeZoom(-0.05); },
     zoomIn: function () { changeZoom(0.05); },

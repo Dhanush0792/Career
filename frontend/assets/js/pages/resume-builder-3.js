@@ -1068,6 +1068,9 @@
     function jumpToResumeSection(select) {
       const section = document.getElementById(select.value);
       if (!section) return;
+      for (const other of document.querySelectorAll("#mode-fields-pane > .accordion-section.open")) {
+        if (other !== section) toggleAccordion(other.id);
+      }
       if (!section.classList.contains("open")) toggleAccordion(section.id);
       section.querySelector(".accordion-header").focus({ preventScroll: true });
       section.scrollIntoView({ block: "start" });
@@ -1532,16 +1535,31 @@ document.addEventListener("DOMContentLoaded", function () {
     if (ln) ln.scrollTop = this.scrollTop;
   });
 
-  var closeMore = function () { var m = document.getElementById("draft-more-menu"); if (m) m.style.display = "none"; };
+  var closeMore = function () {
+    var m = document.getElementById("draft-more-menu");
+    if (m) m.style.display = "none";
+    document.querySelector('[data-rb-act="toggleMoreMenu"]')?.setAttribute("aria-expanded", "false");
+  };
   var acts = {
     topCreateNew: function () { switchResumeTopTab("create"); if (typeof createNewResumeDraft === "function") createNewResumeDraft(); },
     showEditor: showEditorWorkspace,
     generate: triggerResumeGeneration,
     saveDraft: function () { saveResumeDraft(true); },
-    refreshProfile: refreshFromProfile,
-    reviewRecords: reviewAvailableProfileRecords,
-    saveMaster: saveSelectedToMasterProfile,
-    toggleMoreMenu: function () { var m = document.getElementById("draft-more-menu"); if (m) m.style.display = m.style.display === "block" ? "none" : "block"; },
+    refreshProfile: function () { closeMore(); refreshFromProfile(); },
+    reviewRecords: function () { closeMore(); reviewAvailableProfileRecords(); },
+    editResume: function () {
+      switchEditorMode("fields");
+      const section = document.getElementById("resume-section-menu");
+      section?.focus({ preventScroll: true });
+      section?.closest(".studio-section-menu")?.scrollIntoView({ block: "start" });
+    },
+    saveMaster: function () { closeMore(); saveSelectedToMasterProfile(); },
+    toggleMoreMenu: function (event) {
+      const menu = document.getElementById("draft-more-menu");
+      if (!menu || menu.style.display === "block") return closeMore();
+      menu.style.display = "block";
+      event.target.closest("button").setAttribute("aria-expanded", "true");
+    },
     newDraft: function () { createNewDraft(); closeMore(); },
     dupDraft: function () { duplicateCurrentDraft(); closeMore(); },
     renDraft: function () { renameCurrentDraft(); closeMore(); },

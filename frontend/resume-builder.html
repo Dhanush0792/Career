@@ -1321,6 +1321,14 @@ body.jxa-workspace .accordion-section {
     .resume-studio #resume-builder-app .cf { grid-template-columns: minmax(0, 1fr); }
     .resume-studio #resume-builder-app .cf-full { grid-column: 1; }
   }
+
+.resume-studio #resume-editor-heading { font-size: 17px; margin: 0 0 3px; flex-basis: 100%; color: #0A2540; }
+.resume-studio .studio-section-menu { flex-wrap: wrap; scroll-margin-top: 65px; }
+.resume-studio .editor-mode-options { margin-bottom: 10px; }
+.resume-studio .editor-mode-options summary { color: #33465C; cursor: pointer; padding: 7px 10px; font-size: 13px; }
+.resume-studio #draft-more-menu > button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 10px; color: #0A2540; cursor: pointer; font: inherit; }
+.resume-studio #draft-more-menu > button:hover { background: #EEF2F7 !important; }
+.resume-studio .resume-edit-shortcut { background: #EDEBFF; color: #4138BD; border: 1px solid #D9D4FA; border-radius: 8px; min-height: 32px; padding: 4px 10px; cursor: pointer; }
 </style>
 </head>
 <body class="jxa-workspace resume-studio" data-sidebar-default="collapsed">
@@ -1421,14 +1429,13 @@ body.jxa-workspace .accordion-section {
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <button type="button" data-rb-act="saveDraft" style="background:#635BFF;border:1px solid #635BFF;color:#FFFFFF;font-size:12.5px;font-weight:500;height:32px;padding:0 14px;border-radius:999px;cursor:pointer;">Save Draft</button>
-                <button type="button" class="editor-utility" data-rb-act="refreshProfile">Fill missing from profile</button>
-                <button type="button" class="editor-utility" data-rb-act="reviewRecords">Review profile records</button>
-                <div id="profile-record-review" class="role-guidance" hidden></div>
                 <a class="editor-utility preview-jump" href="#resume-preview">Go to preview</a>
-                <button type="button" data-rb-act="saveMaster" style="background:#E3F7EA;border:1px solid #BBF7D0;color:#15803D;font-size:12.5px;font-weight:600;height:32px;padding:0 12px;border-radius:999px;cursor:pointer;">Save to Profile</button>
                 <div style="position:relative;">
-                  <button type="button" data-rb-act="toggleMoreMenu" style="background:#F6F9FC;border:1px solid #E3E8EE;color:#33465C;font-size:12.5px;font-weight:500;height:32px;padding:0 11px;border-radius:999px;cursor:pointer;" title="Draft & History Actions">Actions &#9662;</button>
+                  <button type="button" data-rb-act="toggleMoreMenu" style="background:#F6F9FC;border:1px solid #E3E8EE;color:#33465C;font-size:12.5px;font-weight:500;height:32px;padding:0 11px;border-radius:999px;cursor:pointer;" title="Draft and profile actions" aria-expanded="false" aria-controls="draft-more-menu">More &#9662;</button>
                   <div id="draft-more-menu" style="display:none;position:absolute;right:0;top:36px;background:#FFFFFF;border:1px solid #E3E8EE;border-radius:12px;box-shadow:0 12px 28px rgba(10,37,64,0.12);z-index:120;min-width:165px;padding:6px;">
+                    <button type="button" data-rb-act="refreshProfile">Fill missing from profile</button>
+                    <button type="button" data-rb-act="reviewRecords">Review profile records</button>
+                    <button type="button" data-rb-act="saveMaster">Save to Career Profile</button>
                     <button type="button" data-rb-act="newDraft" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">+ New Draft</button>
                     <button type="button" data-rb-act="dupDraft" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">Duplicate Draft</button>
                     <button type="button" data-rb-act="renDraft" style="display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:8px;font-size:12.5px;color:#0A2540;cursor:pointer;">Rename Draft</button>
@@ -1441,8 +1448,11 @@ body.jxa-workspace .accordion-section {
             </div>
           </div>
 
+          <div id="profile-record-review" class="role-guidance" hidden></div>
           <div id="resume-warnings-banner" style="display:none;margin-bottom:10px;padding:10px 14px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:12.5px;line-height:1.45;"></div>
 
+          <details class="editor-mode-options">
+            <summary>Editing modes</summary>
           <!-- 3 Editing Mode Tabs (Clean Light Segmented Control) -->
           <div role="tablist" aria-label="Editor Modes" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:4px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E8EE;">
             <div style="display:flex;gap:4px;">
@@ -1453,11 +1463,13 @@ body.jxa-workspace .accordion-section {
             <span id="preview-density-pill" style="font-family:var(--mono);font-size:11px;color:#5F7089;padding-right:10px;">Balanced</span>
           </div>
 
+          </details>
           <!-- Fresher Completeness Assistant -->
           <div id="completeness-assistant-banner" style="display:none;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:#F4F2FF;border:1px solid #DDD6FE;color:#33465C;font-size:11.5px;line-height:1.45;"></div>
 
           <div id="mode-fields-pane">
             <div class="studio-section-menu">
+              <h2 id="resume-editor-heading">Edit résumé</h2>
               <label for="resume-section-menu">Edit a section</label>
               <select id="resume-section-menu" >
                 <option value="">Choose a section</option>
@@ -1475,7 +1487,7 @@ body.jxa-workspace .accordion-section {
           <!-- 01 Basics & Template -->
           <div class="accordion-section open" id="acc-basics">
             <button type="button" class="accordion-header" aria-expanded="true" aria-controls="acc-basics-body" data-rb-acc="acc-basics">
-              <span class="accordion-title">Contact, summary and template</span>
+              <span class="accordion-title">Contact and summary</span>
               <span class="accordion-chevron" aria-hidden="true">[ - ]</span>
             </button>
             <div class="accordion-body" id="acc-basics-body">
@@ -1783,8 +1795,9 @@ body.jxa-workspace .accordion-section {
               <div style="display:flex; align-items:center; gap:10px;">
                 <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.08em;text-transform:uppercase;">Live A4 Preview (<span id="preview-tpl-pill">F01</span>)</span>
                 <button type="button" data-rb-act="showIntake" style="background:#EDEBFF;border:1px solid #DCD7FE;color:#635BFF;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;">
-                  Reconfigure
+                  Change template
                 </button>
+                <button type="button" class="resume-edit-shortcut" data-rb-act="editResume">Edit résumé</button>
               </div>
 
               <div style="display:flex; align-items:center; gap:8px;">
@@ -1830,7 +1843,7 @@ body.jxa-workspace .accordion-section {
   </div>
 
 
-  <script src="shared-shell.js?v=8"></script>
+  <script src="shared-shell.js?v=sync13"></script>
   <script src="assets/js/resume-layout-flow.js?v=4"></script>
   <script src="assets/js/resume-engine.js?v=9"></script>
   <script src="assets/js/resume-studio.js?v=1"></script>
@@ -1841,6 +1854,6 @@ body.jxa-workspace .accordion-section {
   <script src="assets/js/resume-intelligence.js?v=5"></script>
   <script src="assets/js/resume-improvements.js?v=1"></script>
   <script src="assets/js/resume-intelligence-ui.js?v=6" defer></script>
-  <script src="assets/js/pages/resume-builder-3.js?v=1"></script>
+  <script src="assets/js/pages/resume-builder-3.js?v=2"></script>
 </body>
 </html>

@@ -947,7 +947,7 @@ if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
  * Returns the normalized state object: { profile, version, updatedAt, origin }
  */
 async function loadProfile({ preferServer = false } = {}) {
-  const token = getEffectiveAuthToken();
+  const token = await ensureFreshAuthToken();
   const passcode = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_passcode')) || "";
   const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
   const headers = {};
@@ -996,7 +996,12 @@ async function loadProfile({ preferServer = false } = {}) {
       // An unacknowledged local draft is never uploaded or replaced during a read.
       let localDraft = null;
       try { localDraft = JSON.parse(localStorage.getItem('jxa_local_state') || 'null'); } catch (_) {}
-      if (localDraft?.pending && (!preferServer || state.profile?.encryptedBlob)) return { ...localDraft, syncStatus: localDraft.version === state.version ? 'pending' : 'conflict' };
+      if (localDraft?.pending && (!preferServer || state.profile?.encryptedBlob)) {
+        const conflict = localDraft.version !== state.version;
+        if (conflict) profileSyncIssue = { state: 'error', label: 'Sync conflict' };
+        updatePendingSyncTopbarState();
+        return { ...localDraft, syncStatus: conflict ? 'conflict' : 'pending' };
+      }
       safeSetItem('jxa_local_profile', JSON.stringify(state.profile || {}));
       safeSetItem('jxa_local_profiles', JSON.stringify(profiles));
       safeSetItem('jxa_active_profile_id', activeId);
@@ -1012,9 +1017,16 @@ async function loadProfile({ preferServer = false } = {}) {
         }
       } catch (e) {}
 
+      profileSyncIssue = null;
+      updatePendingSyncTopbarState();
       return state;
     }
-  } catch (_) {}
+    profileSyncIssue = {state:'error', label:syncFailure(res.status, (await res.json().catch(() => ({})))?.code)};
+    updatePendingSyncTopbarState();
+  } catch (_) {
+    profileSyncIssue = {state:'error', label:'Sync service unavailable'};
+    updatePendingSyncTopbarState();
+  }
   
   // Offline fallback
   const localProfile = typeof localStorage !== 'undefined' ? localStorage.getItem('jxa_local_profile') : null;
@@ -1136,6 +1148,17 @@ function hasPendingCloudSync() {
   return false;
 }
 
+let profileSyncIssue = null;
+
+function syncFailure(status, code) {
+  if (status === 401) return 'Sign in to sync';
+  if (status === 409) return 'Sync conflict';
+  if (status === 429) return 'Sync rate limited';
+  if (status === 403 && code === 'LEGAL_ACCEPTANCE_REQUIRED') return 'Review terms to sync';
+  if (status >= 500) return 'Sync service unavailable';
+  return 'Sync needs attention';
+}
+
 function updatePendingSyncTopbarState(explicitState = null, explicitText = null) {
   if (typeof window === 'undefined' || typeof window.setTopbarSyncState !== 'function') return;
   if (explicitState) {
@@ -1144,6 +1167,10 @@ function updatePendingSyncTopbarState(explicitState = null, explicitText = null)
   }
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     window.setTopbarSyncState('offline', 'Offline');
+    return;
+  }
+  if (profileSyncIssue) {
+    window.setTopbarSyncState(profileSyncIssue.state, profileSyncIssue.label);
     return;
   }
   if (hasPendingCloudSync()) {
@@ -1219,7 +1246,7 @@ async function _saveProfileImpl(profileData) {
     origin: 'frontend' 
   };
   
-  const token = getEffectiveAuthToken();
+  const token = await ensureFreshAuthToken();
   const headers = { 'Content-Type': 'application/json' };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
@@ -1233,9 +1260,23 @@ async function _saveProfileImpl(profileData) {
       headers: headers,
       body: JSON.stringify(payload)
     });
-    const result = await res.json();
-    if (res.ok && result.ok) {
+    const result = await res.json().catch(() => ({}));
+    if (res.ok && result.ok && Number.isSafeInteger(result.state?.version)) {
       const serverState = result.state || {};
+      const serverProfile = serverState.profiles?.[activeId] || serverState.profile;
+      if (!passcode && (cleanProfile.coverLetter?.id || Array.isArray(cleanProfile.coverLetterDrafts)) &&
+          ((cleanProfile.coverLetter?.id || '') !== (serverProfile?.coverLetter?.id || '') ||
+           !Array.isArray(serverProfile?.coverLetterDrafts) ||
+           JSON.stringify((cleanProfile.coverLetterDrafts || []).map(draft => [draft.id, draft.updatedAt])) !==
+           JSON.stringify(serverProfile.coverLetterDrafts.map(draft => [draft.id, draft.updatedAt])))) {
+        // Keep the draft and acknowledged revision so a retry after rollout can succeed.
+        if (localStorage.getItem('jxa_local_state') === submittedLocal) {
+          safeSetItem('jxa_local_state', JSON.stringify({ ...localDraft, version: serverState.version }));
+        }
+        profileSyncIssue = { state: 'error', label: 'Draft still on this device' };
+        updatePendingSyncTopbarState();
+        return { ok: false, syncedToCloud: false, localOnly: true, error: 'Cloud did not acknowledge the cover letter.', state: localDraft };
+      }
       const decryptedServerState = {
         ...serverState,
         profiles: localProfiles,
@@ -1255,6 +1296,7 @@ async function _saveProfileImpl(profileData) {
         safeSetItem('jxa_active_profile_id', activeId);
         safeSetItem('jxa_local_state', JSON.stringify(decryptedServerState));
       }
+      profileSyncIssue = null;
       updatePendingSyncTopbarState();
 
       // Notify extension: auth & profile are available via externally_connectable channel
@@ -1273,11 +1315,8 @@ async function _saveProfileImpl(profileData) {
       
       return { ok: true, syncedToCloud: !newer, localOnly: Boolean(newer), state: newer || decryptedServerState };
     }
-    if (res.status === 409) {
-      updatePendingSyncTopbarState('error', 'Sync conflict');
-    } else {
-      updatePendingSyncTopbarState(res.status >= 500 ? 'offline' : null);
-    }
+    profileSyncIssue = { state: 'error', label: syncFailure(res.status, result?.code) };
+    updatePendingSyncTopbarState();
     return { 
       ok: false, 
       syncedToCloud: false, 
@@ -1482,7 +1521,7 @@ async function connectSSE() {
   }
   _sseConnectingPromise = (async () => {
     try {
-      const token = localStorage.getItem('jxa_token') || "";
+      const token = await ensureFreshAuthToken();
       const passcode = localStorage.getItem('jxa_passcode') || "";
       if (!token && !passcode) return null;
 
@@ -1719,18 +1758,20 @@ async function pullApplicationsFromServer(options = {}) {
 async function flushPendingCloudSync() {
   if (typeof localStorage === 'undefined') return;
   if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-  const token = getEffectiveAuthToken();
-  if (!token) return;
   if (_pendingFlushInFlight) return _pendingFlushInFlight;
 
   _pendingFlushInFlight = (async () => {
     try {
+      if (!await ensureFreshAuthToken()) {
+        profileSyncIssue = {state:'error', label:'Sign in to sync'};
+        return;
+      }
       const rawState = localStorage.getItem('jxa_local_state');
       if (rawState) {
         const parsed = JSON.parse(rawState);
         if (parsed && parsed.pending && parsed.profile && parsed.profile.fullName && parsed.profile.email) {
           updatePendingSyncTopbarState('syncing', 'Syncing...');
-          await saveProfile(parsed.profile);
+          if (profileSyncIssue?.label !== 'Sync conflict') await saveProfile(parsed.profile);
         }
       }
       if (localStorage.getItem('jxa_tracker_pending') === '1') {
@@ -1981,10 +2022,10 @@ function renderNav(container, activePage) {
           </button>
         </div>
         <div class="jxa-ws-topbar-right">
-          <span class="jxa-sync-pill" id="jxa-ws-sync-pill" title="Cloud sync status">
+          <button type="button" class="jxa-sync-pill" id="jxa-ws-sync-pill" title="Cloud sync status. Click to check or retry." style="font:inherit;cursor:pointer">
             <span class="jxa-sync-dot" id="jxa-ws-sync-dot" style="background:#9AA7B8;animation:none;box-shadow:none;"></span>
-            <span id="jxa-ws-sync-text">Checking...</span>
-          </span>
+            <span id="jxa-ws-sync-text" aria-live="polite">Checking...</span>
+          </button>
           <div class="jxa-dropdown" id="jxa-quick-create-dd">
             <button type="button" class="jxa-dropdown-trigger primary" aria-haspopup="true" aria-expanded="false">+ Create &#9662;</button>
             <div class="jxa-dropdown-menu" role="menu">
@@ -2143,16 +2184,37 @@ function renderNav(container, activePage) {
     window.setTopbarSyncState = setTopbarSyncState;
     document.addEventListener('jobxapply:profile', () => updatePendingSyncTopbarState());
     document.addEventListener('jobxapply:tracker', () => updatePendingSyncTopbarState());
-    document.addEventListener('jobxapply:offline', () => setTopbarSyncState('offline', 'Offline'));
+    // Closing the event stream does not mean POST/GET sync is unreachable.
+    document.addEventListener('jobxapply:offline', () => {
+      if (!navigator.onLine) setTopbarSyncState('offline', 'Offline');
+    });
+    window.addEventListener('offline', () => updatePendingSyncTopbarState());
+    document.getElementById('jxa-ws-sync-pill')?.addEventListener('click', async () => {
+      if (!navigator.onLine) return;
+      if (profileSyncIssue?.label === 'Sync conflict') {
+        location.assign('profile-setup.html');
+        return;
+      }
+      setTopbarSyncState('syncing', 'Checking sync…');
+      await loadProfile();
+      await flushPendingCloudSync();
+    });
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setTopbarSyncState('offline', 'Offline');
     } else if (token && typeof SYNC_API !== 'undefined') {
       setTopbarSyncState('syncing', 'Syncing...');
       fetch(`${SYNC_API}/subscription`, { headers: { 'Authorization': `Bearer ${token}` } })
-        .then(r => r.ok ? r.json() : null)
+        .then(async r => {
+          if (!r.ok) {
+            const error = await r.json().catch(() => ({}));
+            setTopbarSyncState('error', syncFailure(r.status, error.code));
+            return null;
+          }
+          return r.json();
+        })
         .then(sub => {
-          if (!sub) { setTopbarSyncState('offline', 'Local mode'); return; }
+          if (!sub) return;
           updatePendingSyncTopbarState();
           flushPendingCloudSync().catch(() => {});
           window._jxaSubscription = sub;
@@ -2173,7 +2235,7 @@ function renderNav(container, activePage) {
             if (pBar) pBar.style.width = `${Math.min(100, Math.round((atsUsed / Math.max(1, atsLimit)) * 100))}%`;
           }
         })
-        .catch(() => setTopbarSyncState('offline', 'Offline'));
+        .catch(() => setTopbarSyncState(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Sync service unavailable' : 'Offline'));
     }
     return;
   }

@@ -143,6 +143,8 @@ const DEFAULT_PROFILE = {
   healthIssues: "",
   targetRoles: "",
   coverLetterDraft: "",
+  coverLetter: {},
+  coverLetterDrafts: [],
   otherDocuments: "",
   
   leetcode: "",
@@ -399,6 +401,12 @@ function validateProfile(profile) {
 
   if (!profile.encryptedBlob) {
     errors.push(...careerRecords.validate(profile));
+    if (profile.coverLetter && JSON.stringify(profile.coverLetter).length > 180000) errors.push("Cover letter is too large");
+    if (profile.coverLetterDrafts && (profile.coverLetterDrafts.length > 25 ||
+      profile.coverLetterDrafts.some(draft => !draft || typeof draft !== "object" ||
+        typeof draft.id !== "string" || draft.id.length > 80 || JSON.stringify(draft).length > 180000))) {
+      errors.push("Cover letter drafts exceed the supported limits");
+    }
     if ((profile.summary || "").length > 1200) errors.push("summary too long");
     if ((profile.location || "").length > 120) errors.push("location too long");
     if ((profile.portfolio || "").length > 280) errors.push("portfolio too long");

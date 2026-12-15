@@ -89,7 +89,7 @@ document.getElementById('opt-enclosure').addEventListener('change', (e) => {
     if (cl.summarySelect) document.getElementById('summary-select').value = cl.summarySelect;
     if (cl.jdText) document.getElementById('jd-input').value = cl.jdText;
     
-    if (cl.richText) richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(cl.richText) : cl.richText);
+    if (cl.richText) richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(cl.richText) : "");
     if (cl.latexCode) {
       generatedLatex = cl.latexCode;
       latexPreview.textContent = cl.latexCode;
@@ -150,7 +150,7 @@ document.getElementById('opt-enclosure').addEventListener('change', (e) => {
   // Listen for real-time SSE broadcasts from other tabs/devices
   document.addEventListener('jobxapply:profile', (e) => {
     const incomingProfile = getCachedProfileState()?.profile || {};
-    if (incomingProfile.coverLetter) {
+    if (incomingProfile.coverLetter && !autoSaveTimeout && !coverLetterWriteInFlight) {
       updateFieldsFromSync(incomingProfile.coverLetter);
     }
   });
@@ -276,7 +276,8 @@ async function triggerCoverLetterGeneration() {
   }
 
   updateLivePreview();
-  triggerAutoSave();
+  if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+  void persistCoverLetterDraft();
   if (typeof modal !== "undefined" && modal) modal.classList.remove("active");
   showCoverLetterEditor(true);
   return true;
@@ -285,7 +286,11 @@ async function triggerCoverLetterGeneration() {
 // Debounced Cloud Sync Trigger
 function triggerAutoSave() {
   if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
-  autoSaveTimeout = setTimeout(async () => {
+  autoSaveTimeout = setTimeout(persistCoverLetterDraft, 1200);
+}
+
+async function persistCoverLetterDraft() {
+    autoSaveTimeout = null;
     const activeSummarySelect = document.getElementById('summary-select').value;
     const coverLetterData = {
       templateId: document.getElementById('template-select').value,
@@ -305,13 +310,17 @@ function triggerAutoSave() {
       customRoleSummary: ""
     };
     
-    userProfile.coverLetter = coverLetterData;
-    const res = await saveProfile(userProfile);
-    if (res.ok) {
-      addLog('[SYS_SYNC] Real-time cover letter cloud sync completed.', 'info');
-    }
-  }, 1200);
+    if (!coverLetterData.companyName && !coverLetterData.role) return;
+    await writeCoverLetterDraft(coverLetterData);
 }
+
+window.addEventListener('beforeprint', () => {
+  const target = document.getElementById('cl-print-letter');
+  const saved = richPreview.cloneNode(true);
+  // Copy the letter's body only. The editable A4 sheet has fixed screen dimensions.
+  target.replaceChildren(...saved.childNodes);
+});
+window.addEventListener('afterprint', () => document.getElementById('cl-print-letter').replaceChildren());
 
 // Update form fields on incoming SSE broadcast
 function updateFieldsFromSync(cl) {
@@ -359,7 +368,7 @@ function updateFieldsFromSync(cl) {
   updateVal('summary-select', cl.summarySelect);
   
   if (cl.richText && richPreview !== focused) {
-      richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(cl.richText) : cl.richText);
+      richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(cl.richText) : "");
   }
   if (cl.latexCode) {
     generatedLatex = cl.latexCode;
