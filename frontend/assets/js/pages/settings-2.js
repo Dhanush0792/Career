@@ -42,7 +42,7 @@ function renderSubscriptionCard(tierVal, subMeta) {
 
   if (isPro) {
     if (nameEl) nameEl.textContent = 'JobXApply Pro Plan';
-    if (descEl) descEl.textContent = 'Full access to unlimited autofill, all 50+ portal maps, and PDF exports.';
+    if (descEl) descEl.textContent = 'Full access to unlimited autofill, all supported portal maps, and PDF exports.';
     if (badgeEl) {
       badgeEl.textContent = 'PRO • ACTIVE';
       badgeEl.className = 'sub-badge pro';

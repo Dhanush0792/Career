@@ -1940,6 +1940,31 @@ module.exports = {
     return true;
   },
 
+  async issueExtensionPairing(accountId, codeHash, sealed) {
+    if (!usePg || !pool) throw new Error("Pairing persistence unavailable");
+    await pool.query("DELETE FROM public.extension_pairing_sessions WHERE expires_at <= NOW()");
+    const result = await pool.query(
+      `INSERT INTO public.extension_pairing_sessions (account_id, code_hash, sealed_session, expires_at)
+       VALUES ($1, $2, $3, NOW() + INTERVAL '2 minutes')
+       ON CONFLICT (account_id) DO UPDATE SET code_hash = EXCLUDED.code_hash,
+         sealed_session = EXCLUDED.sealed_session, expires_at = EXCLUDED.expires_at
+       RETURNING expires_at`,
+      [accountId, codeHash, sealed]
+    );
+    return new Date(result.rows[0].expires_at).getTime();
+  },
+
+  async consumeExtensionPairing(codeHash) {
+    if (!usePg || !pool) throw new Error("Pairing persistence unavailable");
+    const result = await pool.query(
+      `DELETE FROM public.extension_pairing_sessions
+       WHERE code_hash = $1 AND expires_at > NOW()
+       RETURNING account_id, sealed_session`,
+      [codeHash]
+    );
+    return result.rows[0] || null;
+  },
+
   async checkDurableRateLimit(bucketKey, limit, windowMs) {
     if (!usePg || !pool || !bucketKey) return null;
     const now = Date.now();

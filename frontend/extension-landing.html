@@ -3,23 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="https://jobxapply.netlify.app/favicon.ico?v=8" sizes="any">
-<link rel="icon" type="image/png" sizes="512x512" href="https://jobxapply.netlify.app/assets/app-logo.png">
-<link rel="apple-touch-icon" href="https://jobxapply.netlify.app/assets/app-logo.png">
-<title>JobXApply // One-Click Autofill Browser Extension</title>
-<meta name="description" content="Fill any job application form in one click across LinkedIn, Naukri, Greenhouse, Lever, and Workday with the JobXApply Manifest V3 browser extension.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<title>Workday &amp; Greenhouse Autofill Extension | JobXApply</title>
+<meta name="description" content="Fill supported Workday and Greenhouse job application fields from your saved profile on desktop. Use the ZIP setup, review answers and submit manually.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://jobxapply.netlify.app/extension-landing.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JobXApply">
 <meta property="og:url" content="https://jobxapply.netlify.app/extension-landing.html">
-<meta property="og:title" content="One-Click Autofill Browser Extension - JobXApply">
-<meta property="og:description" content="Fill any job application form in one click across LinkedIn, Naukri, Greenhouse, Lever, and Workday.">
-<meta property="og:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
+<meta property="og:title" content="Workday &amp; Greenhouse Autofill Extension | JobXApply">
+<meta property="og:description" content="Fill supported Workday and Greenhouse job application fields from your saved profile on desktop. Use the ZIP setup, review answers and submit manually.">
+<meta property="og:image" content="https://jobxapply.netlify.app/assets/brand/jobxapply-social-v20261216.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JobXApply. Apply without repeating yourself.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="One-Click Autofill Browser Extension - JobXApply">
-<meta name="twitter:description" content="Fill any job application form in one click across 50+ job portals.">
-<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/og-banner.png?v=7">
+<meta name="twitter:url" content="https://jobxapply.netlify.app/extension-landing.html">
+<meta name="twitter:title" content="Workday &amp; Greenhouse Autofill Extension | JobXApply">
+<meta name="twitter:description" content="Fill supported Workday and Greenhouse job application fields from your saved profile on desktop. Use the ZIP setup, review answers and submit manually.">
+<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/brand/jobxapply-social-v20261216.jpg">
+<meta name="twitter:image:alt" content="JobXApply. Apply without repeating yourself.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -63,6 +69,7 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
 .fl{display:flex;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--hair);color:var(--mut)}
 @media(max-width:860px){.pillars,.fg{grid-template-columns:1fr}.c{padding:0 18px}}
 </style>
+<script defer src="assets/js/attribution.js"></script>
 </head>
 <body>
 <header class="hd" id="pub-hd"></header>
@@ -70,30 +77,30 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
   <div class="ph">
     <div class="rib" aria-hidden="true"></div>
     <div class="c">
-      <div class="eyebrow">Manifest V3 Extension</div>
-      <h1>Fill any job form in <em>one click</em>.</h1>
-      <p class="meta-sub">The browser extension that brings your centralized career data to every hiring portal on the internet. Fast, accurate, and local-first.</p>
+      <div class="eyebrow">Desktop browser extension</div>
+      <h1>Autofill job forms <em>from your profile</em>.</h1>
+      <p class="meta-sub">Install the ZIP on desktop to fill supported fields from your career profile. Review your answers and submit the form yourself.</p>
       <div class="hero-ctas">
-        <a href="extension-setup.html" class="btn">View Setup Guide (Edge &amp; Desktop) &rsaquo;</a>
-        <a href="#" class="btn out" id="download-zip-btn">Download Extension ZIP</a>
+        <a href="extension-setup.html" class="btn">Desktop setup guide &rsaquo;</a>
+        <a href="#" class="btn out" id="download-zip-btn">Get extension ZIP</a>
       </div>
     </div>
   </div>
 
   <div class="c sec">
     <div class="browser-support">
-      <div class="browser-item"><div class="browser-icon">Ch</div><div>Chrome<br><span class="support-badge">FULL SUPPORT</span></div></div>
-      <div class="browser-item"><div class="browser-icon">Br</div><div>Brave<br><span class="support-badge">FULL SUPPORT</span></div></div>
-      <div class="browser-item"><div class="browser-icon">Ed</div><div>Microsoft Edge<br><span class="support-badge">PRIMARY RELEASE</span></div></div>
-      <div class="browser-item"><div class="browser-icon">Op</div><div>Opera<br><span class="support-badge">FULL SUPPORT</span></div></div>
-      <div class="browser-item"><div class="browser-icon">Px</div><div>Perplexity / Arc<br><span class="support-badge">FULL SUPPORT</span></div></div>
-      <div class="browser-item"><div class="browser-icon">Fx</div><div>Firefox<br><span class="support-badge dev-badge">DEV SUPPORT</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Ch</div><div>Chrome<br><span class="support-badge">CHROMIUM</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Br</div><div>Brave<br><span class="support-badge">CHROMIUM</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Ed</div><div>Microsoft Edge<br><span class="support-badge">TESTED ON DESKTOP</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Op</div><div>Opera<br><span class="support-badge">CHROMIUM</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Px</div><div>Perplexity / Arc<br><span class="support-badge">CHROMIUM</span></div></div>
+      <div class="browser-item"><div class="browser-icon">Fx</div><div>Firefox<br><span class="support-badge dev-badge">DEVELOPMENT ONLY</span></div></div>
     </div>
 
     <div class="pillars">
-      <div class="cd"><div class="num">01 // DETECT</div><h3>Instant Portal Recognition</h3><p>Identifies the job portal you're on in milliseconds across LinkedIn, Greenhouse, Workday, Lever, and dozens more.</p></div>
-      <div class="cd"><div class="num">02 // MAP</div><h3>3-Tier Field Matching</h3><p>Matches your master profile fields to the portal's form using dedicated CSS selector maps and an intelligent scoring heuristic.</p></div>
-      <div class="cd"><div class="num">03 // FILL</div><h3>SPA-Safe Injection</h3><p>Safely injects your data and fires React/Angular input events so modern hiring portals register every field.</p></div>
+      <div class="cd"><div class="num">01 // DETECT</div><h3>Job portal detection</h3><p>Detects the job site so it can use a dedicated form map when one is available.</p></div>
+      <div class="cd"><div class="num">02 // MAP</div><h3>Profile field matching</h3><p>Matches fields on the application form to information in your saved career profile.</p></div>
+      <div class="cd"><div class="num">03 // FILL</div><h3>Autofill and review</h3><p>Fills supported fields so you can review them and finish any fields the extension missed.</p></div>
     </div>
 
     <div class="box">
@@ -108,21 +115,22 @@ footer{background:var(--l);padding:56px 0 40px;font-size:14px;border-top:1px sol
     </div>
 
     <div class="box" style="margin-bottom:0;">
-      <h2>One Extension, Infinite Portals</h2>
-      <p>Dedicated field maps for top job boards plus universal heuristic fallback for custom company career pages.</p>
+      <h2>Job portals with dedicated maps</h2>
+      <p>Workday and Greenhouse have dedicated field maps. Fields vary by employer. See the <a href="portals.html">supported job portals</a> and check names, dates and uploaded documents before you submit.</p>
       <div class="tags">
         <span>LinkedIn Easy Apply</span><span>Naukri</span><span>Greenhouse</span><span>Workday</span><span>Lever</span><span>Ashby</span><span>iCIMS</span><span>SmartRecruiters</span>
-        <span style="color:var(--ind);border-color:#C7D2FE;">+ Universal Form Engine</span>
+        <span style="color:var(--ind);border-color:#C7D2FE;">Field detection on other sites</span>
       </div>
     </div>
   </div>
 </main>
 <footer><div class="c"><div class="fg">
-  <div><a class="jxa-brand" href="index.html" style="margin:0 0 12px"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
+  <div><a class="jxa-brand" href="/" style="margin:0 0 12px"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
   <div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker-info.html">Tracker</a><a href="portals.html">Portals</a></div>
   <div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder-info.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
   <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div>
 </div><div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 <script src="assets/js/pages/extension-landing.js?v=1"></script>
+  <script src="assets/js/public-footer.js?v=1"></script>
 </body>
 </html>

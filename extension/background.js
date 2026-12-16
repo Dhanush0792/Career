@@ -1,5 +1,4 @@
-import { getPortalRule, PORTAL_MAPS, generatePasscodeHash, decryptProfileData, encryptProfileData, isAuthorizedAppOriginUrl } from "./shared.js";
-import { MOCK_PROFILE_DATA } from "./mock-profile-data.js";
+import { getPortalRule, PORTAL_MAPS, decryptProfileData, encryptProfileData, isAuthorizedAppOriginUrl } from "./shared.js";
 import { inspectPage, portalLabel } from "./workspace-page.js";
 
 const SYNC_API = "https://jobxapply-backend.onrender.com/api";
@@ -101,37 +100,78 @@ try {
   });
 } catch (e) {}
 
-async function authenticatedFetch(url, options = {}) {
-  return new Promise((resolve, reject) => {
-    chrome.storage.local.get(["jobxapplyToken", "jobxapplyPasscode"], async (result) => {
-      const token = result.jobxapplyToken || "";
-      const passcode = result.jobxapplyPasscode || "";
-      const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
-      
-      if (!options.headers) options.headers = {};
-      
-      // Prioritize JWT token if present
-      if (token) {
-        options.headers["Authorization"] = `Bearer ${token}`;
-      } else if (passcodeHash) {
-        options.headers["Authorization"] = `Bearer ${passcodeHash}`;
-      }
-      
-      try {
-        let res = await fetch(url, options);
-        // If JWT token expired or invalid, fall back to passcodeHash
-        if ((res.status === 401 || res.status === 403) && token && passcodeHash) {
-          console.warn("[JobXApply] Token unauthorized, falling back to passcode hash...");
-          chrome.storage.local.remove(["jobxapplyToken"]);
-          options.headers["Authorization"] = `Bearer ${passcodeHash}`;
-          res = await fetch(url, options);
+function googleSessionClaims(token) {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(payload));
+  } catch {
+    return {};
+  }
+}
+
+let pendingGoogleRenewal;
+
+async function renewGoogleSession() {
+  const { jobxapplyToken, jobxapplyAccountId } = await chrome.storage.local.get([
+    "jobxapplyToken", "jobxapplyAccountId"
+  ]);
+  const previous = googleSessionClaims(jobxapplyToken);
+  if (!jobxapplyToken || previous.exp * 1000 > Date.now() + 60000) return jobxapplyToken;
+  if (!previous.sub || !previous.session_id) return jobxapplyToken;
+  const tabs = await chrome.tabs.query({ url: "https://jobxapply.netlify.app/*" });
+  for (const tab of tabs) {
+    try {
+      const [{ result: candidate } = {}] = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        world: "MAIN",
+        func: async () => {
+          if (location.origin !== "https://jobxapply.netlify.app" ||
+              sessionStorage.getItem("jxa_logged_out") ||
+              typeof ensureFreshAuthToken !== "function") return "";
+          return ensureFreshAuthToken();
         }
-        resolve(res);
-      } catch (e) {
-        reject(e);
-      }
-    });
-  });
+      });
+      const claims = googleSessionClaims(candidate);
+      if (claims.sub !== previous.sub || claims.session_id !== previous.session_id ||
+          !(claims.exp * 1000 > Date.now() + 60000)) continue;
+      const verification = await fetch(`${SYNC_API}/extension/session/verify`, {
+        method: "POST", headers: { Authorization: `Bearer ${candidate}` },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!verification.ok) continue;
+      const verified = await verification.json();
+      if (!verified.accountId || (jobxapplyAccountId && verified.accountId !== jobxapplyAccountId)) continue;
+      const current = await chrome.storage.local.get("jobxapplyToken");
+      if (current.jobxapplyToken !== jobxapplyToken) return current.jobxapplyToken;
+      await chrome.storage.local.set({ jobxapplyToken: candidate, jobxapplyAccountId: verified.accountId });
+      return candidate;
+    } catch {
+      // A closing tab or unavailable website does not erase the existing session.
+    }
+  }
+  return jobxapplyToken;
+}
+
+function activeGoogleToken() {
+  if (!pendingGoogleRenewal) {
+    pendingGoogleRenewal = renewGoogleSession().finally(() => { pendingGoogleRenewal = null; });
+  }
+  return pendingGoogleRenewal;
+}
+
+async function authenticatedFetch(url, options = {}) {
+  const jobxapplyToken = await activeGoogleToken();
+  const headers = new Headers(options.headers);
+  headers.delete("Authorization");
+  if (jobxapplyToken) headers.set("Authorization", "Bearer " + jobxapplyToken);
+  const response = await fetch(url, { ...options, headers });
+  if (jobxapplyToken && response.status === 401) {
+    const current = await chrome.storage.local.get("jobxapplyToken");
+    if (current.jobxapplyToken === jobxapplyToken) {
+      await chrome.storage.local.remove(["jobxapplyToken", "jobxapplyEntitlement"]);
+    }
+  }
+  return response;
 }
 
 // Fetch maps from backend and cache locally
@@ -152,17 +192,22 @@ setInterval(fetchAndCacheMaps, 1000 * 60 * 30); // refresh every 30 minutes
 
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.get(["careerhubProfiles", "careerhubActiveProfileId", "careerhubProfile", "careerhubState", "careerhubPasscode", "careerhubMaps"], (result) => {
+  const legacyKeys = {
+    careerhubProfiles: "jobxapplyProfiles",
+    careerhubActiveProfileId: "jobxapplyActiveProfileId",
+    careerhubProfile: "jobxapplyProfile",
+    careerhubState: "jobxapplyState",
+    careerhubPasscode: "jobxapplyPasscode",
+    careerhubMaps: "jobxapplyMaps"
+  };
+  chrome.storage.local.get([...Object.keys(legacyKeys), ...Object.values(legacyKeys)], stored => {
     const migration = {};
-    if (result.careerhubProfiles && !result.jobxapplyProfiles) migration.jobxapplyProfiles = result.careerhubProfiles;
-    if (result.careerhubActiveProfileId && !result.jobxapplyActiveProfileId) migration.jobxapplyActiveProfileId = result.careerhubActiveProfileId;
-    if (result.careerhubProfile && !result.jobxapplyProfile) migration.jobxapplyProfile = result.careerhubProfile;
-    if (result.careerhubState && !result.jobxapplyState) migration.jobxapplyState = result.careerhubState;
-    if (result.careerhubPasscode && !result.jobxapplyPasscode) migration.jobxapplyPasscode = result.careerhubPasscode;
-    if (result.careerhubMaps && !result.jobxapplyMaps) migration.jobxapplyMaps = result.careerhubMaps;
-    if (Object.keys(migration).length > 0) {
-      chrome.storage.local.set(migration);
+    for (const [oldKey, newKey] of Object.entries(legacyKeys)) {
+      if (Object.hasOwn(stored, oldKey) && !Object.hasOwn(stored, newKey)) {
+        migration[newKey] = stored[oldKey];
+      }
     }
+    if (Object.keys(migration).length) chrome.storage.local.set(migration);
   });
 
   // Reuse the manifest's dependency order for tabs already open at install time.
@@ -180,18 +225,6 @@ chrome.runtime.onInstalled.addListener(() => {
       }).catch(err => {
         console.warn(`Could not inject content script into tab ${tab.id} (${tab.url}):`, err);
       });
-    }
-  });
-});
-
-// Handle install / update: purge any fake mock test profile (Alex Morgan)
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.get(["jobxapplyProfiles", "jobxapplyProfile"], (result) => {
-    const existing = result.jobxapplyProfile || {};
-    // If stored profile is fake mock data, clear it so real user profile can sync cleanly
-    const isMock = existing.fullName === "Alex R. Morgan" || existing.fullName === "Alex Morgan" || existing.email === "alex.morgan.dev@gmail.com" || existing.edu10_school === "Westfield High School";
-    if (isMock) {
-      chrome.storage.local.remove(["jobxapplyProfile", "jobxapplyProfiles", "jobxapplyActiveProfileId"]);
     }
   });
 });
@@ -218,6 +251,11 @@ async function decryptAllProfiles(profilesMap, passcode) {
 async function syncProfileFromServer(passcode, callback = () => {}) {
   try {
     const res = await authenticatedFetch(`${SYNC_API}/profile`);
+    if (res.status === 401) {
+      const result = { ok: false, error: "Sign in with Google and reconnect. Local data was kept." };
+      callback(result);
+      return result;
+    }
     if (!res.ok) {
       callback({ ok: false, error: `Server returned status ${res.status}` });
       return { ok: false, error: `Server returned status ${res.status}` };
@@ -395,16 +433,16 @@ function settleAutofillRequest(endpoint, operationId) {
 
 function isExtensionPageSender(sender) {
   if (!sender || sender.id !== chrome.runtime.id) return false;
-  if (sender.tab) return false;
   const extOrigin = `chrome-extension://${chrome.runtime.id}/`;
   return typeof sender.url === "string" && sender.url.startsWith(extOrigin);
 }
 
 const EXTENSION_PAGE_ONLY_TYPES = new Set([
+  "jobxapply:getProfile",
+  "jobxapply:renewGoogleSession",
   "jobxapply:saveAuth",
   "jobxapply:setProfile",
   "jobxapply:setActiveProfile",
-  "jobxapply:loadMockProfile",
   "jobxapply:syncToWebTab",
   "jobxapply:refreshEntitlement",
   "jobxapply:captureTab",
@@ -421,36 +459,18 @@ function handleSaveAuth(token, email, sendResponse) {
     const prevEmail = typeof existing?.jobxapplyEmail === "string" ? existing.jobxapplyEmail.trim().toLowerCase() : "";
     const isLogout = !cleanToken;
     const isAccountSwitch = Boolean(prevEmail && cleanEmail && prevEmail !== cleanEmail);
-
-    const finalize = () => {
-      chrome.storage.local.set({
-        jobxapplyToken: cleanToken,
-        jobxapplyEmail: typeof email === "string" ? email : "",
-        jobxapplyProfile: {},
-        jobxapplyProfiles: {},
-        jobxapplyState: null
-      }, () => {
-        if (cleanToken) {
-          fetchAuthoritativeEntitlement().catch(() => {});
-          syncProfileFromServer("").catch((err) => {
-            console.error("Auto-sync profile failed after saveAuth:", err);
-          });
-        }
-        sendResponse({ ok: true });
-      });
-    };
-
-    if (isLogout || isAccountSwitch) {
-      chrome.storage.local.remove([
-        "jobxapplyApplications",
-        "jobxapplyPasscode",
-        "jobxapplyEntitlement",
-        "jobxapplyCustomMaps",
-        "jobxapplyActiveProfileId"
-      ], finalize);
-    } else {
-      finalize();
+    if (isAccountSwitch) {
+      sendResponse({ ok: false, error: "This installation has a saved profile for another account. Use a separate browser profile for the other account." });
+      return;
     }
+    chrome.storage.local.set({
+      jobxapplyToken: cleanToken,
+      jobxapplyEmail: cleanEmail || prevEmail
+    }, () => {
+      if (isLogout) chrome.storage.local.remove("jobxapplyEntitlement");
+      else fetchAuthoritativeEntitlement().catch(() => {});
+      sendResponse({ ok: true });
+    });
   });
 }
 
@@ -469,10 +489,6 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
   if (message.type === "jobxapply:ping") {
     sendResponse({ ok: true, active: true, version: chrome.runtime.getManifest()?.version || "1.0.0" });
     return false;
-  }
-  if (message.type === "jobxapply:saveAuth") {
-    handleSaveAuth(message.token, message.email, sendResponse);
-    return true;
   }
   if (message.type === "jobxapply:refreshEntitlement") {
     fetchAuthoritativeEntitlement().then((ent) => sendResponse({ ok: true, entitlement: ent }));
@@ -559,10 +575,7 @@ function notifyApplication(workflow, update) {
 async function syncTrackerAppToBackend(appRecord, confirmSubmission = false, expectedToken) {
   const result = await new Promise((r) => chrome.storage.local.get(["jobxapplyToken", "jobxapplyPasscode"], r));
   if (expectedToken !== undefined && result.jobxapplyToken !== expectedToken) return { ok: false, error: "Account changed" };
-  let token = result.jobxapplyToken || "";
-  if (!token && result.jobxapplyPasscode) {
-    token = await generatePasscodeHash(result.jobxapplyPasscode);
-  }
+  const token = result.jobxapplyToken;
   if (!token) return { ok: false, error: "Not authenticated" };
 
   const normalized = {
@@ -715,6 +728,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     console.warn("[JobXApply] Rejected privileged message from content script:", message?.type, sender?.url);
     sendResponse({ ok: false, error: "Forbidden from content script" });
     return false;
+  }
+  if (message?.type === "jobxapply:renewGoogleSession") {
+    activeGoogleToken().then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+    return true;
   }
   if (message?.type === "jobxapply:prepareApplication") {
     const isPage = isExtensionPageSender(sender);
@@ -985,10 +1002,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.local.get(["jobxapplyState", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapplyPasscode"], (result) => {
       const passcode = result.jobxapplyPasscode || "";
       
-      // If we already have cached REAL profiles and not forcing refresh, return them immediately
+      // Local reads must not trigger a cloud refresh that replaces pending edits.
       const activeProfile = result.jobxapplyProfiles?.[result.jobxapplyActiveProfileId] || result.jobxapplyProfile || {};
-      const isMock = activeProfile.fullName === "Alex R. Morgan" || activeProfile.email === "alex.morgan.dev@gmail.com";
-      if (!message.force && !isMock && result.jobxapplyProfiles && Object.keys(result.jobxapplyProfiles).length) {
+      if (!message.force && (Object.keys(activeProfile).length || Object.keys(result.jobxapplyProfiles || {}).length)) {
         sendResponse({ 
           profile: activeProfile, 
           profiles: result.jobxapplyProfiles,
@@ -996,7 +1012,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           state: result.jobxapplyState || null 
         });
         
-        syncProfileFromServer(passcode).catch(() => {});
         return;
       }
 
@@ -1051,16 +1066,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const payload = { 
         profiles: payloadProfiles, 
         activeProfileId: activeProfileId,
-        passcodeHash: message.passcodeHash || "", 
         origin: "extension", 
         version: knownVersion,
         expectedVersion: knownVersion
       };
       
       const headers = { "Content-Type": "application/json" };
-      if (message.passcodeHash) {
-        headers["Authorization"] = `Bearer ${message.passcodeHash}`;
-      }
+
       
       authenticatedFetch(`${SYNC_API}/profile`, {
         method: "POST",
@@ -1141,7 +1153,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         jobxapplyProfile: activeProfile
       }, async () => {
         const passcode = result.jobxapplyPasscode || "";
-        const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
         
         try {
           const encryptedProfiles = {};
@@ -1158,17 +1169,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           const payload = {
             profiles: encryptedProfiles,
             activeProfileId: newActiveId,
-            passcodeHash: passcodeHash,
             origin: "extension",
             version: knownVersion
           };
           
           const headers = { "Content-Type": "application/json" };
-          if (passcodeHash) {
-            headers["Authorization"] = `Bearer ${passcodeHash}`;
-          }
+
           
-          const res = await fetch(`${SYNC_API}/profile`, {
+          const res = await authenticatedFetch(`${SYNC_API}/profile`, {
             method: "POST",
             headers,
             body: JSON.stringify(payload)
@@ -1202,20 +1210,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch((err) => {
         sendResponse({ ok: false, error: err.message });
       });
-    return true;
-  }
-  if (message?.type === "jobxapply:loadMockProfile") {
-    const mockProfile = { ...MOCK_PROFILE_DATA };
-    chrome.storage.local.set({
-      jobxapplyActiveProfileId: "default",
-      jobxapplyProfile: mockProfile,
-      jobxapplyProfiles: {
-        "default": mockProfile
-      }
-    }, () => {
-      chrome.runtime.sendMessage({ type: "jobxapply:profileUpdated" }).catch(() => {});
-      sendResponse({ ok: true, profile: mockProfile });
-    });
     return true;
   }
   if (message?.type === "jobxapply:syncToWebTab") {

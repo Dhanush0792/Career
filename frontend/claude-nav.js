@@ -51,7 +51,7 @@
 
   const M = {
     product: [
-      ['Autofill extension', 'Fills any job form in one click', 'extension-landing.html'],
+      ['Autofill extension', 'Fills supported fields on desktop', 'extension-landing.html'],
       ['Resume builder', 'ATS-ready A4 resumes', 'resume-builder-info.html'],
       ['ATS checker', 'Score against a job description', 'ats-checker.html'],
       ['Cover letters', 'Role-targeted letters', 'cover-letter-info.html'],

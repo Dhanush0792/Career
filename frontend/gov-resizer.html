@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobXApply // Government Exam Photo & Signature Resizer (SSC, IBPS, UPSC)</title>
-<meta name="description" content="Free online tool to resize and compress photos and signatures for SSC CGL, IBPS PO, and UPSC exam applications. Hit exact KB limits instantly.">
+<title>Free SSC Signature and Exam Photo Resizer | JobXApply</title>
+<meta name="description" content="Resize and compress photos and signatures in your browser. For SSC CGL, prepare the signature file here and capture your photograph on the SSC portal.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://jobxapply.netlify.app/gov-resizer.html">
 
@@ -12,15 +15,21 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JobXApply">
 <meta property="og:url" content="https://jobxapply.netlify.app/gov-resizer.html">
-<meta property="og:title" content="Government Exam Photo &amp; Signature Resizer - JobXApply">
-<meta property="og:description" content="Free online tool to resize and compress photos and signatures for SSC CGL, IBPS PO, and UPSC exams.">
-<meta property="og:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta property="og:title" content="Free SSC Signature and Exam Photo Resizer | JobXApply">
+<meta property="og:description" content="Resize and compress photos and signatures in your browser. For SSC CGL, prepare the signature file here and capture your photograph on the SSC portal.">
+<meta property="og:image" content="https://jobxapply.netlify.app/assets/brand/jobxapply-social-v20261216.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JobXApply. Apply without repeating yourself.">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Gov Exam Photo &amp; Signature Resizer - JobXApply">
-<meta name="twitter:description" content="Free online tool to resize and compress photos and signatures for SSC CGL, IBPS PO, and UPSC exams.">
-<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/app-logo.png">
+<meta name="twitter:title" content="Free SSC Signature and Exam Photo Resizer | JobXApply">
+<meta name="twitter:description" content="Resize and compress photos and signatures in your browser. For SSC CGL, prepare the signature file here and capture your photograph on the SSC portal.">
+<meta name="twitter:image" content="https://jobxapply.netlify.app/assets/brand/jobxapply-social-v20261216.jpg">
+<meta name="twitter:url" content="https://jobxapply.netlify.app/gov-resizer.html">
+<meta name="twitter:image:alt" content="JobXApply. Apply without repeating yourself.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,11 +185,12 @@ main{min-height:60vh}
 .dz{display:block!important}[hidden]{display:none!important}
 </style>
 <script src="claude-nav.js?v=2"></script>
+<script defer src="assets/js/attribution.js"></script>
 </head>
 <body>
 
 <header class="hd" id="hd"><div class="bar">
-<a class="brand" href="index.html"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a>
+<a class="brand" href="/"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a>
 <nav class="lk" id="lk" aria-label="Primary">
   <a href="features.html">Features</a>
   <a href="how-it-works.html">How it works</a>
@@ -191,7 +201,7 @@ main{min-height:60vh}
 <div class="cta"><a class="btn g sm" href="auth.html">Sign in</a><a class="btn sm" href="auth.html">Get started</a></div>
 </div></header>
 
-<div class="ph"><div class="rib" id="rib"><canvas id="gl" aria-hidden="true"></canvas></div><div class="c"><h1>Photo and signature, ready to upload.</h1><p class="lead">Resize and compress to a portal's limits. Everything runs in your browser and nothing is uploaded.</p><div class="row"></div></div></div>
+<div class="ph"><div class="rib" id="rib"><canvas id="gl" aria-hidden="true"></canvas></div><div class="c"><h1>Exam photo and signature resizer</h1><p class="lead">Resize and compress to a portal's limits. Everything runs in your browser and nothing is uploaded.</p><div class="row"></div></div></div>
 <main id="v">
   <div class="c sec">
     <label class="dz" id="dz" tabindex="0"><b>Drop an image here, or choose a file</b><span>JPG or PNG</span><input id="fi" type="file" accept="image/*" hidden></label>
@@ -200,7 +210,7 @@ main{min-height:60vh}
       <div><label for="rh">Height (px)</label><input id="rh" type="number" min="1" placeholder="Keep original"></div>
       <div><label for="rk">Maximum size (KB)</label><input id="rk" type="number" min="1" placeholder="No limit"></div>
     </div>
-    <p class="hint" style="margin:0 0 20px">Enter the dimensions and size limit from the exam notification. Leave one dimension blank to keep the aspect ratio.</p>
+    <p class="hint" style="margin:0 0 20px">Enter the dimensions and size limit from the exam notification. Leave one dimension blank to keep the aspect ratio. For SSC CGL, <a href="gov-ssc-cgl.html">check the signature and live photo requirements</a>.</p>
     <div class="cm">
       <figure><img id="a" alt="" hidden><figcaption id="ac">Original</figcaption></figure>
       <figure><img id="b" alt="" hidden><figcaption id="bc">Result</figcaption><a class="btn sm" id="dl" download="resized.jpg" hidden style="margin-top:12px">Download</a></figure>
@@ -208,12 +218,13 @@ main{min-height:60vh}
   </div></main>
 
 <section class="bandw"><div class="band"><div class="bt"><h2>One profile. Every application.</h2><p>Build your career profile once and carry it across every opportunity.</p><div class="row"><a class="btn" href="auth.html">Get started</a><a class="btn o" href="pricing.html">See pricing</a></div></div></div></section>
-<footer><div class="c"><div class="fg"><div><a class="brand" href="index.html" style="margin:0 0 12px"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
-<div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker.html">Tracker</a><a href="portals.html">Portals</a></div>
-<div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
+<footer><div class="c"><div class="fg"><div><a class="brand" href="/" style="margin:0 0 12px"><img src="assets/brand/logo-with-icon.svg?v=8" alt="JobXApply" width="114" height="28" style="height:28px;width:auto;display:block;"></a><span style="color:var(--mut)">Application infrastructure for students and freshers in India.</span></div>
+<div><b>Pages</b><a href="how-it-works.html">How it works</a><a href="ats-checker.html">ATS checker</a><a href="tracker-info.html">Tracker</a><a href="portals.html">Portals</a></div>
+<div><b>Tools</b><a href="gov-resizer.html">Photo and sign resizer</a><a href="pricing.html">Pricing</a><a href="resume-builder-info.html">Resume builder</a><a href="salary-calculator.html">Salary guide</a></div>
 <div><b>Company</b><a href="contact.html">Contact</a><a href="privacy-terms.html">Privacy and terms</a></div></div>
 <div class="fl"><span>&copy; 2026 JobXApply</span><span>India (English)</span></div></div></footer>
 
 <script src="assets/js/pages/gov-resizer.js?v=1"></script>
+  <script src="assets/js/public-footer.js?v=1"></script>
 </body>
 </html>

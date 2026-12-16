@@ -1,5 +1,4 @@
 import { WEBSITE, autofillPage, fillOutcome, getActiveTab, hasProfile, inspectPage, pageStatus, portalLabel } from "./workspace-page.js";
-import { isAuthorizedAppOriginUrl } from "./shared.js";
 
 const byId = id => document.getElementById(id);
 const profileKeys = ["jobxapplyProfile", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyEmail", "jobxapplyPasscode", "jobxapplyToken"];
@@ -31,17 +30,35 @@ async function refreshPage() {
   updateFillButton();
 }
 
+function isExpiredSession(token) {
+  if (!token) return false;
+  try {
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { exp } = JSON.parse(atob(base64));
+    return Number.isFinite(exp) && exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 async function renderProfile() {
+  const initial = await chrome.storage.local.get("jobxapplyToken");
+  if (isExpiredSession(initial.jobxapplyToken)) {
+    await chrome.runtime.sendMessage({ type: "jobxapply:renewGoogleSession" }).catch(() => null);
+  }
   const local = await chrome.storage.local.get(profileKeys);
   const profiles = local.jobxapplyProfiles || {};
   const active = local.jobxapplyActiveProfileId || Object.keys(profiles)[0] || "default";
   profile = profiles[active] || local.jobxapplyProfile || {};
-  const connected = Boolean(local.jobxapplyPasscode || local.jobxapplyToken || hasProfile(profile) ||
+  const expired = isExpiredSession(local.jobxapplyToken);
+  const signedIn = Boolean(local.jobxapplyToken && !expired);
+  const connected = Boolean(signedIn || hasProfile(profile) ||
     Object.values(profiles).some(hasProfile));
   const indicator = byId("popupConnection");
-  indicator.dataset.connected = String(connected);
-  indicator.textContent = local.jobxapplyToken ? "Connected" : connected ? "Local profile" : "Disconnected";
-  byId("loginView").hidden = connected;
+  indicator.dataset.connected = String(signedIn);
+  indicator.textContent = signedIn ? "Connected" : connected ? "Local profile" : "Disconnected";
+  byId("loginView").hidden = signedIn;
+  if (expired) setStatus("loginStatus", "Your session expired. Sign in again and reconnect. Local data is still available.", "warn");
   byId("autofillView").hidden = !connected;
   byId("popupPlanBadge").hidden = true;
   if (!connected) return;
@@ -59,7 +76,7 @@ async function renderProfile() {
   ));
   byId("personaGroup").style.display = "none";
   updateFillButton();
-  if (local.jobxapplyToken) {
+  if (signedIn) {
     const res = await chrome.runtime.sendMessage({ type: "jobxapply:getEntitlement" }).catch(() => null);
     if (byId("autofillView").hidden || !res?.entitlement || res.entitlement.offlineFallback) return;
     const tier = res.entitlement.tier;
@@ -70,79 +87,36 @@ async function renderProfile() {
   }
 }
 
-async function readWebSession(tab, code = "") {
-  if (!tab?.id || !isAuthorizedAppOriginUrl(tab.url)) return null;
-  const expectedOrigin = new URL(tab.url).origin;
-  const [entry] = await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    args: [expectedOrigin, code],
-    func: (origin, pairingCode) => {
-      if (location.origin !== origin) return null;
-      const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      const storedCode = normalize(localStorage.getItem("jxa_pairing_code") || "");
-      const given = normalize(pairingCode);
-      const expires = Number(localStorage.getItem("jxa_pairing_expires"));
-      if (pairingCode && (!(expires > Date.now()) || !storedCode || (given !== storedCode && `CB${given}` !== storedCode))) return null;
-      const token = localStorage.getItem("jxa_token");
-      if (!token) return null;
-      const source = localStorage.getItem("jxa_local_profile") || localStorage.getItem("jxa_profile_cache") || localStorage.getItem("jxa_local_state");
-      let profile;
-      try { profile = JSON.parse(source); } catch (_) {}
-      return {
-        token,
-        profile: profile?.profile || profile?.candidate_profile || profile,
-        email: localStorage.getItem("jxa_user_email") || "",
-        passcode: localStorage.getItem("jxa_passcode") || ""
-      };
-    }
-  });
-  return entry?.result || null;
-}
-
-async function connectWebTab(code = "") {
-  const tabs = await chrome.tabs.query({});
-  for (const tab of tabs.filter(item => isAuthorizedAppOriginUrl(item.url))) {
-    const session = await readWebSession(tab, code).catch(() => null);
-    if (!session) continue;
-    const local = await chrome.storage.local.get(profileKeys);
-    if (local.jobxapplyEmail && session.email && local.jobxapplyEmail.toLowerCase() !== session.email.toLowerCase()) {
-      throw new Error("Disconnect the current account before connecting a different JobXApply account.");
-    }
-    const changes = { jobxapplyToken: session.token, jobxapplyEmail: session.email, jobxapplyPasscode: session.passcode };
-    if (hasProfile(session.profile) && !hasProfile(local.jobxapplyProfile) && !Object.keys(local.jobxapplyProfiles || {}).length) {
-      changes.jobxapplyProfiles = { default: session.profile };
-      changes.jobxapplyProfile = session.profile;
-      changes.jobxapplyActiveProfileId = "default";
-    }
-    await chrome.storage.local.set(changes);
-    if (!hasProfile(session.profile)) {
-      await chrome.runtime.sendMessage({ type: "jobxapply:getProfile", force: true }).catch(() => null);
-    }
-    return true;
-  }
-  return false;
-}
-
 async function loginWithCode() {
   const input = byId("loginPasscodeInput");
-  const code = input.value.trim();
-  if (!code) return setStatus("loginStatus", "Enter your pairing code or vault passcode.", "warn");
+  const code = input.value.trim().toUpperCase();
+  if (!/^[0-9A-F]{24}$/.test(code)) {
+    return setStatus("loginStatus", "Paste the code from Extension Setup.", "warn");
+  }
+  const button = byId("loginPasscodeBtn");
+  if (button.disabled) return;
+  button.disabled = true;
   setStatus("loginStatus", "Connecting…");
-  const paired = await connectWebTab(code);
-  if (!paired && /^(?:CB[ -]?)?\d{6}$/i.test(code)) {
-    return setStatus("loginStatus", "Open the signed-in setup page with the matching code.", "warn");
-  }
-  if (!paired) {
-    await chrome.storage.local.set({ jobxapplyPasscode: code });
-    const result = await chrome.runtime.sendMessage({ type: "jobxapply:getProfile", force: true }).catch(() => null);
-    if (!hasProfile(result?.profile?.payload || result?.profile)) {
-      await chrome.storage.local.remove("jobxapplyPasscode");
-      return setStatus("loginStatus", result?.error || "Could not unlock a saved profile with that passcode.", "error");
+  try {
+    const response = await fetch("https://jobxapply-backend.onrender.com/api/extension/pairing/redeem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Pairing failed. Generate a new code.");
+    const local = await chrome.storage.local.get(profileKeys);
+    if (local.jobxapplyEmail && local.jobxapplyEmail.toLowerCase() !== result.email.toLowerCase()) {
+      throw new Error("This browser has a saved profile for another account. Use a separate browser profile to connect that account.");
     }
+    await chrome.storage.local.set({ jobxapplyToken: result.token, jobxapplyEmail: result.email, jobxapplyAccountId: result.accountId || null });
+    input.value = "";
+    await renderProfile();
+    setStatus("status", "Account connected.", "success");
+  } finally {
+    button.disabled = false;
   }
-  input.value = "";
-  await renderProfile();
-  setStatus("status", "Extension connected.", "success");
 }
 
 async function fill() {
@@ -183,6 +157,7 @@ async function sync() {
   setStatus("status", "Syncing profile…");
   const result = await chrome.runtime.sendMessage({ type: "jobxapply:getProfile", force: true });
   if (!hasProfile(result?.profile?.payload || result?.profile)) {
+    await renderProfile();
     throw new Error(result?.error || "No saved profile found. Open the website to finish setting it up.");
   }
   await renderProfile();
@@ -199,14 +174,7 @@ function action(id, handler, status = "status") {
 action("apply", fill);
 action("openWorkspaceBtn", openWorkspace);
 action("loginGoogleBtn", () => chrome.tabs.create({ url: `${WEBSITE}/auth.html?source=extension` }), "loginStatus");
-action("syncActiveWebBtn", async () => {
-  setStatus("loginStatus", "Looking for a signed-in JobXApply tab…");
-  if (!await connectWebTab()) {
-    await chrome.tabs.create({ url: `${WEBSITE}/extension-setup.html` });
-    return setStatus("loginStatus", "Sign in on the website, then connect again.", "warn");
-  }
-  await renderProfile();
-}, "loginStatus");
+action("syncActiveWebBtn", () => chrome.tabs.create({ url: `${WEBSITE}/extension-setup.html` }), "loginStatus");
 action("loginPasscodeBtn", loginWithCode, "loginStatus");
 byId("loginPasscodeInput").addEventListener("keydown", event => {
   if (event.key === "Enter") byId("loginPasscodeBtn").click();
@@ -218,8 +186,8 @@ action("syncWebTabBtn", async () => {
   setStatus("status", "Profile sent to JobXApply.", "success");
 });
 action("disconnectBtn", async () => {
-  if (!confirm("Disconnect this browser and clear its cached profile?")) return;
-    await chrome.storage.local.remove([...profileKeys, "jobxapplyEntitlement", "jobxapplyState"]);
+  if (!confirm("Disconnect this browser from cloud sync? Your local profile will stay on this device.")) return;
+  await chrome.storage.local.remove(["jobxapplyToken", "jobxapplyEntitlement"]);
   await renderProfile();
   setStatus("loginStatus", "Extension disconnected.");
 });

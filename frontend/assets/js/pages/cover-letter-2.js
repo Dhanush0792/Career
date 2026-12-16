@@ -753,7 +753,7 @@ function buildCoverLetterHtml(data) {
   }
 
   const subjectAccent = id === '02' || id === '08' ? '#5B4BFF' : (id === '10' ? '#0D8A3B' : '#0A2540');
-  const compact = id === '07' ? 'line-height:1.52; font-size:12.5px;' : 'line-height:1.65; font-size:13px;';
+  const compact = id === '07' ? 'line-height:1.52; font-size:12.5px;' : 'line-height:1.55; font-size:14px;';
 
   return `
     <div style="${fontStyle} ${compact} color:#1a1a1a;">
@@ -770,10 +770,10 @@ function buildCoverLetterHtml(data) {
           Subject: ${data.subjectLine}
         </div>` : ''}
       <div style="margin-bottom:12px; font-weight:600; color:#1e293b;">${data.salutation}</div>
-      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.openingParagraph}</p>
-      ${data.bodyParagraph1 ? `<p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph1}</p>` : ""}
-      ${data.bodyParagraph2 ? `<p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.bodyParagraph2}</p>` : ""}
-      <p style="margin-bottom:12px; color:#334155; text-align:justify;">${data.closingParagraph}</p>
+      <p style="margin-bottom:12px; color:#334155; text-align:left;">${data.openingParagraph}</p>
+      ${data.bodyParagraph1 ? `<p style="margin-bottom:12px; color:#334155; text-align:left;">${data.bodyParagraph1}</p>` : ""}
+      ${data.bodyParagraph2 ? `<p style="margin-bottom:12px; color:#334155; text-align:left;">${data.bodyParagraph2}</p>` : ""}
+      <p style="margin-bottom:12px; color:#334155; text-align:left;">${data.closingParagraph}</p>
       <div style="margin-top:20px; margin-bottom:16px; font-size:13px; color:#1e293b;">
         ${data.signOff}<br><br>
         <strong style="font-size:14px; color:#0A2540;">${data.fullName}</strong>

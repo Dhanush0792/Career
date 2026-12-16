@@ -32,7 +32,6 @@ const ALLOWLIST_FILES = [
   "resume-pdf-builder.js",
   "targeted-resume-client.js",
   "workspace-page.js",
-  "mock-profile-data.js",
   "icon.png"
 ];
 
@@ -108,18 +107,59 @@ function main() {
     path.join(ROOT, "backend", "jobxapply-edge-extension.zip")
   ];
 
-  for (const target of targets) {
-    if (fs.existsSync(target)) fs.unlinkSync(target);
+  const manifestFiles = [
+    manifest.background.service_worker, manifest.action.default_popup,
+    manifest.side_panel.default_path, ...Object.values(manifest.icons),
+    ...Object.values(manifest.action.default_icon),
+    ...manifest.content_scripts.flatMap(script => [...(script.js || []), ...(script.css || [])])
+  ];
+  for (const filename of manifestFiles) {
+    if (!fs.statSync(path.join(STAGE_DIR, filename)).isFile()) {
+      throw new Error(`Invalid manifest reference: ${filename}`);
+    }
+  }
+
+  const inventory = fs.readdirSync(STAGE_DIR, { recursive: true })
+    .filter(filename => fs.statSync(path.join(STAGE_DIR, filename)).isFile())
+    .sort();
+  for (const filename of inventory) {
+    const staged = path.join(STAGE_DIR, filename);
+    if (/(?:^|[\\/])(?:\.env[^\\/]*|node_modules|[^\\/]*(?:mock|test-verifier)[^\\/]*)(?:[\\/]|$)|\.(?:pem|pfx|key)$/i.test(filename)) {
+      throw new Error(`Unexpected production file: ${filename}`);
+    }
+    if (filename.endsWith(".js")) {
+      const source = fs.readFileSync(staged, "utf8");
+      if (/loadMockProfile|MOCK_PROFILE_DATA|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(source)) {
+        throw new Error(`Development or private material in ${filename}`);
+      }
+      execFileSync(process.execPath, ["--input-type=module", "--check"], { input: source });
+      for (const [, dependency] of source.matchAll(/(?:from\s*|import\s*(?:\(\s*)?)["'](\.[^"']+)["']/g)) {
+        const resolved = path.resolve(path.dirname(staged), dependency);
+        if (!resolved.startsWith(STAGE_DIR + path.sep) || !fs.existsSync(resolved)) {
+          throw new Error(`Missing packaged dependency: ${filename} -> ${dependency}`);
+        }
+      }
+    }
+    console.log(`[SOURCE] ${filename} sha256=${sha256File(staged)}`);
+  }
+  console.log(`[BUILD] version=${manifest.version} base=${execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim()}`);
+
+  const archive = path.join(STAGE_DIR, "..", ".tmp-ext-stage.zip");
+  try {
     if (process.platform === "win32") {
       execFileSync("powershell", [
-        "-NoProfile",
-        "-Command",
-        `Compress-Archive -Path '${STAGE_DIR}\\*' -DestinationPath '${target}' -Force`
+        "-NoProfile", "-Command",
+        `Compress-Archive -Path '${path.join(STAGE_DIR, "*")}' -DestinationPath '${archive}' -Force`
       ], { stdio: "inherit" });
     } else {
-      execFileSync("zip", ["-r", target, "."], { cwd: STAGE_DIR, stdio: "inherit" });
+      execFileSync("zip", ["-r", archive, "."], { cwd: STAGE_DIR, stdio: "inherit" });
     }
-    console.log(`[PACKAGED] ${path.relative(ROOT, target)} sha256=${sha256File(target)}`);
+    for (const target of targets) {
+      fs.copyFileSync(archive, target);
+      console.log(`[PACKAGED] ${path.relative(ROOT, target)} sha256=${sha256File(target)}`);
+    }
+  } finally {
+    if (fs.existsSync(archive)) fs.unlinkSync(archive);
   }
 
   fs.rmSync(STAGE_DIR, { recursive: true, force: true });

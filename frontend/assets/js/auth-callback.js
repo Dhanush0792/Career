@@ -8,22 +8,6 @@
     : "https://jobxapply-backend.onrender.com/api";
 
   const statusText = document.getElementById("callback-status");
-  let detectedExtensionId = "";
-
-  window.addEventListener("jobxapply:pongExtension", (e) => {
-    if (e?.detail?.extensionId) {
-      detectedExtensionId = String(e.detail.extensionId);
-    }
-  });
-  window.addEventListener("message", (e) => {
-    if (e.origin === window.location.origin && e.data?.type === "JOBXAPPLY_EXTENSION_PONG" && e.data?.extensionId) {
-      detectedExtensionId = String(e.data.extensionId);
-    }
-  });
-  try {
-    window.dispatchEvent(new CustomEvent("jobxapply:pingExtension"));
-  } catch (_) {}
-
   function parseJwtEmail(token) {
     try {
       const base64Url = token.split(".")[1];
@@ -48,16 +32,6 @@
     } catch (_) {}
   }
 
-  function pairExtensionExternally(token, email) {
-    try {
-      if (detectedExtensionId && typeof chrome !== "undefined" && chrome?.runtime?.sendMessage) {
-        chrome.runtime.sendMessage(detectedExtensionId, { type: "jobxapply:saveAuth", token, email }, () => {
-          void chrome.runtime?.lastError;
-        });
-      }
-    } catch (_) {}
-  }
-
   let isProcessing = false;
   async function processSession(token, userEmail = "", refreshToken = "") {
     if (isProcessing || !token) return;
@@ -75,9 +49,6 @@
       localStorage.setItem("jxa_last_active", String(Date.now()));
       sessionStorage.removeItem("jxa_logged_out");
       if (email) localStorage.setItem("jxa_user_email", email);
-
-      // Pair strictly via Chrome externally_connectable channel (never window CustomEvent)
-      pairExtensionExternally(token, email);
 
       let isAdmin = false;
       let isExistingUser = false;
@@ -116,18 +87,8 @@
       const onboardingDone = localStorage.getItem("jxa_onboarding_done") === "1";
       const urlParams = new URLSearchParams(window.location.search);
       const source = urlParams.get("source") || urlParams.get("origin") || "";
-      if (source === "extension") {
-        pairExtensionExternally(token, email);
-        statusText.textContent = "Extension Authenticated & Synced! You can close this tab and open the extension.";
-        statusText.style.color = "#065F46";
-        statusText.style.fontWeight = "600";
-        sessionStorage.setItem("jxa_welcome_type", isExistingUser ? "back" : "new");
-        setTimeout(() => {
-          if (isAdmin) window.location.replace("admin/index.html?welcome=admin");
-          else if (isExistingUser) window.location.replace("dashboard.html?welcome=back");
-          else if (onboardingDone) window.location.replace("profile-setup.html?onboarding=1&welcome=new");
-          else window.location.replace("onboarding.html");
-        }, 1500);
+      if (source === "extension" && (isExistingUser || onboardingDone)) {
+        window.location.replace("extension-setup.html");
         return;
       }
 

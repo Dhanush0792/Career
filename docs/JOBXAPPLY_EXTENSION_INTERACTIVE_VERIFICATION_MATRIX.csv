@@ -1,0 +1,138 @@
+Control location,Control,Declared destination or type,Manual status,Evidence
+popup.html:22,loginGoogleBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.8 opened the expected OAuth entry route with controlled page navigation
+popup.html:23,syncActiveWebBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.8 opened the expected Extension Setup route with controlled page navigation
+popup.html:25,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:28,loginPasscodeInput,password,PASS (controlled Edge),Edge 0.2.9 entered a fixture code in the packaged popup
+popup.html:29,loginPasscodeBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.9 confirmed pairing with a mocked API response
+popup.html:41,apply,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:49,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:56,personaSelect,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:59,openWorkspaceBtn,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:60,a,https://jobxapply.netlify.app/profile-setup.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:61,syncCloud,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:62,syncWebTabBtn,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:63,disconnectBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.9 cleared fixture credentials and preserved local profile after confirmation
+popup.html:69,a,https://jobxapply.netlify.app/dashboard.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+popup.html:70,a,https://jobxapply.netlify.app/contact.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:115,syncPasscode,password,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:116,pullCloud,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:124,fullName,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:125,email,email,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:128,firstName,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:129,lastName,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:132,phone,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:133,dob,date,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:138,address,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:140,city,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:141,state,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:144,country,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:145,zip,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:150,headline,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:151,targetRole,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:152,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:153,skills,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:158,linkedin,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:159,github,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:161,portfolio,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:165,experience,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:166,education,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:170,save,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:171,pushCloud,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:172,close,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:182,conflictUseServer,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:183,conflictKeepLocal,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:184,conflictReload,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:14,spOpenFullTabBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:19,tab-dashboardView,button,PASS (controlled Edge 0.2.10),"Packaged Edge sidebar tab click, active state and visible panel"
+sidepanel.html:20,tab-trackerView,button,PASS (controlled Edge 0.2.10),"Packaged Edge sidebar tab click, active state and visible panel"
+sidepanel.html:21,tab-profileView,button,PASS (controlled Edge 0.2.10),"Packaged Edge sidebar tab click, active state and visible panel"
+sidepanel.html:22,tab-settingsView,button,PASS (controlled Edge 0.2.10),"Packaged Edge sidebar tab click, active state and visible panel"
+sidepanel.html:27,spRefreshJobBtn,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:34,spJobLink,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:40,dashFillBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:41,spConnectLink,https://jobxapply.netlify.app/extension-setup.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:43,spStopAutofillBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:50,spReviewCorrectionsBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:52,a,#spDocumentsStep,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:56,spPreviewBeforeAttach,checkbox,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:58,spBuildTailoredBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:59,spQuickCoverBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:64,spOpenJobDetailsBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:66,spUseExistingResumeBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:68,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:71,spResumeRole,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:75,spGenerateRoleResumeBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:79,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:81,a,https://jobxapply.netlify.app/resume-builder.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:86,spCopilotTemplate,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:110,spResTabDownloadBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:112,spPreviewPdfBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:116,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:119,spExistingPdf,file,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:120,spAttachExistingBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:127,spResTabGenCoverBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:128,spResTabCopyCoverBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:129,spPreviewCoverBtn,button,PASS (controlled Edge 0.2.10),Opened dialog and verified draft text in packaged Edge
+sidepanel.html:130,spDownloadCoverBtn,button,PASS (controlled Edge 0.2.10),Downloaded cover letter and checked PDF signature in packaged Edge
+sidepanel.html:132,spInsertCoverBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:134,spCoverLetterOutput,UI or runtime,PASS (controlled Edge 0.2.10),Entered fixture letter in the packaged Edge sidebar
+sidepanel.html:135,a,https://jobxapply.netlify.app/cover-letter.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:143,dashLogAppBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:144,spMarkSubmittedBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:148,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:153,spMatchResumeBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:160,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:165,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:168,spManualRole,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:170,spManualCompany,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:172,spManualJdInput,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:173,spApplyManualJdBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:178,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:180,a,https://jobxapply.netlify.app/profile-setup.html#answers,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:183,spTrackJobBannerBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:187,a,https://jobxapply.netlify.app/tracker.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:189,spTrackerSearch,search,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:192,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:196,trCompany,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:200,trRole,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:206,trStatus,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:222,trUrl,url,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:225,trSaveBtn,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:230,a,https://jobxapply.netlify.app/profile-setup.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:232,spSyncBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:233,spPersonaSelect,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:237,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:243,profFullName,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:247,profEmail,email,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:253,profPhone,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:257,profCity,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:262,profLinkedIn,url,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:266,profGitHub,url,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:275,profTitle,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:279,profExperienceYears,number,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:285,profCurrentCompany,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:289,profNoticePeriod,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:294,profSummary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:302,profSkills,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:311,profAuthWork,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:318,profRequireVisa,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:327,profVisaType,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:337,profWillingRelocate,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:347,profExpectedSalary,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:351,profSalaryCurrency,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:362,profGender,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:371,profDisability,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:380,saveProfileBottomBtn,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:392,a,https://jobxapply.netlify.app/settings.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:393,a,https://jobxapply.netlify.app/pricing.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:395,a,https://jobxapply.netlify.app/extension-setup.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:397,setNewPersonaBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:399,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:401,setPasscode,password,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:403,setSavePasscodeBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:404,setSyncNowBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:409,a,https://jobxapply.netlify.app/contact.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:410,a,https://jobxapply.netlify.app/privacy-terms.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:424,button,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:428,spPreviewLetter,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:430,spPreviewAttach,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6

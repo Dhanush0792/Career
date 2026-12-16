@@ -8,7 +8,7 @@ async function main() {
   const extension = path.resolve(process.env.JXA_EXTENSION_DIR || "extension");
   const profileDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "jxa-edge-"));
   const context = await chromium.launchPersistentContext(profileDirectory, {
-    channel: "msedge", headless: false,
+    channel: process.env.JXA_BROWSER_CHANNEL || "msedge", headless: false,
     args: ["--disable-extensions-except=" + extension, "--load-extension=" + extension]
   });
   try {
@@ -81,6 +81,16 @@ async function main() {
       </script>`
     }));
     await page.goto(url);
+    const forbiddenProfileRead = await worker.evaluate(async url => {
+      const tab = (await chrome.tabs.query({})).find(item => item.url === url);
+      const [result] = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => chrome.runtime.sendMessage({ type: "jobxapply:getProfile" })
+      });
+      return result.result;
+    }, url);
+    assert.deepEqual(forbiddenProfileRead, { ok: false, error: "Forbidden from content script" });
+    console.log("PASS content context cannot retrieve full profile");
     const screenshot = async name => {
       if (process.env.JXA_ARTIFACTS) await page.screenshot({
         path: path.join(process.env.JXA_ARTIFACTS, name), fullPage: true

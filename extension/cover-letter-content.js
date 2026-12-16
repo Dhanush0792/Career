@@ -127,15 +127,18 @@
       const lead = {
         work: "I worked as " + item.title + org,
         internship: "My internship experience includes " + item.title + org,
-        project: "One project I worked on was " + item.title,
+        project: "My project work includes " + item.title,
         achievement: "One achievement I can point to is " + item.title,
         certification: "My credentials include " + item.title,
         education: (item.current ? "I am pursuing " : "My education includes ") + item.title + org
       }[item.kind];
       if (!action) return finish(lead);
       const firstPerson = /^I\s+/.test(action) ? action : "I " + action[0].toLowerCase() + action.slice(1);
-      return tone === "narrative" && item.kind === "project"
-        ? finish(firstPerson + " while working on " + item.title) : finish(lead) + " " + finish(firstPerson);
+      if (item.kind === "project") {
+        const context = tone === "narrative" ? "For " + item.title + ", " : "On the " + item.title + " project, ";
+        return finish(context + firstPerson);
+      }
+      return finish(lead) + " " + finish(firstPerson);
     }
 
     const mainText = describe(main);
@@ -152,7 +155,7 @@
     const close = tone === "pivot" ? "I would welcome a conversation about how this background could transfer to the role." :
       tone === "executive" ? "I would welcome a discussion about the responsibilities of the role and where I could contribute." :
       tone === "technical" ? "I would be glad to discuss my approach to the work in an interview." :
-      "Thank you for reviewing my application. I would welcome the opportunity to discuss the role.";
+      "Thank you for considering my application. I would welcome an interview to discuss how my experience could contribute to your team.";
     return {
       ...contact(profile), companyName: company, recipientName: genericRecipient.test(explicitRecipient) ? "" : explicitRecipient, recipientTitle,
       companyAddress: clean(options.recipientAddress), salutation: "Dear " + (explicitRecipient || "Hiring Team") + ",",

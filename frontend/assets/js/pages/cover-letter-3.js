@@ -54,6 +54,23 @@ function letterStatus(message) {
   }
 }
 
+function showCoverLetterBackup() {
+  const button = document.getElementById("cl-backup-draft");
+  const draft = latestCoverLetterProfile().coverLetter;
+  if (!button) return;
+  button.hidden = !draft?.richText || !hasPendingCloudSync();
+  button.onclick = () => {
+    const latest = latestCoverLetterProfile().coverLetter;
+    if (!latest?.richText) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(latest, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "jobxapply-pending-cover-letter.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+}
+
 function queueCoverLetterWrite(change) {
   const run = async () => {
     coverLetterWriteInFlight++;
@@ -67,6 +84,7 @@ function queueCoverLetterWrite(change) {
         result?.status === 409 ? "Saved on this device. Cloud has a newer profile. Review the sync conflict in Career Profile." :
         result?.status ? "Saved on this device. Cloud sync was rejected." : "Saved on this device. Waiting for cloud sync.";
       letterStatus(message);
+      showCoverLetterBackup();
       addLog(message);
       renderSavedClList();
     } finally { coverLetterWriteInFlight--; }
@@ -174,6 +192,7 @@ function switchClTopTab(mode) {
   }
 }
 document.addEventListener("DOMContentLoaded", function () {
+  showCoverLetterBackup();
   ["intake-cl-role", "intake-cl-experience", "intake-cl-pitch"].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener("change", syncCoverLetterIntake);

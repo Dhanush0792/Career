@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const source=fs.readFileSync("extension/background.js","utf8");
+const start=source.indexOf("  const legacyKeys = {");
+const end=source.indexOf("  // Reuse the manifest",start);
+assert.ok(start>=0 && end>start);
+const state={careerhubProfile:{fullName:"legacy"},careerhubPasscode:"legacy",jobxapplyProfile:{fullName:"current"},jobxapplyPasscode:"",careerhubState:{version:1}};
+let writes=0;
+const chrome={storage:{local:{get(keys,callback){callback(Object.fromEntries(keys.filter(key=>Object.hasOwn(state,key)).map(key=>[key,state[key]])));},set(values){writes++;Object.assign(state,values);}}}};
+vm.runInNewContext(source.slice(start,end),{chrome});
+vm.runInNewContext(source.slice(start,end),{chrome});
+assert.equal(state.jobxapplyProfile.fullName,"current");
+assert.equal(state.jobxapplyPasscode,"");
+assert.equal(state.jobxapplyState.version,1);
+assert.equal(writes,1);
+console.log("PASS current migration preserves existing values and is idempotent");

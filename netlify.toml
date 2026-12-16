@@ -16,10 +16,6 @@
 
 [[edge_functions]]
   function = "public-page"
-  path = "/index.html"
-
-[[edge_functions]]
-  function = "public-page"
   path = "/features.html"
 
 [[edge_functions]]

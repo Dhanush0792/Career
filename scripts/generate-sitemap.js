@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DOMAIN = 'https://jobxapply.netlify.app';
-const TODAY = new Date().toISOString().split('T')[0];
+
 
 const PUBLIC_ROUTES = [
   {
@@ -16,18 +16,16 @@ const PUBLIC_ROUTES = [
     changefreq: 'daily',
     priority: '1.0',
     image: {
-      loc: `${DOMAIN}/assets/og-banner.png`,
-      title: 'JobXApply - Autonomous Career Automation & AI Job Application Assistant'
+      loc: `${DOMAIN}/assets/brand/jobxapply-social-v20261216.jpg`,
+      title: 'JobXApply - Job Application Autofill and Tracking'
     }
   },
   { path: '/ats-checker.html', changefreq: 'daily', priority: '0.95' },
-  { path: '/resume-builder.html', changefreq: 'daily', priority: '0.95' },
-  { path: '/cover-letter.html', changefreq: 'daily', priority: '0.95' },
+  { path: '/resume-builder-info.html', changefreq: 'daily', priority: '0.95' },
+  { path: '/cover-letter-info.html', changefreq: 'daily', priority: '0.95' },
   { path: '/salary-calculator.html', changefreq: 'daily', priority: '0.90' },
-  { path: '/jobs.html', changefreq: 'daily', priority: '0.90' },
   { path: '/extension-landing.html', changefreq: 'daily', priority: '0.90' },
-  { path: '/extension-setup.html', changefreq: 'weekly', priority: '0.85' },
-  { path: '/tracker.html', changefreq: 'daily', priority: '0.85' },
+  { path: '/tracker-info.html', changefreq: 'daily', priority: '0.85' },
   { path: '/tools.html', changefreq: 'weekly', priority: '0.85' },
   { path: '/portals.html', changefreq: 'weekly', priority: '0.85' },
   { path: '/gov-resizer.html', changefreq: 'weekly', priority: '0.85' },
@@ -56,7 +54,6 @@ function generateSitemapXml() {
   for (const route of PUBLIC_ROUTES) {
     xml += `  <url>\n`;
     xml += `    <loc>${DOMAIN}${route.path}</loc>\n`;
-    xml += `    <lastmod>${TODAY}</lastmod>\n`;
     xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
     xml += `    <priority>${route.priority}</priority>\n`;
     if (route.image) {
@@ -72,7 +69,11 @@ function generateSitemapXml() {
   return xml;
 }
 
-const outputPath = path.join(__dirname, '..', 'frontend', 'sitemap.xml');
-const xmlContent = generateSitemapXml();
-fs.writeFileSync(outputPath, xmlContent, 'utf-8');
-console.log(`Successfully generated sitemap.xml with ${PUBLIC_ROUTES.length} URLs at ${outputPath}`);
+module.exports = { DOMAIN, PUBLIC_ROUTES };
+
+if (require.main === module) {
+  const outputPath = path.join(__dirname, '..', 'frontend', 'sitemap.xml');
+  const xmlContent = generateSitemapXml();
+  fs.writeFileSync(outputPath, xmlContent, 'utf-8');
+  console.log(`Successfully generated sitemap.xml with ${PUBLIC_ROUTES.length} URLs at ${outputPath}`);
+}

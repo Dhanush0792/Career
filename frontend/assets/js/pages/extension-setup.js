@@ -238,29 +238,43 @@ let codeValue = '';
 let expiryTimer = null;
 let expirySeconds = 300;
 
-function generateCode() {
-  const rand = Math.floor(100000 + Math.random() * 900000);
-  codeValue = 'CB-' + rand;
-  document.getElementById('pairing-code').textContent = codeValue;
-  localStorage.setItem('jxa_extension_coupled', 'false');
-  localStorage.setItem('jxa_pairing_code', codeValue);
-  localStorage.setItem('jxa_pairing_expires', Date.now() + 300000);
-  resetExpiry();
-  addLog(`[HANDSHAKE] New code issued: ${codeValue}. Valid for 5 minutes.`, 'info');
-}
-
-function resetExpiry() {
-  if (expiryTimer) clearInterval(expiryTimer);
-  expirySeconds = 300;
-  updateExpiryDisplay();
-  expiryTimer = setInterval(() => {
-    expirySeconds--;
-    updateExpiryDisplay();
-    if (expirySeconds <= 0) {
-      clearInterval(expiryTimer);
-      generateCode();
-    }
-  }, 1000);
+async function generateCode() {
+  const token = localStorage.getItem('jxa_token');
+  if (!token) return showToast('Sign in with Google to generate a pairing code.', 'error');
+  const button = document.getElementById('btn-regenerate-code');
+  if (button.disabled) return;
+  button.disabled = true;
+  clearInterval(expiryTimer);
+  codeValue = '';
+  document.getElementById('pairing-code').textContent = 'Generating…';
+  document.getElementById('code-expiry').textContent = '';
+  try {
+    const response = await fetch(`${SYNC_API}/extension/pairing/issue`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not generate a code.');
+    codeValue = result.code;
+    document.getElementById('pairing-code').textContent = codeValue;
+    const update = () => {
+      expirySeconds = Math.max(0, Math.ceil((result.expiresAt - Date.now()) / 1000));
+      updateExpiryDisplay();
+      if (!expirySeconds) {
+        clearInterval(expiryTimer);
+        codeValue = '';
+        document.getElementById('pairing-code').textContent = 'Expired';
+      }
+    };
+    update();
+    expiryTimer = setInterval(update, 1000);
+  } catch (error) {
+    document.getElementById('pairing-code').textContent = 'Unavailable';
+    showToast(error.message, 'error');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function updateExpiryDisplay() {
@@ -274,6 +288,7 @@ function regenerateCode() {
 }
 
 function copyCode() {
+  if (!codeValue) return;
   navigator.clipboard?.writeText(codeValue).then(() => {
     const btn = document.getElementById('copy-btn');
     btn.textContent = 'Copied!';
@@ -284,8 +299,7 @@ function copyCode() {
   });
 }
 
-// Initial code
-generateCode();
+
 
 function setExtStatus(connected) {
   const badge = document.getElementById('ext-status-badge');

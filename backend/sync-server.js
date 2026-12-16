@@ -1097,7 +1097,7 @@ async function getRequestUser(req) {
       }
       // A stale DB role or a changed account email cannot authorize admin access or live checkout.
       const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
-      user = { ...user, emailVerified: isEmailConfirmed && sameEmail };
+      user = { ...user, emailVerified: isEmailConfirmed && sameEmail, googleSession: decoded.app_metadata?.provider === "google" };
       if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
       const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
       const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
@@ -1146,7 +1146,7 @@ async function getRequestUser(req) {
         }
         // A stale DB role or a changed account email cannot authorize admin access or live checkout.
         const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
-        user = { ...user, emailVerified: isEmailConfirmed && sameEmail };
+        user = { ...user, emailVerified: isEmailConfirmed && sameEmail, googleSession: sbUser.app_metadata?.provider === "google" };
         if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
         const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
         const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
@@ -1174,22 +1174,7 @@ async function getRequestUser(req) {
     }
   }
 
-  // 4. Sync passcode hash check (for non-admin browser extension / automation clients)
-  if (typeof token === "string" && /^[a-f0-9]{32,128}$/i.test(token)) {
-    const pcIp = getClientIp(req);
-    if (await isCriticalRateLimited(pcIp + ":passcode-auth", 30, 600000, ipRateLimits)) {
-      db.recordSecurityEvent({
-        eventType: "passcode_rate_limited",
-        severity: "warning",
-        summary: "Excessive passcode authentication attempts blocked"
-      }).catch(() => {});
-      return null;
-    }
-    const passcodeUser = await db.getUserByPasscodeHash(token);
-    if (passcodeUser && passcodeUser.status !== "suspended" && passcodeUser.role !== "admin") {
-      return { ...passcodeUser, emailVerified: false };
-    }
-  }
+
   return null;
 }
 
@@ -1309,6 +1294,8 @@ async function runWorkspaceRequest(req, res) {
     else activeWork--;
   }
 }
+
+const pairing = require("./extension-pairing").createPostgresPairingStore(db, process.env.EXTENSION_PAIRING_KEY);
 
 const server = http.createServer((req, res) => {
   handleRequest(req, res).catch(() => {
@@ -1890,6 +1877,53 @@ async function routeRequest(req, res) {
     } catch (e) {
       return sendJson(res, 400, { ok: false, error: "Bad request" });
     }
+  }
+
+  if (req.method === "POST" && ["/api/extension/pairing/issue", "/api/extension/pairing/redeem", "/api/extension/session/verify"].includes(urlObj.pathname)) {
+    const issuing = urlObj.pathname.endsWith("/issue");
+    const origin = req.headers.origin || "";
+    const trusted = issuing
+      ? origin === "https://jobxapply.netlify.app"
+      : (process.env.ALLOWED_EXTENSION_IDS || process.env.ALLOWED_EXTENSION_ID || "")
+        .split(",").map(id => id.trim()).some(id => /^[a-p]{32}$/.test(id) && origin === "chrome-extension://" + id);
+    if (!trusted) return sendJson(res, 403, { error: "Unsupported pairing origin" });
+    if (urlObj.pathname === "/api/extension/session/verify") {
+      const user = await getRequestUser(req);
+      if (!user?.emailVerified || !user.googleSession) {
+        return sendJson(res, 401, { error: "Google session unavailable" });
+      }
+      return sendJson(res, 200, { accountId: user.id, email: user.email });
+    }
+    const limit = pairing.configured && await db.checkDurableRateLimit(getClientIp(req) + ":extension-pairing:" + issuing, 15, 300000);
+    if (!limit) return sendJson(res, 503, { error: "Pairing is temporarily unavailable." });
+    if (limit.limited) {
+      return sendJson(res, 429, { error: "Too many pairing requests. Try again later." });
+    }
+    if (issuing) {
+      const user = await getRequestUser(req);
+      if (!user?.emailVerified || !user.googleSession) return sendJson(res, 401, { error: "Sign in with Google first." });
+      const token = String(req.headers.authorization || "").replace(/^Bearer /i, "");
+      if (!token || !/^Bearer /i.test(req.headers.authorization || "")) {
+        return sendJson(res, 401, { error: "Sign in again before pairing." });
+      }
+      try {
+        return sendJson(res, 200, await pairing.issue(user.id, token));
+      } catch {
+        return sendJson(res, 503, { error: "Pairing is busy. Try again shortly." });
+      }
+    }
+    let body;
+    try { body = JSON.parse(await readBody(req, 2048)); }
+    catch { return sendJson(res, 400, { error: "Invalid pairing request" }); }
+    let entry;
+    try { entry = await pairing.consume(body?.code); }
+    catch { return sendJson(res, 503, { error: "Pairing is temporarily unavailable." }); }
+    if (!entry) return sendJson(res, 401, { error: "Code expired, already used, or invalid." });
+    const user = await getRequestUser({ headers: { authorization: "Bearer " + entry.token }, socket: req.socket });
+    if (!user?.emailVerified || !user.googleSession || user.id !== entry.accountId) {
+      return sendJson(res, 401, { error: "Sign in again and create a new code." });
+    }
+    return sendJson(res, 200, { token: entry.token, email: user.email, accountId: user.id });
   }
 
   // ── Protected Authenticated Routes ────────────────────────────────────────

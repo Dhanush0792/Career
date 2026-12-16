@@ -353,8 +353,78 @@ Fixed overlapping local fixture ports after concurrent suite failures. Concurren
 - Shared deterministic letter generation between website and extension while retaining the existing extension JD and entitlement entry point. Replaced résumé summary copying with ranked saved evidence. Added recipient and URL validation.
 - Fixed fitted paper bounds and print scale, restored ATS evidence button styling, and corrected checkbox sizing and employment removal styling. Targeted content and four-width Edge checks passed. Backend 79/79 and extension 104/104 passed. No deployment or download rebuild.
 
+### 2026-12-15 - Marketing copy and public funnel checks
+- Updated homepage, extension landing metadata and body copy, and pricing copy to describe supported desktop autofill, manual review and submission, ZIP setup, and checkout availability after sign-in. Existing links, features, and page layouts were preserved.
+- PASS: `npm.cmd run test:extension` (104/104); `node tests/csp-browser-verification.cjs` (28 routes, zero script policy violations or page errors). Focused Edge checks passed for headings, link targets, and the signed-out ZIP redirect at 360, 390, 768, and 1440 px. All 27 sitemap entries resolve to local source paths.
+- FAIL: Pricing scrolls horizontally at 360 and 390 px. The 360 px baseline and edited page both measured 398 px document width. Layout changes require owner approval. Production indexing, marketplace availability, real-user activation, and live checkout were not verified.
+
+### 2026-12-15 - Mobile campaign destination checks
+- PASS: Signed-out ATS Checker rendered the match summary for a representative Java role at 360 and 390 px in Edge mobile emulation with no horizontal overflow. A short initial job description did not produce results.
+- PARTIAL: Photo/signature resizer downloaded a 320 x 240 JPEG at 1,208 bytes with a 30 KB limit at both widths. The mobile layout expanded to 398 px. Resume Studio redirected signed-out visitors to auth.
+- Recommend the ATS Checker for the first mobile campaign. No product files edited during this pass.
+
+
 ### 2026-12-15 — Cover letter export, draft sync and resume editing
 - Print into an isolated letter-only surface. Verified one-page PDF for a short fixture and no Studio toolbar or heading.
 - Save cover letter drafts through the existing authenticated, revisioned profile route. Update the matching target, reopen drafts with their editor settings, and distinguish acknowledged cloud saves from local or conflicted drafts. Legacy browser drafts stay on-device until edited and are shown only when their email matches the signed-in account.
 - Keep Edit résumé and Export PDF visible, simplify section navigation, and move infrequent profile actions into More. A disconnected live event stream no longer claims the browser is offline.
 - PASS local backend 80/80 including save/read round-trip; Edge at four widths, fresh-browser draft reopening against a stateful API fixture, deduplication, conflict status, and résumé navigation. Production cloud persistence requires the new backend revision.
+
+### 2026-12-15 - Marketing audit rerun
+- Live browser confirmed homepage and extension still show the old universal autofill claims. Local Features and navigation also retain unsupported blanket claims. Hosted extension offers a setup guide and ZIP. Hosted signed-out ATS check completed with a fictional Java resume and job description.
+- PASS: extension logic 104/104; Edge security checks across 28 routes; public-page publishing fixture; mocked checkout gates and flows; 27 sitemap paths resolve locally. The Edge Greenhouse fixture verified 12 field writes, preserved an existing answer, and reported fields that needed review or supporting documents.
+- Live pairing, tracker handoff, public marketplace listing, Search Console status, and live payment remain unverified. Product files were untouched during this rerun.
+
+### 2026-12-16 - Social sharing previews
+- Production returned the legacy banner on the homepage, extension landing and pricing pages, and the legacy square logo on Features. The homepage Open Graph title differed from the X card title. The live home CMS endpoint returned no overrides during the audit.
+- Updated Open Graph and X metadata on 30 pages with existing sharing cards. The versioned 1200 x 630 JPEG uses the current homepage logo. Existing canonical tags and crawler configuration were preserved.
+- PASS for production homepage and legacy image HTTP 200 responses with all six crawler user agents. PASS for local metadata, canonical alignment, robots permissions, JPEG format and dimensions, and the public-page publishing regression.
+- Live rendering of the replacement across sharing platforms awaits deployment approval. No push or deployment was performed.
+
+### 2026-12-16 - Search distribution
+25 canonical public routes passed local signed-out navigation. Six workspace routes redirected to auth. SEO verifier, IndexNow dry run, mobile ATS analysis, UTM capture, desktop ZIP handoff, publishing fixture and 104 extension checks passed. See SEARCH_DISTRIBUTION.md. Hosted HTTP chains and post-release engine verification remain pending.
+
+### 2026-12-16 - Edge release audit
+- Tested exact checked-in ZIP in a fresh Edge 159 profile. Greenhouse fixture verified 12 field writes. Source verifier passed 104/104 and targeted match/default resume passed 2/2.
+- Three local distribution ZIPs matched. Found packaged mock profile writer and cover-letter source drift. Recorded NO-GO and pending verification in the Edge release report. Application code was untouched.
+
+### 2026-12-16 - Branding consistency and live search baseline
+- Bing confirmed imported successful sitemap (24 discovered, zero errors/warnings); homepage, ATS Checker and extension page discovered but not crawled. Live homepage eligible with title/description length diagnostics. Brave accepted owner submission, exact query blocked by challenge; Google exact branded results contain older titles, DuckDuckGo visible results did not contain JobXApply.
+- Replaced legacy icon aliases and social banner using existing logo kit, standardized favicon links on all 25 canonical pages, corrected sitemap image and logo schema, aligned five public landing page metadata sets and updated bundled discovery links. No canonical mappings, feature logic, checkout, deployment or unrelated changes altered.
+- PASS SEO 32/32, publishing/discovery fixtures, IndexNow dry run (25), new search distribution regression and local Edge mobile/desktop checks. Existing mobile resizer overflow remains; production direct HTTP unavailable in this runner. See SEARCH_DISTRIBUTION.md for evidence and exact post-release actions. No commit, push, deployment or new engine submission.
+
+### Extension release remediation
+- Built 0.2.6 from current source, removed the packaged mock writer and name-based profile purge, and verified three identical ZIPs. Fresh Edge passed the controlled 12-write autofill fixture.
+- Production release remains NO-GO. Source inspection confirmed browser-side pairing and reusable passcode fallback still require remediation.
+
+### 2026-12-16 - Footer contact icons and social metadata
+- Added shared, accessible Email and LinkedIn SVG buttons beneath the JobXApply footer description across all 26 public footer pages. Email uses `mailto:missionhousehq@gmail.com`; LinkedIn opens the requested company URL in a new tab with `noopener noreferrer`.
+- Updated existing OG/Twitter metadata and sitemap social image references to the versioned 1200×630 asset `jobxapply-social-v20261216.jpg`; preserved canonical URLs and page layouts.
+- PASS: local browser checks across all 26 footer pages and 1366×768, 1440×900, 1920×1080, and 390×844 viewports. No horizontal overflow; both targets and accessibility labels verified. Production audit confirmed the old title/description and `og-banner.png?v=7` remain deployed until the next Netlify deployment.
+
+### 2026-12-16 - Google pairing candidate 0.2.7
+- Added server-generated 96-bit pairing codes, a two-minute expiry, replacement on reissue, synchronous one-time consumption, rate limiting and Google session revalidation. Codes live in memory on the issuing instance and expire on restart. This implementation requires a single backend instance or a shared atomic store before horizontal scaling.
+- Removed the reusable passcode bearer paths on the backend and extension. Preserved existing vault encryption and kept local profiles during same-account sign-in. Pairing does not trigger an unsolicited profile overwrite.
+- Pairing store tests passed, including expiration, regeneration, restart and concurrent consumption. Release archives match source. SHA-256 b2a46378ac0a3f28857eae75f83086aa99bee3a5ade3ccca42da0dc858ff86d1.
+- Production OAuth, hosted route integration, and official Edge origin allowlisting remain unverified. Ship backend, website and ZIP together after approval. Keep release NO-GO pending those tests and an existing encrypted-profile round trip.
+
+### Extension 0.2.8 acceptance checks
+- Added PostgreSQL single-use pairing storage and migration, encrypted transient Google access tokens, durable rate-limit gating and exact extension-ID checks. No production migration was run.
+- Local PostgreSQL and HTTP gates passed. The exact 0.2.8 ZIP passed the fresh Edge fixture and a 0.2.5 upgrade with encrypted vault reopening. npm.cmd passed 104/104 where npm.ps1 exited 1.
+- Production Google acceptance, official signed Edge ID, 0.2.6 upgrade and complete interactive coverage are open. See the remediation report for ordered deployment and rollback instructions.
+
+### Extension upgrade and session recovery follow-up
+- Edge upgrade from 0.2.6 to 0.2.8 preserved encrypted fixture and pending local state. Packaged 0.2.9 passed expiry, mocked reconnect and disconnect-retention checks. Direct control evidence added to the matrix.
+- Updated the backend lockfile for the moderate semver advisory. Retest audit reported zero known production dependency advisories. Live Google lifecycle and signed Edge acceptance remain open.
+
+### Extension 0.2.10 sidebar and security verification
+- Restricted the full-profile runtime operation and stopped automatic cloud refresh on local cache reads. Verified the packaged sidebar PDF and mock-message behavior, plus isolated monetization 49/49.
+- Silent session renewal, final-version upgrades, live portals, cross-account data migration and residual security verification are still open. No production changes.
+
+### Edge upgrade and résumé preview follow-up
+- Exact 0.2.10 passed upgrades from 0.2.5 and 0.2.6, and default résumé preview plus byte-for-byte fixture attachment. Fixed legacy migration overwriting existing storage in 0.2.11.
+- Silent Google renewal, real portal attachment acceptance, and account-scoped switching remain release blockers independent of the official Edge ID.
+
+### Extension 0.2.12 renewal
+- Implemented same-session renewal through an open exact-origin JobXApply website tab, with backend verification and no website refresh-token transfer.
+- Independent refresh, account switching, mixed-key upgrade and authorized live attachments remain open. No production changes.

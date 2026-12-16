@@ -1,4 +1,4 @@
-import { encryptProfileData, decryptProfileData, generatePasscodeHash } from "./shared.js";
+import { encryptProfileData, decryptProfileData } from "./shared.js";
 
 const FIELDS = [
   "fullName", "firstName", "lastName", "email", "phone", "dob",
@@ -53,18 +53,18 @@ async function saveLocal(profile) {
 
 // ── Push to cloud ─────────────────────────────────────────────────────────────
 async function pushToCloud(profile, passcode) {
-  if (!passcode) {
-    setStatus("Enter a passcode above to sync to cloud", "warn");
+  const { jobxapplyToken } = await chrome.storage.local.get("jobxapplyToken");
+  if (!jobxapplyToken) {
+    setStatus("Sign in with Google to sync your cloud profile.", "warn");
     return false;
   }
   await new Promise((r) => chrome.storage.local.set({ jobxapplyPasscode: passcode }, r));
-  const passcodeHash = await generatePasscodeHash(passcode);
 
   try {
-    const encryptedProfile = await encryptProfileData(profile, passcode);
+    const encryptedProfile = passcode ? await encryptProfileData(profile, passcode) : profile;
     return new Promise((resolve) => {
       chrome.runtime.sendMessage(
-        { type: "jobxapply:setProfile", profile: encryptedProfile, passcodeHash },
+        { type: "jobxapply:setProfile", profile: encryptedProfile },
         (res) => {
           if (chrome.runtime.lastError) {
             setStatus("Cloud sync failed — saved locally only", "warn");
@@ -96,9 +96,10 @@ async function pushToCloud(profile, passcode) {
 
 // ── Fetch from cloud ─────────────────────────────────────────────────────────
 async function fetchFromCloud(passcode) {
-  if (!passcode) {
-    setStatus("Enter your Sync Passcode first", "warn");
-    return;
+  const { jobxapplyToken } = await chrome.storage.local.get("jobxapplyToken");
+  if (!jobxapplyToken) {
+    setStatus("Sign in with Google to sync your cloud profile.", "warn");
+    return false;
   }
   await new Promise((r) => chrome.storage.local.set({ jobxapplyPasscode: passcode }, r));
   setStatus("Fetching from cloud…");
