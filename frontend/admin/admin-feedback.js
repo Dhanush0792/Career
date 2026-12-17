@@ -111,16 +111,35 @@ function openDetail(id) {
   const shotsWrap = document.getElementById('m-shots-wrap');
   const shotsEl = document.getElementById('m-shots');
   shotsEl.innerHTML = '';
+  const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i;
   if (Array.isArray(fb.screenshots) && fb.screenshots.length > 0) {
     shotsWrap.style.display = 'block';
     fb.screenshots.forEach(s => {
+      const rawUrl = String((s && s.dataUrl) || '').trim();
+      const validatedUrl = SAFE_IMAGE_DATA_URL_RE.test(rawUrl) ? rawUrl : '';
+      const shotName = String((s && s.name) || 'shot');
       const card = document.createElement('div');
       card.style.cssText = 'border:1px solid var(--hair);border-radius:10px;overflow:hidden;cursor:pointer;background:#fff;';
-      card.innerHTML = `<img src="${escHtml(s.dataUrl)}" alt="${escHtml(s.name)}" style="width:100%;height:80px;object-fit:cover;display:block;"><div style="padding:4px 6px;font-size:10px;font-family:var(--m);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(s.name || 'shot')}</div>`;
-      card.addEventListener('click', () => {
-        document.getElementById('fb-lightbox-img').src = s.dataUrl;
-        document.getElementById('fb-lightbox').classList.add('open');
-      });
+      if (validatedUrl) {
+        const img = document.createElement('img');
+        img.src = validatedUrl;
+        img.alt = shotName;
+        img.style.cssText = 'width:100%;height:80px;object-fit:cover;display:block;';
+        card.appendChild(img);
+        card.addEventListener('click', () => {
+          document.getElementById('fb-lightbox-img').src = validatedUrl;
+          document.getElementById('fb-lightbox').classList.add('open');
+        });
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.style.cssText = 'width:100%;height:80px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim);background:#f8fafc;';
+        placeholder.textContent = 'Invalid image blocked';
+        card.appendChild(placeholder);
+      }
+      const caption = document.createElement('div');
+      caption.style.cssText = 'padding:4px 6px;font-size:10px;font-family:var(--m);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+      caption.textContent = shotName;
+      card.appendChild(caption);
       shotsEl.appendChild(card);
     });
   } else {

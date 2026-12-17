@@ -1,14 +1,13 @@
 # Microsoft Edge submission checklist
 
-- [x] MV3 package at archive root, candidate version 0.2.6
-- [x] Exact candidate loads in Edge and passes the controlled form workflow
-- [x] Confirm ZIP hashes and remove the bundled mock writer
-- [ ] Complete Google-only cloud authentication and pairing remediation
-- [ ] Verify official ID, exact origin configuration, reviewer sign-in, account deletion and store-managed updates
-- [ ] Verify permission scope, remote-code policy, current icon and listing assets
-- [ ] Confirm privacy disclosures, legal operator, support information and actual entitlement behavior
-- [ ] Retest final ZIP, supported browsers, portal workflows and synchronization
-- [ ] Confirm final branding, screenshots, reviewer instructions and no claims of untested support
-- [ ] Obtain owner approval before submission
+- [x] Verify frozen 0.2.16 archive parity and release hash
+- [x] Verify fresh Edge load and retained 0.2.5 and 0.2.6 mixed-key restart upgrades (see final release handoff for historical upgrade evidence)
+- [x] Verify local PostgreSQL device lifecycle and native Edge renewal against the local API
+- [x] Exercise account switching, conflict controls, PDF preview and controlled attachments
+- [ ] Verify hosted Google lifecycle and authorized live test listing
+- [ ] Complete remaining interactive coverage, manual Chrome check and permission review
+- [ ] Obtain official Edge ID, update both allowlists and verify the store-signed build
+- [ ] Confirm reviewer account, owner disclosures, approved screenshots and assets
+- [ ] Obtain owner approval before deployment or submission
 
-References: [Microsoft publishing guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension), [Microsoft Edge Add-ons developer policies](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies).
+Use the [release candidate](JOBXAPPLY_RELEASE_CANDIDATE.md) for rollout gates and the [extension handoff](JOBXAPPLY_FINAL_RELEASE_HANDOFF.md) for upgrade evidence.

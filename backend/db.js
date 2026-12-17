@@ -1,6 +1,8 @@
+const { createHash } = require("node:crypto");
 const fs = require("fs");
 const path = require("path");
 const { Pool } = require("pg");
+const { checkServerIdentity } = require("node:tls");
 const acquisition = require("./acquisition");
 
 const DATA_ROOT = process.env.JOBXAPPLY_DATA_DIR
@@ -13,7 +15,7 @@ const TELEMETRY_FILE = path.join(DATA_ROOT, "telemetry.json");
 const FEEDBACKS_FILE = path.join(DATA_ROOT, "feedbacks.json");
 
 // Ensure directories exist
-if (!fs.existsSync(USERS_DIR)) {
+if (process.env.NODE_ENV !== "production" && !fs.existsSync(USERS_DIR)) {
   fs.mkdirSync(USERS_DIR, { recursive: true });
 }
 
@@ -599,8 +601,9 @@ async function initializeDatabase(p) {
 
 function resolvePgSslOption(connStr) {
   if (!connStr) return false;
+  const isProduction = process.env.NODE_ENV === "production";
   const isLocal = /@(localhost|127\.0\.0\.1)(:|\/|$)/i.test(connStr) || /sslmode=disable/i.test(connStr);
-  if (isLocal && process.env.DB_SSL_REJECT_UNAUTHORIZED !== "true") {
+  if (!isProduction && isLocal && process.env.DB_SSL_REJECT_UNAUTHORIZED !== "true") {
     return false;
   }
   const caPem = process.env.DB_SSL_CA_CERT
@@ -608,15 +611,20 @@ function resolvePgSslOption(connStr) {
     : (process.env.PGSSLROOTCERT && fs.existsSync(process.env.PGSSLROOTCERT)
         ? fs.readFileSync(process.env.PGSSLROOTCERT, "utf8")
         : undefined);
-  if (process.env.NODE_ENV === "production") {
-    const rejectUnauth = process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false";
-    return caPem ? { rejectUnauthorized: rejectUnauth, ca: caPem } : { rejectUnauthorized: rejectUnauth };
+  const rejectUnauth = isProduction || process.env.DB_SSL_REJECT_UNAUTHORIZED === "true";
+  const ssl = { rejectUnauthorized: rejectUnauth };
+  if (caPem) ssl.ca = caPem;
+  if (isProduction) {
+    const dbHost = new URL(connStr).hostname.replace(/^\[|\]$/g, "");
+    ssl.checkServerIdentity = (_, cert) => checkServerIdentity(dbHost, cert);
   }
-  const rejectUnauth = process.env.DB_SSL_REJECT_UNAUTHORIZED === "true";
-  return caPem ? { rejectUnauthorized: rejectUnauth, ca: caPem } : { rejectUnauthorized: rejectUnauth };
+  return ssl;
 }
 
 function sanitizePgErrorMessage(err) {
+  if (process.env.NODE_ENV === "production") {
+    return /^[0-9A-Z_]{2,32}$/.test(err?.code || "") ? err.code : "database_operation_failed";
+  }
   const raw = String((err && err.message) || err || "Database error");
   return raw.replace(/postgres(?:ql)?:\/\/[^\s'"]+/gi, "postgresql://[redacted]").slice(0, 240);
 }
@@ -624,6 +632,7 @@ function sanitizePgErrorMessage(err) {
 let _pgProbeInFlight = null;
 let _pgRecoveryTimer = null;
 let _pgRecoveryAttempt = 0;
+let _pgClosing = false;
 let _revokedTokensHydrated = false;
 const _pgRevokedCache = new Map();
 
@@ -635,7 +644,7 @@ function clearPgRecoveryTimer() {
 }
 
 async function probePgHealth({ timeoutMs = 3000, reason = "probe" } = {}) {
-  if (!pool) return false;
+  if (!pool || _pgClosing) return false;
   if (_pgProbeInFlight) return _pgProbeInFlight;
 
   _pgProbeInFlight = (async () => {
@@ -681,7 +690,7 @@ async function probePgHealth({ timeoutMs = 3000, reason = "probe" } = {}) {
 }
 
 function schedulePgRecoveryProbe({ immediate = false, reason = "recovery" } = {}) {
-  if (!pool) return;
+  if (!pool || _pgClosing) return;
   if (immediate && !_pgProbeInFlight) {
     clearPgRecoveryTimer();
     probePgHealth({ reason }).then((ok) => {
@@ -705,13 +714,13 @@ function schedulePgRecoveryProbe({ immediate = false, reason = "recovery" } = {}
 const DATABASE_URL = process.env.DATABASE_URL;
 if (DATABASE_URL) {
   try {
-    // Production defaults rejectUnauthorized to true (DB_SSL_REJECT_UNAUTHORIZED !== "false")
     pool = new Pool({
       connectionString: DATABASE_URL,
       ssl: resolvePgSslOption(DATABASE_URL),
       max: 10,
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000
+      connectionTimeoutMillis: 5000,
+      ...(process.env.NODE_ENV === "production" ? { statement_timeout: 15000 } : {})
     });
     pool.on("error", (err) => {
       const safeMsg = sanitizePgErrorMessage(err);
@@ -758,6 +767,7 @@ const _writeQueues = new Map();
 const _profileWriteQueues = new Map();
 
 function safeWriteFile(filePath, data, { requirePersistence = false } = {}) {
+  if (process.env.NODE_ENV === "production") throw new Error("Local storage is disabled in production");
   const json = JSON.stringify(data, null, 2);
   const prev = _writeQueues.get(filePath) || Promise.resolve();
   const next = prev.then(async () => {
@@ -769,6 +779,9 @@ function safeWriteFile(filePath, data, { requirePersistence = false } = {}) {
     console.error(`[DB] Write failed for ${filePath}:`, e);
   });
   _writeQueues.set(filePath, writeQueue);
+  void writeQueue.then(() => {
+    if (_writeQueues.get(filePath) === writeQueue) _writeQueues.delete(filePath);
+  });
   return requirePersistence ? next : writeQueue;
 }
 
@@ -867,6 +880,41 @@ function sanitizeForBackup(data) {
 }
 
 module.exports = {
+  async withMarketingTransaction(operation) {
+    if (!pool || !this.isPgAvailable()) throw new Error("Marketing storage unavailable");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const result = await operation(client);
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+  async withMarketingWorkspace(update) {
+    if (!pool || !this.isPgAvailable()) throw new Error("Marketing storage unavailable");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const result = await client.query("SELECT state FROM public.marketing_workspace WHERE id = 1 FOR UPDATE");
+      if (!result.rowCount) throw new Error("Marketing workspace missing");
+      const state = result.rows[0].state;
+      if (update && await update(state, client) !== false) {
+        await client.query("UPDATE public.marketing_workspace SET state = $1 WHERE id = 1", [JSON.stringify(state)]);
+      }
+      await client.query("COMMIT");
+      return state;
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
   // Authentication / Users
   async createUserOnSync({ id, email, name, role = "user", tier = "free" }) {
     if (usePg) {
@@ -1235,6 +1283,16 @@ module.exports = {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
+        const marketing = await client.query("SELECT to_regclass('public.marketing_contacts') AS relation");
+        if (marketing.rows[0].relation) {
+          const contacts = await client.query(`
+            UPDATE public.marketing_contacts c SET email=NULL, suppressed_at=COALESCE(suppressed_at,clock_timestamp())
+            FROM users u WHERE u.id=$1 AND c.email=lower(u.email) RETURNING c.id`, [userId]);
+          if (contacts.rowCount) {
+            await client.query(`UPDATE public.marketing_deliveries SET status='suppressed',updated_at=clock_timestamp()
+              WHERE contact_id=ANY($1::uuid[]) AND status='queued'`, [contacts.rows.map(row => row.id)]);
+          }
+        }
         // Preserve financial/accounting records while anonymizing receipt PII
         await client.query(
           `UPDATE payment_receipts
@@ -1403,8 +1461,8 @@ module.exports = {
   async getProfile(userId) {
     if (usePg) {
       const res = await pool.query("SELECT profile FROM userdata WHERE user_id = $1", [userId]);
-      if (res.rows.length === 0) return null;
-      return res.rows[0].profile;
+      const stored = res.rows[0]?.profile;
+      return typeof stored === "string" ? JSON.parse(stored) : stored ?? null;
     }
 
     const data = loadUserData(userId);
@@ -1413,20 +1471,17 @@ module.exports = {
 
   async saveProfile(userId, profileData, expectedVersion) {
     if (usePg) {
-      const encoded = JSON.stringify(profileData);
-      const result = expectedVersion === undefined ? await pool.query(
-        "INSERT INTO userdata (user_id, profile) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET profile = $2",
-        [userId, encoded]
-      ) : expectedVersion === 0 ? await pool.query(
-        "INSERT INTO userdata (user_id, profile) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET profile = $2 WHERE COALESCE(userdata.profile::jsonb->>'version', '0') = '0'",
-        [userId, encoded]
-      ) : await pool.query(
-        "UPDATE userdata SET profile = $2 WHERE user_id = $1 AND profile::jsonb->>'version' = $3",
-        [userId, encoded, String(expectedVersion)]
+      const mutation = expectedVersion === undefined || expectedVersion === 0
+        ? `INSERT INTO userdata (user_id, profile) VALUES ($1, $2)
+           ON CONFLICT (user_id) DO UPDATE SET profile = EXCLUDED.profile
+           WHERE $3::text IS NULL OR COALESCE(userdata.profile::jsonb->>'version', '0') = $3`
+        : "UPDATE userdata SET profile = $2 WHERE user_id = $1 AND profile::jsonb->>'version' = $3";
+      const result = await pool.query(
+        `WITH saved AS (${mutation} RETURNING user_id)
+         UPDATE users SET last_sync = $4 FROM saved WHERE users.id = saved.user_id`,
+        [userId, JSON.stringify(profileData), expectedVersion === undefined ? null : String(expectedVersion), Date.now()]
       );
-      if (!result.rowCount) return false;
-      await pool.query("UPDATE users SET last_sync = $1 WHERE id = $2", [Date.now(), userId]);
-      return true;
+      return result.rowCount > 0;
     }
 
     const previous = _profileWriteQueues.get(userId) || Promise.resolve();
@@ -1476,7 +1531,7 @@ module.exports = {
     saveUserData(userId, data);
   },
 
-  async saveApplicationsAtomic({ userId, applications, maxLimit = null }) {
+  async saveApplicationsAtomic({ userId, applications, maxLimit = null, expectedRevision }) {
     if (usePg && pool) {
       const client = await pool.connect();
       try {
@@ -1493,6 +1548,10 @@ module.exports = {
         const existingApps = existingRaw
           ? (typeof existingRaw === "string" ? JSON.parse(existingRaw) : existingRaw)
           : [];
+        if (expectedRevision !== undefined && createHash("sha256").update(JSON.stringify(existingApps)).digest("hex") !== expectedRevision) {
+          await client.query("ROLLBACK");
+          return { ok: false, conflict: true };
+        }
         const existingCount = Array.isArray(existingApps) ? existingApps.length : 0;
         const incomingCount = Array.isArray(applications) ? applications.length : 0;
 
@@ -1518,6 +1577,7 @@ module.exports = {
     const run = async () => {
       const data = loadUserData(userId);
       const existingApps = Array.isArray(data.applications) ? data.applications : [];
+      if (expectedRevision !== undefined && createHash("sha256").update(JSON.stringify(existingApps)).digest("hex") !== expectedRevision) return { ok: false, conflict: true };
       const existingCount = existingApps.length;
       const incomingCount = Array.isArray(applications) ? applications.length : 0;
       if (maxLimit !== null && incomingCount > maxLimit && incomingCount > existingCount) {
@@ -1676,21 +1736,17 @@ module.exports = {
     return false;
   },
 
-  async recordTelemetryHit(metric) {
+  async recordTelemetryHit(metric, count = 1) {
     if (usePg) {
       await pool.query(
-        "INSERT INTO telemetry (metric_key, metric_value) VALUES ($1, 1) ON CONFLICT (metric_key) DO UPDATE SET metric_value = telemetry.metric_value + 1",
-        [metric]
+        "INSERT INTO telemetry (metric_key, metric_value) VALUES ($1, $2) ON CONFLICT (metric_key) DO UPDATE SET metric_value = telemetry.metric_value + EXCLUDED.metric_value",
+        [metric, count]
       );
       return;
     }
 
     const tel = loadTelemetry();
-    if (tel[metric] !== undefined) {
-      tel[metric]++;
-    } else {
-      tel[metric] = 1;
-    }
+    tel[metric] = (tel[metric] || 0) + count;
     saveTelemetry(tel);
   },
 
@@ -1880,6 +1936,11 @@ module.exports = {
 
   probePgHealth,
   schedulePgRecoveryProbe,
+  async closeDatabase() {
+    _pgClosing = true;
+    clearPgRecoveryTimer();
+    if (pool) await pool.end();
+  },
 
   async pruneExpiredRevokedTokens(limit = 500) {
     if (!usePg || !pool) return 0;
@@ -1938,6 +1999,157 @@ module.exports = {
     }
     if (process.env.NODE_ENV === "production") return false;
     return true;
+  },
+
+  async issueExtensionDeviceSession({ id, accountId, installationId, origin, googleSessionId, issuedAt, accessHash, renewalHash }) {
+    if (!usePg || !pool) throw new Error("Device session persistence unavailable");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [accountId + ":" + googleSessionId]);
+      const revoked = await client.query(
+        "SELECT 1 FROM public.extension_revoked_google_sessions WHERE account_id=$1 AND google_session_id=$2",
+        [accountId, googleSessionId]
+      );
+      if (revoked.rowCount) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+      const user = await client.query(
+        "SELECT id FROM users WHERE id=$1 AND status IS DISTINCT FROM 'suspended' AND COALESCE(session_revoked_at,0)<=$2 FOR UPDATE",
+        [accountId, issuedAt]
+      );
+      if (!user.rowCount) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+      await client.query(
+        "DELETE FROM public.extension_device_sessions WHERE account_id=$1 AND installation_id=$2 AND extension_origin=$3",
+        [accountId, installationId, origin]
+      );
+      const result = await client.query(
+        `INSERT INTO public.extension_device_sessions
+         (id,account_id,installation_id,extension_origin,google_session_id,issued_at_ms,expires_at,access_hash,access_expires_at,renewal_hash)
+         VALUES ($1,$2,$3,$4,$5,$6,NOW()+INTERVAL '30 days',$7,NOW()+INTERVAL '10 minutes',$8)
+         RETURNING access_expires_at`,
+        [id, accountId, installationId, origin, googleSessionId, issuedAt, accessHash, renewalHash]
+      );
+      await client.query("COMMIT");
+      return { accessExpiresAt: new Date(result.rows[0].access_expires_at).getTime() };
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+
+  async authenticateExtensionDevice(accessHash, origin) {
+    if (!usePg || !pool) return null;
+    const result = await pool.query(
+      `SELECT u.id, u.email, u.name, u.tier, u.status FROM public.extension_device_sessions s
+       JOIN users u ON u.id=s.account_id
+       WHERE s.access_hash=$1 AND s.extension_origin=$2 AND s.revoked_at IS NULL
+       AND s.access_expires_at>NOW() AND s.expires_at>NOW()
+       AND u.status IS DISTINCT FROM 'suspended' AND COALESCE(u.session_revoked_at,0)<=s.issued_at_ms`,
+      [accessHash, origin]
+    );
+    return result.rows[0] || null;
+  },
+
+  async rotateExtensionDeviceSession({ currentHash, installationId, origin, accessHash, renewalHash }) {
+    if (!usePg || !pool) throw new Error("Device session persistence unavailable");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      // Serialize renewals for this installation, including replay from concurrent requests.
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [origin + ":" + installationId]);
+      const result = await client.query(
+        `SELECT s.id, s.account_id, s.renewal_hash, u.email
+         FROM public.extension_device_sessions s JOIN users u ON u.id=s.account_id
+         WHERE s.installation_id=$2 AND s.extension_origin=$3
+         AND s.revoked_at IS NULL AND s.expires_at>NOW()
+         AND u.status IS DISTINCT FROM 'suspended' AND COALESCE(u.session_revoked_at,0)<=s.issued_at_ms
+         AND (s.renewal_hash=$1 OR EXISTS (
+           SELECT 1 FROM public.extension_device_renewal_history h WHERE h.session_id=s.id AND h.renewal_hash=$1
+         )) FOR UPDATE OF s`,
+        [currentHash, installationId, origin]
+      );
+      const row = result.rows[0];
+      if (!row || row.renewal_hash !== currentHash) {
+        if (row) await client.query("UPDATE public.extension_device_sessions SET revoked_at=NOW() WHERE id=$1", [row.id]);
+        await client.query("COMMIT");
+        return null;
+      }
+      await client.query(
+        "INSERT INTO public.extension_device_renewal_history (renewal_hash,session_id) VALUES ($1,$2)",
+        [currentHash, row.id]
+      );
+      const updated = await client.query(
+        `UPDATE public.extension_device_sessions SET access_hash=$2, renewal_hash=$3,
+         access_expires_at=LEAST(expires_at,NOW()+INTERVAL '10 minutes') WHERE id=$1 RETURNING access_expires_at`,
+        [row.id, accessHash, renewalHash]
+      );
+      await client.query("COMMIT");
+      return { accountId: row.account_id, email: row.email, accessExpiresAt: new Date(updated.rows[0].access_expires_at).getTime() };
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+
+  async revokeExtensionDeviceSession(hash, installationId, origin) {
+    if (!usePg || !pool) throw new Error("Device session persistence unavailable");
+    await pool.query(
+      `UPDATE public.extension_device_sessions s SET revoked_at=NOW()
+       WHERE s.installation_id=$2 AND s.extension_origin=$3
+       AND (s.renewal_hash=$1 OR EXISTS (
+         SELECT 1 FROM public.extension_device_renewal_history h WHERE h.session_id=s.id AND h.renewal_hash=$1
+       ))`,
+      [hash, installationId, origin]
+    );
+  },
+
+  async revokeExtensionDeviceByAccessHash(accessHash) {
+    if (!accessHash || typeof accessHash !== "string") return false;
+    if (!usePg || !pool) {
+      if (process.env.NODE_ENV === "production") {
+        throw new Error("Device session persistence unavailable");
+      }
+      return false;
+    }
+    await pool.query(
+      `UPDATE public.extension_device_sessions
+       SET revoked_at=NOW()
+       WHERE access_hash=$1 AND revoked_at IS NULL`,
+      [accessHash]
+    );
+    return true;
+  },
+
+  async revokeExtensionDevicesForGoogleSession(accountId, sessionId) {
+    if (!usePg || !pool) throw new Error("Device session persistence unavailable");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [accountId + ":" + sessionId]);
+      await client.query(
+        "INSERT INTO public.extension_revoked_google_sessions (account_id,google_session_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+        [accountId, sessionId]
+      );
+      await client.query(
+        "UPDATE public.extension_device_sessions SET revoked_at=NOW() WHERE account_id=$1 AND google_session_id=$2 AND revoked_at IS NULL",
+        [accountId, sessionId]
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 
   async issueExtensionPairing(accountId, codeHash, sealed) {
@@ -3586,13 +3798,13 @@ module.exports = {
 
     if (usePg && pool) {
       const [uRes, aRes, pRes, entRes, payRes, refRes, evRes, ucRes] = await Promise.all([
-        pool.query("SELECT id, role, tier, created_at, last_active_at, last_sync, extension_connected_at FROM users WHERE role != 'admin'"),
+        pool.query(environment === "live" ? "SELECT id, role, tier, created_at, last_active_at, last_sync, extension_connected_at FROM users WHERE role != 'admin' AND id NOT LIKE 'test_%' AND id NOT LIKE 'verify_%' AND LOWER(COALESCE(email, '')) NOT LIKE '%@jobxapply.app' AND LOWER(COALESCE(email, '')) NOT LIKE '%@example.com'" : "SELECT id, role, tier, created_at, last_active_at, last_sync, extension_connected_at FROM users WHERE role != 'admin'"),
         pool.query("SELECT user_id, reported_source, reported_source_details, response_status, observed_source, utm_source, utm_medium, utm_campaign, utm_content, referrer_domain FROM user_acquisition"),
         pool.query("SELECT user_id, profile FROM userdata"),
         pool.query("SELECT user_id, status, expires_at FROM subscription_entitlements WHERE environment = $1", [environment]),
         pool.query("SELECT user_id, amount FROM payments WHERE environment = $1 AND payment_status = 'captured' AND user_id IS NOT NULL", [environment]),
         pool.query("SELECT user_id, amount FROM refunds WHERE environment = $1 AND refund_status IN ('processed','confirmed') AND user_id IS NOT NULL", [environment]),
-        pool.query("SELECT user_id, event_name, created_at FROM analytics_events WHERE user_id IS NOT NULL AND (created_at >= $1 OR event_name = ANY($2))", [activeCutoff, Array.from(ACTIVATION_EVENTS)]),
+        pool.query("SELECT user_id, event_name, created_at FROM analytics_events WHERE user_id IS NOT NULL AND environment = $3 AND (created_at >= $1 OR event_name = ANY($2))", [activeCutoff, Array.from(ACTIVATION_EVENTS), environment]),
         pool.query("SELECT user_id, used_count FROM usage_counters WHERE environment = $1 AND used_count > 0", [environment])
       ]);
 
@@ -3953,7 +4165,8 @@ module.exports = {
         paidConversionPct: pct(payingTotal, totalRegistrations),
         grossRevenueInr: Number((totalGrossPaise / 100).toFixed(2)),
         refundsInr: Number((totalRefundPaise / 100).toFixed(2)),
-        netRevenueInr: Number((netTotalPaise / 100).toFixed(2))
+        netRevenueInr: Number((netTotalPaise / 100).toFixed(2)),
+        rpvInr: totalRegistrations > 0 ? Number(((netTotalPaise / 100) / totalRegistrations).toFixed(2)) : 0
       },
       categories: Array.from(byCategory.entries()).map(([cat, count]) => ({
         category: cat,

@@ -402,6 +402,15 @@ Fixed overlapping local fixture ports after concurrent suite failures. Concurren
 - Updated existing OG/Twitter metadata and sitemap social image references to the versioned 1200×630 asset `jobxapply-social-v20261216.jpg`; preserved canonical URLs and page layouts.
 - PASS: local browser checks across all 26 footer pages and 1366×768, 1440×900, 1920×1080, and 390×844 viewports. No horizontal overflow; both targets and accessibility labels verified. Production audit confirmed the old title/description and `og-banner.png?v=7` remain deployed until the next Netlify deployment.
 
+### Organic acquisition follow-up
+- Removed 2,438 verified junctions for 46 other assistants. The 53 installed marketing skill sources under .agents/skills and their generic workspace links were retained.
+- Fixed the search-distribution test to read the intended image path from the sitemap generator. Local SEO/AEO/GEO checks passed 32/32, with 25 canonical routes passing the distribution test. Publishing and discovery fixtures passed. IndexNow dry run validated 25 URLs.
+- Production branding remains pending. The pushed commit also includes extension and backend work outside the authorized production scope. No indexing submission was sent during this pass.
+
+### Marketing skill fixture audit
+- Added a sequential local auditor for the 53 installed marketing skills. Validated 502 fixture cases and 2,957 assertion descriptions. The AI SEO and lead-magnets packages have four rubric-only cases. Behavioral evaluation remains pending.
+- Re-ran SEO verification, search distribution, public-page publishing, discovery rollout and IndexNow dry run. See MARKETING_SKILLS_AUDIT.md for commands and per-skill results.
+
 ### 2026-12-16 - Google pairing candidate 0.2.7
 - Added server-generated 96-bit pairing codes, a two-minute expiry, replacement on reissue, synchronous one-time consumption, rate limiting and Google session revalidation. Codes live in memory on the issuing instance and expire on restart. This implementation requires a single backend instance or a shared atomic store before horizontal scaling.
 - Removed the reusable passcode bearer paths on the backend and extension. Preserved existing vault encryption and kept local profiles during same-account sign-in. Pairing does not trigger an unsolicited profile overwrite.
@@ -428,3 +437,103 @@ Fixed overlapping local fixture ports after concurrent suite failures. Concurren
 ### Extension 0.2.12 renewal
 - Implemented same-session renewal through an open exact-origin JobXApply website tab, with backend verification and no website refresh-token transfer.
 - Independent refresh, account switching, mixed-key upgrade and authorized live attachments remain open. No production changes.
+
+### Extension 0.2.13 closed-tab renewal
+- Added a temporary inactive JobXApply tab when no site tab is open, with an exact-origin and same-session check before the website refresh runs. The extension still receives only an access token and verifies it with the backend. Build SHA-256 881186e7d78c8947fa1f12dcd9facf10700238b4dc9eb9cbaaf2b6829836906e.
+- The native closed-tab Edge fixture timed out. The mixed-key browser fixture reproduced replacement of the current profile, personas, vault passcode, and pending state. The isolated current migration guard passed. Account switching and mixed-key acceptance remain open. No production changes.
+
+### Mixed-key Edge upgrade
+- Staged a distinct service-worker entry URL with the same guarded migration. Mixed-key restart passed in Edge from retained 0.2.5 and 0.2.6 in the staged experiment. Updated the packaging allowlist. Final ZIP deferred per release instructions.
+
+### Extension scoped profile conflict repair
+- Kept local drafts intact on conflict and failed profile writes. The conflict action uses the reviewed cloud revision, and successful responses check account and local draft snapshots before writing cache state.
+- Focused conflict test and extension verifier passed. This fence covers the profile-save path. Full account storage partitioning, browser conflict acceptance, native renewal and Chrome manual verification remain open. No final release ZIP generated.
+
+### Current extension release verification
+- Edge conflict-control fixture passed. Native closed-site renewal still timed out. Consolidated the release report and updated the verified conflict controls in the matrix. No final package was generated.
+
+### Organic marketing preparation
+- Added ten marketing deliverables under docs/marketing, including 30 calendar entries and seven post drafts. Screened 52 distribution candidates with 43 HTTP 200 responses and nine HTTP 403 responses. Eligibility and promotional rules are pending where flagged.
+- PASS local search distribution, public publishing, discovery rollout and acquisition browser checks. ATS returned results at 390 and 1440 px. Government resizer still overflowed at 390 px.
+- Production home and ATS routes returned HTTP 200. The homepage still references the legacy social image and the versioned replacement returned 404. All campaign material remains local.
+
+### Phase 2 marketing preparation
+- Expanded the organic opportunity database with explicit lead and contact statuses. Confirmed Launching Next and Product Hunt free routes, SaaSHub's free-subdomain exclusion, Fazier's backlink requirement, and the developersIndia self-promotion rule.
+- Added seven-day dashboard, zero-activity counters, recipient drafts and engineering acceptance criteria. Updated platform copy and held campus outreach pending owner-college exclusion. External activity remains unstarted.
+
+### Brand-led marketing dry-run implementation
+- Added a PostgreSQL-backed dry-run workspace, protected admin controls, consent snapshot and suppression, scheduled manual queues and rolling simulated counts. Live sending and publishing are absent. Migration has not been applied to production.
+- Wired the consented ATS completion event and fixed resizer mobile footer overflow at 390 px. Dry-run, telemetry/UTM, search-distribution, publishing and mobile browser smoke passed.
+- Public sender DNS returned NXDOMAIN during the probe. Production OG and Twitter still reference the legacy image and the replacement returned 404. See the marketing implementation handoff for exact setup and blockers.
+
+### Marketing delivery foundation
+- Added opt-in settings, signed unsubscribe and delivery/bounce webhook handling, approved template snapshots, a normalized delivery ledger, conditional follow-up, and UTC report checkpoints. Live remains disabled by default and separate from transactional mail.
+- PASS isolated PostgreSQL 16 acceptance with migrations 03/04 applied twice, RLS and grant checks, HTTP authorization, backend restart, concurrent claims, ambiguous-send quarantine, safe retry, webhook verification, conditional follow-up, unsubscribe, reports and tagged analytics deduplication.
+- PASS browser verification for local 1200×630 OG/Twitter JPEG and 320×240 JPEG exports at 360/390/414 px, with no horizontal overflow. The browser captured UTM and a single attributed ATS completion request. No production or external communications changes.
+
+### Extension 0.2.14 device session candidate
+- Replaced website-tab renewal with scoped rotating PostgreSQL credentials. Verified native Edge reads and renewal against local API/PG, packaged vault isolation across A and B, mixed-key upgrades, conflict controls and controlled attachments.
+- Consolidated the release report. Chrome blocked popup navigation after CDP unpacked loading. Hosted Google and official signed build still need acceptance. No production actions.
+
+## 2026-12-16 — Marketing Engineering Closure (Phases 1–5)
+- **Phase 1:** Created `.agents/product-marketing.md`; reconciled template counts (12 Free / 16 Pro resume templates, 1 Free / 10 Pro cover letter templates) and removed AI/verified-percentile/terminal overclaims across `pricing.html`, `index.html`, `about.html`, `onboarding.html`, `features.html`, and `tools.html`; added `gov-resizer.html` card to `tools.html`.
+- **Phase 2:** Enforced explicit consent (`jxa_analytics_opt_out === '0'`) + DNT/GPC across `attribution.js` and `JobXApplyTrackFunnel` (`shared-shell.js`); wired `attribution.js` & `analytics.js` across public landing pages; preserved `?plan=` across OAuth (`auth.js` -> `auth-callback.js`); fixed `admin-acquisition.js` and `admin-index.js` response bindings; added `environment` isolation and `rpvInr` to `backend/db.js`; added `utm_medium` paid-vs-organic classification and AI referrers in `backend/acquisition.js`.
+- **Phase 3:** Removed artificial 3.2s loader and premature Pro wall in `onboarding.js` in favor of immediate goal-based routing; added feature-specific upgrade highlights and `"Continue with Free"` escape hatch in `JobXApplyPaywall` (`shared-shell.js`).
+- **Phase 4:** Added unchecked-by-default marketing consent/withdrawal toggle (`#chk-settings-marketing`) in `settings.html` + `settings-2.js` wired to `POST /api/marketing/consent`; added reusable dry-run templates, `utm_content`, conditional follow-up fields, `opportunity-status`, and manual social `mark-published` in `backend/marketing-dry-run.js`.
+- **Phase 5:** Rewrote public guide/roadmap/tool links from `noindex` workspace pages to `*-info.html`; added `index, follow` to `*-info.html`; standardized `INR` in `ats-checker.html`, LinkedIn `sameAs` in `index.html`, and concise `<title>` tags; updated `llms.txt`, `llms-full.txt`, and `<lastmod>` in `scripts/generate-sitemap.js` -> `frontend/sitemap.xml`; added `tests/marketing-closure.cjs`.
+- **Verification:** `tests/marketing-closure.cjs`, `tests/marketing-attribution.cjs`, `tests/marketing-dry-run.cjs`, `tests/search-distribution.mjs`, and `scripts/secret-scan.js` all passed.
+
+### Consolidated release acceptance
+- Rebuilt the exact 0.2.15 ZIPs with unchanged SHA-256 d9478986c9b41abc6317c786b5c873419cae8c3680d61e97b0e4a51bea611d9b. PASS Edge delayed-fetch, offline recovery, account isolation, 0.2.5 upgrade, native device renewal, autofill, PDF and controlled attachment checks. No retained 0.2.6 build was available for this rerun.
+- PASS combined PostgreSQL migrations and RLS, device replay/scope tests, campaign gating, 20-of-21 concurrent claim cap and signed mock webhook lifecycle. Fixed duplicate consent controls and stale legacy session/SEO fixtures. Provider readiness requires separate marketing credentials and webhook signing material.
+- Read-only production probe returned 401 for the candidate marketing route and 404 for the versioned social JPEG. Sender DNS returned NXDOMAIN. No provider or scheduler setup was activated. See the consolidated release handoff for gate decisions and exact owner inputs.
+
+### Optional Gmail API transport
+- Added a send-only HTTPS adapter for the verified owner mailbox and provider-pinned campaign records. Gmail does not promote acceptance to delivery or schedule delivery-dependent follow-ups. Resend and transactional email remain separate.
+- PASS mocked Gmail OAuth and send responses, kill switch, timeout handling, MIME and unsubscribe headers, plus isolated PostgreSQL provider separation and delivery-confirmation guard. Migration 05 and hosted OAuth were not applied or configured. No mail was sent.
+
+### 2026-12-17 - Database release consolidation
+- Prepared read-only preflight and postflight plus a single-transaction Supabase SQL Editor bundle under `backend/migrations/production-release/`. The five source migrations and bundle each passed two applications in disposable PostgreSQL. 26 → 35 public tables and all three synthetic users preserved. Confirmed effective grant detection, RLS, rollback on failed postcondition, and provider-specific claims. Existing deliveries default to Resend under migration 05.
+- Backend status, authenticated profile, admin communications and scheduler tick passed with Gmail and Resend unconfigured, live delivery disabled and no delivery rows. Updated the release handoff. The three 0.2.16 ZIPs retained their existing SHA-256. No production action.
+
+### Extension 0.2.15 synchronization integrity
+- Reproduced 0.2.14 delayed pull overwriting a saved draft. Implemented revision-aware preview and commit, conflict retention, editor and account fencing, tracker revision comparisons, and removal of redundant activeTab.
+- Exact ZIP passed controlled Edge race, persona, restart, account transition, preview and attachment fixtures. Exact 0.2.5 upgrade passed. The missing pristine 0.2.6 archive prevents its latest upgrade test.
+
+### Final release handoff
+- Recovered exact 0.2.6 archive from local Git objects and passed its mixed-key 0.2.15 Edge restart. Froze the 0.2.15 ZIP.
+- Ran marketing browser and disposable PostgreSQL acceptance. Rehearsed all four release migrations twice in one cluster. Prepared handoff and Edge screenshots. Public social preview still showed the legacy image.
+
+### 0.2.16 release-blocking disconnect repair
+- The independent in-flight save fixture exposed outgoing vault replacement on 0.2.15 during disconnect. The authorized release-blocker exception allowed a workspace-generation fence before revocation and one replacement package.
+- Exact 0.2.16 passed A → B → A with late save, pull and entitlement responses, authentic 0.2.5 and 0.2.6 mixed-key upgrades, sync integrity and repeated conflict controls. Final SHA-256 97c48a03a34a5838eb312192148f5783b668e04689b32df38681e4f5ac757e94.
+
+### 2026-12-17 — Production transition and reliability
+
+- Added fail-closed production startup validation, verified PostgreSQL TLS, exact CORS and Chromium IDs, Google-only checks and production-safe provider behavior. Added request deadlines, bounded operational metrics, DB readiness, single-flight telemetry and worker drain, and graceful shutdown.
+- Reproduced PostgreSQL profile TEXT values losing revisions in the HTTP path, causing false 409s after the first write. Fixed profile decoding, removed the per-save full user scan and coupled the conditional profile write and timestamp update. Verified competing profile edits, account isolation and persistence across restart on PostgreSQL 16.
+- Ran mixed workload at 1/5/10/25/50/100 VU plus a 60.5-second 50 VU soak. All 5,836 measured requests succeeded. The soak reached 64.5 requests/second at p95 51.7 ms. The short 100 VU stage reached p95 134.2 ms, with an earlier repeat at p95 398.4 ms. The 10-slot application DB pool reached its connection ceiling. The isolated burst produced three expected 429s and the other user remained responsive. Hosted checks were read-only.
+- Fixed route smoke regressions in mobile navigation and grids, pricing labels, home/dashboard contrast and workspace account menu. Targeted Edge rerun had no horizontal overflow or serious/critical Axe findings on the six sampled routes. Strict CSP suite passed 28 routes.
+- Rehearsed the SQL Editor release bundle and source migrations on disposable PostgreSQL. Reran payment, backend, extension artifact, device, sync, autofill and marketing checks. Preserved the current three 0.2.16 ZIPs. Public hosted checks used read-only requests. No deployments, production migrations, payments or provider sends.
+- Wrote the local engineering handover at `docs/JOBXAPPLY_PRODUCTION_READINESS.md`. Hosted OAuth, signed extension, live integrations and production capacity remain gated in that report.
+
+## 2026-12-17 — Frozen release candidate preparation
+
+- Prepared the 127-path staging inventory and backend-first runbook in `docs/JOBXAPPLY_RELEASE_CANDIDATE.md`. Recorded the owner's database handoff and accepted restore risk. Production credentials and dashboards were outside the local verification.
+- Versioned 40 HTML references to nine changed scripts under the previous immutable cache rule. Checked syntax, local imports, content versions and frozen archives in an isolated release copy. Clean backend dependency install passed.
+- Added a focused disposable PostgreSQL mode and verified real Edge v0.2.16 worker saves at two revisions, stale conflict recovery, authenticated read and renewal. All three ZIPs retained the owner-provided SHA-256. Verified paused configuration with synthetic inputs and ran mocked Gmail, attribution, marketing closure and secret checks.
+- Left the Git index empty for owner review. Production SQL, deployment and external activation were outside this operation.
+
+
+## 2026-12-17 — Flagship product launch film production (isolated `media-production/`)
+
+- Built an isolated Remotion + React + TypeScript video production pipeline in `media-production/` (gitignored; zero changes to `frontend/`, `backend/`, or `extension/`).
+- Captured authentic local product workflows using Microsoft Edge + Playwright with a synthetic profile (`Mira Sen`, `mira@example.test`) and the frozen extension `v0.2.16` side panel on the Orbit Works demo application (`media-production/capture-extra.cjs`).
+- Synthesized original royalty-free stereo soundtracks and UI interaction cues in Python (`media-production/audio/generate-audio.py`).
+- Rendered and verified all 5 deliverables in `media-production/renders/`:
+  - `JobXApply-Launch-Master.mp4` (1920×1080, 30 fps, 75.01s, 28.04 MB, H.264 + AAC)
+  - `JobXApply-Social-Vertical.mp4` (1080×1920, 30 fps, 30.02s, 5.63 MB, H.264 + AAC)
+  - `JobXApply-Teaser-Square.mp4` (1080×1080, 30 fps, 15.02s, 2.30 MB, H.264 + AAC)
+  - `JobXApply-Hero-Loop.mp4` (1920×1080, 30 fps, 12.00s, 2.70 MB, H.264 muted)
+  - `JobXApply-Hero-Loop.webm` (1920×1080, 30 fps, 12.00s, 4.17 MB, VP9 muted)
+- PASS — FFprobe, `blackdetect` (0 black frames), `volumedetect` (`max_volume = -2.2 dBFS`), and visual inspection of extracted frames across all 8 master scenes, thumbnails, and social/teaser cuts. Documented in `media-production/documentation/`.

@@ -6,7 +6,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<title>JobXApply // Transparent Pricing &amp; Pro Pass</title>
+<title>Pricing & Prepaid Pro Pass | JobXApply</title>
 <meta name="description" content="Clear pricing. Zero friction. Free tier with full tool suite and flexible passes for power job seekers. No predatory recurring subscriptions.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://jobxapply.netlify.app/pricing.html">
@@ -182,6 +182,7 @@ main{min-height:60vh}
 .stg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}.stg button{border:0;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:500;background:var(--l);cursor:pointer;color:var(--mut)}.stg button[aria-pressed=true]{background:var(--ac);color:#fff}
 .dg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.dg2 label,.nt{font-size:13px;font-weight:500;color:var(--mut);display:block}.dg2 input{display:block;width:100%;height:40px;border:1px solid var(--hair);border-radius:10px;padding:0 10px;margin-top:6px;font:inherit;color:var(--ink)}.nt textarea{display:block;width:100%;height:84px;border:1px solid var(--hair);border-radius:10px;padding:10px;margin:6px 0 16px;font:inherit;color:var(--ink);resize:vertical}
 .dp h4{margin:6px 0 12px;font-size:14px;font-weight:600}.act{list-style:none;margin:0 0 24px;padding:0}.act li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;padding:0 0 16px;font-size:14px;position:relative;animation:cin .45s var(--out) both}.act li::before{content:"";position:absolute;left:3px;top:16px;bottom:0;border-left:1.5px solid var(--hair)}.act li:last-child::before{display:none}.act i{width:8px;height:8px;border-radius:50%;background:var(--ind);margin-top:7px}.act time{color:var(--mut);font-size:12.5px;white-space:nowrap}
+@media(max-width:600px){.fg{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.fl{flex-wrap:wrap;gap:8px}}
 </style>
 <script src="shared-shell.js?v=checkout5"></script>
 <script src="assets/js/pages/pricing-1.js?v=1"></script>
@@ -193,6 +194,34 @@ body.jxa-workspace > footer { display: none; }
 body.jxa-workspace > .ph h1 { font-size: clamp(26px, 3vw, 34px); }
 body.jxa-workspace #v .sec { max-width: 1360px; }
 </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "JobXApply",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Chrome, Edge, Brave, Opera, Windows, macOS, Linux",
+    "url": "https://jobxapply.netlify.app/pricing.html",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Plan",
+        "price": "0",
+        "priceCurrency": "INR",
+        "availability": "https://schema.org/InStock",
+        "description": "Unlimited job application autofill, unlimited tracker, 10 ATS matches, 5 Resume PDFs, 5 Cover Letters, 12 resume templates."
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro 30-Day Prepaid Pass",
+        "price": "199",
+        "priceCurrency": "INR",
+        "availability": "https://schema.org/InStock",
+        "description": "One-time 30-day prepaid pass with no auto-renewal. Unlimited ATS matches, PDFs, Cover Letters, all 16 resume and 10 cover letter templates, and LaTeX export."
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 <nav id="main-nav"></nav>
@@ -222,19 +251,19 @@ body.jxa-workspace #v .sec { max-width: 1360px; }
           <li>Unlimited Application Tracker</li>
           <li>10 ATS / JD matches per 30 days</li>
           <li>5 Resume PDFs &amp; 5 Cover Letters per 30 days</li>
-          <li>2 saved resume drafts &amp; 2 ATS-safe templates (F01, E01)</li>
+          <li>2 saved resume drafts &amp; 12 resume templates (F01, E01, J01–J10)</li>
         </ul>
         <a class="btn o" href="auth.html?plan=free">Start free</a>
       </div>
       <div class="plan pro">
-        <h3>Pro</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><h3>Pro</h3><span style="font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(99,91,255,0.12);color:#4F46E5;">Recommended</span></div>
         <div class="pp">₹199</div>
         <p>Prepaid 30-day pass. No automatic renewal.</p>
         <ul>
           <li>Everything in Free (Unlimited autofill &amp; tracking)</li>
           <li>Unlimited ATS / JD matches, Resume PDFs &amp; Cover Letters</li>
           <li>Up to 25 saved resume drafts</li>
-          <li>All 6 resume templates &amp; all 10 cover letter templates</li>
+          <li>All 16 resume templates &amp; all 10 cover letter templates</li>
           <li>Editable LaTeX export &amp; advanced analytics</li>
         </ul>
         <a class="btn" href="auth.html?plan=pro">Continue with Pro</a>
@@ -249,7 +278,7 @@ body.jxa-workspace #v .sec { max-width: 1360px; }
         <tr><td>ATS / JD keyword matches</td><td>10 per 30 days</td><td class="yes">Unlimited</td></tr>
         <tr><td>Resume PDF &amp; cover letter exports</td><td>5 of each per 30 days (max 2 tailored)</td><td class="yes">Unlimited</td></tr>
         <tr><td>Saved resume drafts</td><td>Up to 2 drafts</td><td class="yes">Up to 25 drafts</td></tr>
-        <tr><td>Resume &amp; cover letter templates</td><td>2 resume (F01, E01) &amp; 1 cover letter</td><td class="yes">All 6 resume &amp; all 10 cover letter</td></tr>
+        <tr><td>Resume &amp; cover letter templates</td><td>12 resume (F01, E01, J01–J10) &amp; 1 cover letter</td><td class="yes">All 16 resume &amp; all 10 cover letter</td></tr>
         <tr><td>Editable LaTeX export &amp; analytics</td><td>—</td><td class="yes">Included</td></tr>
         <tr><td>Cloud profile sync</td><td class="yes">Included</td><td class="yes">Included</td></tr>
       </tbody>
@@ -260,7 +289,7 @@ body.jxa-workspace #v .sec { max-width: 1360px; }
         <p class="sub" style="margin:0">Autofill and tracking are always unlimited on Free. Free also includes 10 ATS matches and 5 Resume PDFs every 30 days.</p>
       </div>
       <div class="cd">
-        <div class="lb"><span>Monthly ATS / JD matches</span></div>
+        <div class="lb"><label for="es">Monthly ATS / JD matches</label></div>
         <input id="es" type="range" min="0" max="40" value="8">
         <output id="eo">8</output>
         <p id="ev" style="margin:10px 0 0;color:var(--mut)"></p>
@@ -284,5 +313,7 @@ body.jxa-workspace #v .sec { max-width: 1360px; }
 
 <script src="assets/js/pages/pricing-2.js?v=1"></script>
   <script src="assets/js/public-footer.js?v=1"></script>
+  <script src="assets/js/attribution.js?v=1b0a2bc5a37a" defer></script>
+  <script src="assets/js/analytics.js?v=bf0b19b9820d" defer></script>
 </body>
 </html>

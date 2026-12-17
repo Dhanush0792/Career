@@ -40,7 +40,7 @@
 
   var ALLOWED_META_KEYS = {
     path: 1, referrerHost: 1, featureKey: 1, category: 1, label: 1,
-    value: 1, plan: 1, tier: 1, source: 1, page: 1
+    value: 1, plan: 1, tier: 1, source: 1, page: 1, campaignId: 1
   };
 
   function sanitizeMetadata(raw, depth) {
@@ -133,7 +133,7 @@
         'cover-letter': 'cover_letter_tool_used'
       };
       if (map[toolName]) {
-        this.sendBackendEvent(map[toolName], { tool: toolName, detail: detail || null });
+        this.sendBackendEvent(map[toolName], { featureKey: toolName });
       }
       this.dispatch('tool_interaction', {
         tool: toolName,
@@ -144,6 +144,11 @@
 
     sendBackendEvent: function (eventName, metadata) {
       if (!this.enabled || !eventName) return;
+      var acquisition = window.getCapturedAcquisitionAttribution?.();
+      var campaignId = acquisition && acquisition.utmCampaign;
+      if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(campaignId || "")) {
+        metadata = Object.assign({ campaignId: campaignId }, metadata);
+      }
       var dedupeKey = eventName + ':' + (metadata && metadata.path ? metadata.path : '');
       var now = Date.now();
       if (this._sentKeys[dedupeKey] && now - this._sentKeys[dedupeKey] < 30000) {

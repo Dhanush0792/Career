@@ -23,6 +23,18 @@ let userProfile = {};
 let generatedLatex = '';
 let autoSaveTimeout = null;
 
+function setSafeRichPreviewHtml(targetEl, rawHtml) {
+  if (!targetEl) return;
+  const html = String(rawHtml || '');
+  if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
+    targetEl.innerHTML = window.DOMPurify.sanitize(html);
+    return;
+  }
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  targetEl.textContent = template.content.textContent || '';
+}
+
 function addLog(text, cls = '') {
   const line = document.createElement('div');
   line.className = 'console-line ' + cls;
@@ -89,7 +101,7 @@ document.getElementById('opt-enclosure').addEventListener('change', (e) => {
     if (cl.summarySelect) document.getElementById('summary-select').value = cl.summarySelect;
     if (cl.jdText) document.getElementById('jd-input').value = cl.jdText;
     
-    if (cl.richText) richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(cl.richText) : "");
+    if (cl.richText) setSafeRichPreviewHtml(richPreview, cl.richText);
     if (cl.latexCode) {
       generatedLatex = cl.latexCode;
       latexPreview.textContent = cl.latexCode;
@@ -368,7 +380,7 @@ function updateFieldsFromSync(cl) {
   updateVal('summary-select', cl.summarySelect);
   
   if (cl.richText && richPreview !== focused) {
-      richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(cl.richText) : "");
+      setSafeRichPreviewHtml(richPreview, cl.richText);
   }
   if (cl.latexCode) {
     generatedLatex = cl.latexCode;
@@ -386,15 +398,25 @@ function onPreviewEdit() {
 // Helper to escape LaTeX characters
 function escapeLatex(str) {
   if (!str) return "";
+  const escapeMap = {
+    "\\": "\\textbackslash{}",
+    "&": "\\&",
+    "%": "\\%",
+    "$": "\\$",
+    "#": "\\#",
+    "_": "\\_",
+    "{": "\\{",
+    "}": "\\}",
+    "^": "\\textasciicircum{}",
+    "~": "\\textasciitilde{}",
+    "<": "\\textless{}",
+    ">": "\\textgreater{}",
+    "\n": " "
+  };
   return String(str)
+    .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "")
     .replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, "")
-    .replace(/\\/g, "\\textbackslash{}")
-    .replace(/([&%$#_{}])/g, "\\$1")
-    .replace(/\^/g, "\\textasciicircum{}")
-    .replace(/~/g, "\\textasciitilde{}")
-    .replace(/</g, "\\textless{}")
-    .replace(/>/g, "\\textgreater{}")
-    .replace(/\n/g, " ");
+    .replace(/[\\&%$#_{}^~<>\n]/g, char => escapeMap[char] ?? "\\" + char);
 }
 
 // LaTeX Template Definitions (synchronous client-side compilation for Overleaf-style instant updates)
@@ -788,7 +810,7 @@ function buildCoverLetterHtml(data) {
 
 function renderRichPreview(data) {
   const html = buildCoverLetterHtml(data);
-  richPreview.innerHTML = (window.DOMPurify ? DOMPurify.sanitize(html) : html);
+  setSafeRichPreviewHtml(richPreview, html);
   setTimeout(fitPreview, 10);
 }
 
@@ -1043,16 +1065,26 @@ function updateAtsScore() {
     bar.style.backgroundColor = 'var(--alert)';
   }
   
-  let html = '';
-  checks.forEach(c => {
-    html += `<li style="color:var(--alert)"> ${c}</li>`;
-  });
-  
-  if (missingKeywords.length > 0) {
-    html += `<li style="color:#5F7089"> Incorporate keywords from job requirements: <strong>${missingKeywords.slice(0, 5).join(', ')}</strong></li>`;
-  } else {
-    html += `<li style="color:var(--success)"> Matches all target requirements!</li>`;
+  const suggestionsEl = document.getElementById('ats-suggestions');
+  if (suggestionsEl) {
+    const nodes = checks.map(c => {
+      const li = document.createElement('li');
+      li.style.color = 'var(--alert)';
+      li.textContent = ' ' + String(c);
+      return li;
+    });
+    const kwLi = document.createElement('li');
+    if (missingKeywords.length > 0) {
+      kwLi.style.color = '#5F7089';
+      kwLi.appendChild(document.createTextNode(' Incorporate keywords from job requirements: '));
+      const strong = document.createElement('strong');
+      strong.textContent = missingKeywords.slice(0, 5).map(k => String(k || '')).join(', ');
+      kwLi.appendChild(strong);
+    } else {
+      kwLi.style.color = 'var(--success)';
+      kwLi.textContent = ' Matches all target requirements!';
+    }
+    nodes.push(kwLi);
+    suggestionsEl.replaceChildren(...nodes);
   }
-  
-  document.getElementById('ats-suggestions').innerHTML = html;
 }

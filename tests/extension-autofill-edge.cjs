@@ -85,11 +85,15 @@ async function main() {
       const tab = (await chrome.tabs.query({})).find(item => item.url === url);
       const [result] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        func: () => chrome.runtime.sendMessage({ type: "jobxapply:getProfile" })
+        func: async () => ({
+          profile: await chrome.runtime.sendMessage({ type: "jobxapply:getProfile" }),
+          canReadStorage: await chrome.storage?.local?.get().then(() => true, () => false) ?? false
+        })
       });
       return result.result;
     }, url);
-    assert.deepEqual(forbiddenProfileRead, { ok: false, error: "Forbidden from content script" });
+    assert.deepEqual(forbiddenProfileRead.profile, { ok: false, error: "Forbidden from content script" });
+    assert.equal(forbiddenProfileRead.canReadStorage, false);
     console.log("PASS content context cannot retrieve full profile");
     const screenshot = async name => {
       if (process.env.JXA_ARTIFACTS) await page.screenshot({

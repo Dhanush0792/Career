@@ -15,6 +15,11 @@
 - [Pricing and plan limits](https://jobxapply.netlify.app/pricing.html)
 - [Privacy and terms](https://jobxapply.netlify.app/privacy-terms.html)
 - [Support](https://jobxapply.netlify.app/contact.html)
+- [SSC CGL Guide](https://jobxapply.netlify.app/gov-ssc-cgl.html)
+- [IBPS PO Guide](https://jobxapply.netlify.app/gov-ibps-po.html)
+- [Software Engineer Roadmap](https://jobxapply.netlify.app/roadmap-software-engineer.html)
+- [Data Scientist Roadmap](https://jobxapply.netlify.app/roadmap-data-scientist.html)
+- [Career Blog](https://jobxapply.netlify.app/blog.html)
 - [Full public documentation](https://jobxapply.netlify.app/llms-full.txt)
 
 The extension runs on supported Chromium browsers. Autofill and attachments depend on the employer's form. Review every field and submit on the employer's site. Match scores are estimates based on the job description and available evidence.

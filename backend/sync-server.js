@@ -4,12 +4,30 @@ const fs = require("fs");
 const path = require("path");
 const dns = require("dns");
 const crypto = require("crypto");
+const { monitorEventLoopDelay, performance } = require("node:perf_hooks");
 const jwt = require("jsonwebtoken");
 
-try {
-  require("dotenv").config({ path: path.join(__dirname, ".env") });
-  require("dotenv").config();
-} catch (e) {}
+if (!process.env.NODE_ENV || process.env.NODE_ENV === "development") {
+  require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
+  require("dotenv").config({ quiet: true });
+}
+
+const { validateProductionConfig, splitList, extensionIdPattern } = require("./production-config");
+const isProduction = process.env.NODE_ENV === "production";
+if (process.env.NODE_ENV && !["production", "test", "development"].includes(process.env.NODE_ENV)) {
+  console.error(JSON.stringify({ event: "startup_configuration_rejected", errors: ["NODE_ENV must be production, test or development"] }));
+  process.exit(1);
+}
+if (isProduction) {
+  const errors = validateProductionConfig(process.env);
+  if (errors.length) {
+    console.error(JSON.stringify({ event: "startup_configuration_rejected", errors }));
+    process.exit(1);
+  }
+} else if (require("./plan-catalog").getPaymentEnvironment() === "live") {
+  console.error(JSON.stringify({ event: "startup_configuration_rejected", errors: ["Live Razorpay requires NODE_ENV=production"] }));
+  process.exit(1);
+}
 
 const Razorpay = require("razorpay");
 const planCatalog = require("./plan-catalog");
@@ -21,6 +39,8 @@ const acquisition = require("./acquisition");
 const resumeEngine = require("./resume-engine");
 const resumePdf = require("./resume-pdf");
 const emailService = require("./email-service");
+const marketing = require("./marketing-dry-run");
+const marketingDelivery = require("./marketing-delivery");
 const JdParser = require("../frontend/assets/js/parsing/jd-parser");
 const { validateJobDescription } = require("../frontend/assets/js/parsing/section-classifier");
 const SkillTaxonomy = require("../frontend/assets/js/parsing/skill-taxonomy");
@@ -33,32 +53,6 @@ if (paymentEnvCheck.warnings.length > 0) {
 } else {
   console.log(`[PAYMENT_CONFIG] Razorpay configured in '${paymentEnvCheck.environment}' mode.`);
 }
-
-function validateProductionEnv() {
-  const isProd = process.env.NODE_ENV === "production";
-  const missingRequired = [];
-  const missingOptional = [];
-
-  if (!process.env.JWT_SECRET) missingRequired.push("JWT_SECRET");
-  if (!process.env.DATABASE_URL) missingRequired.push("DATABASE_URL");
-  if (!process.env.SUPABASE_JWT_SECRET) missingRequired.push("SUPABASE_JWT_SECRET");
-  if (!process.env.ALLOWED_EXTENSION_IDS) missingRequired.push("ALLOWED_EXTENSION_IDS");
-  if (!process.env.RAZORPAY_WEBHOOK_SECRET) missingOptional.push("RAZORPAY_WEBHOOK_SECRET");
-  if (!emailService.isConfigured()) missingOptional.push("RESEND_API_KEY");
-  if (!process.env.TURNSTILE_SECRET_KEY) missingOptional.push("TURNSTILE_SECRET_KEY");
-
-  if (isProd && missingRequired.length > 0) {
-    console.error(`[STARTUP_DIAGNOSTIC] CRITICAL missing production env vars: ${missingRequired.join(", ")}`);
-  } else if (missingRequired.length > 0) {
-    console.warn(`[STARTUP_DIAGNOSTIC] Dev mode — production-required env vars not set: ${missingRequired.join(", ")}`);
-  }
-  if (missingOptional.length > 0) {
-    console.log(`[STARTUP_DIAGNOSTIC] Optional integrations unconfigured: ${missingOptional.join(", ")}`);
-  }
-  return { isProd, missingRequired, missingOptional };
-}
-
-const startupEnvDiagnostics = validateProductionEnv();
 
 async function verifyTurnstileToken(token, clientIp) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
@@ -78,6 +72,8 @@ async function verifyTurnstileToken(token, clientIp) {
     const resp = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      signal: AbortSignal.timeout(5000),
+      redirect: "error",
       body: form.toString()
     });
     const data = await resp.json().catch(() => ({}));
@@ -298,11 +294,15 @@ function normalizeProfile(profile = {}) {
     normalized.noticePeriodDays = Number(normalized.noticePeriod) === 0 ? "Immediate" : `${normalized.noticePeriod} days`;
   }
 
-  // Preserve any additional custom properties on profile
+  // Preserve bounded additional custom properties on profile
+  let extraCount = 0;
   for (const extraKey of Object.keys(profile)) {
-    if (!Object.hasOwn(normalized, extraKey) && !["__proto__", "prototype", "constructor", "encryptedBlob"].includes(extraKey)) {
-      normalized[extraKey] = profile[extraKey];
-    }
+    if (Object.hasOwn(normalized, extraKey)) continue;
+    if (["__proto__", "prototype", "constructor", "encryptedBlob", "id", "profileName"].includes(extraKey)) continue;
+    if (!/^[A-Za-z0-9_.-]{1,80}$/.test(extraKey)) continue;
+    if (extraCount >= 64) break;
+    normalized[extraKey] = profile[extraKey];
+    extraCount++;
   }
   
   if (typeof profile.id === "string") normalized.id = profile.id;
@@ -453,6 +453,26 @@ function validateState(nextState) {
 }
 
 const db = require("./db");
+const marketingProvider = marketingDelivery.buildProvider(process.env);
+let marketingDrain = null;
+let marketingReportDay = "";
+function drainMarketing() {
+  if (marketingDrain) return marketingDrain;
+  marketingDrain = (async () => {
+    await db.withMarketingWorkspace(marketing.tick);
+    const transact = operation => db.withMarketingTransaction(operation);
+    const day = new Date().toISOString().slice(0, 10);
+    if (marketingReportDay !== day) {
+      await transact(marketingDelivery.report);
+      marketingReportDay = day;
+    }
+    await marketingDelivery.runOne(transact, marketingProvider, process.env);
+  })().catch(error => {
+    console.warn(JSON.stringify({ event: "marketing_worker_failure" }));
+    throw error;
+  }).finally(() => { marketingDrain = null; });
+  return marketingDrain;
+}
 const auth = require("./auth-handler");
 const JWT_SECRET = auth.JWT_SECRET;
 const handleJobsSearch = require("./routes-jobs");
@@ -510,7 +530,7 @@ setInterval(() => {
       if (now - ts > 60000) global.__jxaFunnelDedupe.delete(k);
     }
   }
-}, 10 * 60 * 1000); // Sweep every 10 minutes
+}, 10 * 60 * 1000).unref(); // Sweep every 10 minutes
 
 const adminActivityLog = [];
 function maskEmail(str) {
@@ -540,6 +560,67 @@ const toolUsageCounters = {
   trackerSync:   { today: 0, week: 0, total: 0, errors: 0 }
 };
 
+const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isSafeUrlPattern(pattern) {
+  if (typeof pattern !== "string" || !pattern || pattern.length > 300) return false;
+  if (/\\[1-9]|\\k</.test(pattern)) return false;
+  const stack = [];
+  let escaped = false;
+  let inCharClass = false;
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (inCharClass) {
+      if (ch === "]") inCharClass = false;
+      continue;
+    }
+    if (ch === "[") {
+      inCharClass = true;
+      continue;
+    }
+    if (ch === "(") {
+      stack.push({ hasQuantifier: false, hasAlternation: false });
+      continue;
+    }
+    if (ch === ")") {
+      const grp = stack.pop();
+      if (!grp) return false;
+      const next = pattern[i + 1];
+      const hasOuterQuantifier = next === "*" || next === "+" || next === "?" ||
+        (next === "{" && /^\{\d+(?:,\d*)?\}/.test(pattern.slice(i + 1)));
+      if (hasOuterQuantifier) {
+        if (grp.hasQuantifier || grp.hasAlternation) return false;
+        if (stack.length > 0) stack[stack.length - 1].hasQuantifier = true;
+      } else if (grp.hasQuantifier && stack.length > 0) {
+        stack[stack.length - 1].hasQuantifier = true;
+      }
+      continue;
+    }
+    if (ch === "|") {
+      if (stack.length > 0) stack[stack.length - 1].hasAlternation = true;
+      continue;
+    }
+    if (ch === "*" || ch === "+" || ch === "?" || (ch === "{" && /^\{\d+(?:,\d*)?\}/.test(pattern.slice(i)))) {
+      if (stack.length > 0) stack[stack.length - 1].hasQuantifier = true;
+    }
+  }
+  if (inCharClass || escaped || stack.length > 0) return false;
+  try {
+    new RegExp(pattern);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const platformConfig = {
   banner: { active: false, text: "", severity: "info", setAt: null },
   featureFlags: {
@@ -549,7 +630,7 @@ const platformConfig = {
     atsChecker: true,
     tracker: true
   },
-  rolePresets: {
+  rolePresets: Object.assign(Object.create(null), {
     sde: {
       name: "Software Development Engineer",
       keywords: ["software engineering", "data structures", "algorithms", "git", "testing", "system design", "agile", "object-oriented"],
@@ -585,7 +666,7 @@ const platformConfig = {
       keywords: ["professional", "communication", "organization", "problem solving", "management", "leadership", "collaboration"],
       skills: ["office", "excel", "word", "powerpoint", "slack", "zoom"]
     }
-  }
+  })
 };
 
 const accessAuditLog = [];
@@ -599,7 +680,15 @@ async function ensurePlatformConfigLoaded() {
     ]).then(([banner, flags, presets]) => {
       if (banner?.value) platformConfig.banner = { ...platformConfig.banner, ...banner.value };
       if (flags?.value) platformConfig.featureFlags = { ...platformConfig.featureFlags, ...flags.value };
-      if (presets?.value) platformConfig.rolePresets = { ...platformConfig.rolePresets, ...presets.value };
+      if (presets?.value && typeof presets.value === "object" && !Array.isArray(presets.value)) {
+        const mergedPresets = Object.assign(Object.create(null), platformConfig.rolePresets);
+        for (const [k, v] of Object.entries(presets.value)) {
+          if (!FORBIDDEN_PROTO_KEYS.has(k) && /^[a-z0-9_]{1,64}$/i.test(k)) {
+            mergedPresets[k] = v;
+          }
+        }
+        platformConfig.rolePresets = mergedPresets;
+      }
     }).catch(() => { platformConfigLoad = null; });
   }
   return platformConfigLoad;
@@ -682,7 +771,7 @@ setInterval(() => {
       Object.values(toolUsageCounters).forEach(c => { c.week = 0; });
     }
   }
-}, 60000);
+}, 60000).unref();
 
 // ── Constants ──────────────────────────────────────────────────────────────
 const MAX_BODY_BYTES = 256 * 1024; // 256 KB — reject bodies larger than this
@@ -714,8 +803,9 @@ function redactSensitiveUserData(data) {
 
 // ── CORS Allowlist ─────────────────────────────────────────────────────────
 // Read from env, or fall back to sensible defaults for local dev
-const ALLOWED_ORIGINS_RAW = process.env.ALLOWED_ORIGINS || "";
-const ALLOW_DEV_LOCALHOST = process.env.NODE_ENV !== "production" || process.env.ALLOW_LOCALHOST_CORS === "true";
+const ALLOW_DEV_LOCALHOST = !isProduction;
+const allowedExtensionIds = new Set(splitList(process.env.ALLOWED_EXTENSION_IDS ||
+  (!isProduction && process.env.ALLOWED_EXTENSION_ID) || "").filter(id => extensionIdPattern.test(id)));
 const ALLOWED_ORIGINS = new Set([
   ...(ALLOW_DEV_LOCALHOST ? [
     "http://localhost:3000",
@@ -727,22 +817,18 @@ const ALLOWED_ORIGINS = new Set([
   // Production Netlify origin
   "https://jobxapply.netlify.app",
   // Custom overrides from .env
-  ...ALLOWED_ORIGINS_RAW.split(",").map(o => o.trim()).filter(Boolean)
+  ...splitList(process.env.ALLOWED_ORIGINS)
 ]);
 
 function isAllowedOrigin(origin) {
   if (!origin) return true; // Non-browser/server-to-server requests
   if (ALLOWED_ORIGINS.has(origin)) return true;
   // Restrict chrome-extension:// CORS reflection to verified extension IDs
-  const allowedExtEnv = process.env.ALLOWED_EXTENSION_IDS || process.env.ALLOWED_EXTENSION_ID || "";
-  const allowedExtIds = allowedExtEnv.split(",").map(id => id.trim()).filter(Boolean);
   if (origin.startsWith("chrome-extension://")) {
-    const extId = origin.replace("chrome-extension://", "").split("/")[0];
-    if (allowedExtIds.length > 0 && allowedExtIds.includes(extId)) return true;
-    if (allowedExtIds.length === 0 && process.env.NODE_ENV !== "production") return true;
-    return false;
+    return isExactExtensionOrigin(origin) || (!isProduction && !allowedExtensionIds.size &&
+      extensionIdPattern.test(origin.slice("chrome-extension://".length)));
   }
-  if (origin === "moz-extension://jobxapply_autofill@jobxapply.local") return true;
+  if (!isProduction && origin === "moz-extension://jobxapply_autofill@jobxapply.local") return true;
   // Allow localhost variants only in non-production / explicit dev override (F-31)
   if (ALLOW_DEV_LOCALHOST && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
   return false;
@@ -795,7 +881,7 @@ function recordLoginFailure(email) {
   if (entry.count >= MAX_LOGIN_ATTEMPTS) {
     entry.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
   }
-  loginFailures.set(key, entry);
+  boundedMapSet(loginFailures, key, entry);
 }
 
 function isAccountLocked(email) {
@@ -812,39 +898,31 @@ function clearLoginFailures(email) {
 
 // ── Body Reader with Size Limit ────────────────────────────────────────────
 function readBody(req, maxBytes = MAX_BODY_BYTES) {
-  return new Promise((resolve, reject) => {
-    let body = "";
-    let size = 0;
-    req.on("data", chunk => {
-      size += chunk.length;
-      if (size > maxBytes) {
-        req.destroy();
-        reject(new Error("Request body too large"));
-        return;
-      }
-      body += chunk;
-    });
-    req.on("end", () => resolve(body));
-    req.on("error", reject);
-  });
+  return readRawBody(req, maxBytes).then(bytes => bytes.toString("utf8"));
 }
 
 function readRawBody(req, maxBytes = 256 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
-    req.on("data", chunk => {
-      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-      size += buf.length;
+    const overflow = () => {
+      req.bodyLimitExceeded = true;
+      reject(new Error("Request body too large"));
+    };
+    req.once("error", reject);
+    if (Number(req.headers["content-length"]) > maxBytes) return overflow();
+    const receive = chunk => {
+      size += chunk.length;
       if (size > maxBytes) {
-        req.destroy();
-        reject(new Error("Request body too large"));
+        req.off("data", receive);
+        req.pause();
+        overflow();
         return;
       }
-      chunks.push(buf);
-    });
-    req.on("end", () => resolve(Buffer.concat(chunks)));
-    req.on("error", reject);
+      chunks.push(chunk);
+    };
+    req.on("data", receive);
+    req.once("end", () => resolve(Buffer.concat(chunks)));
   });
 }
 
@@ -882,9 +960,18 @@ async function getSupabasePublicKeyForKid(kid, expectedAlg) {
     if (!_jwksCache.inFlight) {
       _jwksCache.inFlight = new Promise((resolve) => {
         try {
-          const req = https.get(SUPABASE_JWKS_URL, { timeout: 4000 }, (res) => {
+          const req = https.get(SUPABASE_JWKS_URL, { signal: AbortSignal.timeout(4000) }, (res) => {
             let raw = "";
-            res.on("data", (c) => { raw += c; if (raw.length > 256 * 1024) res.destroy(); });
+            res.setEncoding("utf8");
+            res.once("error", () => resolve(false));
+            res.once("aborted", () => resolve(false));
+            res.on("data", (c) => {
+              raw += c;
+              if (raw.length > 256 * 1024) {
+                resolve(false);
+                res.destroy();
+              }
+            });
             res.on("end", () => {
               try {
                 if (res.statusCode !== 200) return resolve(false);
@@ -909,7 +996,6 @@ async function getSupabasePublicKeyForKid(kid, expectedAlg) {
             });
           });
           req.on("error", () => resolve(false));
-          req.on("timeout", () => { req.destroy(); resolve(false); });
         } catch { resolve(false); }
       }).finally(() => { _jwksCache.inFlight = null; });
     }
@@ -960,10 +1046,23 @@ function verifySupabaseTokenRemote(token) {
           "apikey": SUPABASE_ANON_KEY,
           "Authorization": "Bearer " + token
         },
-        timeout: 4000
+        signal: AbortSignal.timeout(4000)
       }, res => {
+        if (res.statusCode !== 200) {
+          res.destroy();
+          return resolve(null);
+        }
         let raw = "";
-        res.on("data", c => raw += c);
+        res.setEncoding("utf8");
+        res.once("error", () => resolve(null));
+        res.once("aborted", () => resolve(null));
+        res.on("data", c => {
+          raw += c;
+          if (raw.length > 256 * 1024) {
+            resolve(null);
+            res.destroy();
+          }
+        });
         res.on("end", () => {
           try {
             const data = JSON.parse(raw);
@@ -976,12 +1075,18 @@ function verifySupabaseTokenRemote(token) {
         });
       });
       req.on("error", () => resolve(null));
-      req.on("timeout", () => { req.destroy(); resolve(null); });
     } catch(e) {
       resolve(null);
     }
   });
 }
+
+const DEVICE_GET_ROUTES = new Set(["/api/profile", "/api/subscription", "/api/tracker"]);
+const DEVICE_POST_ROUTES = new Set([
+  "/api/profile", "/api/tracker", "/api/resume/generate",
+  "/api/usage/authorize", "/api/usage/complete", "/api/usage/release",
+  "/api/usage/autofill/authorize", "/api/usage/autofill/complete", "/api/usage/autofill/release"
+]);
 
 async function getRequestUser(req) {
   let token = null;
@@ -994,6 +1099,25 @@ async function getRequestUser(req) {
   }
   if (!token) {
     return null;
+  }
+
+  if (token.startsWith("jxa_at_")) {
+    const path = req.url?.split("?")[0] || "";
+    const permitted = req.method === "GET" ? DEVICE_GET_ROUTES.has(path) :
+      req.method === "POST" && DEVICE_POST_ROUTES.has(path);
+    if (!permitted || authHeader !== `Bearer ${token}` || !isExactExtensionOrigin(req.headers.origin)) return null;
+    if (typeof auth.isTokenRevokedAsync === "function") {
+      if (await auth.isTokenRevokedAsync(token)) return null;
+    } else if (auth.isTokenRevoked && auth.isTokenRevoked(token)) {
+      return null;
+    }
+    try {
+      const user = await deviceSessions.authenticate(token, req.headers.origin);
+      return user ? { ...user, role: "user", emailVerified: true, deviceSession: true } : null;
+    } catch (error) {
+      if (isProduction) throw error;
+      return null;
+    }
   }
 
   // Check if token has been revoked (SEC-12 / INFRA-01)
@@ -1028,6 +1152,7 @@ async function getRequestUser(req) {
 
   if (decoded) {
     if (decoded.role === "anon") return null;
+    if (isProduction && (decoded.impersonated === true || decoded.app_metadata?.provider !== "google")) return null;
     if (decoded.impersonated === true) {
       if (decoded.iss && decoded.iss !== "jobxapply") return null;
       if (decoded.aud && !isAllowedAudience(decoded.aud, "jobxapply-impersonation")) return null;
@@ -1066,9 +1191,12 @@ async function getRequestUser(req) {
       decoded.app_metadata?.provider === "google"
     );
     if (process.env.NODE_ENV === "production" && (!userId || !email || !isEmailConfirmed)) return null;
-    const isAdminEmail = ADMIN_EMAILS.has((email || "").toLowerCase().trim()) && isEmailConfirmed;
+    const normalizedEmail = (email || "").toLowerCase().trim();
+    const isListedAdminEmail = ADMIN_EMAILS.has(normalizedEmail);
+    const isAdminEmail = isListedAdminEmail && isEmailConfirmed;
     const isOAuthToken = Boolean(decoded.sub && (decoded.role === "authenticated" || decoded.app_metadata?.provider));
-    const effectiveRole = isAdminEmail ? "admin" : (isOAuthToken || process.env.NODE_ENV === "production" ? "user" : (decoded.role || "user"));
+    const allowTestAdminRole = process.env.NODE_ENV !== "production" && !isOAuthToken && isListedAdminEmail && decoded.role === "admin";
+    const effectiveRole = (isAdminEmail || allowTestAdminRole) ? "admin" : "user";
 
     if (userId && await db.isUserDeleted(userId)) {
       return null;
@@ -1098,7 +1226,10 @@ async function getRequestUser(req) {
       // A stale DB role or a changed account email cannot authorize admin access or live checkout.
       const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
       user = { ...user, emailVerified: isEmailConfirmed && sameEmail, googleSession: decoded.app_metadata?.provider === "google" };
-      if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
+      const canHoldAdmin = (process.env.NODE_ENV === "production" || isOAuthToken)
+        ? (isAdminEmail && sameEmail)
+        : (isListedAdminEmail && sameEmail);
+      if (user.role === "admin" && !canHoldAdmin) user.role = "user";
       const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
       const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
       db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
@@ -1111,6 +1242,7 @@ async function getRequestUser(req) {
   try {
     const sbUser = await verifySupabaseTokenRemote(token);
     if (sbUser && sbUser.id) {
+      if (isProduction && sbUser.app_metadata?.provider !== "google") return null;
       const userId = sbUser.id;
       const email = (sbUser.email || "").toLowerCase().trim();
       const name = sbUser.user_metadata?.full_name || sbUser.user_metadata?.name || (email ? email.split("@")[0] : "Candidate");
@@ -1147,7 +1279,7 @@ async function getRequestUser(req) {
         // A stale DB role or a changed account email cannot authorize admin access or live checkout.
         const sameEmail = Boolean(email) && String(user.email).trim().toLowerCase() === email.trim().toLowerCase();
         user = { ...user, emailVerified: isEmailConfirmed && sameEmail, googleSession: sbUser.app_metadata?.provider === "google" };
-        if (user.role === "admin" && process.env.NODE_ENV === "production" && (!isAdminEmail || !sameEmail)) user.role = "user";
+        if (user.role === "admin" && (!isAdminEmail || !sameEmail)) user.role = "user";
         const extVer = typeof req.headers["x-extension-version"] === "string" ? req.headers["x-extension-version"].slice(0, 32) : null;
         const extBrw = typeof req.headers["x-extension-browser"] === "string" ? req.headers["x-extension-browser"].slice(0, 32) : null;
         db.touchUserActivity(user.id, { authMethod: "google", extensionVersion: extVer, extensionBrowser: extBrw }).catch(() => {});
@@ -1168,6 +1300,9 @@ async function getRequestUser(req) {
         if (localUser.status === "suspended") return null;
         if (localUser.sessionRevokedAt && !(Number(decodedLocal.iat) * 1000 >= localUser.sessionRevokedAt)) return null;
         if (process.env.NODE_ENV === "production" && localUser.role === "admin") return null;
+        if (localUser.role === "admin" && !ADMIN_EMAILS.has(String(localUser.email || "").toLowerCase().trim())) {
+          localUser.role = "user";
+        }
         localUser.emailVerified = Boolean(decodedLocal.emailVerified && decodedLocal.email === localUser.email);
         return localUser;
       }
@@ -1179,6 +1314,13 @@ async function getRequestUser(req) {
 }
 
 function sendJson(res, code, payload) {
+  if (res.req.bodyLimitExceeded) {
+    code = 413;
+    payload = { ok: false, error: "Request body too large." };
+    res.setHeader("Connection", "close");
+  } else if (isProduction && code === 500) {
+    payload = { ok: false, error: "Service error. Please try again." };
+  }
   if (code === 429 && !res.hasHeader("Retry-After")) res.setHeader("Retry-After", /hour/i.test(payload.error || "") ? "3600" : "60");
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -1274,14 +1416,23 @@ async function runWorkspaceRequest(req, res) {
       return sendJson(res, 503, { ok: false, error: "Workspace busy. Please retry shortly." });
     }
     const admitted = await new Promise(resolve => {
-      const enter = () => { clearTimeout(timer); resolve(true); };
-      const timer = setTimeout(() => {
-        workQueue.splice(workQueue.indexOf(enter), 1);
-        resolve(false);
-      }, 15000);
+      const settle = admitted => {
+        clearTimeout(timer);
+        res.off("close", cancel);
+        resolve(admitted);
+      };
+      const enter = () => settle(true);
+      const cancel = () => {
+        const index = workQueue.indexOf(enter);
+        if (index !== -1) workQueue.splice(index, 1);
+        settle(false);
+      };
+      const timer = setTimeout(cancel, 15000);
+      res.once("close", cancel);
       workQueue.push(enter);
     });
     if (!admitted) {
+      if (res.destroyed) return;
       res.setHeader("Retry-After", "5");
       return sendJson(res, 503, { ok: false, error: "Workspace busy. Please retry shortly." });
     }
@@ -1295,9 +1446,51 @@ async function runWorkspaceRequest(req, res) {
   }
 }
 
+function isExactExtensionOrigin(origin) {
+  return typeof origin === "string" && origin.startsWith("chrome-extension://") &&
+    allowedExtensionIds.has(origin.slice("chrome-extension://".length));
+}
+
+const deviceSessions = require("./extension-device-sessions").createDeviceSessions(db);
 const pairing = require("./extension-pairing").createPostgresPairingStore(db, process.env.EXTENSION_PAIRING_KEY);
 
-const server = http.createServer((req, res) => {
+let shuttingDown = false;
+let pendingApiRequests = 0;
+let telemetryFlush = null;
+function flushApiTelemetry() {
+  if (telemetryFlush || !pendingApiRequests || (isProduction && !db.isPgAvailable())) return telemetryFlush;
+  const count = pendingApiRequests;
+  pendingApiRequests = 0;
+  telemetryFlush = db.recordTelemetryHit("apiRequests", count).catch(() => {
+    if (isProduction) console.warn(JSON.stringify({ event: "api_telemetry_flush_failed" }));
+  }).finally(() => { telemetryFlush = null; });
+  return telemetryFlush;
+}
+
+const eventLoopDelay = monitorEventLoopDelay({ resolution: 20 });
+eventLoopDelay.enable();
+let requestCounters = {};
+function observeRequest(req, res) {
+  const route = req.url.split("?", 1)[0];
+  const group = route.startsWith("/api/extension/") ? "extension" :
+    route.startsWith("/api/marketing/") ? "marketing" :
+    route.startsWith("/api/auth/") ? "auth" :
+    /^\/api\/(payment|checkout|create-order|verify-payment)/.test(route) ? "payment" : "http";
+  const start = performance.now();
+  res.once("finish", () => {
+    const counter = requestCounters[group] ||= { total: 0, rejected: 0, errors: 0, rateLimited: 0, latencyMs: 0, maxLatencyMs: 0 };
+    const ms = performance.now() - start;
+    counter.total++;
+    counter.rejected += Number(res.statusCode >= 400 && res.statusCode < 500);
+    counter.errors += Number(res.statusCode >= 500);
+    counter.rateLimited += Number(res.statusCode === 429);
+    counter.latencyMs += ms;
+    counter.maxLatencyMs = Math.max(counter.maxLatencyMs, ms);
+  });
+}
+
+const server = http.createServer({ headersTimeout: 10000, requestTimeout: 20000, connectionsCheckingInterval: 1000 }, (req, res) => {
+  observeRequest(req, res);
   handleRequest(req, res).catch(() => {
     if (!res.headersSent) sendJson(res, 503, { ok: false, error: "Service temporarily unavailable. Please retry." });
     else if (!res.writableEnded) res.end();
@@ -1306,6 +1499,26 @@ const server = http.createServer((req, res) => {
 
 async function handleRequest(req, res) {
   writeCorsHeaders(req, res);
+  const rawHost = req.headers.host;
+  if (rawHost !== undefined) {
+    if (typeof rawHost !== "string" || !rawHost.trim() || /[\s\\/@]/.test(rawHost)) {
+      return sendJson(res, 400, { ok: false, error: "Bad request: malformed Host or URL" });
+    }
+  }
+  try {
+    new URL(req.url || "/", `http://${rawHost || "localhost"}`);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: "Bad request: malformed Host or URL" });
+  }
+  const route = req.url.split("?", 1)[0];
+  if (["GET", "HEAD"].includes(req.method)) {
+    if (route === "/" || route === "/livez") return sendJson(res, 200, { ok: true, status: "alive" });
+    if (["/health", "/api/health", "/readyz"].includes(route)) {
+      const ready = !shuttingDown && (!isProduction || db.isPgAvailable());
+      return sendJson(res, ready ? 200 : 503, { ok: ready, status: ready ? "healthy" : "unhealthy", timestamp: Date.now() });
+    }
+  }
+  if (shuttingDown) return sendJson(res, 503, { ok: false, error: "Service restarting. Please retry shortly." });
 
   // Preflight must not consume rate-limit quota
   if (req.method === "OPTIONS") {
@@ -1317,12 +1530,12 @@ async function handleRequest(req, res) {
   const clientIp = getClientIp(req);
 
   const bucket = requestBucket(req);
-  const health = /^\/(?:api\/)?health(?:\?|$)/.test(req.url);
-  if (isRateLimited(health ? clientIp + ":health" : bucket || clientIp + ":global",
-      120, 60000, bucket && !health ? userRateLimits : ipRateLimits)) {
+  if (isRateLimited(bucket || clientIp + ":global", 120, 60000, bucket ? userRateLimits : ipRateLimits)) {
     sendJson(res, 429, { ok: false, error: "Too many requests. Please slow down." });
     return;
   }
+
+  if (route.startsWith("/api/")) pendingApiRequests = Math.min(pendingApiRequests + 1, 1000000);
 
   if (/^\/api\/(?:profile|legal\/accept|resume\/generate|resume\/normalize|ats\/analyze|cover-letter\/generate)(?:\?|$)/.test(req.url)) {
     return runWorkspaceRequest(req, res);
@@ -1332,10 +1545,6 @@ async function handleRequest(req, res) {
 
 async function routeRequest(req, res) {
   const clientIp = getClientIp(req);
-  // Increment apiRequests telemetry
-  if (req.url && req.url.startsWith("/api/")) {
-    db.recordTelemetryHit("apiRequests").catch(() => {});
-  }
 
   // Parse URL safely (F-12: prevent uncaught TypeError crash on malformed Host/URL)
   let urlObj;
@@ -1344,6 +1553,19 @@ async function routeRequest(req, res) {
   } catch (urlErr) {
     sendJson(res, 400, { ok: false, error: "Bad request: malformed Host or URL" });
     return;
+  }
+
+  if (req.method === "POST" && urlObj.pathname === "/api/extension/session/read") {
+    if (!isExactExtensionOrigin(req.headers.origin) || !req.headers.authorization?.startsWith("Bearer jxa_at_")) {
+      return sendJson(res, 403, { error: "Unsupported extension origin or credential" });
+    }
+    const resource = urlObj.searchParams.get("resource");
+    const target = "/api/" + resource;
+    if (!DEVICE_GET_ROUTES.has(target)) return sendJson(res, 403, { error: "Unsupported device read" });
+    req.method = "GET";
+    req.url = target;
+    urlObj = new URL(target, "http://localhost");
+    if (target === "/api/profile") return runWorkspaceRequest(req, res);
   }
 
   const discoveryKey = Object.hasOwn(DISCOVERY_FILES, urlObj.pathname) && DISCOVERY_FILES[urlObj.pathname];
@@ -1379,8 +1601,11 @@ async function routeRequest(req, res) {
   const cmsConfig = isAdminRoute ? null : await readCmsConfig();
   if (cmsConfig && cmsConfig.maintenance && cmsConfig.maintenance.active) {
     const isExempt = 
-      urlObj.pathname === "/api/health" ||
       urlObj.pathname === "/api/cms" ||
+      urlObj.pathname === "/api/payment/webhook" ||
+      urlObj.pathname === "/api/marketing/resend-webhook" ||
+      urlObj.pathname === "/api/marketing/unsubscribe" ||
+      (req.method === "POST" && urlObj.pathname === "/api/marketing/consent") ||
       urlObj.pathname === "/api/admin/login" ||
       urlObj.pathname.startsWith("/api/admin");
 
@@ -1475,13 +1700,13 @@ async function routeRequest(req, res) {
         rawBodyBuffer,
         signatureHeader: req.headers["x-razorpay-signature"],
         eventIdHeader: req.headers["x-razorpay-event-id"],
-        rzpClient: global.__RAZORPAY_TEST_CLIENT__ || null
+      rzpClient: !isProduction && global.__RAZORPAY_TEST_CLIENT__ || null
       });
-      console.log(`[WEBHOOK] event=${result.eventType || "unknown"} id=${result.eventId || "-"} status=${result.duplicate ? "duplicate" : (result.ignored ? "ignored" : "processed")}`);
+      console.log(JSON.stringify({ event: "payment_webhook", outcome: result.duplicate ? "duplicate" : (result.ignored ? "ignored" : "processed") }));
       return sendJson(res, 200, result);
     } catch (err) {
       const code = err.statusCode || 500;
-      console.warn(`[WEBHOOK_ERROR] status=${code} msg=${err.message}`);
+      console.warn(JSON.stringify({ event: "payment_webhook_failure", status: code }));
       if (code === 400 || code === 401 || code === 403 || code >= 500) {
         db.recordSecurityEvent({
           eventType: "webhook_failure",
@@ -1491,17 +1716,6 @@ async function routeRequest(req, res) {
       }
       return sendJson(res, code, { ok: false, error: err.message || "Webhook processing failed" });
     }
-  }
-
-  // GET / HEAD /health, /api/health, / (Public Health & Root check)
-  if ((req.method === "GET" || req.method === "HEAD") && (urlObj.pathname === "/health" || urlObj.pathname === "/api/health" || urlObj.pathname === "/")) {
-    const prodDbMissing = process.env.NODE_ENV === "production" && !db.isPgAvailable();
-    if (prodDbMissing && (urlObj.pathname === "/health" || urlObj.pathname === "/api/health")) {
-      sendJson(res, 503, { ok: false, status: "unhealthy", timestamp: Date.now() });
-      return;
-    }
-    sendJson(res, 200, { ok: true, status: "healthy", timestamp: Date.now() });
-    return;
   }
 
   // Static Health check (minimal public status; no internal diagnostics)
@@ -1535,8 +1749,28 @@ async function routeRequest(req, res) {
     const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
     res.setHeader("Set-Cookie", `token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}`);
 
+    const isDeviceToken = Boolean(token && token.startsWith("jxa_at_"));
+    const logoutUser = token && !isDeviceToken ? await getRequestUser(req).catch(() => null) : null;
+    const googleSessionId = logoutUser?.googleSession && jwt.decode(token)?.session_id;
     let tokenRevoked = !token;
-    if (token && typeof auth.revokeToken === "function") {
+    if (isDeviceToken) {
+      let deviceDbRevoked = true;
+      try {
+        await deviceSessions.revokeAccessToken(token);
+      } catch {
+        deviceDbRevoked = false;
+      }
+      if (typeof auth.revokeToken === "function") {
+        auth.revokeToken(token);
+      }
+      let hashRecorded = true;
+      if (typeof db.recordRevokedToken === "function") {
+        const expMs = Date.now() + 15 * 60 * 1000;
+        const hash = crypto.createHash("sha256").update(token).digest("hex");
+        hashRecorded = Boolean(await db.recordRevokedToken(hash, expMs));
+      }
+      tokenRevoked = deviceDbRevoked && hashRecorded;
+    } else if (token && typeof auth.revokeToken === "function") {
       auth.revokeToken(token);
       if (typeof db.recordRevokedToken === "function") {
         const dec = jwt.decode(token);
@@ -1545,6 +1779,13 @@ async function routeRequest(req, res) {
         tokenRevoked = Boolean(await db.recordRevokedToken(hash, expMs));
       } else {
         tokenRevoked = true;
+      }
+    }
+    if (googleSessionId && logoutUser?.id) {
+      try {
+        await db.revokeExtensionDevicesForGoogleSession(logoutUser.id, googleSessionId);
+      } catch {
+        tokenRevoked = false;
       }
     }
     if (token && !tokenRevoked) {
@@ -1606,6 +1847,24 @@ async function routeRequest(req, res) {
 
   // Legacy password-based admin login is disabled in favor of Google-only OAuth + ADMIN_EMAILS
   if (req.method === "POST" && urlObj.pathname === "/api/admin/login") {
+    if (await isCriticalRateLimited(clientIp + ":admin-login", 10, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many admin login attempts. Please wait a minute." });
+    }
+    let attemptedEmail = "";
+    try {
+      const body = await readBody(req, 4096);
+      const parsed = JSON.parse(body || "{}");
+      if (parsed && typeof parsed.email === "string") {
+        attemptedEmail = parsed.email.trim().toLowerCase().slice(0, 255);
+      }
+    } catch (e) {
+      if (e.message === "Request body too large") {
+        return sendJson(res, 413, { ok: false, error: "Request body too large" });
+      }
+    }
+    if (attemptedEmail && await isCriticalRateLimited(`admin-login:${attemptedEmail}`, 10, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false, error: "Too many admin login attempts. Please wait a minute." });
+    }
     db.recordSecurityEvent({
       eventType: "legacy_admin_login_attempt",
       severity: "warning",
@@ -1650,6 +1909,7 @@ async function routeRequest(req, res) {
       if (dbPortals && dbPortals.length > 0) {
         const merged = { ...portalMaps, maps: { ...(portalMaps.maps || {}) } };
         for (const p of dbPortals) {
+          if (!p || !p.portalKey || FORBIDDEN_PROTO_KEYS.has(p.portalKey)) continue;
           if (p.enabled === false) {
             delete merged.maps[p.portalKey];
           } else if (p.publishedFields && Object.keys(p.publishedFields).length > 0) {
@@ -1685,7 +1945,9 @@ async function routeRequest(req, res) {
         portal,
         field,
         selectorTried: typeof payload.selectorTried === "string" ? payload.selectorTried.slice(0, 512) : "",
-        reporterEmail: typeof payload.reporterEmail === "string" ? payload.reporterEmail.slice(0, 255) : "anonymous"
+        reporterEmail: typeof payload.reporterEmail === "string"
+          ? (payload.reporterEmail.replace(/[\r\n\x00-\x1f\x7f]/g, "").trim().slice(0, 255) || "anonymous")
+          : "anonymous"
       };
       const entry = await db.createReport(sanitized);
       logAdminActivity(`Broken field report filed for ${sanitized.portal} - ${sanitized.field}`);
@@ -1766,11 +2028,40 @@ async function routeRequest(req, res) {
       }
 
       const reporterEmail = (typeof payload.reporterEmail === "string" && payload.reporterEmail.trim())
-        ? payload.reporterEmail.trim().slice(0, 255)
-        : (reqUser && reqUser.email ? reqUser.email : "");
+        ? payload.reporterEmail.replace(/[\r\n\x00-\x1f\x7f]/g, "").trim().slice(0, 255)
+        : (reqUser && reqUser.email ? String(reqUser.email).replace(/[\r\n\x00-\x1f\x7f]/g, "").trim().slice(0, 255) : "");
+      if (reporterEmail && !/^[^\s@<>,;:"'\\]+@[^\s@<>,;:"'\\]+\.[^\s@<>,;:"'\\]{2,}$/.test(reporterEmail)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid reporter email address." });
+      }
       const reporterName = (typeof payload.reporterName === "string" && payload.reporterName.trim())
-        ? payload.reporterName.trim().slice(0, 255)
+        ? payload.reporterName.replace(/[\r\n\x00-\x1f\x7f]/g, " ").trim().slice(0, 255)
         : (reqUser && reqUser.name ? reqUser.name : "");
+
+      let cleanMetadata = {};
+      if (payload.metadata !== undefined && payload.metadata !== null) {
+        if (typeof payload.metadata !== "object" || Array.isArray(payload.metadata) ||
+            (Object.getPrototypeOf(payload.metadata) !== Object.prototype && Object.getPrototypeOf(payload.metadata) !== null)) {
+          return sendJson(res, 400, { ok: false, error: "Feedback metadata must be a plain object." });
+        }
+        const metaKeys = Object.keys(payload.metadata);
+        if (metaKeys.length > 20 || JSON.stringify(payload.metadata).length > 2048) {
+          return sendJson(res, 400, { ok: false, error: "Feedback metadata exceeds allowed bounds." });
+        }
+        cleanMetadata = Object.create(null);
+        for (const k of metaKeys) {
+          if (FORBIDDEN_PROTO_KEYS.has(k) || !/^[A-Za-z0-9_.-]{1,40}$/.test(k)) {
+            return sendJson(res, 400, { ok: false, error: "Invalid feedback metadata key." });
+          }
+          const v = payload.metadata[k];
+          if (typeof v === "string") {
+            cleanMetadata[k] = v.replace(/[\r\n\x00-\x1f\x7f]+/g, " ").trim().slice(0, 256);
+          } else if ((typeof v === "number" && Number.isFinite(v)) || typeof v === "boolean" || v === null) {
+            cleanMetadata[k] = v;
+          } else {
+            return sendJson(res, 400, { ok: false, error: "Feedback metadata values must be primitives." });
+          }
+        }
+      }
 
       const fb = await db.createFeedback({
         userId: reqUser ? reqUser.id : null,
@@ -1781,7 +2072,7 @@ async function routeRequest(req, res) {
         message,
         pageUrl: typeof payload.pageUrl === "string" ? payload.pageUrl.slice(0, 512) : "",
         screenshots,
-        metadata: payload.metadata && typeof payload.metadata === "object" ? payload.metadata : {}
+        metadata: cleanMetadata
       });
 
       logAdminActivity(`Feedback submitted (${fb.category}) by ${fb.reporterEmail || "anonymous"} [${fb.id}]`);
@@ -1795,6 +2086,85 @@ async function routeRequest(req, res) {
       return sendJson(res, 201, { ok: true, id: fb.id, status: fb.status, createdAt: fb.createdAt });
     } catch (e) {
       return sendJson(res, e.message === "Request body too large" ? 413 : 400, { ok: false, error: e.message || "Bad request" });
+    }
+  }
+
+  if (urlObj.pathname === "/api/marketing/tick" && req.method === "POST") {
+    const key = process.env.MARKETING_SCHEDULER_SECRET;
+    const supplied = String(req.headers.authorization || "");
+    if (isRateLimited(clientIp + ":marketing-tick", 12, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false });
+    }
+    if (!key || key.length < 32 || !require("node:crypto").timingSafeEqual(
+      require("node:crypto").createHash("sha256").update(supplied).digest(),
+      require("node:crypto").createHash("sha256").update("Bearer " + key).digest()
+    )) return sendJson(res, 403, { ok: false });
+    try {
+      await drainMarketing();
+      return sendJson(res, 200, { ok: true });
+    } catch {
+      return sendJson(res, 503, { ok: false });
+    }
+  }
+
+  if (urlObj.pathname === "/api/marketing/consent" && req.method === "POST") {
+    if (isRateLimited(clientIp + ":marketing-consent", 10, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false });
+    }
+    const user = await getRequestUser(req).catch(() => null);
+    if (!user?.emailVerified || !user.googleSession || user.deviceSession ||
+        !String(req.headers.authorization || "").startsWith("Bearer ")) {
+      return sendJson(res, 403, { ok: false, error: "Verified website session required" });
+    }
+    try {
+      const input = JSON.parse(await readBody(req, 2048));
+      if (input?.consent === false) {
+        await db.withMarketingTransaction(async client => {
+          const existing = await client.query("SELECT id FROM marketing_contacts WHERE email=$1", [user.email.toLowerCase()]);
+          if (existing.rowCount) await marketingDelivery.suppress(client, existing.rows[0].id);
+        });
+        return sendJson(res, 200, { ok: true, note: "Unsubscribed from JobXApply marketing." });
+      }
+      if (input?.consent !== true) throw new RangeError("Explicit opt-in required");
+      await db.withMarketingTransaction(client => marketingDelivery.consent(client, {
+        email: user.email, segment: input.segment, version: input.version
+      }));
+      return sendJson(res, 200, { ok: true, note: "Consent recorded for new subscribers. Prior suppressions remain in effect." });
+    } catch (error) {
+      return sendJson(res, error instanceof RangeError || error instanceof SyntaxError ? 400 : 503, { ok: false });
+    }
+  }
+
+  if (urlObj.pathname === "/api/marketing/resend-webhook" && req.method === "POST") {
+    if (isRateLimited(clientIp + ":marketing-webhook", 120, 60000, ipRateLimits)) {
+      return sendJson(res, 429, { ok: false });
+    }
+    let raw;
+    try { raw = await readRawBody(req, 32768); } catch { return sendJson(res, 413, { ok: false }); }
+    const event = marketingDelivery.verifiedResendEvent(raw, req.headers, process.env.MARKETING_RESEND_WEBHOOK_SECRET);
+    if (!event) return sendJson(res, 403, { ok: false });
+    try {
+      const recorded = await db.withMarketingTransaction(client => marketingDelivery.recordResendEvent(client, event));
+      return sendJson(res, recorded ? 200 : 503, { ok: recorded });
+    } catch { return sendJson(res, 503, { ok: false }); }
+  }
+
+  if (urlObj.pathname === "/api/marketing/unsubscribe" && ["GET", "POST"].includes(req.method)) {
+    const token = urlObj.searchParams.get("token");
+    const id = marketingDelivery.verifyToken(token, process.env.MARKETING_UNSUBSCRIBE_SECRET);
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    if (!id) return sendJson(res, 400, { ok: false, error: "Invalid unsubscribe link" });
+    if (req.method === "GET") {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.end('<!doctype html><html lang="en"><meta charset="utf-8"><title>Unsubscribe from JobXApply marketing</title><main><h1>Unsubscribe from JobXApply marketing</h1><form method="post"><button type="submit">Unsubscribe</button></form></main></html>');
+    }
+    try {
+      await db.withMarketingTransaction(client => marketingDelivery.suppress(client, id));
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      return res.end("Unsubscribed from JobXApply marketing.");
+    } catch {
+      return sendJson(res, 503, { ok: false, error: "Please try the unsubscribe link again." });
     }
   }
 
@@ -1879,51 +2249,64 @@ async function routeRequest(req, res) {
     }
   }
 
-  if (req.method === "POST" && ["/api/extension/pairing/issue", "/api/extension/pairing/redeem", "/api/extension/session/verify"].includes(urlObj.pathname)) {
-    const issuing = urlObj.pathname.endsWith("/issue");
+  const devicePath = urlObj.pathname;
+  if (req.method === "POST" && [
+    "/api/extension/pairing/issue", "/api/extension/pairing/redeem",
+    "/api/extension/session/renew", "/api/extension/session/revoke", "/api/extension/session/verify"
+  ].includes(devicePath)) {
+    const issuing = devicePath.endsWith("/issue");
     const origin = req.headers.origin || "";
-    const trusted = issuing
-      ? origin === "https://jobxapply.netlify.app"
-      : (process.env.ALLOWED_EXTENSION_IDS || process.env.ALLOWED_EXTENSION_ID || "")
-        .split(",").map(id => id.trim()).some(id => /^[a-p]{32}$/.test(id) && origin === "chrome-extension://" + id);
-    if (!trusted) return sendJson(res, 403, { error: "Unsupported pairing origin" });
-    if (urlObj.pathname === "/api/extension/session/verify") {
+    if (issuing ? origin !== "https://jobxapply.netlify.app" : !isExactExtensionOrigin(origin)) {
+      return sendJson(res, 403, { error: "Unsupported extension origin" });
+    }
+    if (devicePath.endsWith("/verify")) {
       const user = await getRequestUser(req);
-      if (!user?.emailVerified || !user.googleSession) {
-        return sendJson(res, 401, { error: "Google session unavailable" });
+      if (!user?.emailVerified || !user.googleSession) return sendJson(res, 401, { error: "Google session unavailable" });
+      return sendJson(res, 200, { accountId: user.id });
+    }
+    const limit = pairing.configured && await db.checkDurableRateLimit(getClientIp(req) + ":" + devicePath, 30, 300000);
+    if (!limit) return sendJson(res, 503, { error: "Extension sessions are temporarily unavailable." });
+    if (limit.limited) return sendJson(res, 429, { error: "Too many requests. Try again later." });
+    try {
+      if (issuing) {
+        const user = await getRequestUser(req);
+        const authHeader = req.headers.authorization || "";
+        if (!user?.emailVerified || !user.googleSession || !authHeader.startsWith("Bearer ")) {
+          return sendJson(res, 401, { error: "Sign in with Google first." });
+        }
+        return sendJson(res, 200, await pairing.issue(user.id, authHeader.slice(7).trim()));
       }
-      return sendJson(res, 200, { accountId: user.id, email: user.email });
-    }
-    const limit = pairing.configured && await db.checkDurableRateLimit(getClientIp(req) + ":extension-pairing:" + issuing, 15, 300000);
-    if (!limit) return sendJson(res, 503, { error: "Pairing is temporarily unavailable." });
-    if (limit.limited) {
-      return sendJson(res, 429, { error: "Too many pairing requests. Try again later." });
-    }
-    if (issuing) {
-      const user = await getRequestUser(req);
-      if (!user?.emailVerified || !user.googleSession) return sendJson(res, 401, { error: "Sign in with Google first." });
-      const token = String(req.headers.authorization || "").replace(/^Bearer /i, "");
-      if (!token || !/^Bearer /i.test(req.headers.authorization || "")) {
-        return sendJson(res, 401, { error: "Sign in again before pairing." });
+      let body;
+      try { body = JSON.parse(await readBody(req, 2048)); }
+      catch { return sendJson(res, 400, { error: "Invalid extension session request" }); }
+      const installationId = body?.installationId;
+      if (typeof installationId !== "string" ||
+          !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(installationId)) {
+        return sendJson(res, 400, { error: "Invalid extension installation" });
       }
-      try {
-        return sendJson(res, 200, await pairing.issue(user.id, token));
-      } catch {
-        return sendJson(res, 503, { error: "Pairing is busy. Try again shortly." });
+      if (devicePath.endsWith("/revoke")) {
+        await deviceSessions.revoke({ installationId, origin, renewalToken: body?.renewalToken });
+        return sendJson(res, 200, { ok: true });
       }
+      if (devicePath.endsWith("/renew")) {
+        const renewed = await deviceSessions.renew({ installationId, origin, renewalToken: body?.renewalToken });
+        return renewed ? sendJson(res, 200, renewed) : sendJson(res, 401, { error: "Reconnect your Google account." });
+      }
+      const entry = await pairing.consume(body?.code);
+      if (!entry) return sendJson(res, 401, { error: "Code expired, already used, or invalid." });
+      const user = await getRequestUser({ headers: { authorization: "Bearer " + entry.token }, socket: req.socket });
+      if (!user?.emailVerified || !user.googleSession || user.id !== entry.accountId) {
+        return sendJson(res, 401, { error: "Sign in again and create a new code." });
+      }
+      const claims = jwt.decode(entry.token);
+      const session = await deviceSessions.issue({
+        user, installationId, origin, googleSessionId: claims?.session_id,
+        googleIssuedAt: Number(claims?.iat) * 1000
+      });
+      return session ? sendJson(res, 200, session) : sendJson(res, 401, { error: "Google session could not be paired." });
+    } catch {
+      return sendJson(res, 503, { error: "Extension sessions are temporarily unavailable." });
     }
-    let body;
-    try { body = JSON.parse(await readBody(req, 2048)); }
-    catch { return sendJson(res, 400, { error: "Invalid pairing request" }); }
-    let entry;
-    try { entry = await pairing.consume(body?.code); }
-    catch { return sendJson(res, 503, { error: "Pairing is temporarily unavailable." }); }
-    if (!entry) return sendJson(res, 401, { error: "Code expired, already used, or invalid." });
-    const user = await getRequestUser({ headers: { authorization: "Bearer " + entry.token }, socket: req.socket });
-    if (!user?.emailVerified || !user.googleSession || user.id !== entry.accountId) {
-      return sendJson(res, 401, { error: "Sign in again and create a new code." });
-    }
-    return sendJson(res, 200, { token: entry.token, email: user.email, accountId: user.id });
   }
 
   // ── Protected Authenticated Routes ────────────────────────────────────────
@@ -1933,8 +2316,6 @@ async function routeRequest(req, res) {
     boundedMapSet(knownBuckets, req.bucketHash, { key: "account:" + activeUser.id, until: Date.now() + 60000 });
   }
   const isUninitialized = !activeUser && process.env.NODE_ENV !== "production" && Boolean(process.env.INITIAL_SETUP_TOKEN) && !(await db.hasAnyUsers());
-
-  let isUnauthProfileRequest = false;
 
   // GET Data Export
   if (req.method === "GET" && urlObj.pathname === "/api/profile/export") {
@@ -1998,8 +2379,10 @@ async function routeRequest(req, res) {
     }
     if (serviceRoleKey) {
       try {
-        const sbDelRes = await fetch(`https://fbyjrfrejgzcpqtdwudu.supabase.co/auth/v1/admin/users/${encodeURIComponent(activeUser.id)}`, {
+        const sbDelRes = await fetch(new URL("admin/users/" + encodeURIComponent(activeUser.id), SUPABASE_VERIFY_URL), {
           method: "DELETE",
+          redirect: "error",
+          signal: AbortSignal.timeout(8000),
           headers: {
             "apikey": serviceRoleKey,
             "Authorization": `Bearer ${serviceRoleKey}`
@@ -2093,19 +2476,6 @@ async function routeRequest(req, res) {
   if (req.method === "GET" && urlObj.pathname === "/api/profile") {
     let profile = await db.getProfile(activeUser.id);
     if (profile) {
-      if (isUnauthProfileRequest) {
-        const activeId = profile.activeProfileId || "default";
-        const activeProfile = profile.profile || (profile.profiles && profile.profiles[activeId]) || {};
-        const { encryptedBlob, email, phone, address, city, state, country, zip, ...publicProfile } = activeProfile;
-        
-        sendJson(res, 200, {
-          profile: publicProfile,
-          version: profile.version || 1,
-          updatedAt: profile.updatedAt || Date.now(),
-          origin: profile.origin || "server"
-        });
-        return;
-      }
       const effectiveEnt = await paymentService.getEffectiveEntitlement(activeUser.id, activeUser);
 
       sendJson(res, 200, {
@@ -2523,9 +2893,10 @@ async function routeRequest(req, res) {
     }
     try {
       const incoming = JSON.parse(body || "{}");
-      
-      const currentUsers = await db.getUsersList();
-      if (currentUsers.length === 0 && !activeUser) {
+      if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+        return sendJson(res, 400, { ok: false, error: "A profile object is required." });
+      }
+      if (!activeUser) {
         const setupToken = req.headers["x-setup-token"] || incoming.setupToken;
         if (process.env.NODE_ENV === "production" || !process.env.INITIAL_SETUP_TOKEN || setupToken !== process.env.INITIAL_SETUP_TOKEN) {
           return sendJson(res, 403, { ok: false, error: "Invalid or missing setup token for server initialization" });
@@ -2599,7 +2970,11 @@ async function routeRequest(req, res) {
 
       sendJson(res, 200, { ok: true, state: responsePayload });
     } catch (err) {
-      sendJson(res, 400, { ok: false, error: err.message });
+      if (!isProduction) return sendJson(res, 400, { ok: false, error: err.message });
+      if (err instanceof SyntaxError || err instanceof TypeError) {
+        return sendJson(res, 400, { ok: false, error: "Invalid profile data." });
+      }
+      sendJson(res, 503, { ok: false, error: "Profile could not be saved. Please retry." });
     }
     return;
   }
@@ -2607,7 +2982,7 @@ async function routeRequest(req, res) {
   // GET Applications Tracker
   if (req.method === "GET" && urlObj.pathname === "/api/tracker") {
     const apps = await db.getApplications(activeUser.id);
-    sendJson(res, 200, { ok: true, applications: apps });
+    sendJson(res, 200, { ok: true, applications: apps, revision: crypto.createHash("sha256").update(JSON.stringify(apps)).digest("hex") });
     return;
   }
 
@@ -2637,19 +3012,24 @@ async function routeRequest(req, res) {
     }
     try {
       const payload = JSON.parse(body || "{}");
-      if (!Array.isArray(payload.applications)) {
+      if (!Array.isArray(payload?.applications)) {
         return sendJson(res, 400, { ok: false, error: "applications must be an array" });
       }
-      const trackerSave = await entitlementService.saveTrackerApplicationsAtomic(activeUser, payload.applications);
+      if (payload.expectedRevision !== undefined && !/^[a-f0-9]{64}$/.test(payload.expectedRevision || "")) {
+        return sendJson(res, 400, { ok: false, error: "Invalid tracker revision." });
+      }
+      const trackerSave = await entitlementService.saveTrackerApplicationsAtomic(activeUser, payload.applications, payload.expectedRevision);
       if (!trackerSave.ok) {
         return sendJson(res, trackerSave.statusCode || 403, trackerSave);
       }
-      logAdminActivity(`Tracker synced (${payload.applications.length} apps) for ${activeUser.email}`);
+      logAdminActivity(`Tracker synced (${payload.applications.length} apps)`);
       recordToolUsage("trackerSync");
       broadcast(activeUser.id, payload.applications, "tracker");
       sendJson(res, 200, { ok: true, syncedCount: payload.applications.length });
     } catch (e) {
-      sendJson(res, 400, { ok: false, error: e.message });
+      if (!isProduction) return sendJson(res, 400, { ok: false, error: e.message });
+      if (e instanceof SyntaxError) return sendJson(res, 400, { ok: false, error: "Invalid tracker data." });
+      sendJson(res, 503, { ok: false, error: "Tracker could not be saved. Please retry." });
     }
     return;
   }
@@ -2697,6 +3077,9 @@ async function routeRequest(req, res) {
       sendJson(res, 401, { ok: false, error: "Unauthorized SSE subscription" });
       return;
     }
+    if (clients.size >= 250 || [...clients].filter(client => client.userId === sseUser.id).length >= 5) {
+      return sendJson(res, 429, { ok: false, error: "Too many open sync connections. Please retry shortly." });
+    }
 
     const sseHeaders = {
       "Content-Type": "text/event-stream",
@@ -2725,7 +3108,7 @@ async function routeRequest(req, res) {
       }
     }, 25000);
 
-    req.on("close", () => {
+    res.once("close", () => {
       clearInterval(heartbeatTimer);
       clients.delete(clientWrapper);
     });
@@ -2760,7 +3143,7 @@ async function routeRequest(req, res) {
     const skipAdminCache = urlObj.pathname === "/api/admin/session" || urlObj.pathname.startsWith("/api/admin/users") || urlObj.pathname === "/api/admin/exports" || urlObj.pathname === "/api/admin/database/backup" || urlObj.pathname === "/api/admin/system/health";
     if (req.method !== "GET" && req.method !== "HEAD") {
       global.__adminReadCache.clear();
-    } else if (req.method === "GET" && !skipAdminCache) {
+    } else if (req.method === "GET" && !skipAdminCache && urlObj.pathname !== "/api/admin/marketing") {
       const cacheKey = JSON.stringify([activeUser.id, urlObj.pathname, urlObj.search]);
       const hit = global.__adminReadCache.get(cacheKey);
       if (hit && (Date.now() - hit.ts) < 15000) {
@@ -3170,13 +3553,19 @@ async function routeRequest(req, res) {
     }
     try {
       const incoming = JSON.parse(body || "{}");
-      const key = (incoming.key || "").toLowerCase().trim().replace(/[^a-z0-9_]/g, "");
-      if (!key) return sendJson(res, 400, { ok: false, error: "Role key identifier required" });
+      if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+        return sendJson(res, 400, { ok: false, error: "Invalid payload" });
+      }
+      const key = typeof incoming.key === "string" ? incoming.key.toLowerCase().trim().replace(/[^a-z0-9_]/g, "") : "";
+      if (!key || FORBIDDEN_PROTO_KEYS.has(key)) return sendJson(res, 400, { ok: false, error: "Invalid role key identifier" });
       
       const name = typeof incoming.name === "string" ? incoming.name.slice(0, 100).trim() : key;
       const keywords = Array.isArray(incoming.keywords) ? incoming.keywords.map(k => String(k).toLowerCase().trim()).filter(Boolean) : [];
       const skills = Array.isArray(incoming.skills) ? incoming.skills.map(s => String(s).toLowerCase().trim()).filter(Boolean) : [];
 
+      if (Object.getPrototypeOf(platformConfig.rolePresets) !== null) {
+        platformConfig.rolePresets = Object.assign(Object.create(null), platformConfig.rolePresets);
+      }
       platformConfig.rolePresets[key] = { name, keywords, skills };
       await db.savePlatformConfig("role_presets", platformConfig.rolePresets, activeUser.id, `Upserted preset ${key}`);
       await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_role_preset_updated", reason: `Preset ${key}` });
@@ -3191,8 +3580,9 @@ async function routeRequest(req, res) {
   // DELETE /api/admin/role-presets/:key — delete a role preset
   if (req.method === "DELETE" && /^\/api\/admin\/role-presets\/[^/]+$/.test(urlObj.pathname)) {
     const key = urlObj.pathname.split("/")[4];
+    if (!key || FORBIDDEN_PROTO_KEYS.has(key)) return sendJson(res, 400, { ok: false, error: "Invalid role key identifier" });
     if (key === "default") return sendJson(res, 400, { ok: false, error: "Cannot delete default preset" });
-    if (platformConfig.rolePresets[key]) {
+    if (Object.hasOwn(platformConfig.rolePresets, key)) {
       delete platformConfig.rolePresets[key];
       await db.savePlatformConfig("role_presets", platformConfig.rolePresets, activeUser.id, `Deleted preset ${key}`);
       await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_role_preset_deleted", reason: `Preset ${key}` });
@@ -3503,6 +3893,8 @@ async function routeRequest(req, res) {
       paymentHealth: pHealth,
       emailStatus: emailService.getConfigStatus(),
       activeSseClients: clients.size,
+      workspace: { active: activeWork, queued: workQueue.length },
+      eventLoopP99Ms: Math.round(eventLoopDelay.percentile(99) / 1e6),
       toolUsage: toolUsageCounters,
       rateLimitsActive: ipRateLimits.size,
       recentErrors: apiErrorLog.slice(0, 30)
@@ -3559,11 +3951,14 @@ async function routeRequest(req, res) {
   // ── DECLARATIVE PORTAL MANAGER & POST /api/maps ────────────────────
   const validatePortalFields = (fieldsObj) => {
     if (!fieldsObj || typeof fieldsObj !== "object" || Array.isArray(fieldsObj)) return null;
-    const clean = {};
+    const clean = Object.create(null);
     for (const [k, v] of Object.entries(fieldsObj)) {
       const key = String(k).trim().slice(0, 64);
+      if (!key || FORBIDDEN_PROTO_KEYS.has(key)) {
+        return { error: `Forbidden field key '${key}'` };
+      }
       const sel = typeof v === "string" ? v.trim().slice(0, 256) : (v && typeof v.selector === "string" ? v.selector.trim().slice(0, 256) : "");
-      if (!key || !sel) continue;
+      if (!sel) continue;
       if (/javascript:|<script|on\w+\s*=|eval\s*\(|Function\s*\(/i.test(sel)) {
         return { error: `Unsafe selector rejected for field '${key}'` };
       }
@@ -3596,11 +3991,16 @@ async function routeRequest(req, res) {
     try { body = await readBody(req, 65536); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
     try {
       const incoming = JSON.parse(body || "{}");
-      const urlPattern = String(incoming.urlPattern || `^https://.*${portalKey}.*`).slice(0, 256);
-      if (/(\([^)]*[+*][^)]*\)[+*])/.test(urlPattern)) {
-        return sendJson(res, 400, { ok: false, error: "Unsafe nested quantifier regex in urlPattern" });
+      const rawUrlPattern = incoming.urlPattern !== undefined && incoming.urlPattern !== null
+        ? String(incoming.urlPattern)
+        : `^https://.*${portalKey}.*`;
+      if (rawUrlPattern.length > 300) {
+        return sendJson(res, 400, { ok: false, error: "urlPattern exceeds maximum length (300)" });
       }
-      try { new RegExp(urlPattern); } catch (_) { return sendJson(res, 400, { ok: false, error: "Invalid urlPattern regex" }); }
+      if (!isSafeUrlPattern(rawUrlPattern)) {
+        return sendJson(res, 400, { ok: false, error: "Unsafe or invalid regex in urlPattern" });
+      }
+      const urlPattern = rawUrlPattern;
       const val = validatePortalFields(incoming.fields || {});
       if (!val || val.error) return sendJson(res, 400, { ok: false, error: val?.error || "Invalid fields map" });
       const saved = await db.savePortalConfigDraft(portalKey, {
@@ -3623,7 +4023,15 @@ async function routeRequest(req, res) {
     const portalKey = urlObj.pathname.split("/")[4];
     let body = "{}";
     try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
-    const incoming = JSON.parse(body || "{}");
+    let incoming;
+    try {
+      incoming = JSON.parse(body || "{}");
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+    if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
     const published = await db.publishPortalConfig(portalKey, activeUser.id, incoming.note || "Published via Admin Console");
     if (!published) return sendJson(res, 404, { ok: false, error: "Portal config not found" });
     await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_portal_published", targetUserId: portalKey, reason: `v${published.version}` });
@@ -3635,7 +4043,15 @@ async function routeRequest(req, res) {
     const portalKey = urlObj.pathname.split("/")[4];
     let body = "{}";
     try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
-    const incoming = JSON.parse(body || "{}");
+    let incoming;
+    try {
+      incoming = JSON.parse(body || "{}");
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+    if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
     const rolled = await db.rollbackPortalConfig(portalKey, incoming.version, activeUser.id);
     if (!rolled) return sendJson(res, 404, { ok: false, error: "Revision not found" });
     await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_portal_rollback", targetUserId: portalKey, reason: `Rolled back to v${incoming.version}` });
@@ -3657,9 +4073,12 @@ async function routeRequest(req, res) {
     try {
       const incoming = JSON.parse(body || "{}");
       const mapsObj = incoming.maps;
-      if (!mapsObj || typeof mapsObj !== "object") return sendJson(res, 400, { ok: false, error: "maps object is required" });
+      if (!mapsObj || typeof mapsObj !== "object" || Array.isArray(mapsObj)) return sendJson(res, 400, { ok: false, error: "maps object is required" });
       for (const [portalKey, fields] of Object.entries(mapsObj)) {
         const cleanKey = String(portalKey).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        if (FORBIDDEN_PROTO_KEYS.has(portalKey) || FORBIDDEN_PROTO_KEYS.has(cleanKey)) {
+          return sendJson(res, 400, { ok: false, error: "Forbidden portal key" });
+        }
         if (!cleanKey) continue;
         const val = validatePortalFields(fields);
         if (!val || val.error) return sendJson(res, 400, { ok: false, error: val?.error || "Invalid field selector" });
@@ -3685,7 +4104,15 @@ async function routeRequest(req, res) {
   if (req.method === "POST" && urlObj.pathname === "/api/admin/checkout-override") {
     let body = "{}";
     try { body = await readBody(req, 4096); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
-    const incoming = JSON.parse(body || "{}");
+    let incoming;
+    try {
+      incoming = JSON.parse(body || "{}");
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+    if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
     const disabled = Boolean(incoming.disabled);
     await db.savePlatformConfig("checkout_override", { disabled, reason: String(incoming.reason || "").slice(0, 200) }, activeUser.id, incoming.reason || "Checkout override");
     await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_checkout_override", reason: `disabled=${disabled}` });
@@ -3705,7 +4132,7 @@ async function routeRequest(req, res) {
       const result = await paymentService.reconcileUserOrders({
         user: { ...targetUser, emailVerified: true },
         orderId: incoming.orderId || null,
-        rzpClient: global.__RAZORPAY_TEST_CLIENT__ || null
+        rzpClient: !isProduction && global.__RAZORPAY_TEST_CLIENT__ || null
       });
       await db.recordAdminAuditLog({ adminUserId: activeUser.id, adminEmail: activeUser.email, action: "admin_payment_reconciled", targetUserId, reason: String(incoming.reason || "Manual reconciliation").slice(0, 300) });
       sendJson(res, 200, { ok: true, result });
@@ -3788,7 +4215,15 @@ async function routeRequest(req, res) {
   if (req.method === "POST" && urlObj.pathname === "/api/admin/extension/policy") {
     let body = "{}";
     try { body = await readBody(req, 8192); } catch (e) { return sendJson(res, 413, { ok: false, error: "Payload too large" }); }
-    const incoming = JSON.parse(body || "{}");
+    let incoming;
+    try {
+      incoming = JSON.parse(body || "{}");
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+    if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+      return sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
     const policy = {
       minSupportedVersion: String(incoming.minSupportedVersion || "1.0.0").slice(0, 24),
       updateNotice: String(incoming.updateNotice || "").slice(0, 300),
@@ -3808,6 +4243,38 @@ async function routeRequest(req, res) {
       attempts: attempts.length ? attempts : emailService.getRecentAttempts(50)
     });
     return;
+  }
+
+  if (urlObj.pathname === "/api/admin/marketing" && ["GET", "POST"].includes(req.method)) {
+    res.setHeader("Cache-Control", "no-store");
+    let input;
+    if (req.method === "POST") {
+      try {
+        input = JSON.parse(await readBody(req, 16384));
+        if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error();
+      } catch {
+        return sendJson(res, 400, { ok: false, error: "Invalid or oversized request" });
+      }
+    }
+    try {
+      const state = await db.withMarketingWorkspace(input
+        ? async (data, client) => {
+          if (!await marketingDelivery.adminAction(client, data, input, marketingProvider?.name)) {
+            marketing.apply(data, input);
+          }
+        }
+        : null);
+      const live = await db.withMarketingTransaction(client =>
+        marketingDelivery.overview(client, state.campaigns.map(campaign => campaign.id)));
+      for (const campaign of state.campaigns) delete campaign.contactIds;
+      return sendJson(res, 200, { ok: true, state, reports: marketing.summary(state), live,
+        liveReady: Boolean(marketingProvider), liveProvider: marketingProvider?.name || null });
+    } catch (error) {
+      const invalid = error instanceof RangeError || error.code === "ERR_INVALID_URL";
+      return sendJson(res, invalid ? 400 : 503, {
+        ok: false, error: invalid ? error.message : "Marketing storage unavailable"
+      });
+    }
   }
 
   if (req.method === "GET" && urlObj.pathname === "/api/admin/legal") {
@@ -4705,18 +5172,28 @@ async function routeRequest(req, res) {
 
       let content = fs.readFileSync(templatePath, "utf8");
 
-      // LaTeX Escaper
+      // LaTeX Escaper (single-pass to avoid double-escaping backslashes/braces)
       const escapeLatex = (str) => {
         if (!str) return "";
-        const cleanStr = String(str).replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, "");
-        return cleanStr
-          .replace(/\\/g, "\\textbackslash{}")
-          .replace(/([&%$#_{}])/g, "\\$1")
-          .replace(/\^/g, "\\textasciicircum{}")
-          .replace(/~/g, "\\textasciitilde{}")
-          .replace(/</g, "\\textless{}")
-          .replace(/>/g, "\\textgreater{}")
-          .replace(/\n/g, " ");
+        const escapeMap = {
+          "\\": "\\textbackslash{}",
+          "&": "\\&",
+          "%": "\\%",
+          "$": "\\$",
+          "#": "\\#",
+          "_": "\\_",
+          "{": "\\{",
+          "}": "\\}",
+          "~": "\\textasciitilde{}",
+          "^": "\\textasciicircum{}",
+          "<": "\\textless{}",
+          ">": "\\textgreater{}",
+          "\n": " "
+        };
+        return String(str)
+          .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "")
+          .replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, "")
+          .replace(/[\\&%$#_{}~^<>\n]/g, (ch) => escapeMap[ch]);
       };
 
       // Substitute placeholders
@@ -4819,7 +5296,7 @@ async function routeRequest(req, res) {
         receipt: payload.receipt,
         checkoutTermsVersion: legalConfig.CHECKOUT_TERMS_VERSION,
         checkoutAcceptedAt,
-        rzpClient: global.__RAZORPAY_TEST_CLIENT__ || null
+        rzpClient: !isProduction && global.__RAZORPAY_TEST_CLIENT__ || null
       });
 
       logAdminActivity(`Razorpay order created (${result.order_id}) for ${activeUser.email}`);
@@ -4829,8 +5306,8 @@ async function routeRequest(req, res) {
         checkoutAcceptedAt
       });
     } catch (err) {
-      const statusCode = err.statusCode || 500;
-      return sendJson(res, statusCode, { ok: false, error: err.message || "Failed to create Razorpay order" });
+      const statusCode = err instanceof SyntaxError ? 400 : (err.statusCode || 500);
+      return sendJson(res, statusCode, { ok: false, error: err instanceof SyntaxError ? "Invalid JSON payload" : (err.message || "Failed to create Razorpay order") });
     }
   }
 
@@ -4851,7 +5328,7 @@ async function routeRequest(req, res) {
         razorpayOrderId: payload.razorpay_order_id,
         razorpayPaymentId: payload.razorpay_payment_id,
         razorpaySignature: payload.razorpay_signature,
-        rzpClient: global.__RAZORPAY_TEST_CLIENT__ || null
+        rzpClient: !isProduction && global.__RAZORPAY_TEST_CLIENT__ || null
       });
 
       if (!result.alreadyProcessed) {
@@ -4866,8 +5343,8 @@ async function routeRequest(req, res) {
       }
       return sendJson(res, 200, result);
     } catch (err) {
-      const statusCode = err.statusCode || 500;
-      return sendJson(res, statusCode, { ok: false, error: err.message || "Payment verification failed" });
+      const statusCode = err instanceof SyntaxError ? 400 : (err.statusCode || 500);
+      return sendJson(res, statusCode, { ok: false, error: err instanceof SyntaxError ? "Invalid JSON payload" : (err.message || "Payment verification failed") });
     }
   }
 
@@ -4886,12 +5363,12 @@ async function routeRequest(req, res) {
       const result = await paymentService.reconcileUserOrders({
         user: activeUser,
         orderId: payload.order_id || null,
-        rzpClient: global.__RAZORPAY_TEST_CLIENT__ || null
+        rzpClient: !isProduction && global.__RAZORPAY_TEST_CLIENT__ || null
       });
       return sendJson(res, 200, result);
     } catch (err) {
-      const statusCode = err.statusCode || 500;
-      return sendJson(res, statusCode, { ok: false, error: err.message || "Reconciliation failed" });
+      const statusCode = err instanceof SyntaxError ? 400 : (err.statusCode || 500);
+      return sendJson(res, statusCode, { ok: false, error: err instanceof SyntaxError ? "Invalid JSON payload" : (err.message || "Reconciliation failed") });
     }
   }
 
@@ -4914,7 +5391,37 @@ async function checkLiveGateway() {
   }
 }
 
+const backgroundTimers = [];
 server.listen(PORT, () => {
+  backgroundTimers.push(setInterval(flushApiTelemetry, 5000).unref());
+  if (isProduction) {
+    backgroundTimers.push(setInterval(() => {
+      if (db.isPgAvailable() && !db.getPoolStats().waitingCount) {
+        void db.probePgHealth({ reason: "readiness" }).then(ok => {
+          if (!ok) db.schedulePgRecoveryProbe({ reason: "readiness" });
+        });
+      }
+    }, 5000).unref());
+    let lastCpuUsage = process.cpuUsage();
+    backgroundTimers.push(setInterval(() => {
+      const cpu = process.cpuUsage(lastCpuUsage);
+      lastCpuUsage = process.cpuUsage();
+      console.log(JSON.stringify({
+        event: "service_metrics", intervalSeconds: 30, requests: requestCounters,
+        cpuMs: Math.round((cpu.user + cpu.system) / 1000), rssBytes: process.memoryUsage.rss(),
+        eventLoopP99Ms: Math.round(eventLoopDelay.percentile(99) / 1e6),
+        pgReady: db.isPgAvailable(), pool: db.getPoolStats(),
+        workspace: { active: activeWork, queued: workQueue.length }
+      }));
+      requestCounters = {};
+      eventLoopDelay.reset();
+    }, 30000).unref());
+  }
+  if (process.env.MARKETING_DRY_RUN_WORKER === "1") {
+    const drain = () => drainMarketing().catch(() => {});
+    void drain();
+    backgroundTimers.push(setInterval(drain, 30000).unref());
+  }
   if (process.env.NODE_ENV === "production" && validatePaymentEnv().environment === "live") {
     const entries = (process.env.LIVE_CHECKOUT_EMAILS || "").split(",").map(x => x.trim()).filter(Boolean);
     const eligible = (email, emailVerified) => {
@@ -4930,3 +5437,31 @@ server.listen(PORT, () => {
   void checkLiveGateway();
   console.log(`JobXApply sync server running on http://localhost:${PORT}`);
 });
+
+function shutdown() {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  for (const timer of backgroundTimers) clearInterval(timer);
+  const deadline = setTimeout(() => {
+    console.warn(JSON.stringify({ event: "shutdown_deadline" }));
+    process.exit(1);
+  }, 25000).unref();
+  server.close(async () => {
+    try {
+      await marketingDrain?.catch(() => {});
+      await telemetryFlush;
+      await flushApiTelemetry();
+      await db.closeDatabase();
+      eventLoopDelay.disable();
+      clearTimeout(deadline);
+      console.log(JSON.stringify({ event: "shutdown_complete" }));
+    } catch {
+      process.exitCode = 1;
+      console.warn(JSON.stringify({ event: "shutdown_failed" }));
+    }
+  });
+  for (const client of clients) client.res.end();
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

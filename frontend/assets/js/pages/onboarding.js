@@ -411,36 +411,20 @@ if (localStorage.getItem('jxa_role') === 'admin') {
     } catch (_) {}
   })();
 
-  // Stage 3: Crafting Your Experience Loader
-  function runCraftingSequence() {
-    showStage('crafting', 'STEP 3 // SETTING UP');
-    const headline = document.getElementById('craft-headline');
-    const subtext = document.getElementById('craft-subtext');
-    const bar = document.getElementById('craft-bar');
+  // Stage 3: Immediate goal-based routing (no artificial delay or premature Pro wall)
+  function getGoalDestination() {
+    if (answers.goal === 'beat_ats') return 'ats-checker.html?onboarding=1&welcome=new';
+    if (answers.goal === 'fast_apply') return 'extension-setup.html?onboarding=1&welcome=new';
+    return 'profile-setup.html?onboarding=1&welcome=new';
+  }
 
-    const steps = [
-      { pct: 25, head: 'Crafting your experience...', sub: 'Mapping your career goals and portal preferences...' },
-      { pct: 55, head: 'Making everything ready...', sub: 'Configuring ATS resume analyzer & 1-click autofill...' },
-      { pct: 82, head: 'Syncing your progress...', sub: 'Preparing your master profile & extension bridge...' },
-      { pct: 100, head: 'Planning your career launchpad...', sub: 'All set! Loading your plan options...' }
-    ];
-
-    let idx = 0;
-    function tick() {
-      const s = steps[idx];
-      headline.textContent = s.head;
-      subtext.textContent = s.sub;
-      bar.style.width = s.pct + '%';
-      idx++;
-      if (idx < steps.length) {
-        setTimeout(tick, 800);
-      } else {
-        setTimeout(() => {
-          showStage('plans', 'STEP 4 // CHOOSE PLAN');
-        }, 700);
-      }
+  async function runCraftingSequence() {
+    await persistOnboardingChoice('free');
+    if (typeof JobXApplyTrackFunnel === 'function') {
+      JobXApplyTrackFunnel('onboarding_started', { category: answers.goal || 'general' });
     }
-    tick();
+    sessionStorage.setItem('jxa_welcome_type', 'new');
+    window.location.replace(getGoalDestination());
   }
 
   // Persist onboarding preferences and completion state

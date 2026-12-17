@@ -2,8 +2,8 @@ Control location,Control,Declared destination or type,Manual status,Evidence
 popup.html:22,loginGoogleBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.8 opened the expected OAuth entry route with controlled page navigation
 popup.html:23,syncActiveWebBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.8 opened the expected Extension Setup route with controlled page navigation
 popup.html:25,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-popup.html:28,loginPasscodeInput,password,PASS (controlled Edge),Edge 0.2.9 entered a fixture code in the packaged popup
-popup.html:29,loginPasscodeBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.9 confirmed pairing with a mocked API response
+popup.html:28,loginPasscodeInput,password,PASS - Controlled fixture,Exact 0.2.14 Edge ZIP accepted controlled one-time codes in the account switch fixture
+popup.html:29,loginPasscodeBtn,UI or runtime,PASS - Controlled fixture,"Exact 0.2.14 Edge ZIP paired, reloaded and isolated A and B with controlled backend responses"
 popup.html:41,apply,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 popup.html:49,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 popup.html:56,personaSelect,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
@@ -11,11 +11,11 @@ popup.html:59,openWorkspaceBtn,UI or runtime,NOT TESTED,Static packaged markup f
 popup.html:60,a,https://jobxapply.netlify.app/profile-setup.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 popup.html:61,syncCloud,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 popup.html:62,syncWebTabBtn,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-popup.html:63,disconnectBtn,UI or runtime,PASS (controlled Edge),Edge 0.2.9 cleared fixture credentials and preserved local profile after confirmation
+popup.html:63,disconnectBtn,UI or runtime,PASS - Controlled Edge fixture,0.2.15 Edge controlled account switch retained separate vaults and rejected delayed read and plan results
 popup.html:69,a,https://jobxapply.netlify.app/dashboard.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 popup.html:70,a,https://jobxapply.netlify.app/contact.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 profile.html:115,syncPasscode,password,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-profile.html:116,pullCloud,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:116,pullCloud,UI or runtime,PASS - Controlled Edge fixture,0.2.15 Edge controls preserved saved and unsaved drafts and ignored reverse-order results
 profile.html:124,fullName,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 profile.html:125,email,email,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 profile.html:128,firstName,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
@@ -36,11 +36,11 @@ profile.html:159,github,UI or runtime,NOT TESTED,Static packaged markup from pri
 profile.html:161,portfolio,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 profile.html:165,experience,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 profile.html:166,education,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-profile.html:170,save,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-profile.html:171,pushCloud,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:170,save,UI or runtime,PASS - Controlled Edge fixture,"0.2.15 Edge local save survived delayed cloud pull, offline response and browser restart"
+profile.html:171,pushCloud,UI or runtime,PASS - Controlled Edge fixture,0.2.15 Edge conflict fixture used revision checks and preserved the local draft
 profile.html:172,close,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-profile.html:182,conflictUseServer,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-profile.html:183,conflictKeepLocal,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+profile.html:182,conflictUseServer,UI or runtime,PASS - Controlled Edge fixture,0.2.15 Edge applied the reviewed cloud profile and archived the local draft
+profile.html:183,conflictKeepLocal,UI or runtime,PASS - Controlled Edge fixture,0.2.15 Edge kept the local draft through repeated conflicts and retried the reviewed revision
 profile.html:184,conflictReload,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:14,spOpenFullTabBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:19,tab-dashboardView,button,PASS (controlled Edge 0.2.10),"Packaged Edge sidebar tab click, active state and visible panel"
@@ -66,14 +66,14 @@ sidepanel.html:79,summary,UI or runtime,NOT TESTED,Static packaged markup from p
 sidepanel.html:81,a,https://jobxapply.netlify.app/resume-builder.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:86,spCopilotTemplate,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:110,spResTabDownloadBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-sidepanel.html:112,spPreviewPdfBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:112,spPreviewPdfBtn,button,PASS - Controlled fixture,Exact 0.2.14 Edge ZIP previewed saved default PDF in the controlled portal fixture
 sidepanel.html:116,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:119,spExistingPdf,file,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:120,spAttachExistingBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:127,spResTabGenCoverBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:128,spResTabCopyCoverBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-sidepanel.html:129,spPreviewCoverBtn,button,PASS (controlled Edge 0.2.10),Opened dialog and verified draft text in packaged Edge
-sidepanel.html:130,spDownloadCoverBtn,button,PASS (controlled Edge 0.2.10),Downloaded cover letter and checked PDF signature in packaged Edge
+sidepanel.html:129,spPreviewCoverBtn,button,PASS - Controlled fixture,Exact 0.2.14 Edge ZIP opened the editable cover letter preview
+sidepanel.html:130,spDownloadCoverBtn,button,PASS - Controlled fixture,Exact 0.2.14 Edge ZIP downloaded a cover letter with a PDF signature
 sidepanel.html:132,spInsertCoverBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:134,spCoverLetterOutput,UI or runtime,PASS (controlled Edge 0.2.10),Entered fixture letter in the packaged Edge sidebar
 sidepanel.html:135,a,https://jobxapply.netlify.app/cover-letter.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
@@ -100,7 +100,7 @@ sidepanel.html:222,trUrl,url,NOT TESTED,Static packaged markup from prior audit;
 sidepanel.html:225,trSaveBtn,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:230,a,https://jobxapply.netlify.app/profile-setup.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:232,spSyncBtn,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-sidepanel.html:233,spPersonaSelect,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:233,spPersonaSelect,UI or runtime,PASS - Controlled Edge fixture,0.2.15 Edge dispatched the legacy persona selector change and discarded the previous persona response
 sidepanel.html:237,summary,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:243,profFullName,text,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:247,profEmail,email,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
@@ -135,4 +135,4 @@ sidepanel.html:409,a,https://jobxapply.netlify.app/contact.html,NOT TESTED,Stati
 sidepanel.html:410,a,https://jobxapply.netlify.app/privacy-terms.html,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:424,button,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
 sidepanel.html:428,spPreviewLetter,UI or runtime,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
-sidepanel.html:430,spPreviewAttach,button,NOT TESTED,Static packaged markup from prior audit; retest on 0.2.6
+sidepanel.html:430,spPreviewAttach,button,PASS - Controlled Edge fixture,0.2.15 Edge attached byte-identical PDF in the controlled fixture

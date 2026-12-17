@@ -8,6 +8,7 @@ const fs = require('node:fs');
   try {
     const ctx = await browser.newContext();
     let available = false, orders = 0, verified = 0;
+    const marketingRequests = [];
     const root = path.resolve('frontend');
     await ctx.route('**/*', async route => {
       const url = new URL(route.request().url());
@@ -15,6 +16,11 @@ const fs = require('node:fs');
       if (url.host === '127.0.0.1:8777' && file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile())
         return route.fulfill({ path: file });
       if (url.pathname.endsWith('/checkout-status')) return route.fulfill({ json: {ok: true, available} });
+      if (url.pathname.endsWith('/marketing/consent') && route.request().method() === 'POST') {
+        const body = route.request().postDataJSON();
+        marketingRequests.push(body);
+        return route.fulfill({ json: { ok: true, note: body.consent ? 'Fixture consent saved.' : 'Fixture consent withdrawn.' } });
+      }
       if (url.pathname.endsWith('/create-order')) {
         assert.equal(route.request().postDataJSON().checkoutAccepted, true);
         orders++;
@@ -94,6 +100,20 @@ const fs = require('node:fs');
       await page.getByText(/Checkout is paused/).waitFor();
       await page.keyboard.press('Escape');
       assert.equal(orders,2);
+      if (name === 'settings') {
+        assert.equal(await page.locator('#chk-settings-marketing').count(), 0);
+        assert.equal(marketingRequests.length, 0);
+        await page.locator('[data-filter-cards="privacy"]').click();
+        await page.locator('#marketing-segment').selectOption('returner');
+        await page.locator('#marketing-opt-in').click();
+        await page.getByText('Fixture consent saved.').waitFor();
+        await page.locator('#marketing-opt-out').click();
+        await page.getByText('Fixture consent withdrawn.').waitFor();
+        assert.deepEqual(marketingRequests.map(({ consent, segment, version }) => [consent, segment, version]), [
+          [true, 'returner', 'career-tips-v1'], [false, 'returner', 'career-tips-v1']
+        ]);
+        console.log('PASS single explicit consent control and withdrawal');
+      }
       console.log('PASS paused',name);
     }
     assert.deepEqual(errors,[]);

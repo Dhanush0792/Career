@@ -25,6 +25,8 @@ async function main() {
   try {
     browser = await chromium.launch({ channel: "msedge" });
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    await context.route(url => url.hostname === "cdnjs.cloudflare.com" || url.hostname === "cdn.jsdelivr.net", async route =>
+      route.fulfill({ response: await route.fetch({ timeout: 10000, maxRedirects: 0 }) }));
     await context.route(url => (url.origin !== base && url.hostname !== "cdnjs.cloudflare.com" && url.hostname !== "cdn.jsdelivr.net") || url.pathname.startsWith("/api/"), route =>
       route.fulfill({ json: { ok: true, applications: [], profile: null } }));
     await context.addInitScript(() => {
@@ -40,7 +42,7 @@ async function main() {
     page.on('console', entry => { if (entry.type() === 'error') console.error(entry.text()); });
     for (const [route, heading] of [
       ["profile-setup", "Career Profile"], ["resume-builder", "Resume Studio"],
-      ["cover-letter", "Cover Letter Studio"], ["tracker", "Application Tracker"], ["ats-checker", "ATS Checker"]
+      ["cover-letter", "Cover Letter Studio"], ["tracker", "Application Tracker"], ["ats-checker", "Free ATS resume checker"]
     ]) {
       await page.goto(base + "/" + route + ".html", { waitUntil: "domcontentloaded" });
       await page.getByRole("heading", { name: heading, exact: true }).first().waitFor();

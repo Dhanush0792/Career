@@ -15,7 +15,9 @@ const profile = {fullName:"Sam Taylor",email:"sam@example.test",phone:"+91 12345
       await context.route("**/*", route => {
         const url = new URL(route.request().url()), file = path.resolve(root, "." + url.pathname);
         if (url.host === "127.0.0.1:8777" && file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({path:file});
-        if (url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("/dompurify@")) return route.continue();
+        if (url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("/dompurify@")) {
+          return route.fetch({ timeout: 10000, maxRedirects: 0 }).then(response => route.fulfill({ response }));
+        }
         if (url.pathname === "/api/profile") {
           const state = () => ({ profile: cloudProfile, profiles: { default: cloudProfile }, activeProfileId: "default", version: revision, tier: "free", origin: "server" });
           if (route.request().method() === "POST") {

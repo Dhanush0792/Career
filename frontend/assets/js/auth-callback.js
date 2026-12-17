@@ -100,14 +100,27 @@
       }
 
       const rawNext = urlParams.get("next") || sessionStorage.getItem("jxa_auth_next") || "";
+      const planIntent = urlParams.get("plan") || sessionStorage.getItem("jxa_auth_plan") || "";
       let nextTarget = "";
-      if (rawNext && !rawNext.trim().startsWith("//") && !rawNext.includes("\\")) {
+      const trimmedNext = String(rawNext || "").trim();
+      if (
+        trimmedNext &&
+        !trimmedNext.startsWith("//") &&
+        !trimmedNext.includes("\\") &&
+        !/[\r\n\x00-\x1f]/.test(trimmedNext) &&
+        !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmedNext)
+      ) {
         try {
-          const parsedNext = new URL(rawNext, window.location.origin);
+          const parsedNext = new URL(trimmedNext, window.location.origin);
           if (parsedNext.origin === window.location.origin && (parsedNext.protocol === "http:" || parsedNext.protocol === "https:")) {
             nextTarget = parsedNext.pathname + parsedNext.search + parsedNext.hash;
           }
         } catch (_) {}
+      }
+      if (planIntent && !nextTarget && planIntent === "pro" && (isExistingUser || onboardingDone)) {
+        sessionStorage.removeItem("jxa_auth_plan");
+        window.location.replace("pricing.html?plan=pro");
+        return;
       }
       if (nextTarget) {
         sessionStorage.removeItem("jxa_auth_next");

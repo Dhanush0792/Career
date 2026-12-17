@@ -8,7 +8,7 @@
     "test": "node test-suite.js"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=22"
   },
   "dependencies": {
     "ajv": "^8.12.0",

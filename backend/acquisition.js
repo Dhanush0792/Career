@@ -195,6 +195,13 @@ function classifyObservedAttribution(input = {}) {
     }
   }
 
+  if (!observedSource && utmMedium) {
+    const med = utmMedium.toLowerCase().replace(/[\s-]+/g, "_");
+    if (med === "cpc" || med === "ppc" || med === "paid_search" || med === "paid" || med === "paid_social") {
+      observedSource = "other";
+    }
+  }
+
   return {
     observedSource,
     utmSource,

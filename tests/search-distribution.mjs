@@ -8,7 +8,7 @@ const root = new URL('../frontend/', import.meta.url);
 const read = name => fs.readFileSync(new URL(name.replace(/^\//,''),root));
 const sitemap = read('sitemap.xml').toString();
 assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]), PUBLIC_ROUTES.map(r=>DOMAIN+r.path));
-const social = '/assets/brand/jobxapply-social-v20261215.jpg';
+const social = new URL(PUBLIC_ROUTES[0].image.loc).pathname;
 assert(sitemap.includes(DOMAIN+social));
 const titles = new Set(), descriptions = new Set();
 for (const {path: route} of PUBLIC_ROUTES) {

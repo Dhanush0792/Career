@@ -45,7 +45,8 @@ function getRecentAttempts(limit = 50) {
 }
 
 function isConfigured() {
-  return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.trim());
+  return Boolean(process.env.RESEND_API_KEY?.trim() &&
+    (process.env.NODE_ENV !== "production" || process.env.EMAIL_FROM?.trim()));
 }
 
 function getConfigStatus() {
@@ -57,6 +58,10 @@ function getConfigStatus() {
   };
 }
 
+function sanitizeHeaderValue(val, maxLen = 200) {
+  return String(val || "").replace(/[\r\n\x00-\x1f\x7f]+/g, " ").trim().slice(0, maxLen);
+}
+
 function escapeHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -66,20 +71,23 @@ function escapeHtml(str) {
 }
 
 async function sendEmail({ to, subject, html, text, idempotencyKey = null, template = "generic", fetchImpl = null }) {
+  if (process.env.NODE_ENV === "production") fetchImpl = null;
   if (idempotencyKey && sentIdempotencyKeys.has(idempotencyKey)) {
     return { ok: true, skipped: true, reason: "duplicate_idempotency_key" };
   }
-  if (!to || typeof to !== "string" || !to.includes("@")) {
-    logAttempt({ to, template, status: "rejected", provider: isConfigured() ? "resend" : "disabled", idempotencyKey, errorMessage: "invalid_recipient" });
+  const cleanTo = typeof to === "string" ? to.trim() : "";
+  const cleanSubject = sanitizeHeaderValue(subject, 200);
+  if (!cleanTo || /[\r\n\x00-\x1f\x7f]/.test(cleanTo) || !cleanTo.includes("@")) {
+    logAttempt({ to: cleanTo, template, status: "rejected", provider: isConfigured() ? "resend" : "disabled", idempotencyKey, errorMessage: "invalid_recipient" });
     return { ok: false, skipped: true, reason: "invalid_recipient" };
   }
 
   if (!isConfigured() && !fetchImpl) {
-    logAttempt({ to, template, status: "disabled", provider: "disabled", idempotencyKey, errorMessage: "email_service_unconfigured" });
-    return { ok: false, skipped: true, disabled: true, reason: "email_service_unconfigured", provider: "disabled", to, subject };
+    logAttempt({ to: cleanTo, template, status: "disabled", provider: "disabled", idempotencyKey, errorMessage: "email_service_unconfigured" });
+    return { ok: false, skipped: true, disabled: true, reason: "email_service_unconfigured", provider: "disabled", to: cleanTo, subject: cleanSubject };
   }
 
-  const from = process.env.EMAIL_FROM || "JobXApply (MissionHouse) <noreply@jobxapply.netlify.app>";
+  const from = sanitizeHeaderValue(process.env.EMAIL_FROM || "JobXApply (MissionHouse) <noreply@jobxapply.netlify.app>", 255);
   const doFetch = fetchImpl || globalThis.fetch;
   if (typeof doFetch !== "function") {
     logAttempt({ to, template, status: "failed", provider: "resend", idempotencyKey, errorMessage: "fetch unavailable" });
@@ -91,35 +99,44 @@ async function sendEmail({ to, subject, html, text, idempotencyKey = null, templ
     "Content-Type": "application/json"
   };
   if (idempotencyKey) {
-    headers["Idempotency-Key"] = String(idempotencyKey).slice(0, 128);
+    headers["Idempotency-Key"] = sanitizeHeaderValue(idempotencyKey, 128);
   }
 
   try {
     const res = await doFetch("https://api.resend.com/emails", {
       method: "POST",
       headers,
-      body: JSON.stringify({ from, to: [to], subject, html, text })
+      body: JSON.stringify({ from, to: [cleanTo], subject: cleanSubject, html, text }),
+      signal: AbortSignal.timeout(8000),
+      redirect: "error"
     });
     if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      console.warn(`[EMAIL] Delivery failed (${res.status}): ${errText.slice(0, 160)}`);
+      await res.body?.cancel().catch(() => {});
+      console.warn(JSON.stringify({ event: "transactional_email_rejected", status: res.status }));
       logAttempt({ to, template, status: "failed", provider: "resend", idempotencyKey, errorMessage: `HTTP ${res.status}` });
       return { ok: false, status: res.status };
     }
-    const data = await res.json().catch(() => ({}));
-    if (idempotencyKey) sentIdempotencyKeys.add(idempotencyKey);
+    const data = await res.json();
+    if (typeof data.id !== "string" || !data.id) {
+      logAttempt({ to, template, status: "unknown", provider: "resend", idempotencyKey });
+      return { ok: false, error: "delivery_unconfirmed" };
+    }
+    if (idempotencyKey) {
+      sentIdempotencyKeys.add(idempotencyKey);
+      if (sentIdempotencyKeys.size > 10000) sentIdempotencyKeys.delete(sentIdempotencyKeys.values().next().value);
+    }
     logAttempt({ to, template, status: "sent", provider: "resend", idempotencyKey });
     return { ok: true, id: data.id || null, provider: "resend" };
-  } catch (err) {
-    console.warn(`[EMAIL] Transport error: ${err.message}`);
-    logAttempt({ to, template, status: "failed", provider: "resend", idempotencyKey, errorMessage: err.message });
-    return { ok: false, error: err.message };
+  } catch {
+    console.warn(JSON.stringify({ event: "transactional_email_transport_failure" }));
+    logAttempt({ to, template, status: "unknown", provider: "resend", idempotencyKey, errorMessage: "delivery_unconfirmed" });
+    return { ok: false, error: "delivery_unconfirmed" };
   }
 }
 
 async function sendProActivationReceipt({ to, receiptNumber, amountInr = 199, expiresAt, paymentId }) {
   const expiryStr = expiresAt ? new Date(expiresAt).toUTCString() : "30 days from activation";
-  const subject = `JobXApply Pro Pass Activated — Receipt ${receiptNumber || ""}`.trim();
+  const subject = sanitizeHeaderValue(`JobXApply Pro Pass Activated — Receipt ${receiptNumber || ""}`, 200);
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;background:#0B1020;color:#f4f7ff;padding:24px;border-radius:12px;">
       <h2 style="color:#2FDDC4;margin:0 0 12px;">JobXApply Pro Pass Activated</h2>
@@ -145,16 +162,17 @@ async function sendProActivationReceipt({ to, receiptNumber, amountInr = 199, ex
 
 async function sendSupportNotification({ category, subject, message, reporterEmail, referenceId }) {
   const supportTo = process.env.SUPPORT_EMAIL || "missionhousehq@gmail.com";
-  const safeSubject = `[JobXApply Support] ${String(category || "general").toUpperCase()}: ${String(subject || "New submission").slice(0, 100)}`;
+  const safeSubject = sanitizeHeaderValue(`[JobXApply Support] ${String(category || "general").toUpperCase()}: ${String(subject || "New submission").slice(0, 100)}`, 200);
+  const safeReporter = sanitizeHeaderValue(reporterEmail || "anonymous", 255) || "anonymous";
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;padding:16px;">
       <h3>New ${escapeHtml(category)} Submission</h3>
       <p><strong>Reference:</strong> ${escapeHtml(referenceId || "N/A")}</p>
-      <p><strong>From:</strong> ${escapeHtml(reporterEmail || "anonymous")}</p>
+      <p><strong>From:</strong> ${escapeHtml(safeReporter)}</p>
       <p><strong>Message:</strong></p>
       <pre style="white-space:pre-wrap;background:#f5f5f5;padding:12px;border-radius:6px;">${escapeHtml(message)}</pre>
     </div>`;
-  const text = `Reference: ${referenceId || "N/A"}\nFrom: ${reporterEmail || "anonymous"}\n\n${String(message || "").slice(0, 2000)}`;
+  const text = `Reference: ${referenceId || "N/A"}\nFrom: ${safeReporter}\n\n${String(message || "").slice(0, 2000)}`;
   return sendEmail({
     to: supportTo,
     subject: safeSubject,

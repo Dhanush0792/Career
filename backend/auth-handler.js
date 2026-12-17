@@ -3,7 +3,6 @@ const bcrypt = require("bcryptjs");
 const db = require("./db");
 const crypto = require("crypto");
 
-require("dotenv").config();
 const _jwtSecretFromEnv = process.env.JWT_SECRET;
 if (!_jwtSecretFromEnv) {
   if (process.env.NODE_ENV === "production") {
@@ -17,6 +16,10 @@ if (!_jwtSecretFromEnv) {
   );
 }
 const JWT_SECRET = _jwtSecretFromEnv || require("crypto").randomBytes(64).toString("hex");
+
+function logAuthFailure(event, error) {
+  console.error(JSON.stringify({ event, error: error instanceof TypeError ? "invalid_input" : "operation_failed" }));
+}
 
 // ── Validators ─────────────────────────────────────────────────────────────
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
@@ -73,7 +76,7 @@ async function registerUser(req, res, bodyData) {
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
     
     // Set secure HttpOnly session cookie
-    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=604800`);
+    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=604800`);
 
     sendJson(res, 201, {
       ok: true,
@@ -86,8 +89,8 @@ async function registerUser(req, res, bodyData) {
       }
     });
   } catch (err) {
-    console.error("Register error:", err);
-    sendJson(res, 500, { ok: false, error: "Registration failed: " + err.message });
+    logAuthFailure("auth_register_failure", err);
+    sendJson(res, 500, { ok: false, error: "Registration failed. Please try again." });
   }
 }
 
@@ -125,8 +128,7 @@ async function loginUser(req, res, bodyData, helpers = {}) {
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
     
     // Set secure HttpOnly session cookie
-    const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
-    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}; Max-Age=604800`);
+    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=604800`);
 
     sendJson(res, 200, {
       ok: true,
@@ -139,8 +141,8 @@ async function loginUser(req, res, bodyData, helpers = {}) {
       }
     });
   } catch (err) {
-    console.error("Login error:", err);
-    sendJson(res, 500, { ok: false, error: "Login failed: " + err.message });
+    logAuthFailure("auth_login_failure", err);
+    sendJson(res, 500, { ok: false, error: "Login failed. Please try again." });
   }
 }
 
@@ -187,8 +189,7 @@ async function loginAdmin(req, res, bodyData, helpers = {}) {
     );
 
     // Set secure HttpOnly session cookie
-    const isSecureCookie = process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
-    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict${isSecureCookie ? "; Secure" : ""}; Max-Age=43200`);
+    res.setHeader("Set-Cookie", `token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=43200`);
     
     sendJson(res, 200, {
       ok: true,
@@ -201,7 +202,7 @@ async function loginAdmin(req, res, bodyData, helpers = {}) {
       }
     });
   } catch (err) {
-    console.error("Admin login error:", err);
+    logAuthFailure("auth_admin_login_failure", err);
     sendJson(res, 500, { ok: false, error: "Admin authentication service error." });
   }
 }
@@ -243,7 +244,7 @@ async function updateUserAccount(req, res, bodyData, activeUser) {
       }
     });
   } catch (err) {
-    console.error("Update account error:", err);
+    logAuthFailure("auth_update_failure", err);
     sendJson(res, 500, { ok: false, error: "Account update failed" });
   }
 }

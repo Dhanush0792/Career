@@ -1,3 +1,5 @@
+import { PROFILE_KEYS, profileStorageLock, profileEditMarker, sameProfile, trackerStorageLock } from "./profile-sync-storage.js";
+import { waitForAccountWorkspace } from "./account-workspace.js";
 import { assessProfileMatch } from "./profile-match.js";
 import { WEBSITE, autofillPage, fillOutcome, getActiveTab, hasProfile, inspectPage, pageStatus, portalLabel } from "./workspace-page.js";
 import { prepareTargetedResume, downloadTargetedResume, pdfObjectUrl, attachTargetedResume, attachExistingResume } from "./targeted-resume-client.js";
@@ -6,9 +8,14 @@ import { uint8ToBase64 } from "./shared.js";
 import JDMatcher from "./jd-matcher.js";
 import CoverLetterEngine from "./cover-letter-engine.js";
 
+await waitForAccountWorkspace();
+
 const byId = id => document.getElementById(id);
 const profileKeys = ["jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapply_profile", "jobxapplyPasscode", "jobxapplyToken"];
 let activeProfile = {};
+let renderedProfileState;
+let profileFormDirty = false;
+let profileSyncSequence = 0;
 let allProfiles = {};
 let activeProfileId = "default";
 let applications = [];
@@ -68,7 +75,9 @@ function setupNavigation() {
 }
 
 async function loadStoredProfiles() {
-  const saved = await chrome.storage.local.get(profileKeys);
+  const saved = await chrome.storage.local.get([...new Set([...profileKeys, ...PROFILE_KEYS])]);
+  renderedProfileState = saved;
+  profileFormDirty = false;
   allProfiles = saved.jobxapplyProfiles || {};
   activeProfileId = saved.jobxapplyActiveProfileId || Object.keys(allProfiles)[0] || "default";
   const legacy = saved.jobxapply_profile?.payload || saved.jobxapply_profile;
@@ -179,15 +188,16 @@ async function saveProfileFromForm() {
   if (activeProfile.expectedFixedSalary !== undefined) activeProfile.expectedSalary = activeProfile.expectedFixedSalary;
   activeProfile.updatedAt = Date.now();
 
-  allProfiles[activeProfileId] = activeProfile;
-
-  await chrome.storage.local.set({
-      jobxapplyProfiles: allProfiles,
-      jobxapplyProfile: activeProfile,
-      jobxapplyActiveProfileId: activeProfileId
+  await profileStorageLock(async () => {
+    const current = await chrome.storage.local.get(PROFILE_KEYS);
+    if (!sameProfile(renderedProfileState, current)) throw new Error("The saved profile changed. Reopen your profile before saving.");
+    await chrome.storage.local.set({
+      jobxapplyProfiles: { ...current.jobxapplyProfiles, [activeProfileId]: activeProfile },
+      jobxapplyProfile: activeProfile, jobxapplyActiveProfileId: activeProfileId,
+      ...profileEditMarker(current, activeProfileId)
+    });
   });
-
-  renderProfile();
+  await loadStoredProfiles();
   showToast("Saved to this extension.");
 }
 
@@ -346,12 +356,23 @@ async function refreshPage() {
 }
 
 async function syncProfile() {
+  const sequence = ++profileSyncSequence;
   showToast("Syncing profile…");
-  const result = await chrome.runtime.sendMessage({ type: "jobxapply:getProfile", force: true });
-  if (!hasProfile(result?.profile?.payload || result?.profile)) throw new Error(result?.error || "No synced profile available. Connect on JobXApply first.");
-  await loadStoredProfiles();
+  let result = await chrome.runtime.sendMessage({ type: "jobxapply:getProfile", force: true, preview: true });
+  if (sequence !== profileSyncSequence) return;
+  if (result?.pullId) {
+    result = await chrome.runtime.sendMessage({
+      type: "jobxapply:applyProfilePull", pullId: result.pullId, keepDraft: profileFormDirty
+    });
+  }
+  if (sequence !== profileSyncSequence) return;
+  if (result?.conflict) throw new Error("The local draft was kept. Open the extension profile editor to review the cloud version.");
+  if (!result?.ok || !hasProfile(result.profile?.payload || result.profile)) {
+    throw new Error(result?.error || "No synced profile available. Connect on JobXApply first.");
+  }
+  if (!profileFormDirty) await loadStoredProfiles();
   await refreshPlan();
-  showToast("Profile synced.");
+  showToast(profileFormDirty ? "Your unsaved profile edits were kept." : "Profile synced.");
 }
 
 async function refreshPlan() {
@@ -707,8 +728,10 @@ function renderTrackerList() {
     remove.setAttribute("aria-label", `Remove ${title.textContent} from this browser`);
     remove.addEventListener("click", async () => {
       if (!confirm("Remove this application from the extension’s tracker?")) return;
-      const { jobxapplyApplications = [] } = await chrome.storage.local.get("jobxapplyApplications");
-      await chrome.storage.local.set({ jobxapplyApplications: jobxapplyApplications.filter(app => app.id !== record.id) });
+      await trackerStorageLock(async () => {
+        const { jobxapplyApplications = [] } = await chrome.storage.local.get("jobxapplyApplications");
+        await chrome.storage.local.set({ jobxapplyApplications: jobxapplyApplications.filter(app => app.id !== record.id) });
+      });
       await loadTrackerData();
       showToast("Removed from this browser.");
     });
@@ -731,25 +754,29 @@ async function saveTrackerRecord(details, confirmSubmission = false) {
   tracking = true;
   renderActions();
   try {
-    const { jobxapplyApplications = [] } = await chrome.storage.local.get("jobxapplyApplications");
-    const index = jobxapplyApplications.findIndex(record =>
-      details.url && record.url === details.url ||
-      record.company?.toLowerCase() === details.company.toLowerCase() && record.role?.toLowerCase() === details.role.toLowerCase());
-    const existing = jobxapplyApplications[index];
-    if (existing && !confirmSubmission) {
-      showToast("This job is already in the tracker.");
-      return false;
-    }
-    if (existing && !["saved", "preparing", "documents generated", "autofilled"].includes(existing.status?.toLowerCase())) {
-      showToast("This job already has a later status. Open Tracker to review it.");
-      return false;
-    }
-    const app = existing ? { ...existing, status: "submitted" } : {
-      id: `app_${crypto.randomUUID()}`, appliedAt: Date.now(), ...details
-    };
-    if (existing) jobxapplyApplications[index] = app;
-    else jobxapplyApplications.unshift(app);
-    await chrome.storage.local.set({ jobxapplyApplications });
+    const app = await trackerStorageLock(async () => {
+      const { jobxapplyApplications = [] } = await chrome.storage.local.get("jobxapplyApplications");
+      const index = jobxapplyApplications.findIndex(record =>
+        details.url && record.url === details.url ||
+        record.company?.toLowerCase() === details.company.toLowerCase() && record.role?.toLowerCase() === details.role.toLowerCase());
+      const existing = jobxapplyApplications[index];
+      if (existing && !confirmSubmission) {
+        showToast("This job is already in the tracker.");
+        return false;
+      }
+      if (existing && !["saved", "preparing", "documents generated", "autofilled"].includes(existing.status?.toLowerCase())) {
+        showToast("This job already has a later status. Open Tracker to review it.");
+        return false;
+      }
+      const record = existing ? { ...existing, status: "submitted" } : {
+        id: `app_${crypto.randomUUID()}`, appliedAt: Date.now(), ...details
+      };
+      if (existing) jobxapplyApplications[index] = record;
+      else jobxapplyApplications.unshift(record);
+      await chrome.storage.local.set({ jobxapplyApplications });
+      return record;
+    });
+    if (!app) return false;
     await loadTrackerData();
     const reply = await chrome.runtime.sendMessage({ type: "jobxapply:syncTrackerApp", app, confirmSubmission }).catch(() => null);
     showToast(reply?.ok ? (confirmSubmission ? "Submission recorded in Tracker." : "Job saved to Tracker.") :
@@ -786,10 +813,14 @@ async function addPersona() {
   const name = prompt("Enter a name for the new persona.")?.trim();
   if (!name) return;
   const id = `persona_${crypto.randomUUID()}`;
-  await chrome.storage.local.set({
-    jobxapplyProfiles: { ...allProfiles, [id]: { profileName: name } },
-    jobxapplyProfile: { profileName: name },
-    jobxapplyActiveProfileId: id
+  await profileStorageLock(async () => {
+    const current = await chrome.storage.local.get(PROFILE_KEYS);
+    if (!sameProfile(renderedProfileState, current)) throw new Error("The saved profile changed. Reopen the profile first.");
+    await chrome.storage.local.set({
+      jobxapplyProfiles: { ...current.jobxapplyProfiles, [id]: { profileName: name } },
+      jobxapplyProfile: { profileName: name }, jobxapplyActiveProfileId: id,
+      ...profileEditMarker(current, id)
+    });
   });
   await loadStoredProfiles();
   openView("profileView");
@@ -805,12 +836,15 @@ function action(id, handler) {
 }
 
 setupNavigation();
+byId("profileView").addEventListener("input", event => {
+  if (event.target.id.startsWith("prof")) profileFormDirty = true;
+});
 action("spOpenFullTabBtn", () => chrome.tabs.create({ url: `${WEBSITE}/dashboard.html` }));
 action("spRefreshJobBtn", refreshPage);
 action("spSyncBtn", syncProfile);
 action("setSyncNowBtn", syncProfile);
 action("setSavePasscodeBtn", async () => {
-  await chrome.storage.local.set({ jobxapplyPasscode: byId("setPasscode").value.trim() });
+  await profileStorageLock(() => chrome.storage.local.set({ jobxapplyPasscode: byId("setPasscode").value.trim() }));
   showToast("Vault key saved.");
 });
 action("setNewPersonaBtn", addPersona);
@@ -995,7 +1029,8 @@ action("spReviewCorrectionsBtn", async () => {
     approve.onclick = async () => {
       approve.disabled = true;
       try {
-        const state = await chrome.storage.local.get(["jobxapplyToken", "jobxapplyEmail", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapplyApprovedAnswers"]);
+        await profileStorageLock(async () => {
+        const state = await chrome.storage.local.get(["jobxapplyProfileEdit", "jobxapplyToken", "jobxapplyEmail", "jobxapplyProfiles", "jobxapplyActiveProfileId", "jobxapplyProfile", "jobxapplyApprovedAnswers"]);
         if (page !== job || activeProfileId !== personaId || !state.jobxapplyEmail ||
             state.jobxapplyToken !== identity.jobxapplyToken || state.jobxapplyActiveProfileId !== identity.jobxapplyActiveProfileId) {
           throw new Error("The active job or Career Profile changed.");
@@ -1011,9 +1046,10 @@ action("spReviewCorrectionsBtn", async () => {
           if (!previous) throw new Error("No active Career Profile.");
           const profile = { ...previous, [answer.key]: answer.value, updatedAt: Date.now() };
           profiles[personaId] = profile;
-          Object.assign(update, { jobxapplyProfiles: profiles, jobxapplyProfile: profile });
+          Object.assign(update, { jobxapplyProfiles: profiles, jobxapplyProfile: profile }, profileEditMarker(state, personaId));
         }
         await chrome.storage.local.set(update);
+        });
         approve.textContent = "Approved";
         showToast("Approved. You can import this answer in Career Profile → Saved answers.");
       } catch (error) {
@@ -1051,7 +1087,21 @@ action("trSaveBtn", async () => {
 byId("spTrackerSearch").addEventListener("input", renderTrackerList);
 byId("spCoverLetterOutput").addEventListener("input", renderActions);
 byId("spPersonaSelect").addEventListener("change", async event => {
-  await chrome.storage.local.set({ jobxapplyActiveProfileId: event.target.value, jobxapplyProfile: allProfiles[event.target.value] });
+  const persona = event.target.value;
+  if (profileFormDirty) {
+    try { await saveProfileFromForm(); }
+    catch (error) {
+      event.target.value = activeProfileId;
+      showToast(error.message);
+      return;
+    }
+  }
+  await profileStorageLock(async () => {
+    const { jobxapplyProfiles } = await chrome.storage.local.get("jobxapplyProfiles");
+    if (jobxapplyProfiles?.[persona]) {
+      await chrome.storage.local.set({ jobxapplyActiveProfileId: persona, jobxapplyProfile: jobxapplyProfiles[persona] });
+    }
+  });
   await loadStoredProfiles();
   byId("spCopilotMatchCard").hidden = true;
   byId("spCoverLetterOutput").value = "";
@@ -1083,7 +1133,7 @@ chrome.runtime.onMessage.addListener(message => {
   }
   if (message?.type === "jobxapply:profileUpdated") {
     byId("spCopilotMatchCard").hidden = true;
-    loadStoredProfiles().then(renderActions).catch(() => {});
+    if (!profileFormDirty) loadStoredProfiles().then(renderActions).catch(() => {});
     refreshPlan().catch(() => {});
   }
 });

@@ -32,3 +32,8 @@ Free includes unlimited basic autofill and application tracking. The current cat
 - Pricing: https://jobxapply.netlify.app/pricing.html
 - Privacy and terms: https://jobxapply.netlify.app/privacy-terms.html
 - Support: https://jobxapply.netlify.app/contact.html
+
+
+## Verified Plan Limits (Authoritative Backend Catalog)
+- Free Plan (₹0 forever): Unlimited job application autofill, unlimited Application Tracker, 10 ATS / JD matches per 30 days, 5 Resume PDFs and 5 Cover Letters per 30 days (max 2 tailored each), 2 saved resume drafts, 12 resume templates (F01, E01, J01–J10), and 1 cover letter template (01).
+- Pro Plan (₹199 for 30 days, one-time prepaid, no automatic renewal): Unlimited ATS / JD matches, Resume PDFs, and Cover Letters, up to 25 saved resume drafts, all 16 resume templates (F01–F03, E01–E03, J01–J10), all 10 cover letter templates (01–10), editable LaTeX (.tex) export, and advanced tracker analytics.

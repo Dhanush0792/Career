@@ -253,15 +253,11 @@ function getActivePortalMap() {
 }
 
 let extensionEnabled = true;
-chrome.storage.local.get("extensionEnabled", (res) => {
-  if (res.extensionEnabled !== undefined) {
-    extensionEnabled = res.extensionEnabled;
-  }
-});
-chrome.storage.onChanged.addListener((changes) => {
-  if (changes.extensionEnabled) {
-    extensionEnabled = changes.extensionEnabled.newValue;
-  }
+function readContentSettings() {
+  return chrome.runtime.sendMessage({ type: "jobxapply:contentSettings" }).catch(() => null);
+}
+readContentSettings().then(settings => {
+  if (settings?.enabled !== undefined) extensionEnabled = settings.enabled;
 });
 
 const KNOWN_PORTALS = [
@@ -1182,8 +1178,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const host = window.location.hostname.toLowerCase();
       const baseDomain = getBaseDomain(host);
       
-      chrome.storage.local.get("portalMaps", (store) => {
-        const portalMaps = store.portalMaps || {};
+      readContentSettings().then(store => {
+        const portalMaps = store?.portalMaps || {};
         performAutofill(rawProfile, portalMaps[baseDomain] || {}, message.fields, false, {
           expectedUrl: message.expectedUrl, workflowId: message.workflowId, onProgress: update => reportApplicationProgress(message, update)
         }).then(sendResponse, () => sendResponse({ ok: false, error: "Autofill could not complete." }));
@@ -1360,7 +1356,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       for (let i = 0; i < len; i++) {
         bytes[i] = binaryStr.charCodeAt(i);
       }
-      const safeName = fileName || (cover ? "Cover_Letter.pdf" : "Resume.pdf");
+      const sanitizePdfFileName = (rawName, fallback) => {
+        const stripped = String(rawName || "")
+          .replace(/[\x00-\x1f\x7f]/g, "")
+          .split(/[\\/]+/)
+          .pop() || "";
+        let base = stripped
+          .replace(/\.\.+/g, ".")
+          .replace(/[^A-Za-z0-9._ -]/g, "_")
+          .trim()
+          .replace(/^\.+/, "");
+        if (!base || base === ".pdf") return fallback;
+        if (!/\.pdf$/i.test(base)) {
+          base = base.replace(/\.+$/, "") + ".pdf";
+        }
+        if (base.length > 120) {
+          const stem = base.slice(0, -4).slice(0, 116).replace(/[. ]+$/, "");
+          base = (stem || "Resume") + ".pdf";
+        }
+        return base;
+      };
+      const safeName = sanitizePdfFileName(fileName, cover ? "Cover_Letter.pdf" : "Resume.pdf");
       const file = new File([bytes], safeName, {
         type: "application/pdf",
         lastModified: Date.now()
@@ -1422,22 +1438,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     return true;
   }
-  if (message?.type === "jobxapply:receiveProfileFromExtension") {
-    if (!isAuthorizedAppOrigin()) {
-      sendResponse({ ok: false, error: "Unauthorized origin" });
-      return true;
-    }
-    try {
-      window.dispatchEvent(new CustomEvent("jobxapply:populateWebProfile", {
-        detail: { profile: message.profile }
-      }));
-      sendResponse({ ok: true });
-    } catch (e) {
-      sendResponse({ ok: false, error: e.message });
-    }
-    return true;
-  }
-
   if (message?.type === "jobxapply:applyAutofill") {
     try {
       if (message.expectedUrl && message.expectedUrl !== location.href) {
@@ -1449,8 +1449,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const host = window.location.hostname.toLowerCase();
       const baseDomain = getBaseDomain(host);
       
-      chrome.storage.local.get("portalMaps", (store) => {
-        const portalMaps = store.portalMaps || {};
+      readContentSettings().then(store => {
+        const portalMaps = store?.portalMaps || {};
         const customMap = { ...(portalMaps[baseDomain] || {}), ...(message.portalMap || {}) };
         performAutofill(rawProfile, customMap, message.fields, false, {
           expectedUrl: message.expectedUrl, workflowId: message.workflowId, onProgress: update => reportApplicationProgress(message, update)
@@ -1747,15 +1747,20 @@ window.addEventListener("jobxapply:pingExtension", () => {
     detail: { version: "1.0.0", active: true }
   }));
   try {
-    window.postMessage({ type: 'JOBXAPPLY_EXTENSION_PONG', active: true, version: '1.0.0' }, '*');
+    if (window.location.origin && window.location.origin !== "null") {
+      window.postMessage({ type: 'JOBXAPPLY_EXTENSION_PONG', active: true, version: '1.0.0' }, window.location.origin);
+    }
   } catch(e) {}
 });
 
 window.addEventListener("message", (e) => {
   if (e.data && e.data.type === 'JOBXAPPLY_EXTENSION_PING') {
     if (!isAuthorizedAppOrigin()) return;
+    if (e.source !== window || e.origin !== window.location.origin) return;
     try {
-      window.postMessage({ type: 'JOBXAPPLY_EXTENSION_PONG', active: true, version: '1.0.0' }, '*');
+      if (window.location.origin && window.location.origin !== "null") {
+        window.postMessage({ type: 'JOBXAPPLY_EXTENSION_PONG', active: true, version: '1.0.0' }, window.location.origin);
+      }
     } catch(err) {}
     window.dispatchEvent(new CustomEvent("jobxapply:pongExtension", {
       detail: { version: "1.0.0", active: true }
@@ -2039,9 +2044,6 @@ async function selectApplicationCombobox(el, value, field, report, stillCurrent,
 
 let applicationFillRunning = false;
 let correctionRun;
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && (changes.jobxapplyToken || changes.jobxapplyActiveProfileId)) correctionRun = null;
-});
 document.addEventListener("change", event => {
   if (!event.isTrusted || location.href !== correctionRun?.url) return;
   const field = correctionRun.fields.get(event.target);

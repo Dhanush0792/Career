@@ -15,16 +15,22 @@ renderNav(document.getElementById('main-nav'), 'dashboard.html');
 
   // Tooltip
   const tip = document.getElementById('jxa-tip');
+  const hideTip = () => {
+    if (!tip) return;
+    tip.classList.remove('o');
+    tip.hidden = true;
+  };
   document.addEventListener('mousemove', e => {
     const t = e.target.closest('[data-tip]');
     if (!t) {
-      if (tip) tip.classList.remove('o');
+      hideTip();
       const xh = document.getElementById('xh');
       if (xh) xh.setAttribute('opacity', '0');
       return;
     }
     if (tip) {
       tip.textContent = t.dataset.tip;
+      tip.hidden = false;
       tip.classList.add('o');
       tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14) + 'px';
       tip.style.top = (e.clientY + 16) + 'px';
@@ -37,7 +43,7 @@ renderNav(document.getElementById('main-nav'), 'dashboard.html');
       xh.setAttribute('opacity', '1');
     }
   });
-  document.addEventListener('mouseleave', () => tip && tip.classList.remove('o'));
+  document.addEventListener('mouseleave', hideTip);
 
   function setGreeting(profile) {
     const hr = new Date().getHours();

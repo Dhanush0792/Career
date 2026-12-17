@@ -167,7 +167,7 @@ assert(indexContent.includes('"@type": "FAQPage"'), 'Valid FAQPage schema preser
 // Internal crawlability
 assert(indexContent.includes('foot__grid'), 'Static crawlable HTML footer link grid present in index.html');
 assert(indexContent.includes('ats-checker.html'), 'Static crawlable link to ats-checker.html in index.html footer');
-assert(indexContent.includes('resume-builder.html'), 'Static crawlable link to resume-builder.html in index.html footer');
+assert(/<footer\b[\s\S]*?href="resume-builder-info\.html"[\s\S]*?<\/footer>/.test(indexContent), 'Static crawlable link to the public resume builder information page in the homepage footer');
 assert(indexContent.includes('salary-calculator.html'), 'Static crawlable link to salary-calculator.html in index.html footer');
 
 // Accessibility

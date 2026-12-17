@@ -14,6 +14,9 @@ const STAGE_DIR = path.join(ROOT, ".tmp-ext-stage");
 const ALLOWLIST_FILES = [
   "manifest.json",
   "background.js",
+  "worker-entry.js",
+  "account-workspace.js",
+  "profile-sync-storage.js",
   "content.js",
   "portal-support.js",
   "jd-extractor.js",

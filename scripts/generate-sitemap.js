@@ -53,7 +53,12 @@ function generateSitemapXml() {
 
   for (const route of PUBLIC_ROUTES) {
     xml += `  <url>\n`;
+    const rel = route.path === '/' ? 'index.html' : route.path.replace(/^\//, '');
+    const filePath = path.join(__dirname, '..', 'frontend', rel);
+    let lastmod = new Date().toISOString().slice(0, 10);
+    try { lastmod = fs.statSync(filePath).mtime.toISOString().slice(0, 10); } catch (_) {}
     xml += `    <loc>${DOMAIN}${route.path}</loc>\n`;
+    xml += `    <lastmod>${lastmod}</lastmod>\n`;
     xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
     xml += `    <priority>${route.priority}</priority>\n`;
     if (route.image) {

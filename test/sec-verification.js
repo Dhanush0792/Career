@@ -52,11 +52,14 @@ async function run() {
     assert(devManifest.externally_connectable.matches.some(m => m.includes('localhost')), 'manifest.dev.json must include localhost');
   });
 
-  test('SEC-01: content.js contains isAuthorizedAppOrigin guarding message handlers', () => {
+  test('SEC-01: content.js and background.js use authorized origin & external messaging instead of receiveProfileFromExtension', () => {
     const content = fs.readFileSync('extension/content.js', 'utf8');
+    const background = fs.readFileSync('extension/background.js', 'utf8');
     assert(content.includes('function isAuthorizedAppOrigin()'), 'isAuthorizedAppOrigin function missing');
     assert(content.includes('isAuthorizedAppOrigin()'), 'isAuthorizedAppOrigin not called');
-    assert(content.includes('jobxapply:receiveProfileFromExtension'), 'missing receiveProfileFromExtension handler');
+    assert(!content.includes('jobxapply:receiveProfileFromExtension'), 'removed receiveProfileFromExtension handler must not exist');
+    assert(background.includes('chrome.runtime.onMessageExternal'), 'missing chrome.runtime.onMessageExternal in background.js');
+    assert(background.includes('jobxapply:populateWebProfile'), 'missing jobxapply:populateWebProfile in background.js');
   });
 
   // --- SEC-02: Purge tracked PII & .gitignore rules ---

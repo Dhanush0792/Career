@@ -13,6 +13,7 @@ const path = require("node:path");
 const { execFileSync, spawn, spawnSync } = require("node:child_process");
 const { Pool } = require(path.join(__dirname, "../backend/node_modules/pg"));
 const jwt = require(path.join(__dirname, "../backend/node_modules/jsonwebtoken"));
+const configureFixtureTls = require("./fixtures/postgres-tls.cjs");
 
 const REPO = path.join(__dirname, "..");
 
@@ -46,7 +47,7 @@ async function waitForServer(srv, base) {
   throw new Error("PG persistence did not become active on server");
 }
 
-function spawnProdServer({ port, dbUrl, dataDir, secret }) {
+function spawnProdServer({ port, dbUrl, dataDir, secret, ca }) {
   return spawn(process.execPath, [path.join(REPO, "backend/sync-server.js")], {
     cwd: dataDir,
     env: {
@@ -54,7 +55,9 @@ function spawnProdServer({ port, dbUrl, dataDir, secret }) {
       PORT: String(port),
       NODE_ENV: "production",
       DATABASE_URL: dbUrl,
-      DB_SSL_REJECT_UNAUTHORIZED: "false",
+      DB_SSL_REJECT_UNAUTHORIZED: "true",
+      DB_SSL_CA_CERT: ca,
+      ALLOWED_EXTENSION_IDS: "abcdefghijklmnopabcdefghijklmnop",
       JOBXAPPLY_DATA_DIR: dataDir,
       JWT_SECRET: secret,
       SUPABASE_JWT_SECRET: secret,
@@ -90,6 +93,7 @@ function spawnProdServer({ port, dbUrl, dataDir, secret }) {
   fs.writeFileSync(pwFile, pass, { mode: 0o600 });
   execFileSync("initdb", ["-D", pgDir, "-U", "fixture", "--auth=scram-sha-256", "--pwfile=" + pwFile, "--locale=C", "-E", "UTF8"], { stdio: "pipe", windowsHide: true });
   fs.unlinkSync(pwFile);
+  const ca = configureFixtureTls(pgDir);
 
   const pgStart = () => execFileSync("pg_ctl", ["-D", pgDir, "-l", path.join(tmpDir, "db.log"), "-o", `-h 127.0.0.1 -p ${port}`, "-w", "start"], { stdio: "ignore", windowsHide: true });
   const pgStop = () => execFileSync("pg_ctl", ["-D", pgDir, "-m", "fast", "-w", "stop"], { stdio: "ignore", windowsHide: true });
@@ -142,7 +146,7 @@ function spawnProdServer({ port, dbUrl, dataDir, secret }) {
     const apiPort = 54600 + Math.floor(Math.random() * 500);
     const base = `http://127.0.0.1:${apiPort}`;
 
-    srv = spawnProdServer({ port: apiPort, dbUrl, dataDir, secret });
+    srv = spawnProdServer({ port: apiPort, dbUrl, dataDir, secret, ca });
     await waitForServer(srv, base);
 
     const userTok = jwt.sign(
@@ -169,7 +173,7 @@ function spawnProdServer({ port, dbUrl, dataDir, secret }) {
     // Restart backend server completely cleanly (fresh Node process = empty in-memory maps!)
     srv.kill();
     await new Promise((r) => setTimeout(r, 300));
-    srv = spawnProdServer({ port: apiPort, dbUrl, dataDir, secret });
+    srv = spawnProdServer({ port: apiPort, dbUrl, dataDir, secret, ca });
     await waitForServer(srv, base);
 
     assert.equal((await fetch(`${base}/api/profile`, { headers: { Authorization: `Bearer ${userTok}` } })).status, 401, "Revoked token stays rejected (401) across backend restart");

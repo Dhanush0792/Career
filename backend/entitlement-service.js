@@ -320,7 +320,7 @@ async function checkTrackerSaveAllowed(user, incomingApplications = []) {
   return { ok: true, cap };
 }
 
-async function saveTrackerApplicationsAtomic(user, incomingApplications = []) {
+async function saveTrackerApplicationsAtomic(user, incomingApplications = [], expectedRevision) {
   if (!user || !user.id) {
     return { ok: false, statusCode: 401, code: ERROR_CODES.AUTH_REQUIRED, error: "Authentication required" };
   }
@@ -329,8 +329,9 @@ async function saveTrackerApplicationsAtomic(user, incomingApplications = []) {
   const res = await db.saveApplicationsAtomic({
     userId: user.id,
     applications: incomingApplications,
-    maxLimit: limit
+    maxLimit: limit, expectedRevision
   });
+  if (res.conflict) return { ok: false, statusCode: 409, error: "The cloud tracker changed. Your local update was kept." };
   if (!res.ok) {
     return {
       ok: false,

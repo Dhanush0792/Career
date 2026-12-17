@@ -24,18 +24,23 @@ function renderTrends(trends) {
 function renderAll(data) {
   lastData = data;
   const s = data.summary || {};
+  const funnelArr = Array.isArray(data.funnel) ? data.funnel : [];
+  const fCount = (stage) => (funnelArr.find(f => f.stage === stage) || {}).count || 0;
+  const completedProfiles = s.completedProfiles ?? fCount('Profile Completed');
+  const connectedExtensions = s.connectedExtensions ?? fCount('Extension Connected');
+  const convPct = s.paidConversionPct ?? s.conversionRate ?? 0;
   document.getElementById('k-reg').textContent = fmtNum(s.totalRegistrations || 0);
-  document.getElementById('k-prof').textContent = fmtNum(s.completedProfiles || 0);
+  document.getElementById('k-prof').textContent = fmtNum(completedProfiles);
   document.getElementById('k-act').textContent = fmtNum(s.activatedUsers || 0);
-  document.getElementById('k-ext').textContent = fmtNum(s.connectedExtensions || 0);
-  document.getElementById('k-conv').textContent = `${s.conversionRate || 0}%`;
+  document.getElementById('k-ext').textContent = fmtNum(connectedExtensions);
+  document.getElementById('k-conv').textContent = `${convPct}%`;
   document.getElementById('k-rev').textContent = `Net: ${fmtInr(s.netRevenueInr || 0)}`;
 
   AdminCharts.barChart('chart-acq-funnel', [
     { label: '01. Registrations', value: s.totalRegistrations || 0, color: '#635BFF' },
-    { label: '02. Completed Profiles', value: s.completedProfiles || 0, color: '#0284C7' },
+    { label: '02. Completed Profiles', value: completedProfiles, color: '#0284C7' },
     { label: '03. Activated Users', value: s.activatedUsers || 0, color: '#FF8A3D' },
-    { label: '04. Extension Connected', value: s.connectedExtensions || 0, color: '#8B5CF6' },
+    { label: '04. Extension Connected', value: connectedExtensions, color: '#8B5CF6' },
     { label: '05. Paying Users', value: s.payingUsers || 0, color: '#15BE53' }
   ]);
 
@@ -57,7 +62,7 @@ function renderAll(data) {
       <td>${fmtNum(r.activatedUsers)}</td>
       <td>${fmtNum(r.connectedExtensions)}</td>
       <td>${r.proUsers || 0} / ${r.freeUsers || 0}</td>
-      <td>${r.conversionRate || 0}%</td>
+      <td>${r.paidConversionPct ?? r.conversionRate ?? 0}%</td>
       <td style="color:#059669;font-weight:600;">${fmtInr(r.netRevenueInr || 0)}</td>
     </tr>
   `).join('') : '<tr><td colspan="9" class="empty-state">No acquisition sources recorded yet.</td></tr>';

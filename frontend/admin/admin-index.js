@@ -99,12 +99,12 @@ async function loadToolUsage() {
 
 async function loadGrowth() {
   try {
-    const gRes = await overviewFetch('/admin/analytics/growth');
+    const gRes = await overviewFetch('/admin/acquisition?range=30d');
     if (gRes.ok) {
       const g = await gRes.json();
-      const days = g.dailySignups || g.series || [];
+      const days = (g.trends && g.trends.daily) || g.dailySignups || g.series || [];
       const pts = Array.isArray(days)
-        ? days.slice(-14).map(d => ({ label: (d.date || d.day || '').slice(5), value: d.count || d.signups || d.value || 0 }))
+        ? days.slice(-14).map(d => ({ label: (d.period || d.date || d.day || '').slice(5), value: d.count || d.signups || d.value || 0 }))
         : Object.entries(days).slice(-14).map(([k, v]) => ({ label: k.slice(5), value: Number(v) || 0 }));
       AdminCharts.areaTrend('chart-growth-trend', pts, { emptyText: 'No daily signup records yet' });
     } else {

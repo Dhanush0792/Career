@@ -1,18 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Redirecting to JobXApply Owner Console...</title>
-<link rel="stylesheet" href="admin-design.css?v=1">
-<script src="admin-communications.js?v=1"></script>
+<title>JobXApply Owner // Marketing</title>
+<link rel="stylesheet" href="admin-design.css?v=2">
+<script src="../shared-shell.js?v=3" data-admin-gate="server"></script>
+<script src="admin-shell.js?v=6"></script>
 </head>
-<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
-  <div class="card" style="text-align:center;max-width:420px;">
-    <h1 style="margin:0 0 8px;font-size:20px;">Module Consolidated</h1>
-    <p style="color:var(--mut);margin:0 0 16px;">This view is now part of the unified Owner Console.</p>
-    <a class="btn btn-primary" href="content.html#seo">Continue &rarr;</a>
-  </div>
+<body>
+<main class="admin-wrap">
+  <section class="admin-hero"><h1>Marketing workspace</h1><p>Dry runs use synthetic recipients. Live campaigns require verified configuration and explicit approval.</p></section>
+  <section class="card">
+    <h2>Campaign controls</h2>
+    <form id="marketing-form">
+      <div class="field"><label for="marketing-action">Action</label><select id="marketing-action" name="action" class="input">
+        <option value="create">Create campaign</option><option value="recipient">Add test consent</option>
+        <option value="suppress">Suppress test recipient</option><option value="opportunity">Record opportunity evidence</option>
+        <option value="approve">Approve campaign</option><option value="schedule">Schedule campaign</option>
+        <option value="cancel">Cancel campaign</option><option value="pause">Emergency pause</option>
+        <option value="save-template">Save reusable email template</option>
+        <option value="approve-live">Approve live email and freeze audience</option>
+        <option value="schedule-live">Schedule approved live email</option>
+        <option value="cancel-live">Cancel queued live email</option>
+        <option value="outcome">Record verified delivery outcome</option>
+        <option value="resume">Resume dry runs</option></select></div>
+      <div id="marketing-fields"></div>
+      <button class="btn btn-primary" type="submit">Apply action</button>
+      <button class="btn" id="marketing-refresh" type="button">Refresh</button>
+    </form>
+    <p id="marketing-status" role="status"></p>
+  </section>
+  <section class="card"><h2>Campaigns, queue, delivery history and reports</h2>
+    <pre id="marketing-output" tabindex="0" style="overflow:auto;max-height:32rem"></pre>
+  </section>
+</main>
+<script src="admin-communications.js?v=3"></script>
 </body>
 </html>

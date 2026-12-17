@@ -9,7 +9,9 @@ let profileData = null;
 
 function addLog(text) {
   const log = document.getElementById('sandbox-log');
-  log.innerHTML += `<br>&gt; ${text}`;
+  if (!log) return;
+  log.appendChild(document.createElement('br'));
+  log.appendChild(document.createTextNode(`> ${String(text == null ? '' : text)}`));
   log.scrollTop = log.scrollHeight;
 }
 

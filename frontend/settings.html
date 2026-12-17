@@ -571,6 +571,25 @@ body.jxa-workspace {
       </div>
       <div class="item-row">
         <div>
+          <div class="item-label">Optional JobXApply career emails</div>
+          <div class="item-sub">Get career tips and product updates from JobXApply (MissionHouse). You can unsubscribe here or in any email.</div>
+          <label for="marketing-segment">Choose the topics closest to your search</label>
+          <select id="marketing-segment">
+            <option value="experienced">Experienced professional</option><option value="senior">Senior professional</option>
+            <option value="switcher">Career switcher</option><option value="returner">Returning to work</option>
+            <option value="international">International applications</option><option value="remote">Remote job search</option>
+            <option value="nontechnical">Nontechnical roles</option><option value="early-career">Early career</option>
+            <option value="exam">Government examinations</option>
+          </select>
+          <p id="marketing-preference-status" role="status"></p>
+        </div>
+        <div>
+          <button type="button" class="btn-sm btn-sm-ghost" id="marketing-opt-in">Subscribe</button>
+          <button type="button" class="btn-sm btn-sm-ghost" id="marketing-opt-out">Unsubscribe</button>
+        </div>
+      </div>
+      <div class="item-row">
+        <div>
           <div class="item-label">Browser Extension Connection</div>
           <div class="item-sub">Clear local extension sync keys on this browser.</div>
         </div>
@@ -622,6 +641,7 @@ body.jxa-workspace {
 
 <div class="toast-container" id="toast-container"></div>
 
-<script src="assets/js/pages/settings-2.js?v=1"></script>
+<script src="assets/js/pages/settings-2.js?v=fb4d25ac8b9d"></script>
+<script src="assets/js/pages/marketing-preferences.js?v=1"></script>
 </body>
 </html>

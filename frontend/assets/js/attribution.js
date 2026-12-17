@@ -23,7 +23,7 @@
     try {
       if (navigator.doNotTrack === "1" || navigator.doNotTrack === "yes" || global.doNotTrack === "1") return true;
       if (navigator.globalPrivacyControl === true) return true;
-      if (localStorage.getItem("jxa_analytics_opt_out") === "1") return true;
+      if (localStorage.getItem("jxa_analytics_opt_out") !== "0") return true;
     } catch (_) {}
     return false;
   }
@@ -61,6 +61,7 @@
       const utmMedium = sanitizeVal(params.get("utm_medium"), 64);
       const utmCampaign = sanitizeVal(params.get("utm_campaign"), 100);
       const utmContent = sanitizeVal(params.get("utm_content"), 100);
+      const utmTerm = sanitizeVal(params.get("utm_term"), 80);
       const referrerDomain = extractExternalReferrerDomain(typeof document !== "undefined" ? document.referrer : "");
 
       if (!utmSource && !utmMedium && !utmCampaign && !utmContent && !referrerDomain) {

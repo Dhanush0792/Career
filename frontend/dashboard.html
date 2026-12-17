@@ -31,6 +31,7 @@
 .pr-row:hover { background:rgba(99,91,255,0.28); color:#FFFFFF; }
 .pr-row-arrow { color:#9AA7B8; font-family:var(--jxa-font-mono); font-size:12px; }
 .pr-row:hover .pr-row-arrow { color:#FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .pr-row { animation:none; } }
 </style>
 </head>
 <body class="jxa-workspace">
@@ -230,8 +231,8 @@
   </div>
 </div>
 
-<div id="jxa-tip" role="tooltip"></div>
+<div id="jxa-tip" role="tooltip" hidden></div>
 
-<script src="assets/js/pages/dashboard.js?v=1"></script>
+<script src="assets/js/pages/dashboard.js?v=72d31a94e4c2"></script>
 </body>
 </html>

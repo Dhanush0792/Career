@@ -3,6 +3,8 @@
 // Communication with the extension goes strictly via chrome.runtime.sendMessage(extId, ...)
 // which Chrome restricts to externally_connectable exact origins.
 let _jobxapplyExtensionId = '';
+// Add the verified Edge Add-ons ID here before allowing the signed build to exchange account data.
+const jobxapplyTrustedExtensionIds = new Set(["knilojmcoopohbcnkclbikgfcnbblhnl"]);
 if (typeof window !== 'undefined') {
   window.addEventListener('jobxapply:pongExtension', (e) => {
     if (e?.detail?.extensionId) {
@@ -18,11 +20,11 @@ if (typeof window !== 'undefined') {
 
 function sendToJobXApplyExtension(type, payload = {}, cb = null) {
   try {
-    if (!_jobxapplyExtensionId || typeof chrome === 'undefined' || !chrome?.runtime?.sendMessage) {
+    if (!jobxapplyTrustedExtensionIds.has(_jobxapplyExtensionId) || typeof chrome === 'undefined' || !chrome?.runtime?.sendMessage) {
       if (typeof cb === 'function') cb(null);
       return false;
     }
-    chrome.runtime.sendMessage(_jobxapplyExtensionId, { type, ...payload }, (res) => {
+    chrome.runtime.sendMessage(_jobxapplyExtensionId, { type, ...payload, ...(type === "jobxapply:ping" ? {} : { webToken: getEffectiveAuthToken() }) }, (res) => {
       if (chrome.runtime.lastError) {
         if (typeof cb === 'function') cb(null);
         return;
@@ -56,7 +58,8 @@ function sendToJobXApplyExtension(type, payload = {}, cb = null) {
 // ─── Local Storage Migration ───────────────────────────────────────────────
 (function() {
   if (typeof localStorage === 'undefined') return;
-  const legacyKeys = ['token', 'passcode', 'local_profile', 'local_profiles', 'active_profile_id', 'local_state', 'applications', 'role'];
+  try { localStorage.removeItem('jxa_passcode'); localStorage.removeItem('ch_passcode'); } catch (_) {}
+  const legacyKeys = ['token', 'local_profile', 'local_profiles', 'active_profile_id', 'local_state', 'applications', 'role'];
   legacyKeys.forEach(k => {
     const val = localStorage.getItem('ch_' + k);
     if (val && !localStorage.getItem('jxa_token')) { // Fix ch_ to jxa_ migration key check
@@ -64,6 +67,46 @@ function sendToJobXApplyExtension(type, payload = {}, cb = null) {
     }
   });
 })();
+
+function purgeLegacyLocalPasscode() {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('jxa_passcode');
+      localStorage.removeItem('ch_passcode');
+    }
+  } catch (_) {}
+}
+
+function getSessionPasscode() {
+  purgeLegacyLocalPasscode();
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      return sessionStorage.getItem('jxa_passcode') || '';
+    }
+  } catch (_) {}
+  return '';
+}
+
+function setSessionPasscode(val) {
+  purgeLegacyLocalPasscode();
+  const clean = typeof val === 'string' ? val : String(val || '');
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      if (clean) sessionStorage.setItem('jxa_passcode', clean);
+      else sessionStorage.removeItem('jxa_passcode');
+    }
+  } catch (_) {}
+  return clean;
+}
+
+function clearSessionPasscode() {
+  purgeLegacyLocalPasscode();
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem('jxa_passcode');
+    }
+  } catch (_) {}
+}
 
 const SYNC_API = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || 
                   window.location.hostname === '127.0.0.1' || 
@@ -262,6 +305,7 @@ function triggerSessionLogout(reason = 'logged_out', navigate = true) {
     };
     clearAuthKeys(localStorage);
     clearAuthKeys(sessionStorage);
+    clearSessionPasscode();
     if (typeof window !== 'undefined' && window.supabaseClient?.auth?.signOut) {
       window.supabaseClient.auth.signOut().catch(() => {});
     }
@@ -282,7 +326,6 @@ function triggerSessionLogout(reason = 'logged_out', navigate = true) {
       window.dispatchEvent(new CustomEvent("jobxapply:authReady", {
         detail: { paired: false, email: "" }
       }));
-      sendToJobXApplyExtension("jobxapply:saveAuth", { token: "", email: "" });
     } catch(e) {}
   }
 
@@ -500,15 +543,6 @@ function requireAuth() {
       connectSSE().catch(() => {});
     }
 
-    // Proactively share authentication session with the extension via externally_connectable channel
-    try {
-      if (typeof window !== 'undefined') {
-        sendToJobXApplyExtension('jobxapply:saveAuth', {
-          token: token,
-          email: (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_user_email')) || ''
-        });
-      }
-    } catch (e) {}
     return true; // Session verified
   }
 }
@@ -540,7 +574,12 @@ requireAuth();
   }
 })();
 
-function logout() {
+async function logout() {
+  try {
+    await Promise.race([ensureFreshAuthToken(), new Promise(resolve => setTimeout(resolve, 2500))]);
+  } catch {
+    // The local website session can still be closed while offline.
+  }
   triggerSessionLogout('logged_out');
 }
 
@@ -657,41 +696,6 @@ async function decryptProfileData(encryptedProfile, passcode) {
   const full = { ...encryptedProfile, ...parsed };
   delete full.encryptedBlob;
   return full;
-}
-
-function showPasscodeModal() {
-  if (document.getElementById('jxa-passcode-modal')) return;
-  const modal = document.createElement('div');
-  modal.id = 'jxa-passcode-modal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(11,16,32,0.92);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;z-index:99999;';
-  modal.innerHTML = `
-    <div style="background:#0F172A;border:1px solid rgba(0,243,255,0.3);border-radius:16px;padding:28px;max-width:420px;width:90%;box-shadow:0 20px 50px rgba(0,0,0,0.6);text-align:center;">
-      <h3 style="font-family:'JetBrains Mono',monospace;color:#00F3FF;margin-bottom:12px;font-size:16px;text-transform:uppercase;">Zero-Knowledge Vault Locked</h3>
-      <p style="font-size:12px;color:rgba(244,247,255,0.7);line-height:1.5;margin-bottom:20px;">
-        Your profile data is protected by client-side 256-bit AES encryption. Enter your Sync Passcode to unlock and decrypt your credentials.
-      </p>
-      <input type="password" id="jxa-modal-passcode-input" placeholder="Enter Sync Passcode" style="width:100%;padding:12px;background:rgba(7,10,24,0.7);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:#fff;font-family:monospace;font-size:14px;margin-bottom:16px;outline:none;">
-      <div style="display:flex;gap:12px;justify-content:center;">
-        <button id="jxa-modal-unlock-btn" style="padding:10px 24px;background:#5B4FE8;color:#fff;border:none;border-radius:8px;font-family:monospace;font-size:12px;font-weight:bold;cursor:pointer;text-transform:uppercase;">Unlock Vault</button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  const input = document.getElementById('jxa-modal-passcode-input');
-  const btn = document.getElementById('jxa-modal-unlock-btn');
-  btn.onclick = async () => {
-    const val = input.value.trim();
-    if (!val) return;
-    localStorage.setItem('jxa_passcode', val);
-    modal.remove();
-    try {
-      await loadProfile();
-      window.location.reload();
-    } catch(e) {
-      alert("Invalid passcode for this vault.");
-    }
-  };
 }
 
 /**
@@ -948,7 +952,7 @@ if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
  */
 async function loadProfile({ preferServer = false } = {}) {
   const token = await ensureFreshAuthToken();
-  const passcode = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_passcode')) || "";
+  const passcode = getSessionPasscode();
   const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
   const headers = {};
   if (token) {
@@ -1219,7 +1223,7 @@ async function _saveProfileImpl(profileData) {
   const submittedLocal = JSON.stringify(localDraft);
   safeSetItem('jxa_local_state', submittedLocal);
   
-  const passcode = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_passcode')) || "";
+  const passcode = getSessionPasscode();
   const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
 
   const encryptedProfiles = {};
@@ -1303,10 +1307,6 @@ async function _saveProfileImpl(profileData) {
       try {
         if (typeof window !== 'undefined') {
           sendToJobXApplyExtension("jobxapply:saveWebProfileToExtension", { profile: cleanProfile, activeProfileId: activeId, version: serverState.version });
-          sendToJobXApplyExtension("jobxapply:saveAuth", {
-            token: token || "",
-            email: localStorage.getItem('jxa_user_email') || cleanProfile.email || ""
-          });
           window.dispatchEvent(new CustomEvent("jobxapply:authReady", {
             detail: { paired: true, email: localStorage.getItem('jxa_user_email') || "" }
           }));
@@ -1336,7 +1336,7 @@ async function setActiveProfile(activeProfileId) {
   const localState = localStorage.getItem('jxa_local_state');
   const knownVersion = localState ? (JSON.parse(localState).version || 0) : 0;
   
-  const passcode = localStorage.getItem('jxa_passcode') || "";
+  const passcode = getSessionPasscode();
   const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
   
   let localProfilesRaw = localStorage.getItem('jxa_local_profiles');
@@ -1522,7 +1522,7 @@ async function connectSSE() {
   _sseConnectingPromise = (async () => {
     try {
       const token = await ensureFreshAuthToken();
-      const passcode = localStorage.getItem('jxa_passcode') || "";
+      const passcode = getSessionPasscode();
       if (!token && !passcode) return null;
 
       // Step 1: Obtain a short-lived one-time SSE ticket via authenticated POST
@@ -1584,7 +1584,7 @@ async function connectSSE() {
         document.dispatchEvent(new CustomEvent('jobxapply:offline'));
         source.close();
         if (_activeSSE === source) _activeSSE = null;
-        if (localStorage.getItem('jxa_token') || localStorage.getItem('jxa_passcode')) {
+        if (localStorage.getItem('jxa_token') || getSessionPasscode()) {
           setTimeout(connectSSE, 5000); // Auto-reconnect after 5 seconds if authenticated
         }
       });
@@ -2038,11 +2038,11 @@ function renderNav(container, activePage) {
           <span class="jxa-ws-tier-badge">${tier}</span>
           <div class="jxa-dropdown" id="jxa-account-dd">
             <button type="button" class="jxa-dropdown-trigger jxa-ws-av-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
-              <span class="jxa-ws-av">${userInitial}</span>
-              <span>&#9662;</span>
+              <span class="jxa-ws-av" aria-hidden="true"></span>
+              <svg aria-hidden="true" width="8" height="5" viewBox="0 0 8 5"><path fill="currentColor" d="M0 0h8L4 5z"/></svg>
             </button>
             <div class="jxa-dropdown-menu" role="menu">
-              <div style="padding:8px 12px 6px;font-size:12px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${userEmail}</div>
+              <div class="jxa-ws-account-email" style="padding:8px 12px 6px;font-size:12px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
               <div class="jxa-dropdown-divider"></div>
               <a href="profile-setup.html" class="jxa-dropdown-item" role="menuitem">Career Profile</a>
               <a href="settings.html" class="jxa-dropdown-item" role="menuitem">Settings &amp; Billing</a>
@@ -2061,6 +2061,11 @@ function renderNav(container, activePage) {
         </div>
       </div>
     `;
+
+    const accountButton = container.querySelector('.jxa-ws-av-btn');
+    accountButton.setAttribute('aria-label', `${userInitial} account menu`);
+    accountButton.querySelector('.jxa-ws-av').textContent = userInitial;
+    container.querySelector('.jxa-ws-account-email').textContent = userEmail;
 
     container.querySelectorAll('.jxa-dropdown').forEach(dd => {
       const btn = dd.querySelector('.jxa-dropdown-trigger');
@@ -2332,14 +2337,6 @@ function getRole() {
   return 'user';
 }
 
-/**
- * Set the current user's role.
- * @param {string} role - 'admin' | 'user'
- */
-function setRole(role) {
-  localStorage.setItem('jxa_role', role);
-}
-
 const ADMIN_NAV_ITEMS = [
   { label: 'Overview',     href: 'index.html' },
   { label: 'Users',        href: 'users.html' },
@@ -2534,7 +2531,7 @@ function showPasscodeModal() {
         }
       }
       
-      localStorage.setItem('jxa_passcode', passcode);
+      setSessionPasscode(passcode);
       modal.remove();
       window.location.reload();
     } catch (e) {
@@ -4242,13 +4239,30 @@ function ensureReceiptComponent() {
 
 function JobXApplyTrackFunnel(eventName, metadata = {}) {
   try {
+    if (
+      window.doNotTrack === '1' ||
+      navigator.doNotTrack === '1' ||
+      navigator.doNotTrack === 'yes' ||
+      navigator.globalPrivacyControl === true ||
+      localStorage.getItem('jxa_analytics_opt_out') !== '0'
+    ) {
+      return;
+    }
+    if (window.JobXApplyAnalytics && typeof window.JobXApplyAnalytics.sendBackendEvent === 'function') {
+      window.JobXApplyAnalytics.sendBackendEvent(eventName, metadata);
+      return;
+    }
     const token = getEffectiveAuthToken();
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
+    const safeMeta = {};
+    for (const k of ['path', 'referrerHost', 'featureKey', 'category', 'label', 'value', 'plan', 'tier', 'source', 'page']) {
+      if (metadata && metadata[k] !== undefined && metadata[k] !== null) safeMeta[k] = metadata[k];
+    }
     fetch(`${SYNC_API}/analytics/event`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ eventName, source: window.location.pathname, metadata })
+      body: JSON.stringify({ eventName, source: window.location.pathname, metadata: safeMeta })
     }).catch(() => {});
   } catch (e) {}
 }
@@ -4258,6 +4272,29 @@ const JobXApplyPaywall = {
     const title = opts.title || 'Upgrade to JobXApply Pro';
     const message = opts.message || 'You have reached a Free plan limit. Upgrade for unlimited access for 30 days.';
     const featureKey = opts.featureKey || 'general';
+    const FEATURE_HIGHLIGHTS = {
+      ats_match: [
+        'Unlimited ATS / JD keyword matches for 30 days',
+        'Full missing-keyword and section readability breakdown',
+        'One-time ₹199 pass — no automatic renewal'
+      ],
+      resume_export: [
+        'Unlimited tailored Resume PDFs & editable LaTeX (.tex) export',
+        'All 16 resume templates & up to 25 saved drafts',
+        'One-time ₹199 pass — no automatic renewal'
+      ],
+      cover_letter: [
+        'Unlimited tailored Cover Letters across all 10 templates',
+        'Editable LaTeX (.tex), PDF & text exports',
+        'One-time ₹199 pass — no automatic renewal'
+      ],
+      general: [
+        'Unlimited ATS matches, Resume PDFs & Cover Letters',
+        'All 16 resume & 10 cover letter templates + LaTeX export',
+        'One-time ₹199 pass for 30 days — no automatic renewal'
+      ]
+    };
+    const highlights = FEATURE_HIGHLIGHTS[featureKey] || FEATURE_HIGHLIGHTS.general;
     JobXApplyTrackFunnel('paywall_shown', { featureKey });
 
     if (document.getElementById('jxa-paywall-modal') || JobXApplyCheckout.isBusy()) return;
@@ -4386,6 +4423,7 @@ function clearAccountEntitlementCache() {
     const prevEmail = (localStorage.getItem('jxa_last_entitlement_email') || '').trim().toLowerCase();
     if (prevEmail && currentEmail && prevEmail !== currentEmail) {
       clearAccountEntitlementCache();
+      clearSessionPasscode();
       [
         'jxa_local_profile', 'jxa_local_profiles', 'jxa_local_state', 'jxa_profile_cache',
         'jxa_active_profile_id', 'jxa_applications', 'jxa_tracker_pending', 'jxa_tracker_dirty',
@@ -4401,6 +4439,10 @@ function clearAccountEntitlementCache() {
 })();
 
 if (typeof window !== 'undefined') {
+  window.getSessionPasscode = getSessionPasscode;
+  window.setSessionPasscode = setSessionPasscode;
+  window.clearSessionPasscode = clearSessionPasscode;
+  window.showPasscodeModal = showPasscodeModal;
   window.ensureRazorpaySDK = ensureRazorpaySDK;
   window.ensureFreshAuthToken = ensureFreshAuthToken;
   window.JobXApplyCheckout = JobXApplyCheckout;
@@ -4413,6 +4455,10 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     requireAuth,
     logout,
+    getSessionPasscode,
+    setSessionPasscode,
+    clearSessionPasscode,
+    showPasscodeModal,
     loadProfile,
     saveProfile,
     setActiveProfile,

@@ -449,7 +449,7 @@ body.jxa-sidebar-mobile-open .jxa-ws-backdrop { display: block; }
 .um .r { font-size: 13px; }
 .um .r div { display: flex; justify-content: space-between; margin-bottom: 5px; color: var(--mut); }
 .um b { font-weight: 500; color: var(--ink); }
-.um .inf { color: var(--ok); font-weight: 500; }
+.um .inf { color: #087838; font-weight: 500; }
 
 .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 4px; }
 .heat i { aspect-ratio: 1; border-radius: 4px; background: #F0F3F8; transition: transform 0.2s; }

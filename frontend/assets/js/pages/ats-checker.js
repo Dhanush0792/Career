@@ -543,6 +543,7 @@ runBtn.addEventListener('click', async () => {
     updateStatus(score === null ? "Analysis complete · Limited job criteria" : `Analysis complete · ${score}% estimated compatibility`);
     if (placeholderPanel) placeholderPanel.style.display = 'none';
     resultsPanel.style.display = 'flex';
+    window.JobXApplyAnalytics?.trackToolUse('ats-checker');
     resultsPanel.scrollIntoView({ block: 'start' });
 
   } catch (err) {
@@ -626,6 +627,53 @@ function switchAtsView(view) {
   }
 }
 
+function renderHighlightedKeywords(pane, rawText, entries) {
+  if (!pane) return;
+  const text = String(rawText || '');
+  if (!text) {
+    pane.textContent = '';
+    return;
+  }
+  const byKey = new Map();
+  for (const entry of entries) {
+    const kw = String((entry && entry.kw) || '').trim();
+    if (kw.length < 2) continue;
+    const lower = kw.toLowerCase();
+    if (!byKey.has(lower)) {
+      byKey.set(lower, { ...entry, kw });
+    }
+  }
+  const deduped = Array.from(byKey.values()).sort((a, b) => b.kw.length - a.kw.length);
+  if (!deduped.length) {
+    pane.textContent = text;
+    return;
+  }
+  const pattern = deduped.map(e => escapeRegex(e.kw)).join('|');
+  const regex = new RegExp(`\\b(${pattern})\\b`, 'gi');
+  const frag = document.createDocumentFragment();
+  let lastIndex = 0;
+  let match;
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const matchedText = match[0];
+    const meta = byKey.get(matchedText.toLowerCase());
+    const mark = document.createElement('mark');
+    mark.className = meta ? meta.cls : 'kw-hit';
+    if (meta && meta.title) mark.title = meta.title;
+    if (meta && meta.includeDataKeyword) mark.setAttribute('data-keyword', matchedText);
+    mark.textContent = matchedText;
+    frag.appendChild(mark);
+    lastIndex = match.index + matchedText.length;
+    if (match[0].length === 0) regex.lastIndex++;
+  }
+  if (lastIndex < text.length) {
+    frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+  pane.replaceChildren(frag);
+}
+
 function renderSideBySideVisualizer(jdRaw, resumeRaw, matchedKeywords, missingKeywords) {
   const jdPane = document.getElementById('visualizer-jd-content');
   const resumePane = document.getElementById('visualizer-resume-content');
@@ -641,35 +689,20 @@ function renderSideBySideVisualizer(jdRaw, resumeRaw, matchedKeywords, missingKe
   jdCountEl.textContent = `${totalKeywords} Target Keywords`;
   resumeCountEl.textContent = `${totalMatched} Matched Occurrences`;
 
-  // Sort keywords by length descending so longer compound terms match first
+  // Sort keywords by length descending so longer compound terms match first in a single pass
   const sortedMatched = [...(matchedKeywords || [])].sort((a, b) => b.length - a.length);
   const sortedMissing = [...(missingKeywords || [])].sort((a, b) => b.length - a.length);
 
-  // Highlight Job Description text
-  let highlightedJd = escapeHtml(jdRaw);
-  sortedMatched.forEach(kw => {
-    if (!kw || kw.length < 2) return;
-    const escaped = escapeRegex(escapeHtml(kw));
-    const regex = new RegExp(`\\b(${escaped})\\b`, 'gi');
-    highlightedJd = highlightedJd.replace(regex, '<mark class="kw-hit" title="Matched in Resume" data-keyword="$1">$1</mark>');
-  });
-  sortedMissing.forEach(kw => {
-    if (!kw || kw.length < 2) return;
-    const escaped = escapeRegex(escapeHtml(kw));
-    const regex = new RegExp(`\\b(${escaped})\\b`, 'gi');
-    highlightedJd = highlightedJd.replace(regex, '<mark class="kw-miss" title="Missing from Resume">$1</mark>');
-  });
-  jdPane.innerHTML = highlightedJd;
+  // Single-pass highlight for Job Description text (matched + missing together)
+  renderHighlightedKeywords(jdPane, jdRaw, [
+    ...sortedMatched.map(kw => ({ kw, cls: 'kw-hit', title: 'Matched in Resume', includeDataKeyword: true })),
+    ...sortedMissing.map(kw => ({ kw, cls: 'kw-miss', title: 'Missing from Resume', includeDataKeyword: false }))
+  ]);
 
-  // Highlight Resume text with matched keywords
-  let highlightedResume = escapeHtml(resumeRaw);
-  sortedMatched.forEach(kw => {
-    if (!kw || kw.length < 2) return;
-    const escaped = escapeRegex(escapeHtml(kw));
-    const regex = new RegExp(`\\b(${escaped})\\b`, 'gi');
-    highlightedResume = highlightedResume.replace(regex, '<mark class="kw-hit" data-keyword="$1" title="Matched in Job Description">$1</mark>');
-  });
-  resumePane.innerHTML = highlightedResume;
+  // Single-pass highlight for Resume text with matched keywords
+  renderHighlightedKeywords(resumePane, resumeRaw,
+    sortedMatched.map(kw => ({ kw, cls: 'kw-hit', title: 'Matched in Job Description', includeDataKeyword: true }))
+  );
 }
 
 function escapeRegex(string) {

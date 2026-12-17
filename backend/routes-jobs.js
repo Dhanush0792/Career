@@ -31,25 +31,30 @@ function fetchAdzunaJobs(appId, appKey, what, where) {
     const whereParam = where ? `&where=${encodeURIComponent(where)}` : "";
     const url = `https://api.adzuna.com/v1/api/jobs/in/search/1?app_id=${appId}&app_key=${appKey}&results_per_page=15${whatParam}${whereParam}&content-type=application/json`;
 
-    http.get(url, (res) => {
+    http.get(url, { signal: AbortSignal.timeout(6000) }, (res) => {
       let data = "";
-      res.on("data", (chunk) => { data += chunk; });
+      res.setEncoding("utf8");
+      res.on("data", chunk => {
+        data += chunk;
+        if (data.length > 512 * 1024) res.destroy(new Error("Job feed response too large"));
+      });
+      res.once("error", reject);
       res.on("end", () => {
         try {
           if (res.statusCode === 200) {
             const parsed = JSON.parse(data);
             const results = (parsed.results || []).map((job, idx) => ({
               id: job.id || "adz_" + idx + "_" + Date.now(),
-              title: job.title || "Software Developer",
-              company: job.company?.display_name || "Tech Company",
-              location: job.location?.display_name || "India",
+              title: job.title || "Title undisclosed",
+              company: job.company?.display_name || "Company undisclosed",
+              location: job.location?.display_name || "Location undisclosed",
               salary: job.salary_min && job.salary_max 
                 ? `₹${job.salary_min.toLocaleString()} - ₹${job.salary_max.toLocaleString()}`
                 : "Salary details undisclosed",
               description: job.description || "No description provided.",
               portal: "Adzuna",
               url: job.redirect_url || "https://jobxapply.netlify.app/portals.html",
-              postedAt: job.created ? new Date(job.created).toLocaleDateString() : "Recently"
+              postedAt: job.created ? new Date(job.created).toLocaleDateString() : "Date undisclosed"
             }));
             resolve(results);
           } else {
@@ -66,20 +71,18 @@ function fetchAdzunaJobs(appId, appKey, what, where) {
 }
 
 module.exports = async function handleJobsSearch(req, res, urlObj) {
-  const q = urlObj.searchParams.get("q") || "";
-  const l = urlObj.searchParams.get("l") || "";
+  const q = (urlObj.searchParams.get("q") || "").slice(0, 160);
+  const l = (urlObj.searchParams.get("l") || "").slice(0, 160);
 
-  require("dotenv").config();
   const adzunaAppId = process.env.ADZUNA_APP_ID;
   const adzunaAppKey = process.env.ADZUNA_APP_KEY;
 
   if (adzunaAppId && adzunaAppKey) {
     try {
-      console.log(`Querying Adzuna for: what='${q}', where='${l}'`);
       const jobs = await fetchAdzunaJobs(adzunaAppId, adzunaAppKey, q, l);
       return sendJson(res, 200, { ok: true, jobs });
-    } catch (err) {
-      console.error("Adzuna fetch failed, falling back to local DB:", err.message);
+    } catch {
+      console.warn(JSON.stringify({ event: "job_feed_unavailable" }));
     }
   }
 

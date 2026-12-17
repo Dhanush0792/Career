@@ -10,15 +10,18 @@ import "./cover-letter-content.js";
   // ── 1. Role Summaries & Pitches Library ────────────────────────────────────
   function escapeLatex(str) {
     if (!str) return '';
-    const cleanStr = String(str).replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, '');
-    return cleanStr
-      .replace(/\\/g, '\\textbackslash{}')
-      .replace(/([&%$#_{}])/g, '\\$1')
-      .replace(/\^/g, '\\textasciicircum{}')
-      .replace(/~/g, '\\textasciitilde{}')
-      .replace(/</g, '\\textless{}')
-      .replace(/>/g, '\\textgreater{}')
-      .replace(/\n/g, ' ');
+    const escapeMap = {
+      '\\': '\\textbackslash{}',
+      '^': '\\textasciicircum{}',
+      '~': '\\textasciitilde{}',
+      '<': '\\textless{}',
+      '>': '\\textgreater{}',
+      '\n': ' '
+    };
+    return String(str)
+      .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '')
+      .replace(/[\u2600-\u27BF]|[\u{1F300}-\u{1FAFF}]/gu, '')
+      .replace(/[\\&%$#_{}~^<>\n]/g, char => escapeMap[char] ?? ('\\' + char));
   }
 
   const TEMPLATE_METADATA = [

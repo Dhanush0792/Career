@@ -1,11 +1,38 @@
 if(typeof requireAuth === 'function') requireAuth();
 if(typeof renderNav === 'function') renderNav(document.getElementById('main-nav'), 'settings.html');
 
+function readPasscodeSession() {
+  if (typeof getSessionPasscode === 'function') return getSessionPasscode();
+  try { localStorage.removeItem('jxa_passcode'); } catch (_) {}
+  try { return sessionStorage.getItem('jxa_passcode') || ''; } catch (_) { return ''; }
+}
+
+function writePasscodeSession(val) {
+  if (typeof setSessionPasscode === 'function') return setSessionPasscode(val);
+  try { localStorage.removeItem('jxa_passcode'); } catch (_) {}
+  try {
+    if (val) sessionStorage.setItem('jxa_passcode', val);
+    else sessionStorage.removeItem('jxa_passcode');
+  } catch (_) {}
+}
+
+function removePasscodeSession() {
+  if (typeof clearSessionPasscode === 'function') clearSessionPasscode();
+  else {
+    try { localStorage.removeItem('jxa_passcode'); } catch (_) {}
+    try { sessionStorage.removeItem('jxa_passcode'); } catch (_) {}
+  }
+}
+
 function showToast(msg, type='success') {
   const container = document.getElementById('toast-container');
+  if (!container) return;
   const toast = document.createElement('div');
   toast.className = 'toast';
-  toast.innerHTML = `<span style="color:${type==='error'?'#FF8A3D':'#15BE53'}">•</span> ${msg}`;
+  const dot = document.createElement('span');
+  dot.style.color = type === 'error' ? '#FF8A3D' : '#15BE53';
+  dot.textContent = '•';
+  toast.append(dot, document.createTextNode(' ' + String(msg == null ? '' : msg)));
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
 }
@@ -266,7 +293,7 @@ async function savePasscode() {
   if(p1 !== p2) return showToast('Keys do not match', 'error');
   
   showToast('Updating Sync Key & re-encrypting data...');
-  localStorage.setItem('jxa_passcode', p1);
+  writePasscodeSession(p1);
   
   try {
     const state = await loadProfile();
@@ -314,13 +341,22 @@ async function exportProfile() {
   }
 }
 
+function csvCell(val) {
+  let s = String(val == null ? '' : val);
+  if (/^(?:[=+\-@\t\r]| +[=+\-@])/.test(s)) {
+    s = "'" + s;
+  }
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
 function exportApps() {
   const data = localStorage.getItem('jxa_applications') || '[]';
-  const apps = JSON.parse(data);
-  if(apps.length === 0) return showToast('No tracked applications to export', 'error');
+  let apps = [];
+  try { apps = JSON.parse(data); } catch (_) { apps = []; }
+  if(!Array.isArray(apps) || apps.length === 0) return showToast('No tracked applications to export', 'error');
   
   const headers = ['Company', 'Role', 'Status', 'Date Applied'];
-  const rows = apps.map(a => `"${a.company}","${a.role}","${a.status}","${a.dateApplied}"`);
+  const rows = apps.map(a => [a?.company, a?.role, a?.status, a?.dateApplied].map(csvCell).join(','));
   const csv = [headers.join(','), ...rows].join('\n');
   
   const blob = new Blob([csv], { type: 'text/csv' });
@@ -358,7 +394,7 @@ function factoryReset() {
 function togglePasscodeVisibility() {
   const el = document.getElementById('disp-passcode');
   const btn = document.getElementById('btn-toggle-key');
-  const passcode = localStorage.getItem('jxa_passcode') || "";
+  const passcode = readPasscodeSession();
   if (el.textContent.includes('•')) {
     el.textContent = passcode || "(Not set)";
     btn.textContent = 'Hide';
@@ -369,7 +405,7 @@ function togglePasscodeVisibility() {
 }
 
 function copyPasscodeToClipboard() {
-  const passcode = localStorage.getItem('jxa_passcode') || "";
+  const passcode = readPasscodeSession();
   if (!passcode) return showToast("No Sync Key set yet.", "error");
   navigator.clipboard.writeText(passcode).then(() => {
     showToast("Sync Key copied!");
@@ -433,8 +469,9 @@ async function toggleAnalyticsConsent(checkbox) {
 }
 
 function disconnectExtensionSession() {
-  localStorage.removeItem('jxa_passcode');
-  localStorage.removeItem('jxa_sync_passcode');
+  removePasscodeSession();
+  try { localStorage.removeItem('jxa_sync_passcode'); } catch (_) {}
+  try { sessionStorage.removeItem('jxa_sync_passcode'); } catch (_) {}
   showToast('Local extension sync keys cleared from this browser.');
 }
 
@@ -472,6 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSettings();
   loadPrivacyConsentState();
 });
+
 
 document.addEventListener("DOMContentLoaded", function () {
   var analyticsChk = document.getElementById("chk-settings-analytics");

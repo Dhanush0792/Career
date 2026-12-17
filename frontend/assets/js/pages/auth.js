@@ -1,3 +1,17 @@
+function sanitizeAuthRedirectTarget(rawTarget) {
+  const trimmed = String(rawTarget || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('//') || trimmed.includes('\\') || /[\r\n\x00-\x1f]/.test(trimmed)) return '';
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return '';
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    if (parsed.origin === window.location.origin && (parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
+      return parsed.pathname + parsed.search + parsed.hash;
+    }
+  } catch (_) {}
+  return '';
+}
+
 // Redirect already-authenticated users cleanly
 (function() {
   const params = new URLSearchParams(window.location.search);
@@ -19,16 +33,7 @@
           }
         }
         if (isUsable || refreshToken) {
-          const redir = params.get('redirect');
-          let safeRedir = null;
-          if (redir && !redir.trim().startsWith('//') && !redir.includes('\\')) {
-            try {
-              const parsed = new URL(redir, window.location.origin);
-              if (parsed.origin === window.location.origin && (parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
-                safeRedir = parsed.pathname + parsed.search + parsed.hash;
-              }
-            } catch (_) {}
-          }
+          const safeRedir = sanitizeAuthRedirectTarget(params.get('redirect') || params.get('next') || '');
           window.location.replace(safeRedir || 'dashboard.html');
           return;
         }
@@ -72,12 +77,20 @@ function handleGoogleLogin() {
 
   const currentParams = new URLSearchParams(window.location.search);
   const source = currentParams.get('source') || currentParams.get('origin') || '';
-  const nextTarget = currentParams.get('next') || '';
-  if (nextTarget) sessionStorage.setItem('jxa_auth_next', nextTarget);
+  const nextTarget = sanitizeAuthRedirectTarget(currentParams.get('next') || currentParams.get('redirect') || '');
+  const planIntent = currentParams.get('plan') || '';
+  if (planIntent) sessionStorage.setItem('jxa_auth_plan', planIntent);
+  if (window.JobXApplyAnalytics) window.JobXApplyAnalytics.sendBackendEvent('registration_started', { plan: planIntent || 'free' });
+  if (nextTarget) {
+    sessionStorage.setItem('jxa_auth_next', nextTarget);
+  } else if (currentParams.has('next') || currentParams.has('redirect')) {
+    sessionStorage.removeItem('jxa_auth_next');
+  }
 
   let queryPairs = [];
   if (source) queryPairs.push(`source=${encodeURIComponent(source)}`);
   if (nextTarget) queryPairs.push(`next=${encodeURIComponent(nextTarget)}`);
+  if (planIntent) queryPairs.push(`plan=${encodeURIComponent(planIntent)}`);
   const callbackUrl = window.location.origin + '/auth-callback.html' + (queryPairs.length ? `?${queryPairs.join('&')}` : '');
 
   supabaseClient.auth.signInWithOAuth({

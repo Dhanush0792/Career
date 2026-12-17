@@ -20,8 +20,8 @@
     .jxa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:99px;background:#635BFF;color:#fff !important;font:500 14.5px "Geist",system-ui,sans-serif;border:0;cursor:pointer;text-decoration:none !important;transition:background .15s,transform .15s}
     .jxa-btn:hover{background:#5249F0}
     .jxa-btn.g{background:none;color:#0A2540 !important}.jxa-btn.g:hover{background:rgba(10,37,64,.05)}
-    .jxa-mega{position:fixed;left:0;right:0;top:76px;pointer-events:none;z-index:59;opacity:0;transition:opacity .18s}
-    .jxa-mega.o{opacity:1;pointer-events:auto}
+    .jxa-mega{position:fixed;left:0;right:0;top:76px;pointer-events:none;z-index:59;opacity:0;visibility:hidden;transition:opacity .18s}
+    .jxa-mega.o{opacity:1;visibility:visible;pointer-events:auto}
     .jxa-mbg{position:absolute;top:8px;background:#fff;border-radius:20px;box-shadow:0 50px 100px -20px rgba(50,50,93,.25),0 30px 60px -30px rgba(0,0,0,.3),0 0 0 1px #E3E8EE;overflow:hidden;transition:transform .28s cubic-bezier(.2,1,.2,1),width .28s cubic-bezier(.2,1,.2,1),height .28s cubic-bezier(.2,1,.2,1);font-family:"Geist",system-ui,sans-serif}
     .jxa-mp{position:absolute;top:0;left:0;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s}
     .jxa-mp.on{opacity:1;pointer-events:auto}
@@ -36,7 +36,7 @@
     .jxa-mob-drawer{display:none;position:fixed;inset:76px 0 0 0;background:#fff;z-index:58;padding:20px;overflow-y:auto;border-top:1px solid #E3E8EE;font-family:"Geist",sans-serif}
     .jxa-mob-drawer.open{display:block}
     @media(max-width:860px){
-      .jxa-lk,.jxa-cta .g{display:none}
+      .jxa-lk,.jxa-cta .g,.jxa-mega{display:none}
       .jxa-mob-btn{display:inline-flex;align-items:center;gap:6px}
       .jxa-bar{padding:0 18px}
     }
