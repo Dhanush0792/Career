@@ -951,6 +951,8 @@ if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
  * Returns the normalized state object: { profile, version, updatedAt, origin }
  */
 async function loadProfile({ preferServer = false } = {}) {
+  const requestedDraft = localStorage.getItem('jxa_local_state');
+  const ownerEmail = localStorage.getItem('jxa_user_email');
   const token = await ensureFreshAuthToken();
   const passcode = getSessionPasscode();
   const passcodeHash = passcode ? await generatePasscodeHash(passcode) : "";
@@ -997,14 +999,28 @@ async function loadProfile({ preferServer = false } = {}) {
         state.activeProfileId = activeId;
       }
       
-      // An unacknowledged local draft is never uploaded or replaced during a read.
+      if (localStorage.getItem('jxa_user_email') !== ownerEmail) return null;
+      const currentDraft = localStorage.getItem('jxa_local_state');
       let localDraft = null;
-      try { localDraft = JSON.parse(localStorage.getItem('jxa_local_state') || 'null'); } catch (_) {}
-      if (localDraft?.pending && (!preferServer || state.profile?.encryptedBlob)) {
+      try { localDraft = JSON.parse(currentDraft || 'null'); } catch (_) {}
+      // A fetch started before a local write or a newer read cannot replace its state.
+      if (currentDraft !== requestedDraft || (localDraft?.version ?? 0) > state.version) return localDraft;
+      const alreadySaved = localDraft?.pending && sameSyncedProfile(localDraft, state);
+      if (localDraft?.pending && !alreadySaved && (!preferServer || state.profile?.encryptedBlob)) {
         const conflict = localDraft.version !== state.version;
-        if (conflict) profileSyncIssue = { state: 'error', label: 'Sync conflict' };
+        profileSyncIssue = conflict ? { state: 'error', label: 'Sync conflict' } : null;
         updatePendingSyncTopbarState();
         return { ...localDraft, syncStatus: conflict ? 'conflict' : 'pending' };
+      }
+      if (alreadySaved) {
+        // The server already has the full draft, even if the save response never arrived.
+        // Keep local-only fields while recording the confirmed cloud revision.
+        safeSetItem('jxa_local_state', JSON.stringify({
+          ...localDraft, version: state.version, pending: false, origin: 'server'
+        }));
+        profileSyncIssue = null;
+        updatePendingSyncTopbarState();
+        return { ...localDraft, version: state.version, pending: false, origin: 'server' };
       }
       safeSetItem('jxa_local_profile', JSON.stringify(state.profile || {}));
       safeSetItem('jxa_local_profiles', JSON.stringify(profiles));
@@ -1154,6 +1170,24 @@ function hasPendingCloudSync() {
 
 let profileSyncIssue = null;
 
+function sameSyncedProfile(draft, cloud) {
+  if (!Number.isSafeInteger(cloud.version) || cloud.version < draft.version ||
+      draft.activeProfileId !== cloud.activeProfileId || !draft.profiles || !cloud.profiles) return false;
+  const localIds = Object.keys(draft.profiles).sort();
+  const cloudIds = Object.keys(cloud.profiles).sort();
+  if (!localIds.length || JSON.stringify(localIds) !== JSON.stringify(cloudIds)) return false;
+  const canonical = value => JSON.stringify(value, (_key, item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    return Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]));
+  });
+  return localIds.every(id => {
+    const local = draft.profiles[id];
+    const remote = cloud.profiles[id];
+    return local && remote && !local.encryptedBlob && !remote.encryptedBlob &&
+      canonical(sanitizeProfileForStorage(local)) === canonical(remote);
+  });
+}
+
 function syncFailure(status, code) {
   if (status === 401) return 'Sign in to sync';
   if (status === 409) return 'Sync conflict';
@@ -1192,6 +1226,7 @@ function saveProfile(profileData) {
 }
 
 async function _saveProfileImpl(profileData) {
+  const ownerEmail = localStorage.getItem('jxa_user_email');
   let activeId = (typeof localStorage !== 'undefined' && localStorage.getItem('jxa_active_profile_id')) || "default";
   
   // Cleanse any heavy binary document strings from profileData before storage
@@ -1252,6 +1287,9 @@ async function _saveProfileImpl(profileData) {
   
   const token = await ensureFreshAuthToken();
   const headers = { 'Content-Type': 'application/json' };
+  if (localStorage.getItem('jxa_user_email') !== ownerEmail) {
+    return { ok: false, syncedToCloud: false, localOnly: true, error: 'Account changed during sync' };
+  }
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   } else if (passcodeHash) {
@@ -1265,6 +1303,15 @@ async function _saveProfileImpl(profileData) {
       body: JSON.stringify(payload)
     });
     const result = await res.json().catch(() => ({}));
+    if (localStorage.getItem('jxa_user_email') !== ownerEmail) {
+      return { ok: false, syncedToCloud: false, localOnly: true, error: 'Account changed during sync' };
+    }
+    if (res.status === 409 && localStorage.getItem('jxa_local_state') === submittedLocal) {
+      const reviewed = await loadProfile();
+      if (reviewed?.pending === false && sameSyncedProfile(localDraft, reviewed)) {
+        return { ok: true, syncedToCloud: true, localOnly: false, state: reviewed };
+      }
+    }
     if (res.ok && result.ok && Number.isSafeInteger(result.state?.version)) {
       const serverState = result.state || {};
       const serverProfile = serverState.profiles?.[activeId] || serverState.profile;
@@ -1771,7 +1818,10 @@ async function flushPendingCloudSync() {
         const parsed = JSON.parse(rawState);
         if (parsed && parsed.pending && parsed.profile && parsed.profile.fullName && parsed.profile.email) {
           updatePendingSyncTopbarState('syncing', 'Syncing...');
-          if (profileSyncIssue?.label !== 'Sync conflict') await saveProfile(parsed.profile);
+          const checked = await loadProfile();
+          if (checked?.syncStatus === 'pending' && localStorage.getItem('jxa_local_state') === rawState) {
+            await saveProfile(checked.profile);
+          }
         }
       }
       if (localStorage.getItem('jxa_tracker_pending') === '1') {
