@@ -63,28 +63,41 @@
   // Configured Google Tag Manager / GA4 container ID
   var GA4_MEASUREMENT_ID = "GTM-KTKTNHDM";
 
-  function initGa4(measurementId) {
+  function initGa4(measurementId, consentGranted) {
     if (!measurementId || !/^(?:G|GTM)-[A-Z0-9]{6,16}$/i.test(measurementId)) return;
-    if (window.__jxaGa4Loaded) return;
-    window.__jxaGa4Loaded = true;
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    var isGtm = /^GTM-/i.test(measurementId);
-    if (isGtm) {
-      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-    } else {
-      window.gtag('js', new Date());
-      window.gtag('config', measurementId, {
-        anonymize_ip: true,
-        send_page_view: false
+    if (typeof window.gtag !== 'function') {
+      window.gtag = function () { window.dataLayer.push(arguments); };
+    }
+    if (!window.__jxaGa4Loaded) {
+      window.__jxaGa4Loaded = true;
+      window.gtag('consent', 'default', {
+        analytics_storage: consentGranted ? 'granted' : 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+      var isGtm = /^GTM-/i.test(measurementId);
+      if (isGtm) {
+        window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      } else {
+        window.gtag('js', new Date());
+        window.gtag('config', measurementId, {
+          anonymize_ip: true,
+          send_page_view: false
+        });
+      }
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = isGtm
+        ? 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(measurementId)
+        : 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+      document.head.appendChild(s);
+    } else if (consentGranted) {
+      window.gtag('consent', 'update', {
+        analytics_storage: 'granted'
       });
     }
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = isGtm
-      ? 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(measurementId)
-      : 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
-    document.head.appendChild(s);
   }
 
   var Analytics = {
@@ -94,6 +107,19 @@
     _sentKeys: {},
 
     init: function () {
+      var dnt = (
+        window.doNotTrack === '1' ||
+        navigator.doNotTrack === '1' ||
+        navigator.doNotTrack === 'yes' ||
+        navigator.globalPrivacyControl === true
+      );
+      var optedOut = false;
+      try { optedOut = localStorage.getItem('jxa_analytics_opt_out') === '1'; } catch (e) {}
+
+      if (this.ga4Id && !dnt && !optedOut) {
+        initGa4(this.ga4Id, this.enabled);
+      }
+
       if (!this.enabled) {
         this.maybeShowConsentBanner();
         if (window.console && console.debug) {
@@ -102,7 +128,6 @@
         return;
       }
 
-      if (this.ga4Id) initGa4(this.ga4Id);
       this.sessionId = 's_' + Math.random().toString(36).substring(2, 11);
       this.trackPageView();
 
