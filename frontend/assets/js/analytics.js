@@ -80,13 +80,12 @@
       var isGtm = /^GTM-/i.test(measurementId);
       if (isGtm) {
         window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-      } else {
-        window.gtag('js', new Date());
-        window.gtag('config', measurementId, {
-          anonymize_ip: true,
-          send_page_view: false
-        });
       }
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId, {
+        anonymize_ip: true,
+        send_page_view: false
+      });
       var s = document.createElement('script');
       s.async = true;
       s.src = isGtm
@@ -209,9 +208,8 @@
         referrerHost: refHost || 'direct'
       });
 
-      if (this.ga4Id && Array.isArray(window.dataLayer)) {
-        window.dataLayer.push({
-          event: 'page_view',
+      if (this.ga4Id && typeof window.gtag === 'function') {
+        window.gtag('event', 'page_view', {
           page_path: path,
           page_title: document.title || 'Untitled'
         });
@@ -233,9 +231,8 @@
           label: label || null,
           value: typeof value === 'number' ? value : null
         });
-        if (this.ga4Id && Array.isArray(window.dataLayer)) {
-          window.dataLayer.push({
-            event: action,
+        if (this.ga4Id && typeof window.gtag === 'function') {
+          window.gtag('event', action, {
             event_category: category || 'general',
             event_label: label || undefined,
             value: typeof value === 'number' ? value : undefined
