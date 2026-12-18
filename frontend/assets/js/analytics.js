@@ -40,7 +40,7 @@
 
   var ALLOWED_META_KEYS = {
     path: 1, referrerHost: 1, featureKey: 1, category: 1, label: 1,
-    value: 1, plan: 1, tier: 1, source: 1, page: 1
+    value: 1, plan: 1, tier: 1, source: 1, page: 1, campaignId: 1
   };
 
   function sanitizeMetadata(raw, depth) {
@@ -60,19 +60,49 @@
     return clean;
   }
 
+  // Configured Google Tag Manager / GA4 container ID
+  var GA4_MEASUREMENT_ID = "GTM-KTKTNHDM";
+
+  function initGa4(measurementId) {
+    if (!measurementId || !/^(?:G|GTM)-[A-Z0-9]{6,16}$/i.test(measurementId)) return;
+    if (window.__jxaGa4Loaded) return;
+    window.__jxaGa4Loaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    var isGtm = /^GTM-/i.test(measurementId);
+    if (isGtm) {
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    } else {
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId, {
+        anonymize_ip: true,
+        send_page_view: false
+      });
+    }
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = isGtm
+      ? 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(measurementId)
+      : 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+    document.head.appendChild(s);
+  }
+
   var Analytics = {
     enabled: isConsentGranted(),
+    ga4Id: GA4_MEASUREMENT_ID,
     sessionId: null,
     _sentKeys: {},
 
     init: function () {
       if (!this.enabled) {
+        this.maybeShowConsentBanner();
         if (window.console && console.debug) {
-          console.debug('[JobXApply Analytics] DNT/GPC detected. Analytics deactivated.');
+          console.debug('[JobXApply Analytics] DNT/GPC or missing opt-in. Analytics deactivated.');
         }
         return;
       }
 
+      if (this.ga4Id) initGa4(this.ga4Id);
       this.sessionId = 's_' + Math.random().toString(36).substring(2, 11);
       this.trackPageView();
 
@@ -81,6 +111,61 @@
           Analytics.trackPageView();
         });
       }
+    },
+
+    maybeShowConsentBanner: function () {
+      try {
+        if (
+          window.doNotTrack === '1' ||
+          navigator.doNotTrack === '1' ||
+          navigator.doNotTrack === 'yes' ||
+          navigator.globalPrivacyControl === true
+        ) {
+          return;
+        }
+        var pref = localStorage.getItem('jxa_analytics_opt_out');
+        if (pref === '0' || pref === '1') return;
+        if (document.getElementById('jxa-analytics-consent-banner')) return;
+
+        var banner = document.createElement('div');
+        banner.id = 'jxa-analytics-consent-banner';
+        banner.setAttribute('role', 'dialog');
+        banner.setAttribute('aria-label', 'Analytics consent');
+        banner.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;max-width:360px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.45);font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.45;';
+
+        var msg = document.createElement('p');
+        msg.style.cssText = 'margin:0 0 10px 0;';
+        msg.textContent = 'We use privacy-safe first-party and Google Analytics (GTM) only with your consent to measure page views and improve JobXApply.';
+        banner.appendChild(msg);
+
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
+
+        var declineBtn = document.createElement('button');
+        declineBtn.type = 'button';
+        declineBtn.textContent = 'Decline';
+        declineBtn.style.cssText = 'background:transparent;color:#94a3b8;border:1px solid rgba(148,163,184,0.35);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600;';
+        declineBtn.addEventListener('click', function () {
+          try { localStorage.setItem('jxa_analytics_opt_out', '1'); } catch (e) {}
+          banner.remove();
+        });
+
+        var acceptBtn = document.createElement('button');
+        acceptBtn.type = 'button';
+        acceptBtn.textContent = 'Accept Analytics';
+        acceptBtn.style.cssText = 'background:#0ea5e9;color:#082f49;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:700;';
+        acceptBtn.addEventListener('click', function () {
+          try { localStorage.setItem('jxa_analytics_opt_out', '0'); } catch (e) {}
+          banner.remove();
+          Analytics.enabled = isConsentGranted();
+          if (Analytics.enabled) Analytics.init();
+        });
+
+        row.appendChild(declineBtn);
+        row.appendChild(acceptBtn);
+        banner.appendChild(row);
+        document.body.appendChild(banner);
+      } catch (e) {}
     },
 
     trackPageView: function (customPath) {
@@ -99,6 +184,14 @@
         referrerHost: refHost || 'direct'
       });
 
+      if (this.ga4Id && Array.isArray(window.dataLayer)) {
+        window.dataLayer.push({
+          event: 'page_view',
+          page_path: path,
+          page_title: document.title || 'Untitled'
+        });
+      }
+
       this.dispatch('page_view', {
         path: path,
         title: document.title || 'Untitled',
@@ -115,6 +208,14 @@
           label: label || null,
           value: typeof value === 'number' ? value : null
         });
+        if (this.ga4Id && Array.isArray(window.dataLayer)) {
+          window.dataLayer.push({
+            event: action,
+            event_category: category || 'general',
+            event_label: label || undefined,
+            value: typeof value === 'number' ? value : undefined
+          });
+        }
       }
       this.dispatch('event', {
         action: action,
@@ -133,7 +234,7 @@
         'cover-letter': 'cover_letter_tool_used'
       };
       if (map[toolName]) {
-        this.sendBackendEvent(map[toolName], { tool: toolName, detail: detail || null });
+        this.sendBackendEvent(map[toolName], { featureKey: toolName });
       }
       this.dispatch('tool_interaction', {
         tool: toolName,
@@ -144,6 +245,11 @@
 
     sendBackendEvent: function (eventName, metadata) {
       if (!this.enabled || !eventName) return;
+      var acquisition = window.getCapturedAcquisitionAttribution?.();
+      var campaignId = acquisition && acquisition.utmCampaign;
+      if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(campaignId || "")) {
+        metadata = Object.assign({ campaignId: campaignId }, metadata);
+      }
       var dedupeKey = eventName + ':' + (metadata && metadata.path ? metadata.path : '');
       var now = Date.now();
       if (this._sentKeys[dedupeKey] && now - this._sentKeys[dedupeKey] < 30000) {
